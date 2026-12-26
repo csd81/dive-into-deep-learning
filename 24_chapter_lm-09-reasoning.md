@@ -62,7 +62,7 @@ KB per token to keep what they hide.
 Every distillation method answers three questions. Who generates the prefixes
 on which the student is trained — the teacher, a human corpus, or the student
 itself? What labels each position — a hard sampled token, the full
-distribution over the vocabulary, or a top-$k$ slice of it? And which
+distribution over the vocabulary, or a top-k slice of it? And which
 divergence between teacher and student is minimized? The first two answers
 decide what the student sees; the third decides which mistakes the student is
 pushed to make. `d2l.kd_loss` takes the divergence and the temperature; the
@@ -81,25 +81,25 @@ among divergences whose behavior is summarized in the table below.
 
 | divergence | behavior | one-sample view | used in |
 |---|---|---|---|
-| forward KL $D\_{\text{KL}}(P \Vert Q)$ | mass-covering | SFT on teacher samples; logit gradient $q - p$ at $\kappa = 1$ | SFT, token-level distillation, GKD |
+| forward KL $D\_{\text{KL}}(P \Vert Q)$ | mass-covering | SFT on teacher samples; logit gradient $q - p$ at κ = 1 | SFT, token-level distillation, GKD |
 | reverse KL $D\_{\text{KL}}(Q \Vert P)$ | mode-seeking | score-function gradient on student samples | MiniLLM, on-policy distillation of [Section 26.2](#sec_lm_onpolicy_distillation) |
-| generalized JSD, mixing $\alpha$ | interpolates the two | bounded, mass-covering at one limit | GKD |
+| generalized JSD, mixing α | interpolates the two | bounded, mass-covering at one limit | GKD |
 
-Temperature here is written $\kappa$, not $T$, since $T$ is the horizon in the
-rest of the part. Soft targets with temperature $\kappa$ are the
+Temperature here is written κ, not T, since T is the horizon in the
+rest of the part. Soft targets with temperature κ are the
 distillation objective of
 [Knowledge Distillation](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-distillation),
-restated in one paragraph: divide the logits by $\kappa$, take softmaxes for
+restated in one paragraph: divide the logits by κ, take softmaxes for
 teacher and student, and minimize the divergence; the gradient carries a
-$\kappa^2$ factor, which is why a temperature changes the effective learning
+κ² factor, which is why a temperature changes the effective learning
 rate of the logits and not only the softness of the targets. The divergences
 are not re-derived here; the table records where each is used.
 
 ### The Chain Rule and a Toy Direction <a id="kd-directions" name="kd-directions"></a>
 
 Why token-level forward KL on teacher prefixes equals the sequence-level
-forward KL is a chain rule. For a teacher $P$ and a student $Q$ over sequences
-$y$,
+forward KL is a chain rule. For a teacher P and a student Q over sequences
+y,
 
 $$D\_{\text{KL}}(P \Vert Q) = \sum\_t \mathbb{E}\_{y\_{\lt t} \sim P}
 \left[D\_{\text{KL}}\left(P(\cdot \mid y\_{\lt t}) \Vert Q(\cdot \mid y\_{\lt t})\right)\right],$$
@@ -112,14 +112,14 @@ forward KL does not.
 A two-symbol vocabulary with sequences of length 2 shows what direction
 means. Let the teacher put $P(AA) = 0.7$ and $P(BB) = 0.3$, with zero mass on
 $AB$ and $BA$, and let the student be factorized with the same per-position
-parameter $a$ at both positions, so $Q(AA) = a^2$,
+parameter a at both positions, so $Q(AA) = a^2$,
 $Q(AB) = Q(BA) = a(1 - a)$ and $Q(BB) = (1 - a)^2$. The forward KL is minimized
-at $a = 0.7$ — the student's per-position marginal matches the teacher's — and
+at a = 0.7 — the student's per-position marginal matches the teacher's — and
 the forward optimum puts $2 \cdot 0.7 \cdot 0.3 = 0.42$ of its mass on $AB$ and
 $BA$, two sequences the teacher never emits. It covers the teacher's mass by
 spreading into impossible sequences. The reverse KL is finite only at
-$a \in \\{0, 1\\}$, because any interior $a$ puts mass where the teacher has none;
-its two values are $0.3567$ nats at $a = 1$ and $1.2040$ nats at $a = 0$, the
+$a \in \\{0, 1\\}$, because any interior a puts mass where the teacher has none;
+its two values are 0.3567 nats at a = 1 and 1.2040 nats at a = 0, the
 two direction numbers of
 [Forward and Reverse KL](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl),
 reproduced here as a check rather than derived again. The notebook reproduces
@@ -134,21 +134,21 @@ log-probabilities plus one fp16 tail mass: 194 bytes per token, a ratio of
 about 1,566 to the full cache. What the smaller cache loses is the question the
 section has to answer, and there is a subtlety in how it is compressed.
 
-The tail-bucket representation keeps the top $k$ entries with their
+The tail-bucket representation keeps the top k entries with their
 probabilities and groups the remaining vocabulary into one extra cell whose
 mass is the rest of the distribution. This is a coarsening of the vocabulary:
 several tokens are merged into one cell, and the KL divergence to a coarsening
-is a lower bound on the full divergence, monotone in $k$. Renormalizing the
-top-$k$ entries instead — dividing by their sum without the tail cell — is not
+is a lower bound on the full divergence, monotone in k. Renormalizing the
+top-k entries instead — dividing by their sum without the tail cell — is not
 a coarsening; it conditions on the top set, and it can over- or under-estimate
 the full divergence. A three-token example shows the direction: with
-$P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$ and $k = 2$, the renormalized
+$P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$ and k = 2, the renormalized
 loss is $0.25 \ln(5/3) \approx 0.128$ nats against a full KL of
-$0.2 \ln(5/3) \approx 0.102$ nats. Alternatively, $m$ sampled tokens per
+$0.2 \ln(5/3) \approx 0.102$ nats. Alternatively, m sampled tokens per
 position give an unbiased estimate of the full divergence with variance $1/m$
 times that of one sample. `d2l.topk_compress(logits, k=32)` returns the indices,
 probabilities and tail; `d2l.kd_topk_loss` computes the tail-bucket loss, and
-the notebook checks that the tail-bucket KL is nondecreasing in $k$ and never
+the notebook checks that the tail-bucket KL is nondecreasing in k and never
 exceeds the full KL, to $10^{-9}$ on a Zipf-like vocabulary of 1,000 entries.
 
 ### The Compute Ledger <a id="kd-ledger" name="kd-ledger"></a>
@@ -201,7 +201,7 @@ sequence-level signal (its samples) and any ranking or log-probability the API
 exposes, but not the full logit distribution over the vocabulary. A teacher
 whose weights and tokenizer are local is a white-box teacher: the student can
 score the teacher's distribution at any prefix and use the token-level signals
-(top-$k$ logits, full vocabularies, sampled estimates). The chapter's
+(top-k logits, full vocabularies, sampled estimates). The chapter's
 Qwen3-1.7B teacher is white-box and the Qwen3.5-2B teacher's vocabulary
 differs, which is why the younger model's section includes a sequence-level
 fallback and a vocabulary-agnostic loss; the API teacher's only signal is the
@@ -254,28 +254,28 @@ the student's capacity is the other ceiling.
 
 ### Forward KL, the Chain Rule and the Expected Loss <a id="kd-forward-kl" name="kd-forward-kl"></a>
 
-The forward Kullback-Leibler divergence from a teacher distribution $P$ to a
-student $Q$ over the vocabulary at a position is $D\_{\text{KL}}(P \Vert Q) = \sum\_a P(a)\log(P(a)/Q(a))$, which equals the
-cross-entropy of $Q$ under $P$ minus the teacher's entropy $H(P)$. The entropy is
+The forward Kullback-Leibler divergence from a teacher distribution P to a
+student Q over the vocabulary at a position is $D\_{\text{KL}}(P \Vert Q) = \sum\_a P(a)\log(P(a)/Q(a))$, which equals the
+cross-entropy of Q under P minus the teacher's entropy $H(P)$. The entropy is
 a constant of the teacher and the position, so minimizing the forward KL is
 minimizing the cross-entropy with soft labels; the gradient with respect to
-the student's pre-softmax logit $z\_a$ is $q\_a - p\_a$ at $\kappa = 1$: the student's probability
+the student's pre-softmax logit $z\_a$ is $q\_a - p\_a$ at κ = 1: the student's probability
 minus the teacher's. The full-vocabulary objective is the sum over positions
 and tokens of the per-position divergences with the teacher's prefixes.
 
 The chain rule that makes the token-level loss equal the sequence-level
 objective is the decomposition of the sequence KL by the product rule. For
-sequences $y$ and the teacher and student distributions over them, $P(y) = \prod\_t P(y\_t \mid y\_{<t})$ and
+sequences y and the teacher and student distributions over them, $P(y) = \prod\_t P(y\_t \mid y\_{<t})$ and
 $Q(y) = \prod\_t Q(y\_t \mid y\_{<t})$, so the log-ratio telescopes into a sum of per-token log-ratios. Taking
-the expectation with respect to $P$ gives $D\_{\text{KL}}(P \Vert Q) = \mathbb{E}\_{y \sim P}[\sum\_t \log P(y\_t\mid y\_{<t}) - \log Q(y\_t\mid y\_{<t})]$, and pushing the expectation
-inside the sum, at position $t$ the prefix is distributed as the teacher's
+the expectation with respect to P gives $D\_{\text{KL}}(P \Vert Q) = \mathbb{E}\_{y \sim P}[\sum\_t \log P(y\_t\mid y\_{<t}) - \log Q(y\_t\mid y\_{<t})]$, and pushing the expectation
+inside the sum, at position t the prefix is distributed as the teacher's
 prefix, so the term is the expected per-position KL $\mathbb{E}\_{y\_{<t} \sim P}[D\_{\text{KL}}(P(\cdot\mid y\_{<t}) \Vert Q(\cdot\mid y\_{<t}))]$. The per-position KL
 loss on the teacher's own prefixes with each prefix weighted by the teacher's
 likelihood is therefore the sequence KL exactly, and the empirical average
 over teacher-sampled prefixes is a Monte Carlo estimate of it.
 
 Two estimates of the same quantity are compared. The **sequence-level**
-estimate draws $m$ full sequences from the teacher and evaluates the log-ratio
+estimate draws m full sequences from the teacher and evaluates the log-ratio
 at those sequences: the estimator is unbiased and its variance is the variance
 of the sequence log-ratio, which is a sum of per-token terms and grows with
 the sequence length. The **token-level** estimate at the teacher's prefixes
@@ -290,36 +290,36 @@ pass at the prefix (which the sequence-level method also pays) and the storage
 of a distribution per position.
 
 The temperature appears inside the softmax: the teacher's and student's logits
-are divided by $\kappa$ before the softmax and the loss is computed on the scaled
+are divided by κ before the softmax and the loss is computed on the scaled
 distributions. Scaling the logits by $1/\kappa$ is not a change of the objective's
 expectation only; it changes the distribution: the temperature $\kappa > 1$ flattens
 the teacher's distribution, exposing the relative probabilities of the
 low-probability tokens (the "dark knowledge"), and it changes the gradient
 with respect to the student's unscaled logits by the factor $1/\kappa$ from the
 softmax's derivative and another $1/\kappa$ from the cross-entropy's derivative with
-respect to the scaled logit — the $\kappa^2$ factor of the chapter. The gradient of
+respect to the scaled logit — the κ² factor of the chapter. The gradient of
 the scaled loss with respect to the student's unscaled logits is $(q - p)/\kappa$, and a
-common practice multiplies the loss by $\kappa^2$ to restore the gradient's scale,
+common practice multiplies the loss by κ² to restore the gradient's scale,
 which is why a temperature changes the effective learning rate of the logits.
-The notebook's check compares the gradient with $q - p$ at $\kappa = 1$ and the $\kappa^2$ factor
-at a small $\kappa$ against autograd.
+The notebook's check compares the gradient with $q - p$ at κ = 1 and the κ² factor
+at a small κ against autograd.
 
-The forward KL's mass-covering behavior comes from the expectation over $P$:
+The forward KL's mass-covering behavior comes from the expectation over P:
 the loss sums over all tokens with the teacher's probabilities, so a token the
-teacher assigns probability $p$ but the student assigns a tiny $q$ contributes
-$p \log(p/q)$, which is large when $p$ is not tiny and $q$ is tiny; the student is
+teacher assigns probability p but the student assigns a tiny q contributes
+$p \log(p/q)$, which is large when p is not tiny and q is tiny; the student is
 pushed to give mass to every token the teacher gives mass. If the teacher
-assigns mass $p$ to a token the student's factorization cannot represent well
+assigns mass p to a token the student's factorization cannot represent well
 (the toy's impossible-sequences case), the student must place mass there, and
 the mass comes from sequences the teacher does not emit. The mode-seeking
-reverse KL, by contrast, weights the log-ratio by $Q$, so it places mass where
+reverse KL, by contrast, weights the log-ratio by Q, so it places mass where
 the student is, and its cost is coverage.
 
-The full-vocabulary loss's storage is the reason for the top-$k$ compression.
+The full-vocabulary loss's storage is the reason for the top-k compression.
 The full forward KL at one position needs the teacher's whole distribution
 over the 151,936 vocabulary entries (303,872 bytes per token in bf16); the
 storage of a cache of positions is the product of the number of tokens and the
-bytes. The top-$k$ and tail-bucket approximations are the next subsection's
+bytes. The top-k and tail-bucket approximations are the next subsection's
 subject; the exact forward KL is the reference the approximations bound, and
 the chapter's full-vocabulary arm on the T2 host is the reference measurement.
 
@@ -331,21 +331,21 @@ is expensive and a token the teacher has mass on but the student does not is
 free. Its optimum is mode-seeking: the student fits a mode of the teacher's
 distribution rather than covering all of it. The gradient with respect to the
 student's logit is $\partial D\_{\text{KL}}(Q \Vert P)/\partial z\_a = q\_a(\log q\_a - \log p\_a - D)$ in closed form if the student's logits are direct
-parameters (with $D$ the divergence's value), or in the score-function form
+parameters (with D the divergence's value), or in the score-function form
 when the student's distribution is a function of a parameter shared across the
 vocabulary; the chapter's `d2l.kd_loss` computes it by autograd through the softmax and
 the log-sum, and the score-function form is the one the on-policy distillation
 of [Section 26.2](#sec_lm_onpolicy_distillation) uses, since the samples are the student's.
 
 The toy of the earlier subsection is the smallest demonstration. The teacher
-puts 0.7 on $AA$ and 0.3 on $BB$; the student with one parameter $a$ puts $a^2$ on
-$AA$, $(1-a)^2$ on $BB$ and $a(1-a)$ on $AB$ and $BA$. The forward KL is minimized at $a = 0.7$
+puts 0.7 on $AA$ and 0.3 on $BB$; the student with one parameter a puts $a^2$ on
+$AA$, $(1-a)^2$ on $BB$ and $a(1-a)$ on $AB$ and $BA$. The forward KL is minimized at a = 0.7
 and puts mass 0.42 on the two sequences the teacher never emits. The reverse
-KL is infinite at every interior $a$ because the student puts positive mass
+KL is infinite at every interior a because the student puts positive mass
 on $AB$ and $BA$ where the teacher's probability is zero; the only finite
 values are the boundary $a \in \\{0, 1\\}$, where the student's support is contained in the
-teacher's: at $a = 1$ the student puts all mass on $AA$ and the divergence is
-$\log(1/0.7) = 0.3567$, at $a = 0$ the mass on $BB$ gives $\log(1/0.3) = 1.2040$. The reverse-KL optimum picks the
+teacher's: at a = 1 the student puts all mass on $AA$ and the divergence is
+$\log(1/0.7) = 0.3567$, at a = 0 the mass on $BB$ gives $\log(1/0.3) = 1.2040$. The reverse-KL optimum picks the
 larger mode and matches it; the forward-KL optimum spreads across the modes
 and covers the impossible sequences. A student with a mixture parameterization
 or a temperature could cover the teacher's two modes without the impossible
@@ -353,14 +353,14 @@ sequences; the factorization constraint is what makes the toy's message sharp.
 
 The **generalized Jensen-Shannon divergence** interpolates the two. With
 mixing weight $\alpha \in [0, 1]$, the divergence of GKD is $D\_{\text{JSD},\alpha}(P \Vert Q) = \alpha D\_{\text{KL}}(P \Vert M) + (1 - \alpha) D\_{\text{KL}}(Q \Vert M)$ with $M = \alpha P + (1 - \alpha) Q$ (the generalized
-JSD). At $\alpha = 1$ the weighting is on $P$ and the divergence tends to the forward
-KL; at $\alpha = 0$ it tends to the reverse KL; the intermediate values interpolate the
+JSD). At α = 1 the weighting is on P and the divergence tends to the forward
+KL; at α = 0 it tends to the reverse KL; the intermediate values interpolate the
 mass-covering and mode-seeking behaviors. The generalized JSD is bounded,
 which is a numerical advantage over the unbounded KL when the student's
 support misses the teacher's. The gradient with respect to the student's
 logits can be computed by autograd through the mixture; the notebook's check
-divides the loss by $\alpha$ at $\alpha = 10^{-3}$ to recover the forward KL within 1% and at $1 - 10^{-3}$
-to recover the reverse within 1%. The chapter's arms include JSD with $\alpha = 0.5$; the
+divides the loss by α at α = 10⁻³ to recover the forward KL within 1% and at $1 - 10^{-3}$
+to recover the reverse within 1%. The chapter's arms include JSD with α = 0.5; the
 choice of the mixing is the objective's design choice, not a consequence of
 the derivation.
 
@@ -377,13 +377,13 @@ guard.
 
 ### Temperature, Soft Targets and Logit Scaling <a id="kd-temperature" name="kd-temperature"></a>
 
-Soft targets are the teacher's logits at a temperature $\kappa$: $p\_\kappa(a) = \mathrm{softmax}(z^{\text{teacher}}/\kappa)\_a$. The partition
-function $Z = \sum\_a e^{z\_a/\kappa}$ depends on $\kappa$; at $\kappa = 1$ the target is the teacher's ordinary
+Soft targets are the teacher's logits at a temperature κ: $p\_\kappa(a) = \mathrm{softmax}(z^{\text{teacher}}/\kappa)\_a$. The partition
+function $Z = \sum\_a e^{z\_a/\kappa}$ depends on κ; at κ = 1 the target is the teacher's ordinary
 distribution; at $\kappa > 1$ the distribution is flatter, the relative ordering of the
 top tokens is preserved but the tail's probabilities rise; at $\kappa < 1$ the
 distribution is sharper. The dark knowledge is in the tail: a teacher that
-puts 0.6 on the correct token and 0.01 on a near-synonym at $\kappa = 1$ puts more
-relative mass on the synonym at $\kappa$ large enough, and the student sees the
+puts 0.6 on the correct token and 0.01 on a near-synonym at κ = 1 puts more
+relative mass on the synonym at κ large enough, and the student sees the
 teacher's similarity structure among the tokens. The temperature is thus a
 target-shaping parameter, and the effective choice is a sweep, not a
 derivation.
@@ -391,21 +391,21 @@ derivation.
 The gradient's temperature factor is worth deriving for the logit-matching
 form. Let the student's logits be $z^s$, the scaled student logits $z^s/\kappa$ and the
 cross-entropy of the scaled student against the scaled teacher be $H(p\_\kappa, q\_\kappa) = -\sum\_a p\_\kappa(a)\log q\_\kappa(a)$. The
-derivative with respect to $z^s\_a$ is $(q\_\kappa(a) - p\_\kappa(a))/\kappa$; multiplying the loss by $\kappa^2$ (the common
+derivative with respect to $z^s\_a$ is $(q\_\kappa(a) - p\_\kappa(a))/\kappa$; multiplying the loss by κ² (the common
 form when the loss is reported as the KL in nats, since the softmax
-normalizer's $\kappa$ contributes the second factor) gives $\kappa (q\_\kappa - p\_\kappa)$, which equals $(q - p)$ at
-$\kappa = 1$ and scales the gradient's magnitude by $\kappa$ at larger temperatures. The
-$\kappa^2$ factor is what the chapter's summary says: a temperature changes the
-effective learning rate of the logits, and a run that raises $\kappa$ without
+normalizer's κ contributes the second factor) gives $\kappa (q\_\kappa - p\_\kappa)$, which equals $(q - p)$ at
+κ = 1 and scales the gradient's magnitude by κ at larger temperatures. The
+κ² factor is what the chapter's summary says: a temperature changes the
+effective learning rate of the logits, and a run that raises κ without
 rescaling the loss or the learning rate is a run with a different step size.
-The notebook's check measures the gradient's norm against the $\kappa$ factor.
+The notebook's check measures the gradient's norm against the κ factor.
 
-The teacher's entropy under temperature changes with $\kappa$: $H(p\_\kappa) = -\sum p\_\kappa\log p\_\kappa$ rises with $\kappa$,
+The teacher's entropy under temperature changes with κ: $H(p\_\kappa) = -\sum p\_\kappa\log p\_\kappa$ rises with κ,
 and the cross-entropy's decomposition $H(p\_\kappa, q\_\kappa) = H(p\_\kappa) + D\_{\text{KL}}(p\_\kappa \Vert q\_\kappa)$ puts the teacher's entropy as a
 constant; the student's fit's gradient depends only on the divergence's part,
 and the gradient's scale is the temperature factor. The temperature's sweeps
-can also move the target's argmax's support (at $\kappa$ small the target is nearly
-one-hot and the distillation is SFT-like; at $\kappa$ large the target is
+can also move the target's argmax's support (at κ small the target is nearly
+one-hot and the distillation is SFT-like; at κ large the target is
 near-uniform and the signal is weak). The teacher's temperature and the
 sampling temperature of the sequence-level arm are different knobs: the
 sampling temperature selects the samples' diversity, the distillation
@@ -413,39 +413,39 @@ temperature shapes the distribution the student fits.
 
 The logits' scaling also matters for the mixed-precision numerics. The
 teacher's logits stored in bf16 have a relative error; the softmax of $z/\kappa$ at
-small $\kappa$ amplifies the differences and at large $\kappa$ compresses them. The
-top-$k$ cache's log-probabilities are stored after the softmax at a stated
-$\kappa$; a loss computed at a different $\kappa$ must recompute the softmax from the
+small κ amplifies the differences and at large κ compresses them. The
+top-k cache's log-probabilities are stored after the softmax at a stated
+κ; a loss computed at a different κ must recompute the softmax from the
 stored logits or rescale the stored log-probabilities (the latter is
-approximate). The chapter's cache stores the top-$k$ logits (not only the
+approximate). The chapter's cache stores the top-k logits (not only the
 probabilities) so that the temperature sweep can recompute the target; the
-notebook's storage accounting charges the logits' bytes, and the top-$k$ table
+notebook's storage accounting charges the logits' bytes, and the top-k table
 gives both the probability and the logit fields.
 
 ### Top-k Compression, Tail Bucketing and Error Bounds <a id="kd-topk-math" name="kd-topk-math"></a>
 
 The full-vocabulary distribution at every position is the storage bottleneck,
-and the top-$k$ representation's error analysis is the section's practical
-core. With the teacher's distribution $P$ over $V$ tokens, the **tail-bucket**
-representation keeps the top $k$ probabilities $p\_1, \ldots, p\_k$ and a tail cell $p\_{\text{tail}} = 1 - \sum\_{i \le k} p\_i$, and
+and the top-k representation's error analysis is the section's practical
+core. With the teacher's distribution P over V tokens, the **tail-bucket**
+representation keeps the top k probabilities $p\_1, \ldots, p\_k$ and a tail cell $p\_{\text{tail}} = 1 - \sum\_{i \le k} p\_i$, and
 defines the coarsened distribution $\tilde P$ by merging the tail tokens into one
-cell. The coarsening's divergence from the student $Q$ is $\tilde D\_k = \sum\_{i \le k} p\_i \log(p\_i/q\_i) + p\_{\text{tail}}\log(p\_{\text{tail}}/q\_{\text{tail}})$ where $q\_{\text{tail}} = 1 - \sum\_{i \le k} q\_i$ is the
+cell. The coarsening's divergence from the student Q is $\tilde D\_k = \sum\_{i \le k} p\_i \log(p\_i/q\_i) + p\_{\text{tail}}\log(p\_{\text{tail}}/q\_{\text{tail}})$ where $q\_{\text{tail}} = 1 - \sum\_{i \le k} q\_i$ is the
 student's tail mass; the full divergence is $\tilde D\_k$ plus the within-tail
 contribution, which is nonnegative by Jensen's inequality — the
 coarse-graining of a distribution inside the KL is a conditional-expectation
-argument. Hence $\tilde D\_k \le D\_{\text{KL}}(P\Vert Q)$ for every $k$, and the tail-bucket loss is a lower bound
-of the full loss; its monotonicity in $k$ follows from the same
+argument. Hence $\tilde D\_k \le D\_{\text{KL}}(P\Vert Q)$ for every k, and the tail-bucket loss is a lower bound
+of the full loss; its monotonicity in k follows from the same
 data-processing inequality as the tail is split. The lower bound does not mean
-the top-$k$ loss is a good training objective at every $k$: the tail's mass
+the top-k loss is a good training objective at every k: the tail's mass
 is aggregated into one cell and the student's gradient is toward the
 aggregated tail, not the individual tokens; the monotone bound says the
-approximation approaches the full loss as $k$ grows.
+approximation approaches the full loss as k grows.
 
-Renormalizing the top-$k$ entries is a different operation. Define $\hat P\_k(i) = p\_i / \sum\_{j \le k} p\_j$ for $i \le k$
+Renormalizing the top-k entries is a different operation. Define $\hat P\_k(i) = p\_i / \sum\_{j \le k} p\_j$ for $i \le k$
 and zero for the tail; $\hat Q\_k$ similarly. The renormalized KL $\hat D\_k = \sum\_{i \le k} \hat p\_i \log(\hat p\_i/\hat q\_i)$ is a divergence
 between conditional distributions given the top set, not between the full
 distributions; it can be larger or smaller than the full KL. The three-token
-example in the chapter: $P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$, $k = 2$; the full KL is $0.5\log(5/3) + 0.3\log(3/5) = 0.2\log(5/3) \approx 0.102$ nats; the
+example in the chapter: $P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$, k = 2; the full KL is $0.5\log(5/3) + 0.3\log(3/5) = 0.2\log(5/3) \approx 0.102$ nats; the
 renormalized top-2 distributions are $\hat P = (0.625, 0.375)$, $\hat Q = (0.375, 0.625)$, and $\hat D\_2 = 0.25\log(5/3) \approx 0.128$ nats, above the full
 KL. A training objective that uses the renormalized form over-penalizes the
 top-set mismatch relative to the full loss and ignores the tail entirely; the
@@ -456,10 +456,10 @@ distribution is $2V$ bytes per token: for $V = 151,936$, $303,872$ bytes per tok
 GB per million tokens. The top-32 cache's layout in the chapter is 32 int32
 indices (128 bytes), 32 fp16 log-probabilities (64 bytes) and one fp16 tail
 mass (2 bytes), 194 bytes per token; the ratio to the full cache is about
-1,566. The top-$k$'s accuracy curve against the fraction of the full KL
+1,566. The top-k's accuracy curve against the fraction of the full KL
 captured is the `fig_lm_kd_topk` figure's data; the curve is measured on the committed
 cache, and the error's bound is the monotone one above. The sampling
-alternative — $m$ sampled tokens per position to estimate the full divergence
+alternative — m sampled tokens per position to estimate the full divergence
 — costs the samples' storage (indices plus a flag) and its variance is $1/m$
 times one sample's; the notebook's checks compare the sampled estimate's
 variance with the full.
@@ -469,19 +469,19 @@ the teacher's forward cost a shared cost. The cache's construction requires
 the teacher's logits at each position; the teacher's forward pass is 2 N_ne
 per token (the ledger's 2 N_ne FLOPs); the storage is the 194 bytes per token;
 the cache's integrity (indices sorted, tail mass nonnegative, the top probs
-sum ≤ 1) is checked on load. The chapter's top-k arm uses $k = 32$ as the default
-because the curve's captured fraction is high at that $k$ on the committed
+sum ≤ 1) is checked on load. The chapter's top-k arm uses k = 32 as the default
+because the curve's captured fraction is high at that k on the committed
 cache; the chapter's claims about the distribution arms are on the top-32
 cache unless the full-vocabulary T2 arm is noted. The cache's compression also
 permits the full-vocabulary arm's memory to be avoided on the T1 host.
 
-The tail-bucket loss's implementation sums the top-$k$ terms and the one tail
+The tail-bucket loss's implementation sums the top-k terms and the one tail
 term; the student's tail mass is $1 - \sum\_{i \le k} q\_i$, which for a softmax student is computed
-from the same logits; the gradient flows to the top-$k$ tokens and to the
-tail's aggregate. A top-$k$ token list that is not sorted by the teacher's
+from the same logits; the gradient flows to the top-k tokens and to the
+tail's aggregate. A top-k token list that is not sorted by the teacher's
 probability still works, but the tail cell's definition must be consistent
 between the cache and the loss; the notebook's checks assert the probability
-sum and the index uniqueness. The "top-$k$ logits" of the cache are stored in
+sum and the index uniqueness. The "top-k logits" of the cache are stored in
 fp16; the log-softmax recomputation at a different temperature uses them; the
 rounding error of the fp16 probabilities is part of the cache's fidelity and
 is bounded by the 194-byte layout's representation.
@@ -500,7 +500,7 @@ one, and the missing strings are exactly the tokens for which the mapping is
 not exact.
 
 Three approximate losses are available. The **sorted-probability loss** (ULD)
-sorts the top-$k$ probabilities of each distribution by magnitude and compares
+sorts the top-k probabilities of each distribution by magnitude and compares
 the sorted lists with a loss; it ignores which string each probability belongs
 to, so it is vocabulary-agnostic only in the sense of comparing the shapes of
 the distributions. The **string-level coarsening** maps both vocabularies to a
@@ -514,7 +514,7 @@ tokenization is the student's, and the teacher's internal distribution is not
 used. The chapter's ULD arm is the exercise; the sequence-level fallback is
 the main comparison and is the only option for an API teacher.
 
-The vocabulary-agnostic loss's trade is the same as the top-$k$'s: the
+The vocabulary-agnostic loss's trade is the same as the top-k's: the
 sorted-probability lists ignore the identity of the tokens, so two
 distributions with the same shape but different content are matched, and the
 loss can be minimized by a student that learns the teacher's confidence
@@ -541,8 +541,8 @@ issue as in [Section 27.1](24_chapter_lm-10-agents.md#sec_lm_tool_calling), appl
 
 The compute ledger charges a forward token $2 N\_{\text{ne}}$ FLOPs and a trained token $6 N\_{\text{ne}}$
 FLOPs, where $N\_{\text{ne}}$ is the model's non-embedding parameter count. The forward
-cost's $2$ is one multiply and one add per parameter per token; the trained
-cost's $6$ is the forward's $2$ plus the backward's $4$ (two for the input
+cost's 2 is one multiply and one add per parameter per token; the trained
+cost's 6 is the forward's 2 plus the backward's 4 (two for the input
 gradient and two for the weight gradient); the embedding and head parameters
 are excluded because their cost is a lookup and a single matrix product that
 the scaling chapter's formula treats separately, and attention's pairwise
@@ -554,14 +554,14 @@ the forward's $2 N\_{\text{ne}}$ but whose wall-clock is memory-bound and much s
 the prefill.
 
 The worked numbers show the balance. Scoring 1,000 tokens on the teacher's
-$N\_{\text{ne}} \approx 1.4 \times 10^9$: $2 \cdot 1.4 \cdot 10^9 \cdot 1{,}000 = 2.8 \times 10^{12}$ FLOPs; training the $0.6$B student on the same 1,000 tokens with $N\_{\text{ne}} \approx 0.44 \times 10^9$:
+$N\_{\text{ne}} \approx 1.4 \times 10^9$: $2 \cdot 1.4 \cdot 10^9 \cdot 1{,}000 = 2.8 \times 10^{12}$ FLOPs; training the 0.6B student on the same 1,000 tokens with $N\_{\text{ne}} \approx 0.44 \times 10^9$:
 $6 \cdot 0.44 \cdot 10^9 \cdot 1{,}000 = 2.64 \times 10^{12}$ FLOPs. The teacher's scoring and the student's training are of the same
 order for these sizes; a larger teacher or a smaller student shifts the
 balance. The sequence-level distillation's teacher sampling is a decode cost
 whose FLOPs per token are $2 N\_{\text{ne}}$ but whose wall-clock may exceed the student's
 entire training step per token because of the sequential decode; the chapter's
 rule that a token or FLOP axis is accompanied by wall-clock time is what
-catches that. The top-$k$ cache's construction is a one-time teacher's scoring
+catches that. The top-k cache's construction is a one-time teacher's scoring
 cost amortized over the arms that use the cache; the ledger's "student tokens"
 column and its "all-in" column differ by the teacher's amortized cost.
 
@@ -574,7 +574,7 @@ computation, negligible); reverse KL costs the teacher's forward plus the
 student's 6 N_ne if it is computed on teacher prefixes (the two directions at
 the same prefixes have the same forward cost); the JSD's mixture adds the
 same. The full-vocabulary arm's loss computation is a little more than the
-top-$k$'s, and its storage is the 304 GB per million tokens which is why it
+top-k's, and its storage is the 304 GB per million tokens which is why it
 runs only on the T2 host. The "all-in" cost including the teacher's generation
 is what a practitioner uses to compare distillation with training from the
 human data; the "student-only" cost is the algorithm comparison at fixed
@@ -584,7 +584,7 @@ The wall-clock versus FLOPs difference is the decode's memory-bound behavior.
 The teacher's generation of a million tokens at batch one is a million
 sequential decodes, each reading the model's weights; the ledger's $2 N\_{\text{ne}}$ per
 token counts the FLOPs but the time is the bytes over the bandwidth. The
-top-$k$ scoring of the same million tokens is a prefill (batch, tokens) which
+top-k scoring of the same million tokens is a prefill (batch, tokens) which
 is compute-bound and much faster per token; the cache's construction is
 therefore far cheaper in wall-clock than the teacher's sampling of the same
 tokens. The chapter's claims do not compare the two on FLOPs alone; the
@@ -597,7 +597,7 @@ is 194 MB; the full cache is 304 GB (not feasible on a single host); the
 teacher's weights (3.4 GB bf16 for 1.7B) are loaded only in the scoring and
 evaluation cells, which is the chapter's memory plan. The student's training
 memory is the LoRA run's, the 0.6B model's weights plus activations; the
-distillation loss's tensors are per-position distributions of the top-$k$
+distillation loss's tensors are per-position distributions of the top-k
 size, not the full vocabulary. The ledger's storage column reports the cache's
 bytes and the run's peak memory; a distillation's memory is not its FLOPs.
 
@@ -615,7 +615,7 @@ prompts are written to add template diversity, and the split by source is the
 same as the chapter's other data splits.
 
 The teacher's sampling parameters are part of the sample arm's distribution.
-The notebook's teacher samples at temperature 0.7, top-$p$ 0.8 and top-$k$ 20;
+The notebook's teacher samples at temperature 0.7, top-p 0.8 and top-k 20;
 the samples are the teacher's mode-ish outputs with some diversity, and the
 student's sequence-level arm fits those. A different sampling temperature
 changes the sequence-level arm's targets (a lower temperature makes the
@@ -628,7 +628,7 @@ count is the data.
 
 The cache's construction is one teacher forward pass per prompt position. The
 teacher's logits at every position are computed in the scoring cell, the
-top-$k$ entries' indices and log-probabilities and the tail mass are stored,
+top-k entries' indices and log-probabilities and the tail mass are stored,
 and the cache is written per prompt set. The cache's reproducibility requires
 the teacher's revision, its tokenizer's revision and the prompt rendering to
 be pinned; the notebook's check that the first 20 tokens of the teacher's and
@@ -640,7 +640,7 @@ teacher's scoring must be computed at the same tokens. The tokenization
 equality is the cache's validity condition, and the check is before any arm
 trains.
 
-The cache's format is a data structure with integrity checks. The top-$k$
+The cache's format is a data structure with integrity checks. The top-k
 indices are int32 and sorted or unique, the probabilities are fp16 and sum to
 at most one, the tail mass is the remainder; the notebook's load asserts the
 shapes, the index uniqueness and the mass bounds. The logits are stored (not
@@ -654,7 +654,7 @@ arms is what makes the teacher's forward cost a shared amortized cost.
 The data's leakage and coverage are checked as the chapter's other splits. The
 GSM8K test set is the evaluation, the train prompts are the prompts; the 1,000
 generated chain prompts are a coverage addition and their evaluation is on the
-test sets, not the generated set. The decontamination by the hashed $n$-grams
+test sets, not the generated set. The decontamination by the hashed n-grams
 of [Section 24.3](24_chapter_lm-07-finetuning.md#sec_lm_instruction_data) is the tool if the prompt set might overlap the test; the notebook's
 flags state the public test usage. The templates' split into the
 unseen-template test (`test_unseen_templates`) and the harder test (`test_harder`) is the generalization of
@@ -735,7 +735,7 @@ prefixes, which is the offline/distillation prefix convention; the on-policy
 section takes the student's own prefixes and the DAgger argument.
 
 Distillation is also a KL-regularized objective with the teacher as the
-reference and a zero reward. The RLHF's objective of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) is $\max\_\pi \mathbb{E}[r] - \beta D\_{\text{KL}}(\pi \Vert \pi\_{\text{ref}})$; set $r = 0$ and
+reference and a zero reward. The RLHF's objective of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) is $\max\_\pi \mathbb{E}[r] - \beta D\_{\text{KL}}(\pi \Vert \pi\_{\text{ref}})$; set r = 0 and
 $\pi\_{\text{ref}} = P$ (the teacher): the objective is $-\beta D\_{\text{KL}}(\pi \Vert P)$, whose optimum is the teacher's
 distribution. Distillation's forward KL is the divergence with the teacher's
 expectation; the RLHF KL term is the reverse direction (the policy's
@@ -745,14 +745,14 @@ can be written as an RL with a dense reward $\log P(y\_t \mid h\_t)$ and no crit
 table in the next section compares the two.
 
 The **GKD** mixing of the teacher's and student's prefixes is the
-interpolation. With probability $\lambda$ the prefix is the teacher's and the loss
+interpolation. With probability λ the prefix is the teacher's and the loss
 is the forward KL at that prefix; with probability $1 - \lambda$ the prefix is the
 student's and the loss is the forward KL (or reverse) at the student's prefix.
-The paper's scheduling of $\lambda$ from teacher to student is the curriculum: begin
+The paper's scheduling of λ from teacher to student is the curriculum: begin
 on the teacher's prefixes (the reliable grading) and move toward the student's
 (the on-policy correction); the mixing's choice is the objective's design, and
 the chapter's table lists the prefix/label/divergence combinations. The
-section's own on-policy method is the $\lambda = 0$ endpoint with the reverse
+section's own on-policy method is the λ = 0 endpoint with the reverse
 divergence; the sequence-level GKD with teacher prefixes and the forward KL is
 this section's.
 
@@ -823,16 +823,16 @@ against the failure modes that produce a plausible but wrong number.
 ### Worked Cases: The Toy, the Top-k and the Ledger <a id="kd-worked" name="kd-worked"></a>
 
 The toy's three numbers are the section's smallest carries. The teacher $P(AA) = 0.7$,
-$P(BB) = 0.3$; the student's factorized parameter $a$: $Q(AA) = a^2$, $Q(AB) = Q(BA) = a(1-a)$, $Q(BB) = (1-a)^2$. The forward KL
-$D\_{\text{KL}}(P \Vert Q) = 0.7\log(0.7/a^2) + 0.3\log(0.3/(1-a)^2) = 0.7\log 0.7 + 0.3\log 0.3 - 1.4\log a - 0.6\log(1-a)$, whose derivative in $a$ is $-1.4/a + 0.6/(1-a) = 0 \Rightarrow 0.6a = 1.4(1-a) \Rightarrow a = 1.4/2.0 = 0.7$. At $a = 0.7$, $Q(AB) = Q(BA) = 0.7 \cdot 0.3 = 0.21$, so the student's mass on
-the two impossible sequences is $0.42$. The reverse KL: $Q$'s mass on $AB$ or
-$BA$ is positive for any $a \in (0, 1)$ while $P$'s is zero, so the divergence is $+\infty$
-there; at $a = 1$ it is $\log(1/0.7) = 0.3567$ nats, at $a = 0$ it is $\log(1/0.3) = 1.2040$ nats. The check compares
+$P(BB) = 0.3$; the student's factorized parameter a: $Q(AA) = a^2$, $Q(AB) = Q(BA) = a(1-a)$, $Q(BB) = (1-a)^2$. The forward KL
+$D\_{\text{KL}}(P \Vert Q) = 0.7\log(0.7/a^2) + 0.3\log(0.3/(1-a)^2) = 0.7\log 0.7 + 0.3\log 0.3 - 1.4\log a - 0.6\log(1-a)$, whose derivative in a is $-1.4/a + 0.6/(1-a) = 0 \Rightarrow 0.6a = 1.4(1-a) \Rightarrow a = 1.4/2.0 = 0.7$. At a = 0.7, $Q(AB) = Q(BA) = 0.7 \cdot 0.3 = 0.21$, so the student's mass on
+the two impossible sequences is 0.42. The reverse KL: Q's mass on $AB$ or
+$BA$ is positive for any $a \in (0, 1)$ while P's is zero, so the divergence is $+\infty$
+there; at a = 1 it is $\log(1/0.7) = 0.3567$ nats, at a = 0 it is $\log(1/0.3) = 1.2040$ nats. The check compares
 the numbers within $10^{-3}$ and $10^{-4}$.
 
-The top-$k$'s three numbers are the section's smallest divergence check. With
-$P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$: the full KL is $0.5\log(5/3) + 0.3\log(3/5) = 0.2\log(5/3) = 0.1022$ nats; the tail-bucket at $k = 2$ has $P$'s top two
-normalized to $(0.625, 0.375)$ and tail $0.2$, $Q$'s top two $(0.375, 0.625)$ with tail $0.2$; the
+The top-k's three numbers are the section's smallest divergence check. With
+$P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$: the full KL is $0.5\log(5/3) + 0.3\log(3/5) = 0.2\log(5/3) = 0.1022$ nats; the tail-bucket at k = 2 has P's top two
+normalized to $(0.625, 0.375)$ and tail 0.2, Q's top two $(0.375, 0.625)$ with tail 0.2; the
 renormalized top-2 KL is $0.625\log(5/3) + 0.375\log(3/5) = 0.25\log(5/3) = 0.1277$ nats; the tail-bucket's KL is $\sum\_{i \le 2} p\_i \log(p\_i/q\_i) + 0.2\log(0.2/0.2) = 0.5\log(5/3) + 0.3\log(3/5) = 0.2\log(5/3) = 0.1022$ nats — equal
 to the full KL here because the tails match. The example's lesson is that the
 renormalized form's 0.1277 exceeds the full 0.1022, while the tail-bucket
@@ -846,7 +846,7 @@ vocabulary. The storage ratio is 1,566. The three numbers are the worked
 section's ledger; the chapter's figure's x-axis uses the all-in cost including
 the teacher's amortized share.
 
-The temperature's worked factor: at $\kappa = 2$, the softmax gradients' $\kappa$-factor
+The temperature's worked factor: at κ = 2, the softmax gradients' κ-factor
 multiplies the unscaled-logit gradient by $1/\kappa = 0.5$; the loss's $\kappa^2 = 4$ multiplier
 restores the product to $\kappa \cdot (q\_\kappa - p\_\kappa)$ at the scaled distribution. The student's learning
 rate's effective change is the factor; the notebook's check measures the
@@ -862,8 +862,8 @@ temperature and called the small probabilities "dark knowledge". The original
 object was a classifier's logits on a fixed data set; the method's two
 ingredients — the soft targets and the temperature — are the ones this
 section's white-box token-level loss uses. The original paper's loss is the
-weighted sum of the soft-target cross-entropy (at temperature $\kappa$) and the
-hard-label cross-entropy, and the $\kappa^2$ rescaling of the soft part is the same
+weighted sum of the soft-target cross-entropy (at temperature κ) and the
+hard-label cross-entropy, and the κ² rescaling of the soft part is the same
 factor derived here. The classifier's distillation has a fixed input
 distribution and a one-shot logit vector; the language-model's distillation
 has a per-position distribution and a sequence of positions, which is why the
@@ -961,19 +961,19 @@ interaction. The forward KL's mass-covering and the reverse KL's mode-seeking
 are the toy's clean extremes; for a real student on a real vocabulary, the
 choice interacts with the student's parameterization and the teacher's
 calibration. The JSD's interpolation is a knob without a derivation of the
-best $\alpha$; the GKD's $\alpha$ and $\lambda$ are hyperparameters chosen on development
+best α; the GKD's α and λ are hyperparameters chosen on development
 data. The question of a principled choice, from the student's capacity or the
 deployment's loss, is open. The chapter's table lists the directions and does
 not resolve them.
 
-The fourth question is the storage's trade. The top-$k$ cache with a tail
+The fourth question is the storage's trade. The top-k cache with a tail
 bucket is a coarsening lower bound; the alternatives are sampled estimates,
 quantized logits, low-rank approximations of the teacher's distribution, or a
 re-scoring of the student's own prefixes only. The storage's marginal value at
-$k$ is the `fig_lm_kd_topk` curve; the question of the $k$ that is enough for a given
-accuracy is a deployment decision, and the chapter's $k = 32$ default is a choice
-on one cache. The top-$k$ distribution's error bound is monotone and loose; a
-tighter bound would let a smaller $k$ be certified.
+k is the `fig_lm_kd_topk` curve; the question of the k that is enough for a given
+accuracy is a deployment decision, and the chapter's k = 32 default is a choice
+on one cache. The top-k distribution's error bound is monotone and loose; a
+tighter bound would let a smaller k be certified.
 
 The fifth question is the relation to RL and to test-time compute.
 Distillation's teacher is a fixed distribution; RL's reward is a scalar; the
@@ -1029,10 +1029,10 @@ rate after a short warm-up is a simple schedule for a small fine-tune; a
 cosine decay is the alternative the SFT notebooks use; the choice is fixed
 across the arms. The gradient clipping and the weight decay are the same
 across the arms; the LoRA's parameters' weight decay is the adapter's. The
-temperature's $\kappa$ is a target's parameter, not the optimizer's; a sweep of $\kappa$
+temperature's κ is a target's parameter, not the optimizer's; a sweep of κ
 at fixed loss scaling changes the effective learning rate, so the sweep's
-learning rate is adjusted with the $\kappa^2$ factor or the sweep compares effective
-rates. The notebook's check on the $\kappa$ factor is the guard.
+learning rate is adjusted with the κ² factor or the sweep compares effective
+rates. The notebook's check on the κ factor is the guard.
 
 The evaluation's checkpoint choice and the test set's public flag are the
 reporting's part. GSM8K's test set is public and flagged; the teacher-forced
@@ -1040,7 +1040,7 @@ held-out loss is on the held-out split of the training distribution; the `test_u
 and `test_harder` are the generalization sets. The model's checkpoint's revision and the
 tokenizer's revision are pinned; the teacher's revision and its template are
 pinned; the cache's hash is recorded. A distillation's result without the
-teacher's revision, the cache's $k$ and the student's rank is not comparable;
+teacher's revision, the cache's k and the student's rank is not comparable;
 the section's evaluation card carries those fields.
 
 The computational budget's tiers are the section's practical plan. The T1
@@ -1084,7 +1084,7 @@ The section's practical rule is to run the section's arms before choosing a
 distillation. The five top-32 arms on the cached teacher, at matched student
 tokens and three seeds, are cheap enough to answer whether the distribution
 signal beats the sample signal for the student at hand, which divergence is
-resolvable, and how much of the teacher's distribution the top-$k$ cache must
+resolvable, and how much of the teacher's distribution the top-k cache must
 keep. A reader who stops at the toy's numbers has the mechanism; a reader who
 runs the arms has the evidence for a particular student-teacher pair and
 prompt set. The evidence's scope is the pair and set; the extrapolation to a
@@ -1099,13 +1099,13 @@ the worked cases and the code; the report's comparability begins with filling
 them in.
 
 The worked numbers are the reader's check: the toy's 0.42, 0.3567 and 1.2040;
-the top-$k$'s 0.1022, 0.1277 and the 194-byte cache; the ledger's $2.8 \times 10^{12}$ and $2.64 \times 10^{12}$
-FLOPs; the temperature's $\kappa$ factor. A reported distillation table that
+the top-k's 0.1022, 0.1277 and the 194-byte cache; the ledger's $2.8 \times 10^{12}$ and $2.64 \times 10^{12}$
+FLOPs; the temperature's κ factor. A reported distillation table that
 disagrees with one of these arithmetic checks has either a different
 convention or an error; the section's tables agree with all of them.
 
 The checklist for a distillation report is therefore: the student and teacher
-with revisions, the prompt set and token count, the cache's $k$ and storage,
+with revisions, the prompt set and token count, the cache's k and storage,
 the divergence and temperature, the matched-token budget, the three seeds and
 the paired interval, the cost ledger and the claim's rule. Each field
 corresponds to a number in the section's tables, and each number has a worked
@@ -1126,14 +1126,14 @@ warm-up, chosen once on the SFT-gold arm from $\\{5 \times 10^{-5}, 10^{-4}, 2 \
 
 The arms are SFT on the human solutions, SFT on the teacher's samples
 (sequence-level), forward KL on the top-32 logits, reverse KL on the top-32,
-and JSD with $\alpha = 0.5$ on the top-32; full-vocabulary forward KL runs only
+and JSD with α = 0.5 on the top-32; full-vocabulary forward KL runs only
 on a T2 host with `full_ft=True`. Before any arm trains, a cell checks that the
 first 20 tokens of the teacher's and student's renderings agree: Qwen3's
 non-thinking template inserts an empty `<think></think>` block that the part's
 `d2l.CHATML_V1` does not, and teacher samples are stored as text and re-rendered
 by `d2l.render_chat`. `d2l.kd_loss` is checked against `F.kl_div(...,
-log_target=True)` to $10^{-6}$ in fp32, its forward-KL gradient at $\kappa = 1$
-equals $q - p$ to $10^{-6}$, and JSD at $\alpha = 10^{-3}$ divided by $\alpha$
+log_target=True)` to $10^{-6}$ in fp32, its forward-KL gradient at κ = 1
+equals $q - p$ to $10^{-6}$, and JSD at α = 10⁻³ divided by α
 is within 1% of forward KL while its $\alpha = 1 - 10^{-3}$ limit is within 1%
 of reverse KL. The averaged sampled gradient stays within three Monte Carlo
 standard errors of the full gradient, and the toy direction cell reproduces
@@ -1162,16 +1162,16 @@ only the full-vocabulary arm.
   SFT on teacher samples; token-level distillation matches the teacher's
   distribution on the teacher's own prefixes.
 - Forward KL is mass-covering, with a one-sample view as SFT and logit
-  gradient $q - p$ at $\kappa = 1$; reverse KL is mode-seeking and needs
-  student samples; generalized JSD with mixing $\alpha$ interpolates them.
+  gradient $q - p$ at κ = 1; reverse KL is mode-seeking and needs
+  student samples; generalized JSD with mixing α interpolates them.
 - The sequence forward KL decomposes into expected per-position KL under
   teacher prefixes, and the reverse one under student prefixes. On the toy,
-  forward KL puts $0.42$ mass on sequences the teacher never emits; reverse KL
+  forward KL puts 0.42 mass on sequences the teacher never emits; reverse KL
   is finite only at $a \in \\{0, 1\\}$, with values 0.3567 and 1.2040 nats.
 - Full-vocabulary bf16 teacher logits cost 303,872 bytes per token (about
   304 GB per million tokens); a top-32 cache is 194 bytes per token, a ratio of
   about 1,566. Tail-bucket coarsening lower-bounds the full divergence and is
-  monotone in $k$; renormalized top-$k$ is not a coarsening.
+  monotone in k; renormalized top-k is not a coarsening.
 - The compute ledger charges $2 N\_{\text{ne}}$ FLOPs per scored or generated
   token and $6 N\_{\text{ne}}$ per trained token; scoring 1,000 tokens on 1.7B
   costs about $2.8 \times 10^{12}$ FLOPs and training the 0.6B student on them
@@ -1181,22 +1181,22 @@ only the full-vocabulary arm.
   loss, student-sample reverse KL and all-in FLOPs with wall-clock time.
 
 - A distillation method chooses the prefix source (teacher, human corpus,
-  student), the label (hard sample, top-$k$ or full distribution), and the
+  student), the label (hard sample, top-k or full distribution), and the
   divergence (forward KL, reverse KL, generalized JSD); response-based,
   feature-based and relation-based are the three signal kinds, and white-box
   teachers supply distributions while API teachers supply samples.
-- Forward KL is mass-covering with logit gradient $q - p$ at $\kappa = 1$; the sequence KL
+- Forward KL is mass-covering with logit gradient $q - p$ at κ = 1; the sequence KL
   decomposes into expected per-position KL under teacher prefixes, so
   token-level forward KL on teacher prefixes is the Rao-Blackwellized sequence
   objective; reverse KL is mode-seeking and needs student samples (finite only
-  at $a \in \\{0,1\\}$ in the toy, 0.3567 and 1.2040 nats); generalized JSD with mixing $\alpha$
+  at $a \in \\{0,1\\}$ in the toy, 0.3567 and 1.2040 nats); generalized JSD with mixing α
   interpolates, bounded, with $\alpha \to 1$ forward and $\alpha \to 0$ reverse.
-- Temperature divides logits by $\kappa$; the gradient of the scaled loss carries a
-  $1/\kappa$ (with a $\kappa^2$ rescaling restoring the scale, effectively multiplying by
-  $\kappa$) so temperature changes the effective learning rate; soft targets expose
+- Temperature divides logits by κ; the gradient of the scaled loss carries a
+  $1/\kappa$ (with a κ² rescaling restoring the scale, effectively multiplying by
+  κ) so temperature changes the effective learning rate; soft targets expose
   dark knowledge in the tail.
-- Tail-bucket top-$k$ coarsening is a lower bound on the full KL, monotone in
-  $k$; renormalized top-$k$ is a different conditional objective and can
+- Tail-bucket top-k coarsening is a lower bound on the full KL, monotone in
+  k; renormalized top-k is a different conditional objective and can
   exceed the full KL (0.1277 vs 0.1022 on the toy); a full bf16 distribution
   is 303,872 bytes/token (304 GB per million), the top-32 cache 194
   bytes/token (ratio ≈ 1,566), built once per prompt set and reused across
@@ -1228,10 +1228,10 @@ only the full-vocabulary arm.
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. **(derive) Top-k bias.** Derive the renormalized and full KL on the
-   three-token case $P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$, $k = 2$, and
-   find the smallest $k$ that keeps the tail-bucket gap under 1% on the
+   three-token case $P = (0.5, 0.3, 0.2)$, $Q = (0.3, 0.5, 0.2)$, k = 2, and
+   find the smallest k that keeps the tail-bucket gap under 1% on the
    committed cache.
-1. **(derive) The temperature factor.** Derive the $\kappa^2$ factor in the
+1. **(derive) The temperature factor.** Derive the κ² factor in the
    gradient of soft-target distillation and its effect on the gradient norm at
    fixed teacher logits.
 1. **(measure) Sampling temperature.** Sweep the teacher's sampling
@@ -1244,8 +1244,8 @@ only the full-vocabulary arm.
 1. **(check) The order of `F.kl_div`.** Call `F.kl_div` with the arguments
    reversed and show the result is reverse KL; compare it with `d2l.kd_loss`.
 1. **(check) Tail-bucket monotonicity.** On the Zipf-like vocabulary, check
-   that the tail-bucket KL is nondecreasing in $k$ and never exceeds the full
-   KL, and that a renormalized top-$k$ loss can exceed it.
+   that the tail-bucket KL is nondecreasing in k and never exceeds the full
+   KL, and that a renormalized top-k loss can exceed it.
 1. **(open) Distillation across tokenizers.** Distill from a Qwen3.5-2B
    teacher, whose vocabulary differs, with `d2l.uld_loss` over sorted
    probabilities, and compare its accuracy and cost with sequence-level
@@ -1255,19 +1255,19 @@ only the full-vocabulary arm.
    expected sum of per-position KLs under teacher prefixes, and state the
    corresponding expression with student prefixes; explain which direction
    requires sampling from the student.
-1. **(derive) The $\kappa^2$ gradient factor.** Differentiate the temperature-scaled
+1. **(derive) The κ² gradient factor.** Differentiate the temperature-scaled
    cross-entropy with respect to the student's unscaled logits and derive the
-   $\kappa$ and $\kappa^2$ factors; evaluate the gradient's norm at $\kappa = 2$ against $\kappa = 1$.
+   κ and κ² factors; evaluate the gradient's norm at κ = 2 against κ = 1.
 1. **(derive) Tail-bucket lower bound and renormalized bias.** Prove the
-   tail-bucket KL is a lower bound on the full KL and nondecreasing in $k$;
+   tail-bucket KL is a lower bound on the full KL and nondecreasing in k;
    compute the three-token example and check the renormalized 0.1277 against
    the full 0.1022.
 1. **(measure) The temperature sweep.** Sweep the teacher's sampling
-   temperature and the distillation temperature $\kappa$ on the top-32 arms and
+   temperature and the distillation temperature κ on the top-32 arms and
    measure student accuracy and held-out loss at matched tokens; state which
    comparison is the signal's and which is the effective-rate's.
-1. **(measure) The top-$k$ storage curve.** Measure the fraction of the full
-   forward KL captured by tail-bucket top-$k$ at $k \in \\{4, 8, 16, 32, 64\\}$ on the committed cache
+1. **(measure) The top-k storage curve.** Measure the fraction of the full
+   forward KL captured by tail-bucket top-k at $k \in \\{4, 8, 16, 32, 64\\}$ on the committed cache
    and fit the storage–accuracy trade.
 1. **(check) The cache's integrity and template equality.** Run the cache's
    checks (shape, unique indices, probability sum, tail mass) and the
@@ -1294,20 +1294,20 @@ open questions.
 
 ### The On-Policy Objective <a id="opd-objective" name="opd-objective"></a>
 
-Let $P$ be the teacher and $Q$ the student. Sample the response $y$ from the
+Let P be the teacher and Q the student. Sample the response y from the
 student, and score each token by
 
 $$r\_t = \log P(y\_t \mid s\_t) - \log \pi\_{\text{ref}}(y\_t \mid s\_t),$$
 
 where $\pi\_{\text{ref}}$ is the fixed reference (the starting student S0 in the notebook, or
 the sampling student in the sampled form). The sequence reward $R(y) = \sum\_t r\_t = \log P(y\mid x) - \log \pi\_{\text{ref}}(y\mid x)$ is the
-teacher's side of the implicit reward of [Eq. 15.8.3](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward) at $\beta = 1$, read as a reward rather
+teacher's side of the implicit reward of [Eq. 15.8.3](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward) at β = 1, read as a reward rather
 than as a likelihood. The identity
 
 $$D\_{\text{KL}}(Q \Vert P) = D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}}) - \mathbb{E}\_{y\sim Q}\left[R(y)\right]$$
 
-turns minimizing the sequence reverse KL over $Q$ into maximizing $\mathbb{E}\_Q[R] - D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}})$, which
-is the KL-regularized objective [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at $\beta = 1$ with reference $\pi\_{\text{ref}}$. Its optimum,
+turns minimizing the sequence reverse KL over Q into maximizing $\mathbb{E}\_Q[R] - D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}})$, which
+is the KL-regularized objective [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at β = 1 with reference $\pi\_{\text{ref}}$. Its optimum,
 [Eq. 15.3.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum), is $\pi^\ast \propto \pi\_{\text{ref}} e^{R} = P$: the teacher is the fixed point of on-policy distillation. The
 reward decomposes per token, so there is a reward at every step and no critic:
 the return is the suffix sum of the $r\_t$ over the sampled tokens, and no value
@@ -1316,14 +1316,14 @@ mode-seeking in the table of [Section 26.1](#sec_lm_distillation), which is why 
 teacher's modes instead of covering its whole distribution.
 
 When $\pi\_{\text{ref}}$ is taken as the sampling student, $r\_t$ is the teacher's
-log-probability minus the student's at token $t$. The gradient of the reverse
+log-probability minus the student's at token t. The gradient of the reverse
 KL with respect to the student's parameters is
 
 $$\nabla\_\theta D\_{\text{KL}}(Q\_\theta \Vert P) = -\mathbb{E}\_{y\sim Q\_\theta}\left[\sum\_{t=1}^{|y|} G\_t\\, \nabla\_\theta \log Q\_\theta(y\_t \mid s\_t)\right], \qquad G\_t = \sum\_{t'=t}^{|y|} r\_{t'},$$
 
 minus the expectation of the score times the return-to-go. The zero-mean lemma
 and reward-to-go decomposition of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) are what make the form valid: rewards
-that arrive after token $t$ do not depend on the earlier action except through
+that arrive after token t do not depend on the earlier action except through
 the state, and the score at a future token has mean zero given the past.
 
 ### Two Estimators and the State-Distribution Term <a id="opd-estimators" name="opd-estimators"></a>
@@ -1331,7 +1331,7 @@ the state, and the score at a future token has mean zero given the past.
 The same gradient has two practical estimators, and they agree only when the
 state distribution is held fixed.
 
-| estimator | weight on token $t$ | unbiased for | difference |
+| estimator | weight on token t | unbiased for | difference |
 |---|---|---|---|
 | return-to-go | $G\_t = \sum\_{t'\ge t} r\_{t'}$ | the sequence reverse-KL gradient | includes the state-distribution term |
 | discount-zero per-token | $r\_t$ | the gradient at a fixed visited-state distribution | drops the state-distribution term |
@@ -1343,7 +1343,7 @@ gradient of a per-token cross-entropy at fixed states; it is unbiased only if
 the states the student visits are held fixed, since it ignores the effect of
 an earlier token on the distribution of all later states. The difference is
 the state-distribution term. On the tabular toy the two estimators have cosine
-about $0.98$ and relative difference about $0.3$, so the shorter estimator points
+about 0.98 and relative difference about 0.3, so the shorter estimator points
 in nearly the right direction while missing a third of the magnitude; the
 notebook also constructs a finite-difference check of the return-to-go
 gradient to $10^{-8}$ and the KL identity to $10^{-10}$ with a random reference.
@@ -1364,7 +1364,7 @@ exactly the construction above with a teacher distribution in place of an
 action. The proposition of [Quadratic and Linear Error Growth](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) has two conditions. Condition (i) bounds the
 per-step disagreement on the expert's states and gives a shortfall of at most
 $\varepsilon T(T+1)/2 \le \varepsilon T^2$; condition (ii) bounds it on the learner's own states and gives at most
-$u\varepsilon T$ when one wrong step costs at most $u$. Offline distillation estimates the
+$u\varepsilon T$ when one wrong step costs at most u. Offline distillation estimates the
 divergence on the teacher's prefixes, so it controls condition (i); on-policy
 distillation takes the expectation under the student's states, so it is
 condition (ii), the condition DAgger satisfies.
@@ -1374,7 +1374,7 @@ leave the teacher's path and return, and the quadratic term belongs to the
 model in which one deviation irreversibly loses the remaining reward. The
 section therefore states which condition each method satisfies and shows the
 bound instead of claiming it vanishes. For a terminal reward in $[0, 1]$, the
-regret is bounded by the total variation between $P$ and $Q$, at most $\sqrt{D\_{\text{KL}}(P \Vert Q)/2}$ by
+regret is bounded by the total variation between P and Q, at most $\sqrt{D\_{\text{KL}}(P \Vert Q)/2}$ by
 Pinsker, and a hybrid argument over per-step variations gives the condition
 (ii) bound of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation); neither argument is re-proved here. On the toy, gradient
 descent reaches the teacher within total variation $10^{-6}$.
@@ -1387,18 +1387,18 @@ who generates the prefixes and who labels the tokens:
 | method | prefix from | token label | divergence or signal |
 |---|---|---|---|
 | SFT | human corpus | hard human token | cross-entropy ([Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft)) |
-| sequence-level KD | teacher $P$ | sampled teacher token | one-sample forward KL ([Section 26.1](#sec_lm_distillation)) |
-| forward KL on teacher prefixes | teacher $P$ | teacher distribution, top-$k$ | $D\_{\text{KL}}(P \Vert Q)$ ([Section 26.1](#sec_lm_distillation)) |
-| GKD with mixing $\alpha$ | student with probability $\alpha$, teacher with $1 - \alpha$ | teacher distribution | generalized JSD with mixing $\alpha$ |
-| on-policy distillation | student $Q$ | teacher log-probability minus reference at every token | reverse KL $D\_{\text{KL}}(Q \Vert P)$ |
-| GRPO | student $Q$, $K$ samples per prompt | verifier scalar reward | clipped surrogate ([Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)) |
-| self-distillation with privileged context (OPSD) | student $Q$, no hint in its prompt | teacher with privileged context | reverse KL with a privileged teacher |
+| sequence-level KD | teacher P | sampled teacher token | one-sample forward KL ([Section 26.1](#sec_lm_distillation)) |
+| forward KL on teacher prefixes | teacher P | teacher distribution, top-k | $D\_{\text{KL}}(P \Vert Q)$ ([Section 26.1](#sec_lm_distillation)) |
+| GKD with mixing α | student with probability α, teacher with $1 - \alpha$ | teacher distribution | generalized JSD with mixing α |
+| on-policy distillation | student Q | teacher log-probability minus reference at every token | reverse KL $D\_{\text{KL}}(Q \Vert P)$ |
+| GRPO | student Q, K samples per prompt | verifier scalar reward | clipped surrogate ([Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)) |
+| self-distillation with privileged context (OPSD) | student Q, no hint in its prompt | teacher with privileged context | reverse KL with a privileged teacher |
 
 The first four rows put the state on the teacher's or a human path, which is
 the path the student will leave; the on-policy row puts it on the student's
 own path. GKD interpolates the prefix source between the student and the
-teacher with a mixing coefficient $\alpha$ (the chapter writes GKD's coefficient
-$\alpha$ so that $\beta$ stays the KL coefficient). OPSD keeps the student's prefix but
+teacher with a mixing coefficient α (the chapter writes GKD's coefficient
+α so that β stays the KL coefficient). OPSD keeps the student's prefix but
 gives the teacher a privileged context, such as a hint or a solution; the
 student prompt must never contain it (`d2l.privileged_prompt` asserts this), evaluation is
 question-only, and the teacher may copy an answer the student could not
@@ -1412,7 +1412,7 @@ The hypothesis of the section is that on-policy distillation buys the same
 accuracy as reinforcement learning with a verifier at fewer generated tokens.
 At matched generated tokens the accounting differs in two ways. First,
 on-policy distillation needs one sample per prompt, while GRPO of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) needs
-$K$ (8) per prompt for the group baseline; one arm therefore generates an
+K (8) per prompt for the group baseline; one arm therefore generates an
 eighth as many tokens per prompt at equal steps. Second, per sample, on-policy
 distillation needs the teacher to score the student's sampled tokens. That
 scoring is a prefill over the whole sampled response, compute-bound at $2 N\_{\text{ne}}$
@@ -1436,23 +1436,23 @@ The section's objective can be derived from the KL-regularized Markov decision
 process, and the derivation shows why the teacher's log-probability is a
 reward. Let the state be the prompt plus the tokens so far, $s\_t = (x, y\_{<t})$; the action is
 the next token $y\_t$; the episode ends at the end-of-turn token. The
-KL-regularized objective for a policy $Q$ with reference $\pi\_{\text{ref}}$ and the teacher
+KL-regularized objective for a policy Q with reference $\pi\_{\text{ref}}$ and the teacher
 as the target distribution is
 
 $$\max\_Q\ \mathbb{E}\_{y\sim Q}\left[\log P(y\mid x)\right] - \beta D\_{\text{KL}}\left(Q(\cdot\mid x) \Vert \pi\_{\text{ref}}(\cdot\mid x)\right),$$
 
 with the teacher's sequence log-probability as the reward and the reference
 the regularizer's anchor. The objective's optimum is the tilted distribution:
-write $R(y) = \log P(y\mid x) - \log \pi\_{\text{ref}}(y\mid x)$ and complete the square, $Q^\ast \propto \pi\_{\text{ref}}\exp(R/\beta) = \pi\_{\text{ref}} \exp((\log P - \log \pi\_{\text{ref}})/\beta) = P^{1/\beta} \pi\_{\text{ref}}^{1-1/\beta}$. At $\beta = 1$ the exponent of the reference
+write $R(y) = \log P(y\mid x) - \log \pi\_{\text{ref}}(y\mid x)$ and complete the square, $Q^\ast \propto \pi\_{\text{ref}}\exp(R/\beta) = \pi\_{\text{ref}} \exp((\log P - \log \pi\_{\text{ref}})/\beta) = P^{1/\beta} \pi\_{\text{ref}}^{1-1/\beta}$. At β = 1 the exponent of the reference
 is zero and $Q^\ast = P$: the teacher is the fixed point of on-policy distillation, as
 the section's earlier equation says. At $\beta \to \infty$ the reward's contribution vanishes
-and $Q^\ast \to \pi\_{\text{ref}}$; at $\beta$ small the optimum sharpens toward the teacher's modes.
+and $Q^\ast \to \pi\_{\text{ref}}$; at β small the optimum sharpens toward the teacher's modes.
 
 The same objective decomposes into the reverse KL when the reward is the
 teacher's log-probability minus the reference's. The identity $D\_{\text{KL}}(Q\Vert P) = D\_{\text{KL}}(Q\Vert \pi\_{\text{ref}}) - \mathbb{E}\_Q[R]$ (for the
 sequence distributions) follows from $R = \log P - \log \pi\_{\text{ref}}$: $\mathbb{E}\_Q[R] = \mathbb{E}\_Q[\log P] - \mathbb{E}\_Q[\log\pi\_{\text{ref}}]$; add $D\_{\text{KL}}(Q\Vert \pi\_{\text{ref}}) = \mathbb{E}\_Q[\log Q - \log\pi\_{\text{ref}}]$ and the terms give $\mathbb{E}\_Q[\log Q - \log P] = D\_{\text{KL}}(Q\Vert P)$.
-The objective is therefore $-\beta D\_{\text{KL}}(Q\Vert P)$ plus the constant $\beta$'s terms, so minimizing
-the reverse KL is the same as maximizing the objective at $\beta = 1$. The
+The objective is therefore $-\beta D\_{\text{KL}}(Q\Vert P)$ plus the constant β's terms, so minimizing
+the reverse KL is the same as maximizing the objective at β = 1. The
 score-function gradient of the objective is the expectation of $(R - \beta(\text{the KL's score}))/$; the
 per-token form is the section's.
 
@@ -1465,20 +1465,20 @@ $$\nabla\_\theta \left(\mathbb{E}\_{y\sim Q\_\theta}\left[\sum\_t r\_t\right] - 
 The regularizer's gradient is the score-function term with the per-token
 log-ratio $\log Q - \log \pi\_{\text{ref}}$, which is exactly the reward term's negative; the two combine
 into the return-to-go $G\_t = \sum\_{t'\ge t} r\_{t'}$ where $r\_t = \log P - \log \pi\_{\text{ref}}$, and the expectation equals $\nabla D\_{\text{KL}}(Q\Vert P)$ up to
-sign. The clean statement: $\nabla\_\theta D\_{\text{KL}}(Q\_\theta\Vert P) = -\mathbb{E}\_{Q\_\theta}[\sum\_t G\_t \nabla\_\theta \log Q\_\theta(y\_t\mid s\_t)]$ with $G\_t$ the suffix sum of $r$. The zero-mean
+sign. The clean statement: $\nabla\_\theta D\_{\text{KL}}(Q\_\theta\Vert P) = -\mathbb{E}\_{Q\_\theta}[\sum\_t G\_t \nabla\_\theta \log Q\_\theta(y\_t\mid s\_t)]$ with $G\_t$ the suffix sum of r. The zero-mean
 lemma is what makes the suffix-sum's credit valid: the future rewards'
 conditional expectation is the value, and the score's expectation given the
 past is zero, so the earlier action's gradient weights the future reward by
 how it changes the future's distribution.
 
 The temperature scale is the β of the regularization. At $\beta \ne 1$ the per-token
-reward is divided by $\beta$ (or the log-ratio is scaled), and the optimum
-interpolates the teacher and the reference; the notebook's $\beta = 1$ is the case
+reward is divided by β (or the log-ratio is scaled), and the optimum
+interpolates the teacher and the reference; the notebook's β = 1 is the case
 where the optimum is the teacher. A teacher distribution sharper than the
 student's (a lower temperature) has the same effect as a smaller β: the
 reward's differences are larger and the student follows the teacher's modes
-more sharply. The chapter's choice of $\beta = 1$ is the natural unit; the exercise's
-general-$\beta$ derivation is the check.
+more sharply. The chapter's choice of β = 1 is the natural unit; the exercise's
+general-β derivation is the check.
 
 ### The Dense Reward: Shape, Truncation and Scale <a id="opd-reward" name="opd-reward"></a>
 
@@ -1553,7 +1553,7 @@ future reward's effect on the current token's score: the current action
 changes the distribution of future states and hence the expected future
 rewards, and the return-to-go's weight includes that effect while the
 per-token weight does not. In an MDP the effect is the state-distribution
-term: changing the action at $t$ changes $P(y\_{t+1}\mid s\_{t+1})$'s state distribution and the
+term: changing the action at t changes $P(y\_{t+1}\mid s\_{t+1})$'s state distribution and the
 future rewards' expectation. The discount-zero estimator is unbiased only for
 the gradient at fixed states (the per-token cross-entropy on a fixed state
 distribution), not for the sequence reverse KL.
@@ -1607,9 +1607,9 @@ mixes estimators is not the claim.
 
 The DAgger bound's setup has an expert policy and a learner that is trained on
 the expert's labels at the states the learner visits. The two conditions of
-the proposition in [Quadratic and Linear Error Growth](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) are: (i) the per-step disagreement $\varepsilon$ is bounded on
+the proposition in [Quadratic and Linear Error Growth](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) are: (i) the per-step disagreement ε is bounded on
 the expert's states — the classic behavior-cloning bound, whose shortfall over
-$T$ steps is at most $\varepsilon T(T+1)/2 \le \varepsilon T^2$; and (ii) the disagreement is bounded by $u\varepsilon$ on the
+T steps is at most $\varepsilon T(T+1)/2 \le \varepsilon T^2$; and (ii) the disagreement is bounded by $u\varepsilon$ on the
 learner's own states, which gives the linear $u\varepsilon T$. Behavior cloning's training
 distribution is the expert's states, so its loss bounds the disagreement on
 the expert's states (condition (i)) and leaves condition (ii) unverified; the
@@ -1671,7 +1671,7 @@ The prefix/label table is the family's map, and the rows' distinctions are the
 design choices. **SFT** uses human prefixes and hard human labels;
 **sequence-level KD** uses the teacher's sampled full sequences and the
 sampled tokens; **forward KL on the teacher's prefixes** uses the teacher's
-prefix at every position and its distribution; **GKD with mixing $\alpha$** uses
+prefix at every position and its distribution; **GKD with mixing α** uses
 the student's prefix with probability α and the teacher's with 1−α, with the
 teacher's distribution as the label and the generalized JSD as the divergence;
 **on-policy distillation** uses the student's prefixes and the teacher's
@@ -1732,7 +1732,7 @@ list.
 
 The cost comparison of on-policy distillation and RL has two bookkeeping
 differences. The first is the sample count per prompt: on-policy distillation
-samples one response per prompt, GRPO samples $K = 8$, so at equal prompts and
+samples one response per prompt, GRPO samples K = 8, so at equal prompts and
 equal steps the GRPO arm generates eight times the tokens. The second is the
 teacher's scoring: on-policy distillation scores each sampled response with
 the teacher, a full forward pass over the response's tokens (a prefill of the
@@ -1742,8 +1742,8 @@ ledger of [Section 26.1](#sec_lm_distillation) charges $2 N\_{\text{ne}}$ per sc
 student token; the on-policy arm's cost is the student's generation (decode,
 $2 N\_{\text{ne}}$ FLOPs per token but memory-bound), the teacher's scoring ($2 N\_{\text{ne}}$ per token,
 compute-bound), and the student's training ($6 N\_{\text{ne}}$ per token); the GRPO arm's is
-the student's $K$-sample generation, the verifier's time, and the student's
-training on the $K$ responses.
+the student's K-sample generation, the verifier's time, and the student's
+training on the K responses.
 
 The matched-tokens comparison is the claim's axis. At matched generated
 tokens, the on-policy arm's one sample per prompt versus GRPO's eight means
@@ -1753,7 +1753,7 @@ on-policy step with 64 prompts and 512-token responses generates $64 \cdot 512 =
 tokens; the teacher scoring of the same tokens at $N\_{\text{ne}}(8\text{B}) \approx 6.9 \times 10^9$ is $2 \cdot 6.9 \cdot 10^9 \cdot 32{,}768 \approx 4.52 \times 10^{14}$ FLOPs; the
 student's training (1.7B's $N\_{\text{ne}} \approx 1.4 \times 10^9$) is $6 \cdot 1.4 \cdot 10^9 \cdot 32{,}768 \approx 2.75 \times 10^{14}$; the student's generation is $2 \cdot 1.4 \cdot 10^9 \cdot 32{,}768 \approx 9.2 \times 10^{13}$ FLOPs
 but its wall-clock is the decode's memory-bound time. The GRPO step with 16
-prompts and $K = 8$ samples of 512 tokens also generates $16 \cdot 8 \cdot 512 = 65{,}536$ tokens, twice the
+prompts and K = 8 samples of 512 tokens also generates $16 \cdot 8 \cdot 512 = 65{,}536$ tokens, twice the
 on-policy step's tokens; ``tab_lm_opd_cost`` normalizes by the generated
 tokens to compare the arms' token budgets to reach 80% of the best final
 accuracy.
@@ -1774,8 +1774,8 @@ width, memory-bound until the batch reaches the ridge; the teacher's scoring
 is a prefill over the response tokens, compute-bound; the student's training
 is the forward-backward, compute-bound. The on-policy step's wall-clock is
 generation (memory-bound) + teacher's scoring (compute-bound) + training; the
-GRPO step's is $K$ times the generation at its batch's width + training over
-the $K$ responses. A layout can be cheaper in FLOPs and slower in wall-clock
+GRPO step's is K times the generation at its batch's width + training over
+the K responses. A layout can be cheaper in FLOPs and slower in wall-clock
 when the decode batch is small; the chapter's rule is that every FLOP axis has
 a wall-clock companion, and the notebook's `d2l.PhaseTimer` records the phase seconds. The
 ledger reports both columns; the claims use the tokens axis and report the
@@ -1941,7 +1941,7 @@ on-policy arm's label is the dense log-ratio at the student's own tokens.
 Against **SFT**, the on-policy method's teacher is a distribution with the
 reference's log-probability subtracted; SFT's is a hard label. Against **GRPO
 with a verifier**, the reward is dense and from the teacher, not sparse and
-from a checker; the sample count is one per prompt, not $K$; the critic is
+from a checker; the sample count is one per prompt, not K; the critic is
 absent in both (GRPO's group baseline is the baseline).
 
 The dense reward's virtue and vice are the teacher's. The dense reward labels
@@ -1987,30 +1987,30 @@ distribution.
 A worked response of length 3 makes the suffix sums concrete. Let the
 per-token rewards be $r\_1 = 0.5$, $r\_2 = -1.0$, $r\_3 = 2.0$ (log-ratio nats). The returns-to-go are
 $G\_1 = 0.5 - 1.0 + 2.0 = 1.5$, $G\_2 = -1.0 + 2.0 = 1.0$, $G\_3 = 2.0$; the return-to-go estimator weights the three tokens' scores by
-$(1.5, 1.0, 2.0)$, the discount-zero estimator by $(0.5, -1.0, 2.0)$. The sequence reward's sum is $1.5$; the
+$(1.5, 1.0, 2.0)$, the discount-zero estimator by $(0.5, -1.0, 2.0)$. The sequence reward's sum is 1.5; the
 score-function gradient is the sum of $G\_t \nabla\log Q(y\_t)$ times minus one. The difference
 between the estimators is the future rewards' contributions to the earlier
-tokens' weights: token 1's weight $1.5$ includes the future $-1 + 2 = +1$; token 2's
-$1.0$ includes the future $+2$; the discount-zero's weight's missing terms are
+tokens' weights: token 1's weight 1.5 includes the future $-1 + 2 = +1$; token 2's
+1.0 includes the future $+2$; the discount-zero's weight's missing terms are
 the state-distribution effect. The KL identity's check: $\sum\_t r\_t = 1.5$; the sequence
 reverse KL's estimate with the reference's log-ratio's terms is the sample's
-$R$; the expectation over many samples approaches the KL, and the notebook's
+R; the expectation over many samples approaches the KL, and the notebook's
 identity test to $10^{-10}$ is the exact check with a random reference.
 
 The budget's worked numbers: 64 prompts times 512 tokens is 32,768 generated
 student tokens per on-policy step; the teacher's scoring at $N\_{\text{ne}} \approx 6.9 \times 10^9$ is $2 \cdot 6.9 \cdot 10^9 \cdot 32{,}768 = 4.52 \times 10^{14}$ FLOPs;
 the student's training at $N\_{\text{ne}} \approx 1.4 \times 10^9$ is $2.75 \times 10^{14}$ FLOPs; the student's generation is $2 \cdot 1.4 \cdot 10^9 \cdot 32{,}768 = 9.17 \times 10^{13}$
-FLOPs (memory-bound in wall-clock). The GRPO step with 16 prompts and $K = 8$
+FLOPs (memory-bound in wall-clock). The GRPO step with 16 prompts and K = 8
 samples of 512 tokens generates 65,536 tokens: twice the on-policy step's
 tokens; at one-hour calibration the GRPO arm's steps are fewer. The tokens to
 80% of the best final accuracy (`tab_lm_opd_cost`) compares the arms on the generated-token
 axis: the on-policy arm's one-sample-per-prompt gives it more prompts per
 token; the teacher's scoring's FLOPs are its extra cost.
 
-The DAgger bounds' numbers: with per-step disagreement $\varepsilon = 0.1$ and horizon $T = 10$,
+The DAgger bounds' numbers: with per-step disagreement ε = 0.1 and horizon T = 10,
 the condition (i) bound $\varepsilon T(T+1)/2 = 0.1 \cdot 55 = 5.5$ versus $\varepsilon T^2 = 10$, the shortfall 's bound at most 10; the
-condition (ii) bound $u\varepsilon T = 0.1 \cdot 10 = 1$ if $u = 1$. The linear bound is 5.5 times smaller than
-the quadratic at these numbers; the ratio grows with $T$. For a soft teacher
+condition (ii) bound $u\varepsilon T = 0.1 \cdot 10 = 1$ if u = 1. The linear bound is 5.5 times smaller than
+the quadratic at these numbers; the ratio grows with T. For a soft teacher
 the disagreement's per-step total variation is the analogue of ε; the Pinsker
 bound $\sqrt{D\_{\text{KL}}/2}$ at $D\_{\text{KL}} = 0.02$ nats is $\sqrt{0.01} = 0.1$; the numbers show the bound's scale, not a
 prediction of the language model's accuracy.
@@ -2020,7 +2020,7 @@ length 3, the return-to-go gradient and the discount-zero gradient have cosine
 about 0.98 and relative difference about 0.3; the finite-difference check to
 $10^{-8}$ is the exact gradient's referee; the KL identity's $10^{-10}$ is the
 expectation's. The position-KL figure's threshold $\log 10^{-3}$ is the first-bad-token
-marker: a per-token KL above the threshold at position $t$ marks the first bad
+marker: a per-token KL above the threshold at position t marks the first bad
 token; the figure's flat-then-jump shape is the offline failure's picture. The
 worked cases are the arithmetic a reader checks before trusting the tables;
 the section's numbers and the checks agree with them.
@@ -2056,7 +2056,7 @@ the loss is the return-to-go estimator of the reverse KL; the optimizer is
 AdamW at $10^{-4}$ with the student's LoRA rank 16 on all linear layers (17,432,576
 adapter parameters). The generated-token budget is calibrated so the GRPO arm
 takes about one hour; the evaluations are at eight evenly spaced points; three
-seeds run per arm. The GRPO arm's $K = 8$, 16 prompts per step, the verifier's
+seeds run per arm. The GRPO arm's K = 8, 16 prompts per step, the verifier's
 exact reward and the clipped surrogate of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr); the offline arm's teacher
 top-32 forward KL; the OPSD arm's privileged-teacher reward with the assertion
 that the student's prompt has no hint.
@@ -2065,7 +2065,7 @@ The protocol's checks are the chapter's tests: the KL identity to $10^{-10}$ wit
 random reference; the return-to-go gradient against finite differences to $10^{-8}$
 on the toy; the token log-probabilities against `F.cross_entropy(reduction='none')` to $10^{-6}$; the trainer's
 log-probabilities of 32 sampled responses against the sampler's within the
-staff tolerance; `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer` at $\beta = 1$ on identical logits to $10^{-5}$ in
+staff tolerance; `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer` at β = 1 on identical logits to $10^{-5}$ in
 fp32; the first-8-token teacher log-probability with and without the empty
 think block. The checks precede the training's claims; a failed check stops
 the run.
@@ -2119,7 +2119,7 @@ states with the teacher's head, feature-level). The shared-prefix cache across
 the student's prompts is the engineering direction: the teacher's scoring's
 prefill includes the prompt, and the prompts' prefix caches can be reused
 across the responses of the same prompt (one sample per prompt in this method
-makes the prompt's cache reuse less valuable than $K$ samples'). The cost
+makes the prompt's cache reuse less valuable than K samples'). The cost
 ledger's all-in column is the number to reduce.
 
 The response length and the long reasoning traces are the fourth. The method's
@@ -2152,7 +2152,7 @@ calibrated and debiased, or a mixed reward with a verifier's exactness.
 
 The section's checks are grouped into identity tests, estimator tests,
 numerical tests and oracle tests. The **identity** tests: the KL identity $D\_{\text{KL}}(Q\Vert P) = D\_{\text{KL}}(Q\Vert \pi\_{\text{ref}}) - \mathbb{E}\_Q[R]$
-to $10^{-10}$ with a random reference; the optimum at $\beta = 1$ is the teacher; the $\beta$'s
+to $10^{-10}$ with a random reference; the optimum at β = 1 is the teacher; the β's
 general optimum's limits. The **estimator** tests: the return-to-go gradient
 against finite differences to $10^{-8}$ on the toy; the discount-zero estimator's
 cosine 0.98 and relative difference 0.3; the sampled mode's variance; the
@@ -2160,7 +2160,7 @@ ratio's no-drift limit at lag zero. The **numerical** tests: the token
 log-probabilities against `F.cross_entropy(reduction='none')` to $10^{-6}$; the trainer-sampler gap on 32 responses;
 the first-8-token teacher log-probabilities with and without the empty think
 block; the fp32 log-softmax check. The **oracle** tests: `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer`
-at $\beta = 1$ on identical logits to $10^{-5}$ fp32; `d2l.token_logprobs` against `F.cross_entropy`; the `d2l.kd_topk_loss` check
+at β = 1 on identical logits to $10^{-5}$ fp32; `d2l.token_logprobs` against `F.cross_entropy`; the `d2l.kd_topk_loss` check
 from [Section 26.1](#sec_lm_distillation) for the offline arm.
 
 The toy's specification matters for the checks' reproducibility. The tabular
@@ -2202,20 +2202,20 @@ scale.
 
 The method's variants change one of the four choices: the estimator, the
 divergence, the teacher's reward's form, or the data's source. The
-**full-distribution** variant scores the teacher's whole top-$k$ distribution
+**full-distribution** variant scores the teacher's whole top-k distribution
 at the student's sampled prefixes and computes the reverse KL's gradient
 exactly at those positions (the `mode='full'` of the notebook), against the sampled
 variant's one-sample estimate at the sampled tokens; the full mode removes the
-sampling variance of the reverse KL at the price of the top-$k$ cache at the
+sampling variance of the reverse KL at the price of the top-k cache at the
 student's prefixes (the cache must be built on the student's samples, which is
-the online cost) and of the forward's top-$k$ storage. Its reverse KL's
+the online cost) and of the forward's top-k storage. Its reverse KL's
 gradient's expectation is the exact expectation at the visited states; its
 variance is the students' prefixes' sampling only.
 
 The **JSD** variant replaces the reverse divergence with the generalized JSD
-with mixing $\alpha$; the mixed divergence interpolates the mass-covering and
-mode-seeking behavior; the optimal $\alpha$ is a hyperparameter, chosen on the
-development set (the section's default is the reverse KL's $\alpha = 0$ limit). The
+with mixing α; the mixed divergence interpolates the mass-covering and
+mode-seeking behavior; the optimal α is a hyperparameter, chosen on the
+development set (the section's default is the reverse KL's α = 0 limit). The
 **forward-KL-on-student-prefixes** variant is a different point: the forward
 divergence on the student's prefixes is not the sequence forward KL (the
 latter's expectation is under the teacher's prefixes) and is not the reverse
@@ -2298,7 +2298,7 @@ The worked numbers and the checks make the section's method reproducible at
 the notebook's scale. The toy's suffix sums $(1.5, 1.0, 2.0)$ against $(0.5, -1.0, 2.0)$, the
 finite-difference agreement, the KL identity, the training step's 32,768
 generated tokens, the teacher's $4.52 \times 10^{14}$ FLOPs, the cosine of 0.98 and the relative
-difference of 0.3, the two conditions' bounds at $\varepsilon = 0.1$ and $T = 10$ and the Pinsker
+difference of 0.3, the two conditions' bounds at ε = 0.1 and T = 10 and the Pinsker
 bound at a KL of 0.02 nats are the numbers a reader can check. A reported
 on-policy distillation result that contradicts one of them has a different
 convention or an error; the section's tables agree with them.
@@ -2344,10 +2344,10 @@ on one A100; three seeds run per arm with AdamW at $10^{-4}$.
 
 The arms are offline distillation (teacher top-32 forward KL with the `d2l.kd_topk_loss` of
 [Section 26.1](#sec_lm_distillation)); on-policy distillation (one sample per prompt, 64 prompts per step,
-`d2l.OnPolicyDistiller(mode='sampled')`); GRPO ($K = 8$, 16 prompts per step, `d2l.grpo_train` of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)); and OPSD (one sample per
+`d2l.OnPolicyDistiller(mode='sampled')`); GRPO (K = 8, 16 prompts per step, `d2l.grpo_train` of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)); and OPSD (one sample per
 prompt, `teacher_context='privileged'`). The checks are the KL identity and gradient check above, `d2l.token_logprobs`
 against `F.cross_entropy(reduction='none')` to $10^{-6}$, trainer log-probabilities of 32 sampled responses against
-the sampler's within the staff tolerance, and `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer` at $\beta = 1$
+the sampler's within the staff tolerance, and `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer` at β = 1
 on identical logits to $10^{-5}$ in fp32. A cell also prints the teacher's
 log-probability of the first 8 response tokens with and without Qwen's empty
 think block, since first-token rewards depend on it.
@@ -2389,7 +2389,7 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
 - On-policy distillation samples from the student and scores each token by the
   teacher's log-probability minus the reference's, a dense per-token reward
   with no critic; with $R = \log P - \log \pi\_{\text{ref}}$, $D\_{\text{KL}}(Q \Vert P) = D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}}) - \mathbb{E}\_Q[R]$, so minimizing reverse KL is the
-  KL-regularized objective [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at $\beta = 1$, whose optimum is the teacher.
+  KL-regularized objective [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at β = 1, whose optimum is the teacher.
 - The gradient is minus the expectation of the score times the return-to-go
   $G\_t = \sum\_{t' \ge t} r\_{t'}$; the discount-zero per-token form drops the state-distribution term and
   is unbiased only with the visited-state distribution held fixed, with cosine
@@ -2401,11 +2401,11 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
   a hybrid argument. It does not remove compounding error, and the quadratic
   term returns when one deviation irreversibly loses the remaining reward.
 - The prefix table places SFT, sequence-level KD, forward KL on teacher
-  prefixes, GKD with mixing $\alpha$, on-policy distillation, GRPO and OPSD by who
+  prefixes, GKD with mixing α, on-policy distillation, GRPO and OPSD by who
   generates prefixes and who labels tokens; OPSD's student prompt never
   contains the hint, evaluation is question-only, and the privileged teacher
   may be a shortcut.
-- The cost ledger compares one sample per prompt against $K = 8$, teacher scoring
+- The cost ledger compares one sample per prompt against K = 8, teacher scoring
   as compute-bound prefill against memory-bound student decode, and reports
   tokens and FLOPs beside wall-clock because the two orderings can disagree;
   `tab_lm_opd_cost` reports tokens to 80% of the best arm's final accuracy.
@@ -2417,7 +2417,7 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
 
 - On-policy distillation samples $y\sim Q$ and rewards each token by $r\_t = \log P(y\_t\mid s\_t) - \log\pi\_{\text{ref}}(y\_t\mid s\_t)$; the
   sequence reward makes the reverse KL a KL-regularized objective whose
-  optimum at $\beta = 1$ is the teacher, and $Q^\ast \propto \pi\_{\text{ref}}^{1-1/\beta}P^{1/\beta}$ interpolates reference and teacher.
+  optimum at β = 1 is the teacher, and $Q^\ast \propto \pi\_{\text{ref}}^{1-1/\beta}P^{1/\beta}$ interpolates reference and teacher.
 - The exact gradient uses the return-to-go $G\_t = \sum\_{t'\ge t} r\_{t'}$; the discount-zero per-token
   estimator drops the state-distribution term and is unbiased only at fixed
   states (toy: cosine $\approx 0.98$, relative difference $\approx 0.3$); the finite-difference
@@ -2430,14 +2430,14 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
   compounding error, and the quadratic term returns when one deviation
   irreversibly loses the reward.
 - The prefix/label table places SFT, sequence-level KD, teacher-prefix forward
-  KL, GKD (prefix mixing $\alpha$, JSD), on-policy distillation, GRPO and OPSD;
+  KL, GKD (prefix mixing α, JSD), on-policy distillation, GRPO and OPSD;
   OPSD's privileged teacher must not leak its hint into the student prompt
   (`d2l.privileged_prompt`), evaluation is question-only, and the privilege can be a shortcut (a
   null arm is a valid result).
 - Cost: on-policy distillation uses one sample per prompt against GRPO's $K=8$,
   plus the teacher's compute-bound scoring ($2N\_{\text{ne}}$/token) against student decode
   (memory-bound) and training ($6N\_{\text{ne}}$/token); the all-in column includes the
-  teacher's generation/cache; 64 prompts $\times$ 512 tokens = 32,768 tokens per
+  teacher's generation/cache; 64 prompts × 512 tokens = 32,768 tokens per
   step, teacher scoring $\approx 4.52\times10^{14}$ FLOPs on 8B; the claim is tokens to 80% of best
   final accuracy, with wall-clock beside FLOPs.
 - Numerics: fp32 log-softmax over bf16 logits, log-probability checks to $10^{-6}$,
@@ -2445,7 +2445,7 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
   with/without the empty think block, truncation at 512 tokens counted and
   flagged, vLLM log-probabilities recomputed under `no_grad` and charged to the
   ledger.
-- Evaluation on $500$ each of unseen templates, harder problems and public GSM8K
+- Evaluation on 500 each of unseen templates, harder problems and public GSM8K
   test with 8 evaluations over a generated-token budget, three seeds, S0
   warm-up on 500 teacher samples, paired intervals and seed-range rules (a
   claim requires the interval to exclude zero in at least two of three seeds;
@@ -2465,8 +2465,8 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
    identify the model in which the quadratic term returns: when one deviation
    irreversibly loses the remaining reward, which term of the hybrid argument
    becomes order $\varepsilon T^2$?
-1. **(derive) The optimum for general $\beta$.** Starting from $\max\_Q \mathbb{E}\_Q[R] - \beta D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}})$, show that the
-   optimum is $Q^\ast \propto \pi\_{\text{ref}}^{1-1/\beta} P^{1/\beta}$ for $R = \log P - \log \pi\_{\text{ref}}$, and check the limits $\beta = 1$ (the teacher) and $\beta \to \infty$ (the
+1. **(derive) The optimum for general β.** Starting from $\max\_Q \mathbb{E}\_Q[R] - \beta D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}})$, show that the
+   optimum is $Q^\ast \propto \pi\_{\text{ref}}^{1-1/\beta} P^{1/\beta}$ for $R = \log P - \log \pi\_{\text{ref}}$, and check the limits β = 1 (the teacher) and $\beta \to \infty$ (the
    reference).
 1. **(measure) Teacher size against student gain.** Run the on-policy arm with
    teacher Qwen3-4B against Qwen3-8B at the same student and token budget;
@@ -2493,10 +2493,10 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
    identify the missing state-distribution terms; show the two gradients
    coincide when the future rewards do not depend on earlier actions.
 1. **(derive) Pinsker and the hybrid bound.** For a soft teacher's per-step
-   total variation bounded by $v$, sum the hybrid argument over $T$ steps and
+   total variation bounded by v, sum the hybrid argument over T steps and
    compare with the Pinsker bound $\sqrt{D\_{\text{KL}}/2}$; state which condition of the
    compounding-error proposition each method satisfies.
-1. **(derive) The teacher-scoring FLOPs.** For 64 prompts $\times$ 512 tokens and
+1. **(derive) The teacher-scoring FLOPs.** For 64 prompts × 512 tokens and
    an 8B teacher ($N\_{\text{ne}} \approx 6.9 \times 10^9$), derive the teacher's scoring FLOPs and compare with
    the student's training FLOPs at 1.7B; compute the all-in FLOPs per
    generated token.
@@ -2546,7 +2546,7 @@ four pipelines in the sources are:
 | distillation | SFT on a larger teacher's traces | teacher traces | cross-entropy on traces, no RL |
 
 The RL stage is the GRPO objective, the verifier and the checkpoints of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr),
-restated here in one paragraph: the policy samples $K$ responses per prompt,
+restated here in one paragraph: the policy samples K responses per prompt,
 the verifier scores each with the canonical-answer check, the group advantages
 replace a critic, and the clipped ratio limits each update. The two stages
 added here are the SFT warm start, whose targets are a teacher's traces, and
@@ -2559,7 +2559,7 @@ assertion.
 
 RL from a base model changes behaviours that can be counted: the length of
 responses, the presence of the `<think>` format and the answer line, the rate of
-reflection markers counted by `d2l.behavior_stats`, and pass@1. What `pass@k` at large $k$ tests is
+reflection markers counted by `d2l.behavior_stats`, and pass@1. What `pass@k` at large k tests is
 capability: a base model may already solve a problem under some sample, and RL
 may sharpen the sampling distribution without adding a new ability. A rising
 marker count is therefore not evidence of a new internal algorithm; the
@@ -2568,14 +2568,14 @@ format, marker rate and pass@1, and the capability question is answered by
 pass@64.
 
 The signal argument is about the group. For a binary reward with success
-probability $p$, a group of $K$ responses carries a nonzero advantage only
+probability p, a group of K responses carries a nonzero advantage only
 when it is mixed, with probability
 
 $$P(\text{mixed}) = 1 - p^K - (1 - p)^K.$$
 
-At $K = 8$ this is $0.149$ at $p = 0.02$, $0.337$ at $0.05$, $0.832$ at $0.2$ and $0.992$ at $0.5$:
+At K = 8 this is 0.149 at p = 0.02, 0.337 at 0.05, 0.832 at 0.2 and 0.992 at 0.5:
 
-| $p$ | $P(\text{mixed})$ at $K = 8$ |
+| p | $P(\text{mixed})$ at K = 8 |
 |---|---|
 | 0.02 | 0.149 |
 | 0.05 | 0.337 |
@@ -2607,15 +2607,15 @@ policy gradient with the score weighted by the reward: fine-tuning on correct
 samples is REINFORCE with no baseline. GRPO differs in three ways: it
 subtracts the group mean, keeping the negative evidence that a rejected
 response supplies; it divides by the group standard deviation; and for a group
-of $K$ its centered update is smaller by $(K-1)/K$ than the uncentered one. The
+of K its centered update is smaller by $(K-1)/K$ than the uncentered one. The
 four-prompt verifier toy of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) checks the identity: the exact RFT gradient
 equals the exact policy gradient to $10^{-12}$, and the GRPO-centered update equals
-$(K-1)/K$ times it at $K = 2$.
+$(K-1)/K$ times it at K = 2.
 
 Supervised fine-tuning itself is behaviour cloning ([Supervised Fine-Tuning as Behavior Cloning](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_sft)), restated in one
 sentence: the loss is cross-entropy on the supervised tokens of the kept
 traces, with the mask of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft). Distillation into smaller models is the setting
-of [Section 26.1](#sec_lm_distillation): a larger teacher's traces or top-$k$ logits train the student, and `d2l.ComputeLedger`
+of [Section 26.1](#sec_lm_distillation): a larger teacher's traces or top-k logits train the student, and `d2l.ComputeLedger`
 counts both models' tokens, since the student-only count would hide the
 teacher.
 
@@ -2637,7 +2637,7 @@ reduction. The stages change different diagnostics:
 
 The comparison is at matched compute. The SFT arm is plotted twice,
 student-only and all-in, and the teacher's tokens are counted in the all-in
-FLOPs; equal steps or student-only FLOPs hide the teacher. The grid $C$ is set
+FLOPs; equal steps or student-only FLOPs hide the teacher. The grid C is set
 in FLOPs from the measured ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), to be measured, and the SFT arm's
 student-only curve is the solid one while the all-in curve is dashed.
 
@@ -2693,7 +2693,7 @@ the RL's rollouts and updates, how many for the rejection-sampling's sampling
 and SFT. The sources' recipes differ: R1-Zero allocates everything to RL; the
 cold-start pipeline allocates a small SFT budget and the rest to RL; the
 four-stage pipeline allocates the RL budget in two rounds with the
-rejection-sampling in between. The notebook's grid is a split of the total $C$
+rejection-sampling in between. The notebook's grid is a split of the total C
 FLOPs; the exercise's compute split is the optimization over the split. The
 teacher's tokens are counted in the all-in ledger: the SFT's trace generation
 is a teacher's cost, and an SFT arm's student-only FLOPs hide it.
@@ -2792,9 +2792,9 @@ about the internal algorithm.
 RL from a base model's dynamics are the section's measured effects: the
 length, the format, the marker rate, the answer rate, the entropy, the pass@1
 and the pass@64. The **signal** is the group's advantage; for a binary reward
-with success probability $p$, a group of $K$ responses carries a nonzero
-advantage only when it is mixed, with probability $P(\text{mixed}) = 1 - p^K - (1-p)^K$. At $K = 8$ the values are
-0.149 at $p = 0.02$, 0.337 at 0.05, 0.832 at 0.2 and 0.992 at 0.5; the function is
+with success probability p, a group of K responses carries a nonzero
+advantage only when it is mixed, with probability $P(\text{mixed}) = 1 - p^K - (1-p)^K$. At K = 8 the values are
+0.149 at p = 0.02, 0.337 at 0.05, 0.832 at 0.2 and 0.992 at 0.5; the function is
 symmetric around 0.5 and falls rapidly at the extremes. A base model whose
 pass rate is 0.02 on the harder problems produces a mixed group one time in
 seven; the other six groups have no gradient. The difficulty's selection is
@@ -2802,8 +2802,8 @@ therefore the base's measured pass rate's calibration before any optimizer
 change is blamed; the check cell's 200,000 groups for the four probabilities
 and $K \in \\{4, 8, 16\\}$ is the simulation matching the formula within three standard errors.
 
-The **advantage's sign distribution** is the binary reward's: with $m$
-successes in a group of $K$, the successes receive the positive standardized
+The **advantage's sign distribution** is the binary reward's: with m
+successes in a group of K, the successes receive the positive standardized
 advantage and the failures the negative; the successes' share is $m/K$. The
 group's expected advantage for a success is positive and for a failure
 negative; the update pushes the success tokens' probabilities up and the
@@ -2836,13 +2836,13 @@ the pass@64's test are the two views of the same narrowing.
 
 The **capability versus sharpening** question is the section's open question.
 A base model may already solve a problem under some sample; RL may sharpen the
-sampling distribution without adding a new ability. Pass@$k$ at large $k$
+sampling distribution without adding a new ability. Pass@k at large k
 tests capability: the base's pass@64 is the base's sampling's coverage; the
 RL's pass@64's change is the ability's change. If the RL improves pass@1 but
 leaves pass@64 unchanged, the RL's gain is the sharpening; if pass@64 rises,
 the RL added a capability (or the sampling's coverage changed). The notebook
 compares pass@1, pass@8 and pass@64 at the three splits with 200 problems and
-$n = 64$; the pass@$k$ estimator of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) is the estimator's form, and the intervals
+n = 64; the pass@k estimator of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) is the estimator's form, and the intervals
 account for the problem's clustering. The evaluation's claim is the
 seen-unseen gap's difference between the arms; the claim's direction is not
 asserted at one seed.
@@ -2869,30 +2869,30 @@ measurements.
 
 ### Rejection-Sampling SFT: Derivation, Variants and Bias <a id="reason-rft-math" name="reason-rft-math"></a>
 
-Rejection-sampling fine-tuning samples $K$ responses per prompt from the
+Rejection-sampling fine-tuning samples K responses per prompt from the
 policy, keeps the responses the verifier marks correct, and fits them with the
 ordinary cross-entropy. Its expected gradient is the policy gradient weighted
-by the reward: for a response $y$ with reward $R(y) \in \\{0,1\\}$, the loss's gradient is $\mathbb{E}\_{y\sim Q}[\mathbf{1}[R(y) = 1]\nabla\_\theta \log Q\_\theta(y)]$
+by the reward: for a response y with reward $R(y) \in \\{0,1\\}$, the loss's gradient is $\mathbb{E}\_{y\sim Q}[\mathbf{1}[R(y) = 1]\nabla\_\theta \log Q\_\theta(y)]$
 (up to the sign and the normalizing constant), which is the REINFORCE gradient
 without a baseline. The identity is exact when the sampling is from the policy
 and the cross-entropy's score equals the log-probability's gradient: the kept
 responses' expected score gradient is the policy gradient with the reward as
-the weight. The four-prompt verifier toy of [Section 15.8](21_chapter_reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) checks it: the exact RFT
+the weight. The four-prompt verifier toy of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) checks it: the exact RFT
 gradient equals the exact policy gradient to $10^{-12}$.
 
 GRPO differs in three ways from the RFT's uncentered REINFORCE: it subtracts
 the group mean, keeping the negative evidence (the rejected responses'
 negative advantages) that the RFT discards; it divides by the group standard
-deviation, normalizing the advantage's scale; and for a group of $K$ its
+deviation, normalizing the advantage's scale; and for a group of K its
 centered update is smaller by $(K-1)/K$ than the uncentered one (the
-self-inclusion's shrinkage). The toy checks the factor $(K-1)/K$ at $K = 2$: the
+self-inclusion's shrinkage). The toy checks the factor $(K-1)/K$ at K = 2: the
 GRPO-centered update equals half the uncentered one. The three differences are
 the same as the single-turn [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)'s, restated for the reasoning pipeline: the
 RFT's positive-only signal is a special case of the RL's centered signal.
 
 The **variants** of the rejection-sampling filter are the design's choices.
 The **all-correct** filter keeps every verified-correct response (the
-chapter's default); the **best-of-$K$** filter keeps the single best per
+chapter's default); the **best-of-K** filter keeps the single best per
 problem (if a scoring's rank exists); the **shortest-correct** filter keeps
 the shortest correct response per problem (the exercise's fourth arm); the
 **majority** filter keeps the responses whose answer is the group's majority
@@ -2900,7 +2900,7 @@ the shortest correct response per problem (the exercise's fourth arm); the
 distinct answers or traces. The filters change the distribution: the
 all-correct filter's weight is the success probability's conditioned
 distribution; the shortest-correct filter shortens the responses; the
-best-of-$K$ filter's distribution is the selected sample's. The exercise's
+best-of-K filter's distribution is the selected sample's. The exercise's
 shortest-first filter is the comparison against the other arms' accuracy,
 length and pass@64.
 
@@ -2913,9 +2913,9 @@ variance larger than GRPO's, and the positive-only signal's lack of the
 negative evidence makes it slower on the wrong responses. The RFT's data's
 distribution is the correct samples' distribution, which is the policy's
 conditioned distribution; a policy whose successes are rare produces few RFT
-samples, and the filter's yield is the success rate's $K$-sample's probability
+samples, and the filter's yield is the success rate's K-sample's probability
 $1 - (1-p)^K$. The yield's arithmetic is the mixed group's complement; the RFT's data
-yield at $p = 0.02$ and $K = 8$ is $1 - 0.98^8 \approx 0.149$ per problem, the same as the mixed group's
+yield at p = 0.02 and K = 8 is $1 - 0.98^8 \approx 0.149$ per problem, the same as the mixed group's
 probability.
 
 The **iterative** variants: the rejection-sampling's one round keeps the
@@ -2928,9 +2928,9 @@ the T2 reduction is the iteration's measurement; the chapter's pipeline's
 four-stage's second RL's data is the first RL's rejection-sampling's.
 
 The **comparison's fairness** at matched compute: the RFT's sampling cost is
-$K$ samples' generation per prompt; its training cost is the cross-entropy on
-the kept samples; the GRPO's cost is the same $K$ samples' generation plus the
-clipped surrogate's training on all $K$ (the reward's baseline). The two arms'
+K samples' generation per prompt; its training cost is the cross-entropy on
+the kept samples; the GRPO's cost is the same K samples' generation plus the
+clipped surrogate's training on all K (the reward's baseline). The two arms'
 common sampling makes the comparison at matched samples natural; the RFT's
 data's yield is the filter's cost; the chapter's grid's compute-matched
 comparison is the total FLOPs' matching.
@@ -2948,7 +2948,7 @@ RL-from-base arm has no teacher; its all-in equals its student-only; the SFT's
 all-in is the student's training plus the teacher's trace generation's $2 N\_{\text{ne}}^{\text{teacher}}$ per
 generated token; the comparison at the same all-in FLOPs is the fair one.
 
-The FLOP grid $C$ is set from the measured ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr); the evaluations are
+The FLOP grid C is set from the measured ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr); the evaluations are
 every $C/8$ FLOPs on 500 problems per split; the grid's interpolation is
 log-linear (`d2l.compute_matched_grid`) and never extrapolates beyond the measured points. The
 interpolation's log-linear in FLOPs: between two measured FLOPs' points the
@@ -2958,7 +2958,7 @@ reads the curves at the same FLOPs. The extrapolation's prohibition is the
 honest boundary: a curve below the highest measured FLOPs is not used; the
 matched-compute's comparison is only within the measured range.
 
-The **compute split** of the pipeline: the total $C$ is split among the stages
+The **compute split** of the pipeline: the total C is split among the stages
 (SFT's teacher-trace generation and training, RL's rollouts and updates,
 rejection-sampling's sampling and SFT); the exercise's split finds the split
 that minimizes the all-in FLOPs for a target unseen accuracy. The split's
@@ -2969,9 +2969,9 @@ is the chapter's chosen split; its comparison with the all-RL and all-SFT arms
 is the pipeline's compute trade.
 
 The **matched-step versus matched-compute** difference: the arms' steps differ
-in the FLOPs per step (the RL's $K$ samples vs the SFT's training's tokens),
+in the FLOPs per step (the RL's K samples vs the SFT's training's tokens),
 so equal steps are not equal work; the chapter's grid is in FLOPs. The RL's
-$K = 8$ samples per prompt generate eight times the SFT's per-prompt tokens; the
+K = 8 samples per prompt generate eight times the SFT's per-prompt tokens; the
 SFT's one pass over its traces has its own cost; the grid's FLOPs normalize
 the work. The `d2l.ComputeLedger`'s counts: the RL's generated tokens, its trained tokens, the
 teacher's scored tokens (for the SFT's traces' generation) and the training's
@@ -2981,7 +2981,7 @@ The **evaluation grid**: every $C/8$ FLOPs, eight points per arm, on 500
 problems per split (the three splits), pass@1 (greedy and sampled), pass@8,
 pass@64, length, truncation, answer-missing, marker rate, entropy. The
 evaluation's sampling at temperature 1.0 (pass@8, pass@64), the greedy
-accuracy; the pass@$k$ estimator at $n = 64$ on 200 problems for the $k \in \\{1, 8, 64\\}$ claims.
+accuracy; the pass@k estimator at n = 64 on 200 problems for the $k \in \\{1, 8, 64\\}$ claims.
 The evaluation's cost is on the same ledger? The evaluation's generated tokens
 (pass@64's 64 samples) are the evaluation's cost, not the training's; the
 chapter's tables report the evaluation's cost separately.
@@ -3005,16 +3005,16 @@ the arms (SFT against RL) is the section's hypothesis. The unseen-template
 split is the generalization's test because the training's templates are the
 seen set; the harder split is the length and difficulty's test; the GSM8K test
 is the public benchmark's number. The evaluation runs on 500 problems per
-split at the grid's points; the pass@$k$ claims on 200 problems with $n = 64$
+split at the grid's points; the pass@k claims on 200 problems with n = 64
 samples.
 
-The **pass@$k$ estimator** is the unbiased estimator of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval)'s reliability
-section: with $n$ samples and $c$ correct, $1 - \binom{n-c}{k}/\binom{n}{k}$ for the chance at least one of
-$k$ is correct. The evaluation reports pass@1 (greedy and sampled), pass@8 and
+The **pass@k estimator** is the unbiased estimator of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval)'s reliability
+section: with n samples and c correct, $1 - \binom{n-c}{k}/\binom{n}{k}$ for the chance at least one of
+k is correct. The evaluation reports pass@1 (greedy and sampled), pass@8 and
 pass@64; the pass@64's value's meaning is the sampling's coverage: a base
 model with high pass@64 and low pass@1 has the capability under some sample
 and a sharpening problem; the RL's pass@1's rise with pass@64's unchanged is
-the sharpening's story. The estimator's intervals at $n = 64$ on 200 problems: the
+the sharpening's story. The estimator's intervals at n = 64 on 200 problems: the
 cluster by problem, the bootstrap; the accuracy at pass@1 is a proportion with
 its binomial's interval.
 
@@ -3166,7 +3166,7 @@ artifacts' manifest's fields; the checkpoint's table is the licence's.
 ### Capability versus Sharpening: pass@64 and the Signal <a id="reason-capability" name="reason-capability"></a>
 
 The section's open question — whether RL adds capability or sharpens the
-sampling distribution — is answered by pass@$k$ at large $k$. Pass@1 is the
+sampling distribution — is answered by pass@k at large k. Pass@1 is the
 probability a single sample is correct; pass@64 is the probability at least
 one of 64 samples is correct. A base model that solves a problem under some
 sample but rarely under a single sample has a high pass@64 and a low pass@1:
@@ -3174,14 +3174,14 @@ the capability is present in the distribution's support, and the sampling's
 sharpening is the pass@1's change. If the RL raises pass@1 while pass@64 is
 unchanged, the RL has sharpened the sampling distribution; if pass@64 rises,
 the RL's sampling coverage has changed — a new ability or a broader mode. The
-distinction is the support versus the mass; the estimators at $n = 64$ measure the
+distinction is the support versus the mass; the estimators at n = 64 measure the
 coverage.
 
-The **pass@$k$ estimator's arithmetic**: with $n = 64$ samples and $c$ correct,
-pass@64 is $1$ if $c \ge 1$ and $0$ otherwise (the indicator of any correct sample);
+The **pass@k estimator's arithmetic**: with n = 64 samples and c correct,
+pass@64 is 1 if $c \ge 1$ and 0 otherwise (the indicator of any correct sample);
 pass@8 is $1 - \binom{64-c}{8}/\binom{64}{8}$; pass@1 is $c/64$ (the sampled accuracy) or the greedy accuracy.
 The estimator's expectation under the sampling distribution is the true
-pass@$k$; the interval is over the 200 problems (the problem's cluster). The
+pass@k; the interval is over the 200 problems (the problem's cluster). The
 base's and the RL's estimators' comparison: the difference at matched compute,
 with the seeds' envelope and the paired interval's rule.
 
@@ -3203,8 +3203,8 @@ is the pass@64's. The distinction between the surface's marker and the
 capability's support is the section's caution.
 
 The **RL's signal and the capability**: the group's mixed probability's
-formula ($1 - p^K - (1-p)^K$) is the RL's signal's probability; a task whose $p$ is near zero
-has no signal and no capability's learning; a task whose $p$ is high has
+formula ($1 - p^K - (1-p)^K$) is the RL's signal's probability; a task whose p is near zero
+has no signal and no capability's learning; a task whose p is high has
 signal but little capability to add. The difficulty's calibration (the base's
 pass rate between 0.2 and 0.6) is the signal's design; the capability's
 diagnosis at the extremes is the pass@64's. The exercise's pass@1 against
@@ -3230,7 +3230,7 @@ length), the pass@1 (the imitation's ceiling). A SFT whose format rate is low
 is the template's or the data's problem; a SFT whose length is much longer
 than the teacher's is the mask's or the truncation's.
 
-**RL from the base**: the group size $K = 8$, the prompts per step, the response
+**RL from the base**: the group size K = 8, the prompts per step, the response
 cap (1,024 student tokens), the sampling temperature (1.0), the format
 reward's weight (0.1), the KL coefficient and the clip's settings; the base's
 prompt is the plain-text "Show your reasoning in `<think>` tags, then write `#### answer`".
@@ -3256,7 +3256,7 @@ A run whose mixed groups are rare has no signal, whatever the optimizer's
 settings; a run whose format reward saturates before the accuracy's move needs
 the verifier's signal; the diagnostics' order is the checklist.
 
-The **RL's settings' sensitivity**: the group size $K$'s change (4, 8, 16)
+The **RL's settings' sensitivity**: the group size K's change (4, 8, 16)
 changes the signal's probability and the sampling's cost; the format reward's
 weight's change changes the format's speed and the hacking; the KL
 coefficient's change changes the drift's constraint; the clip's change changes
@@ -3340,27 +3340,27 @@ summary's row; the methods' names and their places.
 
 ### Worked Cases: Mixed Groups, Resets and the Grid <a id="reason-worked" name="reason-worked"></a>
 
-The **mixed group's probability** is the first worked number. At $p = 0.1$ and $K = 8$:
-$1 - 0.1^8 - 0.9^8 = 1 - 10^{-8} - 0.430467 \approx 0.5695$; at $K = 32$: $0.9^{32} = 0.034337$, $0.1^{32} \approx 0$, so the probability is $\approx 0.9657$; the exercise's check values
-0.570 and 0.966 match. At $p = 0.5$ the probability is $1 - 2 \cdot 0.5^K$: at $K = 8$, $1 - 2/256 = 0.992$; at $K = 4$,
-$0.875$. The easy and hard ends of the difficulty range need the larger group or
-a curriculum; the section's $K = 8$ is the single-turn default. The simulation's
+The **mixed group's probability** is the first worked number. At p = 0.1 and K = 8:
+$1 - 0.1^8 - 0.9^8 = 1 - 10^{-8} - 0.430467 \approx 0.5695$; at K = 32: $0.9^{32} = 0.034337$, $0.1^{32} \approx 0$, so the probability is $\approx 0.9657$; the exercise's check values
+0.570 and 0.966 match. At p = 0.5 the probability is $1 - 2 \cdot 0.5^K$: at K = 8, $1 - 2/256 = 0.992$; at K = 4,
+0.875. The easy and hard ends of the difficulty range need the larger group or
+a curriculum; the section's K = 8 is the single-turn default. The simulation's
 200,000 groups at the four probabilities and $K \in \\{4, 8, 16\\}$ matches the formula within
 three standard errors.
 
-The **RFT–GRPO factor**: at $K = 2$ the shrinkage $(K-1)/K = 0.5$; the toy's exact RFT
+The **RFT–GRPO factor**: at K = 2 the shrinkage $(K-1)/K = 0.5$; the toy's exact RFT
 gradient equals the policy gradient to $10^{-12}$ and the GRPO-centered update equals
-half it. The factor's general $K$: $(K-1)/K$; at $K = 8$, $0.875$. The standard deviation's
+half it. The factor's general K: $(K-1)/K$; at K = 8, 0.875. The standard deviation's
 normalization's effect: for binary rewards the expected standard deviation is
-a function of $p$ (the $w\_K(p)$ weight of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr): 2.33 at $p = 0.1$, 1.96 at $0.3$, 1.86 at
-$0.5$, $K = 8$); the standardization up-weights the easy and hard prompts. The
+a function of p (the $w\_K(p)$ weight of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr): 2.33 at p = 0.1, 1.96 at 0.3, 1.86 at
+0.5, K = 8); the standardization up-weights the easy and hard prompts. The
 RFT's lack of the standardization is its unnormalized REINFORCE's scale.
 
-The **pass@$k$ numbers**: with $p = 0.3$ and $n = 8$ samples, the stub's pass@8 equals
-$1 - 0.7^8 = 1 - 0.057648 = 0.942352$; the evaluation's pass@8 at 200 problems with $n = 64$ uses the unbiased
-estimator $1 - \binom{n-c}{8}/\binom{n}{8}$. The pass@64 at $n = 64$ is the indicator of any correct sample; the
+The **pass@k numbers**: with p = 0.3 and n = 8 samples, the stub's pass@8 equals
+$1 - 0.7^8 = 1 - 0.057648 = 0.942352$; the evaluation's pass@8 at 200 problems with n = 64 uses the unbiased
+estimator $1 - \binom{n-c}{8}/\binom{n}{8}$. The pass@64 at n = 64 is the indicator of any correct sample; the
 base's and the RL's values' difference is the capability's question. The
-pass@1 at $p = 0.3$ is 0.3; the ratio pass@64/pass@1's interpretation: the
+pass@1 at p = 0.3 is 0.3; the ratio pass@64/pass@1's interpretation: the
 sampling's coverage's width.
 
 The **compute's numbers**: the 1.7B student's full fine-tuning state is 27.5
@@ -3368,14 +3368,14 @@ GB (16 bytes per parameter); the T3's two GPUs per arm (one rollout, one
 training) leave about 10 GB per training GPU after the state, so gradient
 checkpointing and the chunked loss are required; if the peak exceeds 38 GiB
 the response cap is shortened from 1,024 to 768 tokens. A step's FLOPs: the 64
-prompts by $K = 8$ samples of 1,024 tokens generate $64 \cdot 8 \cdot 1{,}024 = 524{,}288$ tokens; at $2 N\_{\text{ne}}$ per
+prompts by K = 8 samples of 1,024 tokens generate $64 \cdot 8 \cdot 1{,}024 = 524{,}288$ tokens; at $2 N\_{\text{ne}}$ per
 generated token with $N\_{\text{ne}} \approx 1.4 \cdot 10^9$ that is about $1.47 \cdot 10^{15}$ FLOPs for the generation, and the
 training over the same tokens at $6 N\_{\text{ne}}$ is about $4.4 \cdot 10^{15}$ FLOPs (the attention
 excluded). The SFT arm's teacher-trace generation's tokens are in the all-in
 ledger; the student-only's curve hides them.
 
 The **evaluation's numbers**: 500 problems per split at each of eight
-evaluations; 200 problems with $n = 64$ for the pass@$k$ claims; the grid's $C/8$
+evaluations; 200 problems with n = 64 for the pass@k claims; the grid's $C/8$
 cadence; the log-linear interpolation between measured points; the T3's one
 seed and the T2's three; the claim's "twice the maximum seed spread" and the
 clustered interval's zero exclusion. The numbers are the chapter's grid's
@@ -3473,7 +3473,7 @@ truncation's fraction is recorded. The teacher's licences (the checkpoint
 table) and the derived weights' redistribution's restriction are the data's
 legal's fields. The `OpenR1-Math-220k`'s optional traces' provenance is the optional arm's.
 
-The **evaluation's** limit: the pass@$k$ at $n = 64$ on 200 problems is the
+The **evaluation's** limit: the pass@k at n = 64 on 200 problems is the
 sampling's coverage's measure; the pass@64's indicator's noise at the base's
 low pass rates is the interval's width; the 500-problem splits' accuracy's
 intervals are the binomial's plus the cluster's. The sampling's temperature
@@ -3512,7 +3512,7 @@ reset's cadence ($C/4$ for the reset arm). **The rejection-sampling**: the
 rounds (two at T2), the filter (all-correct; the exercise's shortest-correct),
 the SFT's settings. **The evaluation**: the splits (seen, unseen templates,
 harder, GSM8K test), the grid ($C/8$ FLOPs), the 500 problems, the 200 problems
-with $n = 64$ for pass@$k$, the pass@1/8/64, the length, truncation,
+with n = 64 for pass@k, the pass@1/8/64, the length, truncation,
 answer-missing, marker rate, entropy, the FLOPs ledger (student-only and
 all-in), the seeds (T3's one, T2's three), the claim's rule. **The checks**:
 the RFT identity, the signal simulation, the format reward's 12 strings, the
@@ -3565,10 +3565,10 @@ memory-bound's time can reorder the phases; the claims are on the FLOPs' grid
 with the wall-clock reported.
 
 The third condition is the evaluation's sampling: the pass@1 is reported both
-greedy and sampled; the pass@8 and pass@64 at $n = 64$ are the pass@$k$
-estimator's; the 200-problem subset is the pass@$k$ claims' sample, the
+greedy and sampled; the pass@8 and pass@64 at n = 64 are the pass@k
+estimator's; the 200-problem subset is the pass@k claims' sample, the
 500-problem splits are the accuracy's. The greedy accuracy and the sampled
-accuracy differ; the pass@$k$'s estimator assumes the samples are independent
+accuracy differ; the pass@k's estimator assumes the samples are independent
 draws from the policy, and the temperature's 1.0 and the cap's truncation are
 the sampling's settings. The seed's rule: at T3 one seed per arm; a difference
 is stated only if it exceeds twice the maximum seed spread of the T2 reduction
@@ -3642,7 +3642,7 @@ and fp32 optimizer state.
 
 The arms are SFT on traces (two epochs, learning rate $10^{-5}$, with teacher tokens
 counted in the all-in ledger); RL from the base (verifier plus 0.1 times `d2l.format_reward`,
-GRPO with $K = 8$ and the configuration of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), plain-text prompt without a chat
+GRPO with K = 8 and the configuration of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), plain-text prompt without a chat
 template); and SFT then RL (500 traces, one epoch, then RL with a 10/90 budget
 split by FLOPs). At the T2 reduction only there are also rejection-sampling
 SFT (two rounds) and a reference-reset variant every $C/4$. The RL arm is
@@ -3650,7 +3650,7 @@ extended threefold on its own GPU pair as prolonged RL with no reset, and
 re-evaluated at pass@64 on the harder slice.
 
 The checks are: `d2l.rejection_sample` keeps only verified samples; `d2l.format_reward` is checked on 12
-hand-written strings; `d2l.eval_families` with a stub engine at $p = 0.3$ returns pass@8 equal to
+hand-written strings; `d2l.eval_families` with a stub engine at p = 0.3 returns pass@8 equal to
 $1 - 0.7^8$ over 2,000 problems; the generator asserts that the (template, numbers)
 pairs are disjoint between train and every test split and prints the result;
 the RFT gradient identity and the signal simulation match as described above.
@@ -3663,7 +3663,7 @@ fallback; teacher traces longer than 1,024 student tokens are capped and the
 dropped fraction is recorded in the all-in ledger.
 
 The claim that survives the noise is that the seen-unseen gap differs between
-arms, with pass@$k$ intervals at $k \in \\{1, 8, 64\\}$ on 200 problems with $n = 64$. At T3 there is
+arms, with pass@k intervals at $k \in \\{1, 8, 64\\}$ on 200 problems with n = 64. At T3 there is
 one seed per arm, so a comparison is stated only if the difference exceeds
 twice the maximum seed spread of the T2 reduction and the paired interval
 (clustered by template, by the clustered bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)) excludes zero;
@@ -3707,14 +3707,14 @@ of released reasoning models are not redistributed.
   distillation into smaller models; each stage has its own data and signal,
   stated by the sources and measured by the notebook.
 - RL from a base model changes length, format, reflection markers and pass@1;
-  pass@$k$ at large $k$ tests capability, and a rising marker count is not
-  evidence of a new internal algorithm. A binary group of $K$ carries nonzero
-  advantage only when mixed, probability $1 - p^K - (1-p)^K$: at $K = 8$, 0.149, 0.337, 0.832 and
+  pass@k at large k tests capability, and a rising marker count is not
+  evidence of a new internal algorithm. A binary group of K carries nonzero
+  advantage only when mixed, probability $1 - p^K - (1-p)^K$: at K = 8, 0.149, 0.337, 0.832 and
   0.992 for $p = 0.02, 0.05, 0.2, 0.5$.
 - Rejection-sampling SFT is REINFORCE without a baseline; GRPO differs by the
   group-mean subtraction (negative evidence), the standard-deviation division
   and the $(K-1)/K$ shrinkage. The toy checks the RFT gradient identity to $10^{-12}$ and
-  the shrinkage at $K = 2$.
+  the shrinkage at K = 2.
 - Group baseline, leave-one-out, divisor and asymmetric clip are restatements
   from [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) and [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences); SFT is behaviour cloning; distillation and the
   compute ledger are those of [Section 26.1](#sec_lm_distillation).
@@ -3736,14 +3736,14 @@ of released reasoning models are not redistributed.
   the format early but saturates before accuracy; the template's first-token
   effect and the answer-missing/truncation rates are its diagnostics.
 - RL from a base model changes length, format, reflection markers and pass@1;
-  a mixed group's probability is $1 - p^K - (1-p)^K$ (0.149, 0.337, 0.832, 0.992 at $K = 8$ for
+  a mixed group's probability is $1 - p^K - (1-p)^K$ (0.149, 0.337, 0.832, 0.992 at K = 8 for
   $p = 0.02, 0.05, 0.2, 0.5$), so the difficulty is calibrated to the base's pass rate; pass@64
   separates capability from sharpening and a rising marker count is not
   evidence of a new algorithm.
 - Rejection-sampling SFT is REINFORCE without a baseline: its gradient equals
   the policy gradient to $10^{-12}$ on the toy, GRPO differs by the group mean
   (negative evidence), the standardization and the $(K-1)/K$ shrinkage; iterative
-  RFT, its yield $1-(1-p)^K$, and the filter variants (all-correct, best-of-$K$,
+  RFT, its yield $1-(1-p)^K$, and the filter variants (all-correct, best-of-K,
   shortest-correct, majority) are the design choices.
 - Compute is compared at matched FLOPs via the ledger ($2N\_{\text{ne}}$ per
   generated/scored token, $6N\_{\text{ne}}$ per trained token), with student-only and all-in
@@ -3773,12 +3773,12 @@ of released reasoning models are not redistributed.
    FLOPs grid, find the split of SFT, RL and rejection-sampling SFT that
    minimizes all-in FLOPs for a target unseen accuracy, using `d2l.compute_matched_grid`; state where
    the teacher's tokens enter the objective.
-1. **(derive) The signal probability.** Evaluate $1 - p^K - (1-p)^K$ at $p = 0.1$ for $K = 8$ and $K = 32$;
+1. **(derive) The signal probability.** Evaluate $1 - p^K - (1-p)^K$ at p = 0.1 for K = 8 and K = 32;
    check the values 0.570 and 0.966, and say which group size the easy and
    hard ends of the difficulty range need.
 1. **(check) The RFT identity on the toy.** On the four-prompt verifier toy of
    [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), show that the exact RFT gradient equals the exact policy gradient to
-   $10^{-12}$ and that the GRPO-centered update equals $(K-1)/K$ times it at $K = 2$.
+   $10^{-12}$ and that the GRPO-centered update equals $(K-1)/K$ times it at K = 2.
 1. **(measure) Trace length against RL steps.** From the committed logs, plot
    mean response length against RL steps for the RL-from-base and SFT-then-RL
    arms and say whether length plateaus before accuracy does.
@@ -3792,14 +3792,14 @@ of released reasoning models are not redistributed.
    keeps the shortest correct sample per problem in rejection-sampling SFT;
    report accuracy, mean length and pass@64 against the other arms.
 
-1. **(derive) Mixed-group probabilities.** Evaluate $1 - p^K - (1-p)^K$ at $p = 0.1$ for $K = 8$ and $K = 32$
-   (check 0.570 and 0.966); say which $K$ the easy and hard ends need.
-1. **(derive) The RFT–GRPO factor at general $K$.** Show the GRPO-centered
-   update equals $(K-1)/K$ times the uncentered one; evaluate at $K = 2$ and $K = 8$, and
+1. **(derive) Mixed-group probabilities.** Evaluate $1 - p^K - (1-p)^K$ at p = 0.1 for K = 8 and K = 32
+   (check 0.570 and 0.966); say which K the easy and hard ends need.
+1. **(derive) The RFT–GRPO factor at general K.** Show the GRPO-centered
+   update equals $(K-1)/K$ times the uncentered one; evaluate at K = 2 and K = 8, and
    state the role of the standardization.
-1. **(derive) The yield of rejection sampling.** With success probability $p$
-   and $K$ samples per prompt, derive the probability of at least one correct
-   sample and evaluate at $p = 0.02$, $K = 8$ (compare 0.149).
+1. **(derive) The yield of rejection sampling.** With success probability p
+   and K samples per prompt, derive the probability of at least one correct
+   sample and evaluate at p = 0.02, K = 8 (compare 0.149).
 1. **(measure) Pass@1 against pass@64 by stage.** On `test_unseen_templates`, compute greedy
    accuracy and pass@64 for base, SFT, RL and SFT-then-RL; say which stage
    buys pass@1 and which pass@64.
@@ -3807,7 +3807,7 @@ of released reasoning models are not redistributed.
    saturates and compare it with the first accuracy gain; say whether the
    format reward could be the cause.
 1. **(check) The compute ledger's all-in convention.** For a step with 64
-   prompts, $K = 8$, 1,024-token responses and a 1.7B student, compute the
+   prompts, K = 8, 1,024-token responses and a 1.7B student, compute the
    generated and trained FLOPs and the teacher's trace-generation FLOPs;
    compare student-only and all-in curves.
 1. **(open) A shortest-correct RFT arm.** Add a T1 arm keeping the shortest
@@ -3850,30 +3850,30 @@ generator ignores the instruction.
 
 A step label says how likely the solution is to finish correctly from a
 prefix. Since the generator does not tell us that probability, it is estimated
-by continuing from the prefix. Run $K$ rollouts from each prefix, check each
-with the exact verifier, and let $V$ be the true probability that a rollout is
-correct. The **soft label** is the fraction of correct rollouts, with mean $V$
+by continuing from the prefix. Run K rollouts from each prefix, check each
+with the exact verifier, and let V be the true probability that a rollout is
+correct. The **soft label** is the fraction of correct rollouts, with mean V
 and variance
 
 $$\mathrm{Var}\left(\hat{V}\_K\right) = \frac{V(1 - V)}{K};$$
 
 the **hard label** is the indicator that at least one rollout is correct, with
-mean $1 - (1 - V)^K$, which is optimistic whenever $0 \lt V \lt 1$. At $K = 8$ the hard label has mean $0.337$
-at $V = 0.05$ and $0.942$ at $V = 0.3$, against true values of $0.05$ and $0.3$. One million
+mean $1 - (1 - V)^K$, which is optimistic whenever $0 \lt V \lt 1$. At K = 8 the hard label has mean 0.337
+at V = 0.05 and 0.942 at V = 0.3, against true values of 0.05 and 0.3. One million
 simulated labels at $V \in \\{0.05, 0.3\\}$ and $K \in \\{4, 8, 16\\}$ agree with the two formulas within three
 standard errors.
 
-| $K$ | $S = 3$ | $S = 6$ | $S = 10$ |
+| K | S = 3 | S = 6 | S = 10 |
 |---|---|---|---|
 | 4 | 4 | 10 | 18 |
 | 8 | 8 | 20 | 36 |
 | 16 | 16 | 40 | 72 |
 
-Labeling costs tokens: $K$ rollouts from each of the $S - 1$ prefixes, each of
-length at most $L$, costs about $K L (S - 1)/2$ tokens (the table gives the factor in
-units of $L$), about 21 times the solution's own cost at $S = 6$ and $K = 8$. That
+Labeling costs tokens: K rollouts from each of the $S - 1$ prefixes, each of
+length at most L, costs about $K L (S - 1)/2$ tokens (the table gives the factor in
+units of L), about 21 times the solution's own cost at S = 6 and K = 8. That
 cost dominates the T2 budget, so `d2l.mc_step_labels` charges every rollout to the ledger, and
-if the budget does not fit, $K$ drops to 4 and the problem count to 2,000 with
+if the budget does not fit, K drops to 4 and the problem count to 2,000 with
 the ledger reported.
 
 The central caution is what a Monte Carlo-trained process scorer learns: the
@@ -3885,7 +3885,7 @@ dropped fraction is reported.
 
 ### Credit Assignment along a Chain <a id="prm-credit" name="prm-credit"></a>
 
-Write $V(s\_j)$ for the value of the prefix through step $j$, the probability that
+Write $V(s\_j)$ for the value of the prefix through step j, the probability that
 the solution is correct from there, with $V(s\_0)$ the prior success rate and $R = V(s\_S) \in \\{0, 1\\}$
 the outcome. Along the chain of prefixes, $V(s\_j)$ is a martingale, $V(s\_j) = \mathbb{E}[V(s\_{j+1}) \mid s\_j]$, so the
 increments
@@ -3896,11 +3896,11 @@ are step advantages: $\mathbb{E}[\Delta\_i \Delta\_j] = 0$ for $i \ne j$, and
 
 $$\mathrm{Var}(R) = \sum\_{j=1}^{S} \mathbb{E}\left[\Delta\_j^2\right].$$
 
-Local credit uses $\Delta\_j$ as the weight on step $j$'s score in place of the
-outcome weight $R$; by the martingale property the two have the same expected
+Local credit uses $\Delta\_j$ as the weight on step j's score in place of the
+outcome weight R; by the martingale property the two have the same expected
 gradient, as does the value baseline. The variance ordering is not general: on
-the four-step chain below the ORM-to-local variance ratios are $1.53$, $1.12$, $0.84$
-and $0.64$ across the steps, so local credit is noisier than the outcome at the
+the four-step chain below the ORM-to-local variance ratios are 1.53, 1.12, 0.84
+and 0.64 across the steps, so local credit is noisier than the outcome at the
 first step and quieter at the last; the notebook measures the ordering rather
 than asserting it. A local step reward is the dense-against-terminal case of
 [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized), now with a scorer that supplies the dense signal; and a scorer used as an
@@ -3908,9 +3908,9 @@ RL reward without a guard invites the reward hacking of [Section 15.8](21_chapte
 section uses its scorers for reranking only.
 
 The smallest case enumerates a chain of four independent steps, each correct
-with probability $0.8$, $R$ their product, over the 16 outcomes. The martingale
+with probability 0.8, R their product, over the 16 outcomes. The martingale
 and variance identities hold to $10^{-12}$ and $\mathrm{Var}(R) = 0.2418$; the outcome weight, the value
-baseline and the local credit all have expected gradient $0.0819$ at every step;
+baseline and the local credit all have expected gradient 0.0819 at every step;
 and the ORM-to-local variance ratios are the four numbers above.
 
 ### Generative Verifiers and Calibration across Generators <a id="prm-calibration" name="prm-calibration"></a>
@@ -3935,14 +3935,922 @@ probability and observed frequency across bins of predicted confidence, here
 correct seven times in ten. `d2l.auroc` and `d2l.ece` compute both.
 
 Calibration is tied to the generator that produced the labels. A scorer
-trained on the labeling generator $\pi$ estimates the continuation success rate
-under $\pi$; on a stronger generator the true rate is higher than the scorer
+trained on the labeling generator π estimates the continuation success rate
+under π; on a stronger generator the true rate is higher than the scorer
 predicts, so the scorer under-estimates it, and on a weaker generator the true
 rate is lower, so it over-estimates. The direction is a prediction of the
 section and is tested on the three evaluation pools (Qwen3-0.6B, 1.7B and 4B).
 The scorer may also be the right answer only for its own generator: the
 process gain at best-of-16 on the training generator and its drop on the other
 two is the claim the notebook can state or fail to state.
+
+### Verification as a Decision Problem <a id="prm-verifier-decision" name="prm-verifier-decision"></a>
+
+A verifier is a function s that maps a candidate solution x to a real score.
+The task has a hidden binary label $y \in \\{0, 1\\}$: correct or incorrect. An exact
+verifier returns y when the candidate's answer can be canonicalized and
+compared with the reference; a learned verifier returns an estimate of the
+probability that the candidate is correct. The two uses of the score are
+different and the section's metrics follow the split. **Ranking** uses only
+the order of the scores, to pick a candidate from a pool; it is what reranking
+and best-of-n need, and AUROC is its threshold-free measure. **Decision** maps
+the score to a label, $\hat{y} = \mathbf{1}[s(x) \ge \tau]$, and needs the score's scale; ECE measures whether
+that scale means what it says.
+
+The Bayes-optimal scoring function for a pool of candidates from a generator π
+is the conditional probability $V(x) = P(y = 1 \mid x)$ under the joint distribution of solutions
+and labels. A scorer trained with a proper scoring rule on a stream of
+labelled candidates estimates V; a scorer trained only on pairs $(x, y)$ with a
+ranking loss estimates a monotone transform of V, which is all ranking needs
+and less than calibration needs. The process scorer's targets are $V(s\_j)$ at each
+prefix, not V at the full solution; the outcome scorer's target is $V(s\_S)$. The
+two can share a backbone and a loss and still differ in what they localize:
+the labels differ, not the machinery.
+
+The selection problem has a simple expression. Let n candidates be drawn
+independently from the pool, each correct with probability p, and let a scorer
+give each candidate a score. A perfect scorer selects a correct candidate
+whenever at least one candidate is correct, so the selection accuracy is the
+oracle pass@n of [Section 26.5](#sec_lm_parallel_tts), $1 - (1 - p)^n$. A scorer no better than a coin selects at random
+and has accuracy p. A real scorer interpolates between the two, and the
+section's question is how far it gets for a given number of labelled solutions
+and how the interpolation changes with the generator.
+
+Precision and recall make the threshold explicit. At threshold τ, write $T\_+$
+for the candidates with $s(x) \ge \tau$; precision is $P(y = 1 \mid x \in T\_+)$ and recall is $P(x \in T\_+ \mid y = 1)$. A reranker
+does not fix a threshold: it ranks, and the pool's size n fixes the operating
+point at the top-ranked candidate, which is the threshold at the n-th order
+statistic. Per-FLOP reporting is what keeps a scorer that ranks well by
+computing a lot from beating a cheaper scorer that ranks almost as well.
+
+AUROC is the probability that a randomly chosen correct candidate receives a
+higher score than a randomly chosen incorrect one, with ties counted as one
+half, $\mathrm{AUROC} = P(s(X\_+) \gt s(X\_-)) + \frac{1}{2} P(s(X\_+) = s(X\_-))$. The identity makes the metric the Mann–Whitney statistic: over $n\_+$
+correct and $n\_-$ incorrect candidates, $\mathrm{AUROC} = (W - n\_+(n\_+ + 1)/2)/(n\_+ n\_-)$, where W is the sum of the ranks of
+the correct candidates, and the brute-force pair count of `d2l.auroc` is the
+definition. The metric ignores calibration: two scorers related by a strictly
+increasing transform have the same AUROC to machine precision, so AUROC cannot
+detect the under- and over-estimation the section predicts across generators
+even when it is large.
+
+Threshold accuracy and AUROC are related only up to the threshold: for any
+scorer there is an optimal threshold, and the area is the accuracy averaged
+over all thresholds. A scorer with a high AUROC but a misplaced scale can
+still threshold badly; a scorer with a low AUROC cannot threshold well
+anywhere. The notebook's reranking uses the ranking, its calibration study
+uses the scale, and the two claims are reported separately for that reason.
+
+The verifier's own accuracy matters because labels are never free of it. If an
+exact verifier is wrong on a fraction ϵ of the answers it can canonicalize,
+and abstains on a fraction a, then a learned scorer trained on its verdicts
+learns $P(y = 1 \mid x)$ distorted by the verifier's errors. For the arithmetic and `chain`
+families the exact verifier is exact by construction, so ϵ = 0; for
+natural-language answers ϵ is not zero and the notebook's report of
+disagreements is the only evidence of its size. The section's claims are
+limited to the families whose verifier is exact, which is the point of using
+them.
+
+### Outcome Reward Models in Detail <a id="prm-orm-detail" name="prm-orm-detail"></a>
+
+An outcome reward model (ORM) reads a full solution and returns one score. The
+architecture is a language-model backbone with a scalar head. Two head
+placements are common: reading the final position's hidden state, or pooling
+several designated positions, which is what `d2l.ProcessScorer` does when it scores every step
+boundary. For an ORM on a whole solution the distinction matters only through
+what the head sees: the last hidden state has read the whole solution and is
+the natural summary; a head that reads an earlier position is looking at a
+prefix and becomes a process scorer by accident. The notebook's ORM reads the
+final position; the process scorers read the step positions.
+
+The training target is a binary correctness label $\hat{y} \in \\{0, 1\\}$ from the exact verifier.
+With a single logit $z(x)$ the natural loss is binary cross entropy, $-\hat{y} \log \sigma(z) - (1 - \hat{y}) \log(1 - \sigma(z))$, which
+makes $\sigma(z)$ an estimate of the correctness probability and therefore a
+calibrated score if the labels are correct and the model is well specified.
+The squared-error loss on the same target, $(\sigma(z) - \hat{y})^2$, has the same minimizer and a
+different gradient; the notebook uses cross entropy. A pairwise form is
+possible when only comparisons are labelled: the Bradley–Terry loss of [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models) on
+pairs (correct, incorrect) gives the same ranking with a different scale; the
+duel form is what a preference-labelled reward model uses, not what the
+verifier-labelled ORM needs.
+
+The labels come from the exact verifier on a solution the generator produced.
+The dataset inherits the generator's mistakes and the verifier's mistakes: a
+correct answer by an unusual route that the canonicalizer misses gets a wrong
+label, and a false-negative rate of one or two percent in the verifier is one
+or two percent label noise in the ORM's target. A learned ORM trained on the
+labels of one generator on one problem set is an estimate of V evaluated on
+that generator's distribution; on a different generator the distribution
+shifts and the estimate is an extrapolation. The section's cross-generator
+study is precisely the test of whether the extrapolation survives.
+
+Three biases recur in ORMs and are worth separating. The **length bias**: on
+math and `chain` problems a longer solution has more chances to include a mistake
+and more chances to stumble on the answer; the correlation between length and
+correctness in the training set is copied by the scorer, so a scorer trained
+on correctness alone can prefer long solutions even when the answer is wrong.
+The **format bias**: the exact verifier only checks the answer, but the
+solution's format correlates with correctness in the training data, so the
+scorer learns to read format cues; a solution whose answer is correct but
+whose final line is unusual can be scored low. The **position bias**: the
+answer's location in the solution varies, and a scorer reading the last
+position can be influenced by tokens near the end independent of the
+semantics.
+
+Bias shows up as a calibration failure on the evaluation split. An ORM that
+scores every solution 0.8 because 80 percent of the training solutions are
+correct has a small loss on the base rate but a useless ranking; a scorer that
+ranks perfectly and is shifted by a constant has a perfect AUROC but a bad
+ECE. The notebook reports both the ranking and the calibration so that a
+scorer good at one use is not credited with the other.
+
+The ORM's localization is the outcome only. Two wrong solutions with different
+mistakes receive the same label, and the ORM's gradient cannot distinguish the
+mistake at step 2 from the mistake at step 6. This is the outcome scorer's
+information limit, not its training limit: more data on the same labels cannot
+teach the localization the labels do not contain. The process scorer of the
+next subsection is the same architecture with labels at every step boundary,
+and the difference between the two scorers in the notebook is the value of
+those labels.
+
+An ORM used for reranking is a selection rule: pick the candidate with the
+highest score. Its accuracy is bounded by the oracle pass@n and by the
+scorer's own accuracy; the interesting quantity is the gap between the ORM and
+the process scorer on the same pools and the same verifier tokens. An ORM used
+as an RL reward is the reward model of [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models) and inherits the overoptimization
+of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization); the notebook uses the scorers for reranking only, so it does not spend
+its budget on a reward-hacking analysis the process scorer's reward would
+need.
+
+### Monte Carlo Label Statistics in Detail <a id="prm-label-noise" name="prm-label-noise"></a>
+
+Fix a prefix s and let $V = P(\text{correct continuation} \mid s)$ under the labeling generator. Draw K independent
+rollouts, verify each, and let $Y\_1, \dots, Y\_K$ be the indicators; given the prefix and the
+generator's sampling seed, $Y\_i \sim \mathrm{Bernoulli}(V)$ independently. The soft label is the sample
+mean $\hat{V}\_K = \frac{1}{K} \sum\_i Y\_i$, unbiased with variance
+
+$$\mathrm{Var}(\hat{V}\_K) = \frac{V(1 - V)}{K}.$$
+
+The worst case is $V = \frac{1}{2}$, where the variance is $\frac{1}{4K}$; to guarantee a standard
+error below ϵ for every V one needs $K \ge \frac{1}{4\epsilon^2}$ rollouts: 100 for 0.05 and 400 for
+0.025. At the values the section uses the requirement is milder: at V = 0.05
+and ϵ = 0.05 the variance is $0.0475/K$, so $K \ge 19$; at V = 0.3 it is $0.21/K$, so $K \ge 84$. The
+uniform bound is the safe planning number, the pointwise bound is the one the
+table's $K \in \\{4, 8, 16\\}$ is chosen against, and the notebook's accumulator of the empirical
+variance across prefixes is the check that the binomial model is the right
+one.
+
+The hard label is $H\_K = \mathbf{1}[\sum\_i Y\_i \ge 1]$, an indicator that at least one rollout is correct. Its
+mean is $1 - (1 - V)^K$, so its bias is
+
+$$b\_K(V) = 1 - (1 - V)^K - V = (1 - V)\left[1 - (1 - V)^{K-1}\right].$$
+
+The bias is zero at V = 0 and V = 1 and positive in between; it is maximized
+where $K(1 - V)^{K-2} = 1$, that is at
+
+$$V^\ast\_K = 1 - K^{-1/(K-1)},$$
+
+with maximum bias $(1 - V^\ast\_K)(K - 1)/K$. At K = 8, $V^\ast\_8 \approx 0.257$ and the bias there is about 0.650; at V =
+0.05 the bias is 0.287 and at V = 0.3 it is 0.642, so the bias is largest
+where a step is moderately likely to be correct, exactly the regime the
+section likes to train on. The hard label's variance is $(1 - (1-V)^K)(1 - V)^K$, which vanishes at
+V = 0 and at V = 1: the hard label is a biased but low-variance target near
+the boundaries, and the soft label is unbiased with the binomial variance
+everywhere. Neither dominates: the hard label's error is bias, the soft
+label's is variance, and the notebook's PRM-hard and PRM-soft arms are the
+empirical comparison at the same rollout cost.
+
+The estimator's variance has a second effect through training. If a scorer is
+fit to labels $\hat{V}$ with square loss, the expected loss decomposes as $\mathbb{E}[(\hat{V} - V)^2] = \mathrm{Var}(\hat{V}) + (\mathbb{E}[\hat{V}] - V)^2$, so
+the soft label adds the binomial variance divided by K to the target's noise
+while the hard label adds the bias's square. At K = 8 the two contributions
+can be comparable, and the K the notebook uses is a compromise between label
+quality and the labeling ledger.
+
+Prefix labels from the same rollout are correlated, and the correlation is
+easy to miss. If the K rollouts from prefix $s\_j$ are continued all the way to
+the end, the same rollouts also provide the labels for the deeper prefixes
+$s\_{j+1}, \dots, s\_S$; the labels then share trajectories and their errors are positively
+correlated. The section's labeling runs fresh rollouts from each prefix to
+keep the binomial calculation exact, and pays the $K L (S-1)/2$ token cost the tables
+show. A cheaper tree scheme that branches once and reads several prefixes from
+the same leaves is the exercise's trade-off: the variance is no longer the
+binomial one, and the notebook's stub engine can measure how much the
+correlation inflates it.
+
+Finally, the label's meaning depends on the generator, not on the problem. V
+is the success rate of the labeling generator π from the prefix; a prefix
+whose continuation succeeds under π with probability 0.2 can have probability
+0.5 under a stronger generator. The Monte Carlo label is an estimate of the
+pair $(\pi, s)$, not of s. The section's cross-generator study is the direct
+consequence: the PRM trained on π's labels is calibrated for π, and the
+direction of its miscalibration on a stronger or weaker generator is a
+prediction the notebook's three pools test.
+
+### Aggregating Step Scores <a id="prm-aggregation" name="prm-aggregation"></a>
+
+A process scorer returns a score at each step boundary, and a reranker must
+turn the sequence into one number per candidate. The section's three
+aggregations are minimum, product and last; the exercises add the mean and a
+position- weighted variant. Write the scores of a solution with S steps as
+$v\_1, \dots, v\_S$, with $v\_S$ the score at the final boundary. **Last** is $v\_S$; **minimum** is
+the smallest $v\_j$; **product** is the product of the $v\_j$ over the boundaries
+(the notebook includes every boundary after the first line and states the
+convention with the table). The three agree on a solution whose steps all
+score high and disagree elsewhere.
+
+**Last** is the outcome-level aggregation. It reads one position, the final
+boundary, and equals what an ORM with the same backbone would output at that
+position. It is the cheapest aggregation and the one that localizes nothing:
+the early steps enter only through the hidden state they leave at the end. On
+a solution whose first step is wrong and whose answer happens to be right,
+last cannot see the mistake; on a solution correct throughout it returns the
+highest score in the pool. If last won the comparison, the process labels
+would have bought nothing over the outcome labels, which is why the notebook
+reports its gap with the other two.
+
+**Minimum** asks whether every step cleared the bar. One low score makes the
+whole solution low, whatever the other steps' scores, so the aggregation is
+sensitive to a single bad step and to a single noisy low score. The argmin is
+the step the scorer blames, which gives the reranker a localization it can
+report: the section's first-wrong-step metric reads the argmin of the minimum
+aggregation, not a separate head. The cost is false alarms: one step scored
+low because its K rollouts failed by chance — a soft label of 0.2 at K = 8 is
+consistent with true values from about 0.02 to 0.5 — sinks a candidate whose
+other steps are fine. The minimum's variance across resampled pools is the
+variance of an extreme order statistic: it is dominated by the lowest score,
+so a bootstrap interval on the pool measures the tail rather than an average.
+
+**Product** multiplies the scores, so a low score anywhere lowers the result
+multiplicatively and the log of the product is the sum of the log scores. On
+the vector (0.9, 0.4, 0.8, 0.7), minimum gives 0.4, product gives 0.2016 and
+last gives 0.7; on the vector (0.6, 0.6, 0.6, 0.6) the three give 0.6, 0.1296
+and 0.6. The product therefore compares solutions of the same length on a
+different scale from the minimum, and it penalizes long solutions twice: more
+factors, and each factor in (0, 1), so a smaller product even when the average
+score is the same. For a solution of length S with every step at 0.8 the
+product is $0.8^S$: 0.41 at S = 4, 0.17 at S = 8 and 0.012 at S = 20, while the
+minimum stays 0.8. A product-based reranker that does not normalize by length
+will prefer short solutions; the notebook's normalized variant divides the log
+product by S (the geometric mean) and reports whether the length bias shrinks.
+
+The product also has an exact reading when the scores are conditional
+probabilities. Suppose step k is correct with probability $q\_k$ given the
+prefix, independently across steps, and let the score at boundary j be the
+value of [Section 26.4](#sec_lm_verifiers)'s labels, $V(s\_j) = q\_{j+1} \cdots q\_S$, with $V(s\_S) = 1$. Then the product of the boundary scores
+over j = 1, ..., S is $\prod\_k q\_k^{k-1}$: a step's failure late in the solution is counted
+with a higher exponent because it appears in the value of every earlier
+boundary. The product is therefore not the probability that the solution is
+correct; it is a weighted product that heavily penalizes late mistakes. The
+same identity shows that the product of the ratios $V(s\_j)/V(s\_{j-1})$ is the product of the
+$q\_k$, which is the joint correctness probability under the independence model —
+a distinction the exercise asks the reader to verify on a four-step chain.
+
+A worked comparison shows that the aggregation changes the selected candidate,
+not only the score. Consider two candidates of four steps:
+
+| candidate | step scores | minimum | product | last |
+|---|---|---|---|---|
+| A | 0.9, 0.9, 0.2, 0.9 | 0.2 | 0.1458 | 0.9 |
+| B | 0.6, 0.6, 0.6, 0.6 | 0.6 | 0.1296 | 0.6 |
+
+Under minimum B wins, under product A wins, under last A wins. The three
+aggregations encode different beliefs: minimum treats one wrong step as fatal,
+product accumulates the whole sequence, last ignores everything but the end.
+The notebook reports the per-aggregation best-of-16 accuracy for that reason,
+and the exercise asks whether the ranking of the three is the same on the
+other two generators.
+
+A final caution is scale. All three aggregations produce scores in [0, 1] only
+if the per-step outputs are probabilities; a scorer trained with a ranking
+loss has an arbitrary scale, and a product of arbitrary positive numbers is
+meaningless unless normalized first. The notebook's product takes
+probabilities from the cross-entropy-trained head; the ranking-only scorer is
+reported with the minimum, which is invariant to monotone transforms.
+
+### Training the Process Scorer <a id="prm-training" name="prm-training"></a>
+
+The process scorer is trained on prefix-label pairs produced by the labeling
+pipeline, and the pipeline has five stages: sample solutions, cut them into
+steps, label each boundary, filter, and fit. Each stage has a failure mode the
+notebook reports. The model is the same backbone as the ORM — Qwen3-0.6B with
+a rank-32 LoRA and a scoring head (`d2l.ProcessScorer`) — so the comparison between the two
+scorers is a comparison of labels, not of capacity.
+
+The **solution pool** comes from the labeling generator on the training
+problems: four solutions per problem, non-thinking mode, one problem set for
+GSM8K and one for `chain` in a 1:1 mix. The solutions are cut by `d2l.split_steps` at the `Step k:`
+markers the prompt asks for, falling back to blank lines when the generator
+ignores the format; a solution with fewer than 2 or more than 12 steps is
+dropped and the dropped fraction is reported. The step boundary is the last
+token of the step's line: the head reads that position's hidden state, which
+has seen the prefix through the step and nothing after it. A causal check in
+the notebook permutes the tokens after a boundary and confirms the score at
+the boundary is unchanged to $10^{-5}$ in fp32, which is the test that the scorer is
+a prefix scorer and not a leaky full-sequence scorer.
+
+The **labels** are the Monte Carlo labels of the soft and hard arms: K
+continuations from each boundary, verified by the exact verifier. Soft labels
+are pass probabilities; hard labels are indicators of at least one success.
+The same K = 8 is used for both, so the two arms differ only in the target.
+The loss is binary cross entropy on the head's logit against the label, $\ell = -t \log \sigma(z) - (1 - t)\log(1 - \sigma(z))$
+with t the target. For a soft target the minimizer is the conditional mean, so
+the head learns the label's expectation; for a hard target with the bias
+derived above, the minimizer is the biased probability. The notebook's
+comparison of the two arms on the evaluation pools is the test of whether the
+bias or the variance matters more at the same cost.
+
+The **positions** are not exchangeable. A boundary early in the solution has a
+low value (most of the remaining chain can fail), and a boundary near the end
+has a high value, so the target's mean drifts with position. A head shared
+across positions must fit both ends of the range; the notebook shares the head
+and adds no position embedding beyond the backbone's, and reports the per-
+position calibration as a diagnostic. An alternative is one head per position,
+which multiplies parameters by S and is not used. The **class balance** is
+skewed too: at the training difficulty a boundary is more often wrong than
+right, and the labels' mean is far from 0.5; cross entropy handles the skew
+but the AUROC is reported per position as well as pooled, because a scorer
+that only separates easy from hard positions can look good pooled.
+
+The **leakage** rules are the section's evaluation contract, and the notebook
+records a SHA-256 of each problem's text in a split manifest. Training
+problems are disjoint from the evaluation problems and from the labeling
+problems; the evaluation pool's solutions come from three generators that
+never labelled the training data in the same split. Two subtleties remain.
+First, the labeling generator is one of the three evaluation generators
+(Qwen3-1.7B); the scorer is therefore evaluated on the generator whose labels
+it was trained on, which is the training-generator column the claim uses.
+Second, the problems are shared across the three generators on purpose — the
+comparison is of generators on the same problems, paired by problem — while
+the problem sets of training and evaluation stay disjoint. The manifest is the
+evidence for both statements.
+
+The **optimization** is small by design: one epoch, learning rate $10^{-4}$, three
+seeds, a rank-32 LoRA on the backbone and a fresh linear head. One epoch on
+the order of 8,000 problems' boundaries is enough because the labels are
+dense: every solution contributes about ten boundaries, so the number of
+training examples is the number of boundaries rather than the number of
+solutions. The notebook reports loss curves per seed and the AUROC on a
+held-out slice of the training distribution; a seed whose held-out AUROC
+differs from the others by more than the paired interval is reported as
+unstable rather than averaged away.
+
+### Reranking and the Verifier Cap <a id="prm-rerank-math" name="prm-rerank-math"></a>
+
+Reranking with a scorer is a selection rule: given n candidates and a score
+for each, pick the highest. The rule's accuracy has two bounds. The **oracle**
+bound is pass@n: if the scorer were perfect, the selected candidate would be
+correct whenever the pool contains a correct one, with probability $1 - (1 - p)^n$ for
+per-candidate accuracy p. The **random** bound is p: a coin-flip scorer
+selects uniformly. A simple interpolation between the two models a scorer
+that, on pools containing a correct candidate, selects a correct one with
+probability q and otherwise behaves like a coin: $\mathrm{acc}(n) = q\left(1 - (1 - p)^n\right) + (1 - q)p$. As n grows the first
+term rises toward q and the accuracy saturates at q; the oracle keeps rising
+toward 1. The two curves separate as n grows, and the separation is the
+verifier cap: a verifier of quality q cannot convert more candidates into
+accuracy than q allows, however large the pool.
+
+The notebook's best-of-16 claim is the difference between the process scorer's
+curve and the ORM's curve on the same pools. Both curves are measured against
+random selection, the majority baseline of [Section 26.5](#sec_lm_parallel_tts) and the oracle; the process
+scorer's advantage, if any, is the gap over the ORM at the same n, and the
+per-FLOP comparison divides both by the tokens each spent. A scorer that wins
+at n = 16 but loses per FLOP is a win the notebook reports as a loss, which is
+why the cost ledger charges the scorer's forward passes for every candidate.
+
+The selection's **variance** is measured by a paired bootstrap over problems:
+for each problem the pool of 16 candidates and both scorers' selected answers
+are fixed, the accuracy is computed, and the problem labels are resampled
+1,000 times to get the interval on the difference. The pairing is the point:
+the two scorers see the same candidates, so the difference is computed within
+a problem and the bootstrap resamples problems, not candidates. A sign test
+over the three seeds checks that the sign of the difference agrees; an
+interval that excludes zero in one seed and straddles zero in another is
+reported as inconclusive. The exact interval formula and the resampling
+machinery are those of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons).
+
+The **cost** side has three terms: labeling FLOPs (the K rollouts per boundary
+of Section 26.4's ledger), training FLOPs ($6N$ per example, with N the
+backbone's parameters), and inference FLOPs ($2N$ per candidate scored). A
+process scorer that reads S boundaries from one forward pass costs one forward
+pass per candidate, not S, because the causal model computes the hidden states
+of all boundaries in a single pass over the solution; the S head evaluations
+are linear layers, negligible against the backbone. The comparison with the
+ORM is therefore fair at the backbone level, and the section's per-FLOP table
+uses the same $2N$ per candidate for both scorers.
+
+A final bound is worth stating because the notebook's numbers are bounded by
+it. If the pool's per-candidate accuracy is p and the scorer is perfect, the
+gain of reranking over random selection is $1 - (1 - p)^n - p$, which is maximized in n at
+large n and grows with n; at p = 0.3 the gain is 0.21 at n = 2, 0.46 at n = 4,
+0.64 at n = 8 and 0.70 at n = 16. An imperfect scorer realizes a fraction of
+that gain, and the fraction is what the two scorers are compared on. The
+comparison is stated at n = 16 because that is where the gain is largest and
+where the ORM's saturation is most visible; the n = 1 row is the no-reranking
+baseline and appears in the table at both scorers' cost of zero.
+
+### Generative Verifiers in Detail <a id="prm-critique" name="prm-critique"></a>
+
+A generative verifier writes a critique before its verdict: the model reads
+the candidate solution, names a step it disagrees with and why, and only then
+emits correct or incorrect. The critique is the localization and the verdict
+is the label, and the same model produces both. The zero-shot instance asks
+the part's Qwen3.8-27B judge, in one prompt, to critique the solution step by
+step and then give a verdict; the first disagreement in the critique marks the
+step, and the verdict is the score. The notebook compares this zero-shot
+verifier with the trained ORM and PRMs on MATH-500, in both prompt orders:
+critique-then- verdict and verdict-then-critique.
+
+The **prompt** needs three parts to be parsable: the solution text with its
+step markers, an instruction to name the first step that is wrong (or to say
+that no step is wrong), and an output format the parser can read. The parser
+looks for the marker line, reads the step index, and reads the verdict from
+the last line; a malformed answer is counted as "unparsed" and the unparsed
+rate is reported next to the accuracy. A judge that fails to parse on 5
+percent of the items is a different instrument from one that parses on 99.9
+percent of them. The prompt's wording is part of the instrument too: asking
+the judge to "check each step" elicits a longer critique than asking for a
+verdict, and the critique's length tracks the accuracy on math problems, so
+the prompt is fixed across the comparison and quoted in the notebook.
+
+The **critique-verdict agreement** is the first diagnostic. For each candidate
+the parser records two outputs: the step named in the critique and the
+verdict. A judge that names a wrong step and then says the solution is correct
+is inconsistent; a judge that says the solution is correct and names no wrong
+step is consistent. The notebook crosstabulates the two and reports the four
+cells. In the zero-shot instance, the critique's localization is compared with
+the known first-wrong step of the `chain` family (where the exact checker knows
+each step's truth), and the agreement rate is reported; the trained scorers'
+argmin localization is compared on the same items. The comparison separates a
+verifier that is accurate because its verdicts are good from one whose
+critiques are also useful.
+
+Two biases appear in generative verifiers and are measured rather than
+assumed. **Position bias**: given two solutions to compare, the judge prefers
+the one shown first (or last); the notebook's fix is to present each pair in
+both orders and count a winner only if the verdict does not flip. **Self-
+preference**: a judge prefers solutions written by its own model family; the
+notebook's three evaluation generators include the judge's family only if the
+committed pools do, and the per-generator table is reported so the reader can
+see the pattern. Both biases are properties of the judge, not of the task, and
+they change with the prompt; the pair-order check is the cheap test that makes
+them visible.
+
+The **cost** of a generative verifier is its tokens. A critique of a solution
+costs hundreds of tokens per candidate, while the trained scorers cost one
+forward pass and a head. The section's per-FLOP comparison charges every
+verifier token to the ledger, so a zero-shot judge that wins accuracy at ten
+times the tokens is reported as losing per FLOP. The comparison's honest
+statement is the pair of numbers: the judge's accuracy and its token count
+against the trained scorer's accuracy and its token count, per generator and
+per n.
+
+A final caveat: a fluent critique is not evidence of accurate verification. A
+judge can produce a plausible-looking critique of a correct solution, flagging
+a step that is in fact right, and its verdict can then follow the critique
+into a wrong answer. The notebook's localization agreement and the verdict
+accuracy are the only evidence; the text of the critique is stored for
+inspection and for the exercise that reads a handful of failure cases by hand.
+The section makes no claim beyond what the committed pools measure.
+
+### Calibration across Generators <a id="prm-crossgen" name="prm-crossgen"></a>
+
+A Monte Carlo label is the success rate of a continuation under the labeling
+generator, so the target of a process scorer depends on the generator as well
+as on the prefix. Write $V\_\pi(s)$ for the success probability from prefix s under
+generator π. A scorer trained on labels from π_mini learns $V\_{\pi\_\text{mini}}$; when it is
+evaluated on candidates from a stronger generator π_strong, the true success
+rate $V\_{\pi\_\text{strong}}(s)$ is higher than the label it learned, so the scorer
+**under-estimates**, and evaluated on a weaker generator it
+**over-estimates**. The direction is a prediction of the section and is tested
+on the three evaluation pools (Qwen3-0.6B, 1.7B and 4B): a scorer trained on
+labels from the 1.7B generator should under-estimate on the 4B candidates and
+over-estimate on the 0.6B candidates.
+
+The prediction needs an assumption to be a theorem: that "stronger" means
+pointwise domination, $V\_{\pi'}(s) \ge V\_\pi(s)$ for every prefix s. Real generators need not
+dominate pointwise — a stronger model can be worse on a particular prefix — so
+the direction is a statistical prediction about the average, and the notebook
+tests the average calibration gap per generator with an interval. The claim's
+form is the sign of the gap and its agreement across the three seeds; a single
+generator pair whose gap has the other sign is reported as a counterexample,
+not smoothed into the average.
+
+The two metrics split the prediction. AUROC is invariant to any strictly
+increasing transform of the score, so a scorer that ranks the same under both
+generators has the same AUROC even when its scale is wrong; the calibration
+shift appears in ECE, in the reliability diagram and in the sign of the mean
+score gap. The notebook's per-generator table therefore reports best-of-n
+accuracy, AUROC, ECE and the reliability diagram together, and the exercise
+asks which of them moves when the generator changes. A scorer whose AUROC
+degrades on the other generator has a ranking problem, not a calibration
+problem; a scorer whose AUROC holds and whose ECE grows has a scale problem
+that a recalibration can fix.
+
+Recalibration has three standard forms, all needing a few labelled examples
+from the target generator: **Platt scaling**, an affine map on the logit fit
+by logistic regression, which fixes a shift and a slope; **isotonic
+regression**, a monotone step map fit by pool-adjacent-violators, which fixes
+any monotone distortion given enough points; and **importance weighting**,
+which reweights the source labels by the likelihood ratio of the target and
+source distributions. None of the three is free: Platt needs a few hundred
+labels, isotonic needs more and can overfit at the tails, and the importance
+ratio is hard to estimate in token space. The notebook's cross-generator claim
+is made without recalibration, on the raw scorer, because the question is
+whether the raw scorer transfers; the recalibrated numbers are reported as the
+best case a deployment could reach.
+
+The shift also has a **ranking** side. If the stronger generator makes the
+same mistakes less often, the relative order of the candidates can change, and
+the scorer's AUROC is measured per generator for that reason. A scorer trained
+on the weaker generator sees the strong generator's correct solutions as
+surprising and may rank them below the weaker generator's lucky ones; a scorer
+trained on the stronger generator sees the weak generator's correct solutions
+as unremarkable. The direction of the AUROC change is an empirical question
+the three pools answer; the direction of the calibration gap is the section's
+prediction.
+
+### Process Supervision beyond Reranking <a id="prm-search" name="prm-search"></a>
+
+The section uses its scorers for reranking only, but the literature uses
+process scores in three further ways, and it is worth seeing what each would
+need and where each fails.
+
+**Step-level search.** A beam search over steps keeps the top-b partial
+solutions at each step, scores each partial solution with the PRM, and expands
+the best; a best-first search pops the most promising partial and expands it.
+A process scorer is the evaluation function these searches need, and the
+search turns the scorer's localization into a decoding-time procedure. The
+cost is the number of scorer evaluations: a beam of width b over S steps needs
+b times S evaluations, which is more than the n candidate scores a reranker
+needs, and the gain is bounded by the same verifier cap as reranking. The
+notebook does not run the search; the exercise asks for the beam's evaluation
+count.
+
+**Tree search with a value model.** The prefix value $V(s\_j)$ is exactly a value
+function in the sense of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized): it is the probability of eventual success from
+the state. A search that uses the PRM as the value in a Monte Carlo tree
+search or a best-first tree search is therefore using the scorer as the critic
+of a planning problem, and the search's backup is the average of the values of
+the children. The section's martingale identity says the values are consistent
+with the outcome in expectation; an approximate scorer makes them
+inconsistent, and the search inherits the approximation's bias. The tree's
+branching multiplies the scorer evaluations by the branching factor, which is
+the cost the section avoids.
+
+**Dense reward in RL.** A process scorer can supply a per-step reward, $r\_t = \text{score}(s\_t) - \text{score}(s\_{t-1})$ or
+the advantage Δ_j of Section 26.4, in place of the outcome reward of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr). When
+the scorer is exact — it returns the true $V(s\_j)$ — the shaped reward is
+potential-based shaping: adding $\gamma V(s\_{t+1}) - V(s\_t)$ to the outcome reward leaves the optimal
+policy unchanged, and the per-step advantage Δ_j has the same expected
+gradient as the outcome weight (the martingale identity of this section). When
+the scorer is approximate, the promise is gone: the policy optimizes the
+scorer's errors, the errors are exactly the reward hacking of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization), and a
+learned reward model is the easiest thing for a policy to fool. The section's
+decision to use the scorers for reranking only is the conservative response;
+the literature's use of PRMs as dense rewards is the optimistic one, and the
+gap between the two is the guard the deployment needs.
+
+**Step-level credit for agents.** The same structure applies to an agent's
+trajectory: the value at a state is the probability that the episode ends
+successfully, and a process scorer over states gives a dense signal where the
+outcome gives one bit per episode. The section's `chain` family is the controlled
+instance; the agentic setting changes the state (a context, not a chain) and
+the generator (a harness, not a single model), and the label's
+generator-dependence is stronger because the harness has its own randomness.
+The exercise connects the identity to [Section 27.4](24_chapter_lm-10-agents.md#sec_lm_agentic_rl).
+
+**Localization for diagnosis.** The simplest non-reranking use is diagnostic:
+the argmin step on a failed solution tells the evaluation which step failed,
+and across many failures the position of the argmin gives a histogram of where
+the generator goes wrong. The histogram is a cheap evaluation of the generator
+that needs no search and no new training; the notebook reports it beside the
+accuracy table, and it is the use of the process scorer the section would keep
+first if it had to drop the others.
+
+### Worked Cases: Labels, Aggregation and Reranking <a id="prm-worked" name="prm-worked"></a>
+
+The section's numbers are easiest to check in three small tables. The first is
+the label table at K = 8: for each true continuation probability V it gives
+the soft label's standard error and the hard label's mean and bias.
+
+| V | soft SE | hard mean | hard bias |
+|---|---|---|---|
+| 0.05 | 0.077 | 0.337 | 0.287 |
+| 0.10 | 0.106 | 0.569 | 0.469 |
+| 0.257 | 0.155 | 0.907 | 0.650 |
+| 0.30 | 0.162 | 0.942 | 0.642 |
+| 0.50 | 0.177 | 0.996 | 0.496 |
+
+The row at 0.257 is the maximum-bias point of the hard label (V = 1 −
+8^{−1/7}); the bias there, 0.650, is the worst the hard label does at this K.
+The soft standard error at V = 0.05 is 0.077, larger than the mean itself: a
+single soft label of a rarely-succeeding prefix is nearly useless on its own,
+and only averaging over many prefixes makes it precise. The three claims the
+section makes about the labels — unbiased soft label, optimistic hard label,
+cost growing with K — are all visible in the table.
+
+The second is the labeling cost. The factor K(S − 1)/2 in units of the
+solution length cap L is
+
+| K | S = 3 | S = 6 | S = 10 |
+|---|---|---|---|
+| 4 | 4 | 10 | 18 |
+| 8 | 8 | 20 | 36 |
+| 16 | 16 | 40 | 72 |
+
+so at K = 8 and S = 6 the labeling bill is 20 times the length cap L, twice
+the bill at K = 4 and half the bill at K = 16. K and S move the bill
+multiplicatively, which is why the notebook fixes K = 8 and drops to K = 4
+only when the budget does not fit.
+
+The third is the four-step chain of independent steps, each correct with
+probability 0.8. The value at the prefixes is $V(s\_0) = 0.4096$, $V(s\_1) = 0.512$, $V(s\_2) = 0.64$, $V(s\_3) = 0.8$, $V(s\_4) = 1$; the
+increments are 0.1024, 0.128, 0.16 and 0.2. The expected squared increments,
+$\mathbb{E}[\Delta\_j^2]$, are 0.0419, 0.0524, 0.0655 and 0.0819 and sum to 0.2418, which is Var(R)
+for $R = 0.8^4$; the martingale identity $\mathrm{Var}(R) = \sum\_j \mathbb{E}[\Delta\_j^2]$ holds to $10^{-12}$ in the notebook. The
+ORM-to-local variance ratios quoted in the text (1.53, 1.12, 0.84, 0.64) are
+the notebook's finite-sample measurements on this chain, not the increments
+above; the exercise asks the reader to reproduce both.
+
+The reranking numbers follow from pass@n. At p = 0.3 the oracle best-of-n
+accuracy is 0.51 at n = 2, 0.76 at n = 4, 0.94 at n = 8 and 0.997 at n = 16,
+and the gain over random selection is 0.21, 0.46, 0.64 and 0.70. An imperfect
+scorer with q = 0.8 in the interpolation model gives 0.30 at n = 1, 0.468 at n
+= 2, 0.668 at n = 4, 0.814 at n = 8 and 0.857 at n = 16, saturating at 0.86;
+the gap to the oracle at n = 16 is 0.14, which is the verifier cap's price for
+q = 0.8. A scorer whose q falls with the generator change will show that fall
+in the same table.
+
+### Data Engineering and the Protocol <a id="prm-data-eng" name="prm-data-eng"></a>
+
+The section's artifacts are three: the label cache, the candidate pools and
+the committed results. The **label cache** (`lm-prm-mc-labels-v1`) stores one row per boundary:
+a problem identifier, the solution's identifier, the boundary index and step
+count, the prefix's last token position and a hash of the prefix text, K, the
+number of successful rollouts, the soft label, the hard label, the generator's
+name and revision, and the verifier's verdict per rollout. The hash is what
+makes the cache auditable: a row can be recomputed from the problem and the
+generator and compared with the stored label, and the notebook's stub engine
+does exactly that on 2,000 rows.
+
+The **candidate pools** store, per problem and per generator, 16 solutions
+with their tokens and step splits, the exact-verifier label, and the scorer
+scores computed once. Pools are keyed by problem, generator and sampling
+settings (temperature, top-p, max tokens) so that a reranking trial draws the
+same candidates for every scorer; the pairing of the comparison depends on
+that shared pool, and the notebook checks that both scorers read the same 16
+candidates in the same order.
+
+The **protocol tiers** are the notebook's cost ladder. T0 is analysis only:
+the committed label tables, the pools and the results, with no live model
+beyond a small stub engine. T1 is one live scorer training run and one
+labeling demonstration: one ORM and one PRM-soft on 2,000 solutions, one seed,
+and 20 solutions for the step-by-step labeling demonstration. T2 is the full
+PRM training grid over $n\_{\text{train}}$ and seeds with the labeling budget of the table; T3
+is the full three-generator evaluation with the three seeds. The committed
+results stand for the three-seed tables; a reader with a single GPU reproduces
+T0 and T1 and can check the claims' signs on the committed results without
+retraining.
+
+The **reporting fields** are the protocol's contract: for each generator, the
+best-of-n accuracy per n and per scorer; AUROC, ECE and the reliability
+diagram; the unparsed rate and the first-wrong-step agreement for the
+generative verifier; the token ledger of labeling, training and inference; the
+dropped- solution fraction from the step filter; and the seed-by-seed signs. A
+field missing from the table is a field the claim cannot rely on; the
+notebook's report function refuses to print a claim row with a missing field.
+
+### Limits of the Evidence <a id="prm-limits" name="prm-limits"></a>
+
+The section's claims are bounded by what the notebook can vary. The
+**cross-generator direction** is tested on three pools from three generators
+of one family; the claim that a stronger generator leads to under-estimation
+is supported on these pools and not established as a theorem about generators
+in general, because the domination assumption V(s) orderings is not tested.
+The **training-generator gain** is the claim the design is powered for — the
+scorer is trained on the 1.7B generator's labels and evaluated on the 1.7B
+pool — and the drops on the other two pools are the evidence that the gain is
+tied to the generator. Neither the gain nor the drop is a statement about a
+different task family or a different verifier.
+
+The **labels** are noisy at K = 8, as the table shows: the soft standard error
+at V = 0.3 is 0.16, and a scorer trained on such labels absorbs the noise into
+its output. A larger K would sharpen the labels at a linear cost in tokens;
+the notebook's budget buys K = 8 and 2,000 training problems, and the
+comparison at that budget is the section's contribution. The **step filter**
+drops solutions outside 2 to 12 steps; the dropped fraction is reported, and
+the claims do not extend to the very short or very long solutions the filter
+removes.
+
+The **localization metric** rests on the `chain` family, where the first wrong
+step is known exactly. On GSM8K there is no exact step-level label, so the
+localization agreement cannot be computed there, and the section reports the
+critique's step only as a descriptive statistic. The **zero-shot generative
+verifier** is one prompt, one judge and one pass; its comparison with the
+trained scorers is a comparison at that setting, and a better prompt or an
+ensemble could move it. The **per-FLOP** comparisons charge inference at twice
+the parameters per candidate for every scorer, which ignores the step-count
+difference; the assumption is favorable to the process scorer only in the head
+cost, which is negligible.
+
+The **negative controls** are what let the reader trust the positive result: a
+scorer trained on shuffled labels should have AUROC 0.5, and a scorer run on
+solutions with their steps shuffled should lose its advantage over the ORM.
+The notebook reports both; a positive claim without the two controls is
+reported as uncontrolled. Finally, the section's **claims are signs and
+intervals**, not point estimates: the paired interval excluding zero and the
+sign agreeing across the three seeds are the conditions, and an arm whose
+interval straddles zero is reported as no evidence rather than as a small
+effect.
+
+### Open Questions <a id="prm-open" name="prm-open"></a>
+
+The section's evidence leaves several questions open, and the literature's
+recent work suggests where they go. The first is the **labeling generator's
+role**: labels from one generator are calibrated for that generator, and the
+natural fix — label each prefix with rollouts from the generator under
+evaluation — is expensive if the evaluation generator is large. A cheaper
+scheme is to learn a correction from a small set of labels on the target
+generator (the recalibration of Section 26.4's cross-generator discussion),
+and whether a few hundred labels suffice is an open empirical question.
+
+The second is **step granularity**. The section cuts solutions at `Step k:` markers,
+and the labels are boundary values. A solution can be cut more coarsely or
+more finely, and the value at a boundary is the same object regardless of the
+cut; the localization metric, however, is defined relative to the cut. Whether
+a fine grid of boundaries is worth the labeling cost, and whether a scorer
+trained on one cut transfers to another, is not settled.
+
+The third is **the dense reward's safety**. A process scorer used as an RL
+reward is a learned reward model and inherits the overoptimization of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization); the
+potential- based reading of the value function is exact only for an exact
+scorer. Whether a KL-regularized objective with a process reward can keep the
+policy within the region where the scorer is calibrated, and whether the
+scorer's own uncertainty can be used as the guard, are the active questions.
+
+The fourth is **generative verifiers and self-improvement**. A judge that
+writes a critique can generate new training data for a scorer (the critique is
+a rationale), and the loop is only as good as the judge's verdicts; the
+self-preference bias and the position bias are the known failure modes. The
+loop's stability across iterations, and its interaction with the verifier's
+own errors, are questions the section's single-pass protocol does not touch.
+
+### Checks and the Toy <a id="prm-checks" name="prm-checks"></a>
+
+The notebook's checks are the reproducible part of the section. They are: the
+verifier-credit cell of the four-step chain (the martingale and variance
+identities to $10^{-12}$, the equal expected gradient 0.0819 at every step); a stub
+engine reproducing 2,000 labelings within three standard errors of the
+binomial formulas; a causal check that the score at a boundary does not depend
+on later tokens to $10^{-5}$ in fp32; `d2l.ece` of 20,000 calibrated draws below 0.02; `d2l.auroc`
+equal to the brute-force pair count; and `d2l.select_by_score` with a perfect scorer equal to
+$1 - C(m - c, n)/C(m, n)$ against `d2l.pass_at_k` of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring) to $10^{-9}$.
+
+A reader reproducing the section should run them in this order. First the
+brute-force AUROC and the ECE on simulated draws; both are pure functions and
+fail fast if the metrics are defined differently from the text. Second the
+stub engine: it generates the labels of 2,000 short chains without a model, so
+the binomial identities are checked without GPU time. Third the causal check:
+it needs one forward pass of the scorer and is the test that the scorer is a
+prefix scorer. Fourth the selection identity with the perfect scorer, which
+checks the reranking code against the pass@k code. Only then the scorer
+training, whose loss curve and held-out AUROC are reported per seed.
+
+The toy's numbers for reference: soft labels at V = 0.3 and K = 8 have
+standard error 0.162; the hard label at V = 0.3 has mean 0.942 and bias 0.642;
+the labeling cost at S = 6 and K = 8 is 20 L; the four-step chain's increments
+square to expected values that sum to 0.2418; and the interpolation model at q
+= 0.8, p = 0.3 saturates at 0.86. A reader who can reproduce these five
+numbers on the toy has the section's arithmetic, and the exercises take the
+rest.
+
+### Scorers, Arms and Ablations <a id="prm-arms" name="prm-arms"></a>
+
+The notebook's comparison is a table of arms, and each arm is there to make
+one comparison interpretable. The **exact verifier** is the label source and
+the oracle: its verdict defines correctness for every candidate, and its
+pass@n is the oracle row. The **ORM** is the backbone with the outcome label
+at the final position; the **PRM-hard** and **PRM-soft** arms have the same
+backbone with the Monte Carlo labels at every boundary. The **random** row
+selects a candidate uniformly, which is the no-information baseline for
+reranking, and the **majority** row is the self-consistency baseline of [Section 26.5](#sec_lm_parallel_tts),
+which uses no scorer at all. The **oracle** row is knowable only in the
+labelled pools; it would be unavailable in a real deployment and is drawn
+dashed in the figure.
+
+The arms control different things. Comparing PRM against ORM at the same
+backbone, the same training tokens and the same evaluation pools isolates the
+value of the step-level labels: the architecture is the same, the difference
+is the target. Comparing PRM-hard against PRM-soft isolates the choice of
+label target at the same K: the difference is the bias-variance trade of
+Section 26.4's label statistics. Comparing either PRM against majority
+isolates the value of the learned scorer over self-consistency on the same
+candidates: the majority vote is the no-training baseline the section's claim
+has to beat. Comparing against random isolates the value of ranking at all,
+and the oracle brackets what any scorer could achieve on the pool.
+
+The **ablations** are negative controls. A scorer trained on **shuffled
+labels** — the labels permuted across boundaries within the training set —
+should have AUROC 0.5 on the held-out pool; if it does better, the training
+pipeline leaks the label through a feature (for example the boundary's
+position or the solution's length) and the positive result is suspect. A
+scorer evaluated on solutions with their **steps shuffled** should lose its
+localization advantage: the minimum aggregation's argmin becomes meaningless
+and the process scores no longer track the true step order, so the comparison
+with the ORM should collapse toward the ORM's. A scorer trained on **truncated
+solutions** (prefixes cut after the first step) tests whether the step labels
+carry information beyond the outcome: if a prefix-only scorer performs as well
+as the full process scorer, the extra boundaries add nothing.
+
+The **position analysis** is a diagnostic, not an arm: for each boundary index
+the notebook reports the label mean, the scorer's calibration and its AUROC. A
+scorer whose AUROC is high on the last boundary and low on the early ones has
+learned the outcome and not the intermediate values; a scorer whose
+calibration drifts with position is a candidate for a per-position offset. The
+analysis is reported because the aggregations use all boundaries, and a
+product or minimum that looks good could be carried by one position.
+
+The **statistics** are paired and seeded: both scorers read the same 16
+candidates per problem, the difference is computed per problem and
+bootstrapped over problems, the same three seeds train and evaluate every arm,
+and the sign of the difference is checked across seeds. An arm whose interval
+excludes zero in one seed and not in another is reported as inconclusive
+rather than pooled. The committed tables carry the per-seed rows so that a
+reader can recompute the count of agreeing signs.
+
+### Reading the Section's Claims <a id="prm-reading" name="prm-reading"></a>
+
+The section's claims are stated in a fixed form: a comparison, a metric, an
+interval and a sign test. The main claim is *the process scorer's best-of-16
+accuracy on the training generator exceeds the ORM's, and the difference
+shrinks or reverses on the two other generators*. The comparison is the paired
+difference within problem; the metric is best-of-16 accuracy; the interval is
+the paired bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons); the sign test is the agreement of the three
+seeds. A result that satisfies all four is reported as supporting the claim; a
+result that satisfies the first three but not the fourth is reported as noisy;
+a result whose interval contains zero is no evidence.
+
+Two readings of the claim are ruled out by the way it is stated. It is not a
+claim that process supervision is better than outcome supervision in general:
+the comparison is at the same backbone, the same budget and the same pools,
+and it does not speak to a larger model or a different task. It is also not a
+claim that the process scorer wins per FLOP: the per-FLOP table charges the
+labeling cost and the verifier tokens, and the section explicitly allows the
+ORM to win that table. The text's sentence that "the ORM may win per FLOP" is
+a consequence of the cost structure, not a hedge.
+
+The **negative claims** are also part of the record. The section claims that
+the outcome-only scorer cannot localize the first wrong step by construction,
+that the Monte Carlo label measures the labeling generator and not the task,
+and that the hard label is biased at any finite K while the soft label is not.
+Each of these has a derivation in the text and a check in the notebook; a
+reader who disagrees with one can point at the derivation or the check rather
+than at the empirical result.
+
+The **evidence hierarchy** is worth stating once: derivations in the text are
+exact statements about the section's model (the binomial labels, the
+martingale identities, the aggregation identities at independence, the
+reranking bounds); the notebook's simulations confirm the derivations; the
+empirical claims are the arms' differences on the committed pools. A reader
+can accept the derivations and reject the empirical claim, or vice versa, and
+the text is written so that the two can be checked separately.
+
+### What the Section Establishes <a id="prm-closing" name="prm-closing"></a>
+
+The section stands on three results that need no data: the binomial label
+statistics, the martingale credit identity along a chain of prefixes, and the
+convex reranking bound between random selection and the oracle. Around them it
+builds one empirical question: does a process scorer trained on the Monte
+Carlo labels of one generator beat the outcome scorer at the same backbone and
+the same budget, and does the advantage survive a change of generator? The
+answer is not asserted by the text; it is the paired difference the notebook
+computes on the committed pools, with the interval, the three seeds and the
+sign test stated beside it.
+
+The section also states the terms on which the answer would fail. The scorer
+cannot localize more than its labels contain; the Monte Carlo labels measure
+the labeling generator; the hard label is biased at any finite K and the soft
+label is noisy at K = 8; the product and minimum aggregations change which
+candidate wins; the generative verifier's critique is not evidence without the
+localization check; and the calibration shift across generators is a
+prediction under an assumption the three pools can only partly test. Each of
+these is a place the reader can check, and the section's confidence in its
+main claim is exactly the confidence in the notebook's numbers.
+
+The practical instruction for a reader is the same as for the other
+verification sections: start from the exact verifier and the correctness
+label; train the outcome scorer as the baseline; spend the labeling budget on
+step-level labels only if the notebook's reranking gain over the outcome
+scorer clears the interval; and report the per-generator table, the per-FLOP
+table and the negative controls together. A process scorer that wins one table
+and is silent on the others has not been shown to be worth its labels.
+
+The section's object is therefore narrow on purpose: one backbone, one label
+budget, three generators and one question. A reader who wants the broader
+claim — that process supervision beats outcome supervision — should read the
+narrow result as the unit the broader claim is built from, and ask of any
+larger study the same four fields: the same candidates, the same budget, a
+paired interval, and a sign that survives the seeds.
 
 ### What the Notebook Measures <a id="prm-notebook" name="prm-notebook"></a>
 
@@ -3953,13 +4861,13 @@ gain survives a change of generator.
 The scorer backbone is Qwen3-0.6B with a rank-32 LoRA and a scoring head
 (`d2l.ProcessScorer`). Training solutions come from Qwen3-1.7B in non-thinking mode on GSM8K
 train and `chain` train in a 1:1 mix, four solutions per problem, with $n\_{\text{train}} \in \\{500, 2000, 8000\\}$
-problems; labels are ORM, PRM-hard and PRM-soft at $K = 8$; training is one epoch
+problems; labels are ORM, PRM-hard and PRM-soft at K = 8; training is one epoch
 at learning rate $10^{-4}$ with three seeds. Evaluation pools hold 16 samples per
 problem from each of three generators (Qwen3-0.6B, 1.7B, 4B) on 500 problems
 per test split.
 
 Reranking uses $n \in \\{1, 2, 4, 8, 16\\}$ candidates with `d2l.select_by_score` over 200 trials, against random
-selection, the majority baseline of [Section 26.5](#sec_lm_parallel_tts) and the oracle pass@$n$; the three PRM
+selection, the majority baseline of [Section 26.5](#sec_lm_parallel_tts) and the oracle pass@n; the three PRM
 aggregations over steps are minimum, product and last. Cost is labeling FLOPs
 plus $6N$ training and $2N$ inference per candidate, and every comparison
 charges verifier inference tokens.
@@ -3975,7 +4883,7 @@ on the training generator and its drop on the other two, stated only if the
 paired interval (with a common random seed across scorers, the paired
 comparisons of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) and the bootstrap of that section) excludes zero and the
 sign agrees in all three seeds; the ORM may win per FLOP and the notebook is
-allowed to find so. Reported per generator are best-of-$n$ accuracy, AUROC,
+allowed to find so. Reported per generator are best-of-n accuracy, AUROC,
 ECE and reliability diagrams. The reused pieces are `d2l.score_choices`, `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.verify_math`, `d2l.sample_responses`,
 `d2l.add_lora`, `d2l.paired_bootstrap` and `d2l.ComputeLedger`.
 
@@ -3996,10 +4904,10 @@ concurrently with scorer training.
   process scorer reads each prefix and localizes the first wrong step; a
   generative verifier writes a critique before its verdict; an exact verifier
   is free and says only right or wrong.
-- Monte Carlo step labels run $K$ rollouts from each prefix: the soft label
-  has mean $V$ and variance $V(1-V)/K$, the hard label is optimistic with mean $1 - (1-V)^K$
-  ($0.337$ at $V = 0.05$ and $0.942$ at $V = 0.3$ for $K = 8$), and labeling costs about $K L (S-1)/2$ tokens,
-  roughly 21 times the solution at $S = 6$ and $K = 8$.
+- Monte Carlo step labels run K rollouts from each prefix: the soft label
+  has mean V and variance $V(1-V)/K$, the hard label is optimistic with mean $1 - (1-V)^K$
+  (0.337 at V = 0.05 and 0.942 at V = 0.3 for K = 8), and labeling costs about $K L (S-1)/2$ tokens,
+  roughly 21 times the solution at S = 6 and K = 8.
 - A Monte Carlo-trained PRM learns the value under the labeling generator, not
   step correctness; the calibration direction is therefore a prediction:
   under-estimate on a stronger generator and over-estimate on a weaker one.
@@ -4016,18 +4924,58 @@ concurrently with scorer training.
   its drop on the other two, under a paired interval and a three-seed sign
   test; the ORM may win per FLOP and the notebook is allowed to report that.
 
+- A verifier is a score on a candidate: ranking uses only the order of the
+  scores and is measured by AUROC (the Mann–Whitney probability that a correct
+  candidate outscores an incorrect one); thresholding uses the scale and is
+  measured by ECE; selection accuracy interpolates between random ($p$) and
+  the oracle pass@$n$, $1 - (1 - p)^n$.
+- An outcome reward model reads the final position with a cross-entropy head
+  on the verifier's label; it inherits the labels' noise and learns the
+  length, format and position biases of the training solutions, and it cannot
+  localize a step because its label contains no step.
+- The soft label is unbiased with variance $V(1 - V)/K$ per prefix (uniformly, $K \ge 1/(4\epsilon^2)$ for
+  standard error $\epsilon$); the hard label has bias $b\_K(V) = (1 - V)[1 - (1 - V)^{K-1}]$, largest at $V^\ast\_K = 1 - K^{-1/(K-1)}$ with value
+  0.650 at K = 8, and its error is bias where the soft label's is variance.
+- The three aggregations encode different beliefs: minimum blames the worst
+  step (its argmin is the section's localization), product penalizes long
+  solutions and, under independent steps with scores $V(s\_j)$, weights step k's
+  failure by $q\_k^{k-1}$, and last is the ORM's outcome score; they can select
+  different candidates.
+- The process scorer is the same backbone with a shared head reading every
+  boundary's hidden state from one causal pass; its positions are unbalanced
+  in value, its class balance is skewed, and its splits are recorded by a
+  problem-level manifest with hashes and no overlap between labeling, training
+  and evaluation.
+- Reranking with a scorer of quality $q$ is modeled by $\mathrm{acc}(n) = q(1 - (1 - p)^n) + (1 - q)p$, which saturates at
+  $q + (1 - q)p$ — the verifier cap — while the oracle keeps rising; at $q = 0.8$ and $p = 0.3$ the
+  saturation is 0.86 and the gap at $n = 16$ is 0.14.
+- A generative verifier writes a critique before its verdict; its biases are
+  position (tested by presenting pairs in both orders), self-preference, and
+  critique–verdict inconsistency, and its tokens are charged in the ledger.
+- The cross-generator direction — under-estimate on a stronger generator,
+  over-estimate on a weaker — is a prediction under pointwise domination of
+  the values; AUROC is transform-invariant and unchanged by a misplaced scale,
+  so the shift appears in ECE and the reliability diagram, and recalibration
+  (Platt, isotonic, importance weighting) needs labels from the target
+  generator.
+- Beyond reranking, a process scorer is a value function for beam, best-first
+  and tree search and a dense reward in RL only when it is exact (potential-
+  based shaping); an approximate scorer as a reward is the overoptimization of
+  Section 25.6, which is why the notebook reranks and reports the claim's
+  limits, negative controls and sign tests.
+
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
 1. **(derive) Rollouts for a target confidence.** Show that the soft label
-   with $K$ rollouts has standard error $\sqrt{V(1 - V)/K}$, and find the number of rollouts
-   needed for a standard error of at most 0.05 at $V = 0.05$, $0.3$ and $0.5$.
+   with K rollouts has standard error $\sqrt{V(1 - V)/K}$, and find the number of rollouts
+   needed for a standard error of at most 0.05 at V = 0.05, 0.3 and 0.5.
 1. **(derive) The worst hard-label bias.** Show that the bias of the hard
-   label, $1 - (1 - V)^K - V$, is maximized at $V = 1 - K^{-1/(K-1)}$, evaluate it at $K = 8$ (about 0.26) and
-   compare the bias there with the bias at $V = 0.05$ and $0.3$.
+   label, $1 - (1 - V)^K - V$, is maximized at $V = 1 - K^{-1/(K-1)}$, evaluate it at K = 8 (about 0.26) and
+   compare the bias there with the bias at V = 0.05 and 0.3.
 1. **(check) The martingale identities.** On the four-step chain of
-   independent $0.8$ steps, enumerate the 16 outcomes and verify the martingale
+   independent 0.8 steps, enumerate the 16 outcomes and verify the martingale
    property, the zero cross-correlation of the increments, $\mathrm{Var}(R) = 0.2418$ and the equal
-   expected gradient $0.0819$ at every step to $10^{-12}$.
+   expected gradient 0.0819 at every step to $10^{-12}$.
 1. **(measure) The three step aggregations.** On the committed score tables,
    compare minimum, product and last-step aggregation for best-of-16 per
    generator; state which aggregation wins and whether the ordering is the
@@ -4044,6 +4992,44 @@ concurrently with scorer training.
    with the trained ORM and PRM on MATH-500 in both orders; report the
    localization agreement and whether the critique names the same first wrong
    step.
+1. **(derive) The product identity.** For a chain of independent steps with
+   conditional probabilities $q\_k$ and value scores
+   $V(s\_j) = q\_{j+1} \cdots q\_S$, show that the product of the boundary
+   scores over j = 1, ..., S equals $\prod\_k q\_k^{k-1}$, verify it on the
+   four-step chain with $q\_k = 0.8$, and confirm that the product of the
+   ratios $V(s\_j)/V(s\_{j-1})$ equals the joint correctness probability.
+1. **(derive) Rollouts for a target standard error.** From the soft label's
+   variance $V(1 - V)/K$, derive the uniform requirement
+   $K \ge 1/(4\epsilon^2)$ for a standard error at most ε, evaluate it at
+   ε = 0.05 (100) and ε = 0.025 (400), and compare with the pointwise
+   requirement at V = 0.05 (K = 19) and V = 0.3 (K = 84).
+1. **(derive) The worst hard-label bias.** Differentiate
+   $b\_K(V) = 1 - (1 - V)^K - V$, show the maximizer is
+   $V^\ast = 1 - K^{-1/(K-1)}$, evaluate the maximum bias
+   $(1 - V^\ast)(K - 1)/K$ at K = 8 (0.650) and contrast it with the biases at
+   V = 0.05 and 0.3.
+1. **(derive) The verifier cap.** For the interpolation model
+   $\mathrm{acc}(n) = q(1 - (1 - p)^n) + (1 - q)p$, show acc(1) = p, that
+   acc(n) increases to $q + (1 - q)p$, and evaluate the n = 4, 8, 16 rows at
+   q = 0.8, p = 0.3; compare with the oracle at the same n and state the gap.
+1. **(measure) The product's length bias.** On the committed score tables
+   regress the product aggregation against solution length, report the slope,
+   and redo the comparison with the geometric mean (log product divided by the
+   step count); state whether the length bias shrinks and whether the ranking
+   of the scorers changes.
+1. **(check) AUROC, ECE and the selection identity.** Recompute `d2l.auroc`
+   against the brute-force pair count, compute `d2l.ece` by hand on two bins of
+   the committed score table and compare, and check that `d2l.select_by_score`
+   with a perfect scorer equals $1 - C(m - c, n)/C(m, n)$ and `d2l.pass_at_k`.
+1. **(measure) The negative controls.** Train the scorer on labels shuffled
+   across boundaries and report its held-out AUROC (expected 0.5); evaluate the
+   trained scorer on solutions with their steps shuffled and report whether its
+   advantage over the ORM collapses; state what each control rules out.
+1. **(open) Recalibration across generators.** Fit Platt scaling on a few
+   hundred labelled prefixes from the target generator, report the ECE before
+   and after and the AUROC (which should not move), and repeat with isotonic
+   regression; state how many labels the recalibration needed and whether the
+   predicted under- or over-estimation direction is confirmed.
 
 ## Parallel Test-Time Compute <a id="sec_lm_parallel_tts" name="sec_lm_parallel_tts"></a>
 
@@ -4059,66 +5045,66 @@ purchase, are the open questions.
 
 ### Answer Classes and Selectors <a id="tts-methods" name="tts-methods"></a>
 
-Self-consistency takes $N$ sampled answers, maps each to its
+Self-consistency takes N sampled answers, maps each to its
 answer-equivalence class (`d2l.answer_classes`), and returns the modal class, breaking ties
 uniformly (`d2l.majority_vote`). Two responses are in the same class when they have the same
 canonical answer under the verifier of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr): `1/2`, `0.5` and `\frac{1}{2}` are one class,
 while integers use exact strings. Voting over strings instead of classes would
 count those three as separate answers, so the check cell tests the three
 forms. **Weighted voting** gives each sample the weight of a scorer instead of
-one; **best-of-$n$** with a scorer picks the highest-scoring response; the
+one; **best-of-n** with a scorer picks the highest-scoring response; the
 scorers are the ORM, the PRM with its minimum aggregation and the zero-shot
 generative verifier of [Section 26.4](#sec_lm_verifiers), with the score tables built there. The **oracle
-pass@$n$** picks a correct sample when one exists; it is a diagnostic, never
+pass@n** picks a correct sample when one exists; it is a diagnostic, never
 deployable, and every plot draws it dashed and labelled so. Its value is the
-pass@$n$ estimate of [Eq. 18.4.4](24_chapter_lm-01-pretrained.md#eq_lm_passk), restated in one sentence: with $n$ samples and
-$c$ correct, $1 - \binom{n-c}{k}/\binom{n}{k}$ estimates the chance that at least one of $k$ samples is
+pass@n estimate of [Eq. 18.4.4](24_chapter_lm-01-pretrained.md#eq_lm_passk), restated in one sentence: with n samples and
+c correct, $1 - \binom{n-c}{k}/\binom{n}{k}$ estimates the chance that at least one of k samples is
 correct. Every discarded sample and every verifier token is charged, and the
-frontier is accuracy against generated tokens with wall-clock beside it; $N$
+frontier is accuracy against generated tokens with wall-clock beside it; N
 here is the number of test-time samples, distinct from the training group
-$K$.
+K.
 
 The sampling parameters are those of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding): the non-thinking pools use
-temperature 0.7, top-$p$ 0.8 and top-$k$ 20, and the thinking pool uses the
-model card's temperature 0.6, top-$p$ 0.95, top-$k$ 20 and min-$p$ 0. Tokens
+temperature 0.7, top-p 0.8 and top-k 20, and the thinking pool uses the
+model card's temperature 0.6, top-p 0.95, top-k 20 and min-p 0. Tokens
 convert to FLOPs at $2 N\_{\text{ne}}$ per generated token ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), but decode time is not
 proportional to FLOPs because decode is memory-bound ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)); the frontier
 therefore reports both.
 
 ### Majority for Independent Samples <a id="tts-majority" name="tts-majority"></a>
 
-In the ideal model the $N$ samples for one problem are independent with class
-probabilities $p$ for the correct answer and $q\_1, q\_2, \ldots$ for wrong ones. With one
-wrong class $q = 1 - p$ and odd $N$, majority accuracy is the binomial tail
+In the ideal model the N samples for one problem are independent with class
+probabilities p for the correct answer and $q\_1, q\_2, \ldots$ for wrong ones. With one
+wrong class $q = 1 - p$ and odd N, majority accuracy is the binomial tail
 
 $$M\_N(p) = \sum\_{k=(N+1)/2}^{N} \binom{N}{k} p^k (1 - p)^{N - k},$$
 
-which at $N = 3$ is $3p^2 - 2p^3$. As $N$ grows, $M\_N(p)$ tends to $1$ if $p$ exceeds the largest
-wrong class, to $0$ if it does not, and a tie among modal classes is split by
+which at N = 3 is $3p^2 - 2p^3$. As N grows, $M\_N(p)$ tends to 1 if p exceeds the largest
+wrong class, to 0 if it does not, and a tie among modal classes is split by
 the rule, so the limit is the reciprocal of the number of modal classes when
 the correct class is among them. The binary Chernoff bound decays as $(2\sqrt{p(1-p)})^N = e^{N\log(2\sqrt{p(1-p)})}$; it
-dominates the exact error for all $N$ up to 33, and its slope between $N = 257$ and
-$N = 513$ at $p = 0.6$ is within 10% of $\log(2\sqrt{0.24})$.
+dominates the exact error for all N up to 33, and its slope between N = 257 and
+N = 513 at p = 0.6 is within 10% of $\log(2\sqrt{0.24})$.
 
 | case | $N=1$ | $N=3$ | $N=5$ | $N=9$ | $N=15$ |
 |---|---|---|---|---|---|
-| binary, $p = 0.6$ | 0.6 | 0.648 | 0.6826 | 0.7334 | 0.7869 |
-| $p = 0.4$ against two wrong classes at 0.3 | 0.4 | 0.424 | 0.447 | 0.4887 | 0.5341 |
-| $p = 0.3$ against $(0.5, 0.1, 0.1)$ | 0.3 | 0.282 | 0.2738 | 0.2362 | 0.1871 |
+| binary, p = 0.6 | 0.6 | 0.648 | 0.6826 | 0.7334 | 0.7869 |
+| p = 0.4 against two wrong classes at 0.3 | 0.4 | 0.424 | 0.447 | 0.4887 | 0.5341 |
+| p = 0.3 against $(0.5, 0.1, 0.1)$ | 0.3 | 0.282 | 0.2738 | 0.2362 | 0.1871 |
 
 The last row is the case in which voting reduces accuracy: the wrong class at
-$0.5$ wins the vote more often as $N$ grows, and the correct class fades to the
-limit $0$. The first row is the ordinary gain, and the second shows that two
-wrong classes at $0.3$ together do not beat a correct class at $0.4$; the limit
+0.5 wins the vote more often as N grows, and the correct class fades to the
+limit 0. The first row is the ordinary gain, and the second shows that two
+wrong classes at 0.3 together do not beat a correct class at 0.4; the limit
 depends on the largest wrong class, not on the total wrong mass.
 
 ### Correlated Samples and the Beta Model <a id="tts-correlation" name="tts-correlation"></a>
 
 Independent samples are the ideal, not the observed case. Draw a per-problem
-success rate $p\_i \sim \mathrm{Beta}(a, b)$ and, given $p\_i$, draw $N$ outcomes independently with
+success rate $p\_i \sim \mathrm{Beta}(a, b)$ and, given $p\_i$, draw N outcomes independently with
 probability $p\_i$. The majority's limit is then $\Pr[p\_i \gt 1/2]$, and it is reached slowly:
 samples from the same problem share the same $p\_i$, with correlation $\rho = 1/(a + b + 1)$ between
-any two of them. The empirical rate over $N$ samples has variance inflated by
+any two of them. The empirical rate over N samples has variance inflated by
 the factor $1 + (N - 1)\rho$,
 
 $$\mathrm{Var}(\hat{p}) = \frac{\bar{p}(1 - \bar{p})}{N}\left(1 + (N - 1)\rho\right),$$
@@ -4126,7 +5112,7 @@ $$\mathrm{Var}(\hat{p}) = \frac{\bar{p}(1 - \bar{p})}{N}\left(1 + (N - 1)\rho\ri
 so the effective sample count $N/(1 + (N - 1)\rho)$ tends to $a + b + 1$ rather than growing without
 bound. For $\mathrm{Beta}(2, 1)$, where $\rho = 1/4$, the two regimes separate:
 
-| $N$ | independent, fixed $p = 2/3$ | Beta-binomial | limit |
+| N | independent, fixed $p = 2/3$ | Beta-binomial | limit |
 |---|---|---|---|
 | 1 | 0.6667 | 0.6667 | |
 | 3 | 0.7407 | 0.7000 | |
@@ -4143,27 +5129,27 @@ temperature, never with greedy.
 ### Coverage, the Verifier Cap and the Frontier <a id="tts-coverage" name="tts-coverage"></a>
 
 Coverage is the other curve. Under the Beta model, the probability that at
-least one of $N$ samples is correct is
+least one of N samples is correct is
 
 $$C(N) = 1 - \mathbb{E}\left[(1 - p)^N\right],$$
 
-whose uncovered fraction is a power law with exponent $a$ in $N$. For $\mathrm{Beta}(0.3, 2)$
-exact coverage at $N = 1, 10, 100, 1000$ is $0.1304$, $0.4415$, $0.7084$ and $0.8532$, and the asymptotic form agrees
-within $10^{-3}$ from $N = 100$. Coverage keeps climbing while the majority saturates at a
+whose uncovered fraction is a power law with exponent a in N. For $\mathrm{Beta}(0.3, 2)$
+exact coverage at $N = 1, 10, 100, 1000$ is 0.1304, 0.4415, 0.7084 and 0.8532, and the asymptotic form agrees
+within $10^{-3}$ from N = 100. Coverage keeps climbing while the majority saturates at a
 constant: the gap is the headroom no deployable selector reaches.
 
 A selector is capped by an imperfect verifier. If the verifier accepts a
-correct solution with probability $\alpha$ and a wrong one with probability $\beta$,
+correct solution with probability α and a wrong one with probability β,
 the fraction of accepted solutions that are correct is
 
 $$\frac{\alpha p}{\alpha p + \beta(1 - p)},$$
 
-which is $0.794$ at $\alpha = 0.9$, $\beta = 0.1$ and $p = 0.3$. The cost of selecting the best of $N$
-answers is bounded by the analytic KL of best-of-$n$, $\log N - (N - 1)/N$, from [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models), and that
+which is 0.794 at α = 0.9, β = 0.1 and p = 0.3. The cost of selecting the best of N
+answers is bounded by the analytic KL of best-of-n, $\log N - (N - 1)/N$, from [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models), and that
 is an upper bound, not an exact divergence. The frontier plots accuracy
 against generated tokens for every method, with the oracle dashed and labelled
 "diagnostic, not deployable"; `tab_lm_tts_headroom` records the gap between majority and
-pass@$n$ at each $n$, and `tab_lm_tts_wallclock` reports wall-clock at $N \in \\{1, 4, 16\\}$.
+pass@n at each n, and `tab_lm_tts_wallclock` reports wall-clock at $N \in \\{1, 4, 16\\}$.
 
 ### What the Notebook Measures <a id="tts-notebook" name="tts-notebook"></a>
 
@@ -4171,44 +5157,44 @@ The notebook asks how accuracy scales with generated tokens for majority vote,
 scorer reranking and the oracle, and where each saturates.
 
 The committed pools `lm-tts-pools-v1` (Parquet) come from Qwen3-0.6B, 1.7B and 4B in
-non-thinking mode (temperature 0.7, top-$p$ 0.8, top-$k$ 20, at most 1,024 new
-tokens) and Qwen3-1.7B in thinking mode (temperature 0.6, top-$p$ 0.95,
-top-$k$ 20, min-$p$ 0, at most 6,144 new tokens, $N$ at most 16); the 0.6B
-generator is the T2-reduced checkpoint of [Section 26.3](#sec_lm_reasoning_training) with pools up to $N = 256$, while the
+non-thinking mode (temperature 0.7, top-p 0.8, top-k 20, at most 1,024 new
+tokens) and Qwen3-1.7B in thinking mode (temperature 0.6, top-p 0.95,
+top-k 20, min-p 0, at most 6,144 new tokens, N at most 16); the 0.6B
+generator is the T2-reduced checkpoint of [Section 26.3](#sec_lm_reasoning_training) with pools up to N = 256, while the
 larger generators stop at 64. The problems are `chain` unseen and harder (500
 each, clean), a seeded 500-problem subset of GSM8K test, MATH-500 and AIME
 2024 plus 2025 (60 problems, thinking only), the last three flagged public.
 
-The methods are single sample, majority, weighted by ORM, best-of-$n$ by ORM,
-best-of-$n$ by PRM-minimum, best-of-$n$ by the zero-shot generative verifier,
+The methods are single sample, majority, weighted by ORM, best-of-n by ORM,
+best-of-n by PRM-minimum, best-of-n by the zero-shot generative verifier,
 and the oracle, with $n \in \\{1, 2, 4, 8, 16, 32, 64, 128, 256\\}$ where the pool allows and 200 random subsets without
 replacement drawn with a shared RNG so that comparisons are paired. Every
 discarded sample and every verifier token is charged. The checks are the three
 derivation cells above; `d2l.maj_accuracy_indep` against the closed form to $10^{-10}$; one million Monte
 Carlo draws within three standard errors; `d2l.fit_beta_mle` on $N \le 16$ predicting coverage at
-$N = 64$ within the bootstrap interval (reported pass or fail); and the real-pool
+N = 64 within the bootstrap interval (reported pass or fail); and the real-pool
 comparison of three predictions: single-rate independence, per-problem
 independence fitted on held-out samples 33 to 64 and voted on samples 1 to 32,
 and the measured curve.
 
 The claim that survives the noise is that the majority saturates below
-pass@$k$, with intervals per $n$ from a clustered bootstrap over problems
+pass@k, with intervals per n from a clustered bootstrap over problems
 (`cluster=problem_id`, the bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)); 200 trials are chosen so that subset noise is
 below problem noise, verified with 1,000 trials on one panel, and there is no
 ranking claim on AIME's 60 problems. The reused pieces are `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.verify_math` and
 `d2l.canonical_answer` for equivalence classes, `d2l.select_by_score`, `d2l.ece`, `d2l.auroc`, `d2l.paired_bootstrap` and `sample_next` from [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding).
 
 T1 is the full configuration: CPU analysis of the committed pools plus a live
-mini-run of Qwen3-0.6B at $N = 16$ on 100 MATH-500 problems (at most 768 new
+mini-run of Qwen3-0.6B at N = 16 on 100 MATH-500 problems (at most 768 new
 tokens, no scorer resident). Pool generation is one T2 job outside the
 notebook (`gen_pools.py`, committed with `%%writefile`). A thinking trace that exceeds its cap is
 counted wrong and reported separately, and the cap is part of the pool name.
 MATH-500 has no Hub licence tag, so the run records "MIT upstream", PRM800K
 and MATH, and downloads at run time with attribution; AIME problems are MAA
 material, loaded at run time, with the pool storing per-sample correctness
-only. If pool cost is too high, the maximum $N$ falls to 32 for the 4B
+only. If pool cost is too high, the maximum N falls to 32 for the 4B
 generator and MATH-500 and the plots state the actual maximum; the 0.6B pool
-to $N = 256$ is the costliest addition and its cost is the first thing to measure.
+to N = 256 is the costliest addition and its cost is the first thing to measure.
 Scorers exist only for GSM8K and `chain`; MATH-500 and AIME use majority, oracle
 and the zero-shot generative verifier.
 
@@ -4219,48 +5205,48 @@ and the zero-shot generative verifier.
 ### Summary <a id="summary-5" name="summary-5"></a>
 
 - Self-consistency votes over answer-equivalence classes, not strings;
-  weighted voting and best-of-$n$ use the scorers of [Section 26.4](#sec_lm_verifiers); oracle
-  pass@$n$ is a diagnostic only, and every discarded sample and verifier token
+  weighted voting and best-of-n use the scorers of [Section 26.4](#sec_lm_verifiers); oracle
+  pass@n is a diagnostic only, and every discarded sample and verifier token
   is charged.
 - For independent samples, majority accuracy is the binomial tail ($3p^2 - 2p^3$ at
-  $N = 3$), tending to 1 if the correct class is the largest and to 0 otherwise,
+  N = 3), tending to 1 if the correct class is the largest and to 0 otherwise,
   with ties split; the binary Chernoff bound decays as $(2\sqrt{p(1-p)})^N$, and a wrong class
   at 0.5 beats a correct class at 0.3.
 - Under the Beta model, per-problem success rates share $\rho = 1/(a + b + 1)$, the variance
   carries $1 + (N - 1)\rho$, the effective sample count tends to $a + b + 1$, the majority limit is
   $\Pr[p \gt 1/2]$, and Beta(2, 1) stops at 0.75 instead of 1.
-- Coverage $C(N) = 1 - \mathbb{E}[(1-p)^N]$ grows as a power law with exponent $a$ in the uncovered
+- Coverage $C(N) = 1 - \mathbb{E}[(1-p)^N]$ grows as a power law with exponent a in the uncovered
   fraction; an imperfect binary verifier caps selection at $\alpha p/(\alpha p + \beta(1 - p))$ (0.794 at 0.9,
-  0.1, 0.3); the best-of-$n$ KL $\log N - (N-1)/N$ is an upper bound.
+  0.1, 0.3); the best-of-n KL $\log N - (N-1)/N$ is an upper bound.
 - The notebook compares single sample, majority, weighted voting, ORM and PRM
-  best-of-$n$, the zero-shot generative verifier and the oracle on committed
+  best-of-n, the zero-shot generative verifier and the oracle on committed
   pools from three generators and three splits, with accuracy against
   generated tokens and wall-clock beside it.
-- The claim is that majority saturates below pass@$k$, with
+- The claim is that majority saturates below pass@k, with
   clustered-bootstrap intervals over problems, 200 paired subsets and no
   ranking claim on AIME's 60 problems; T1 is CPU analysis plus a live 0.6B
   mini-run.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
-1. **(derive) The vote formula at $N = 5$ and two wrong modes.** Write the
-   majority formula at $N = 5$ and evaluate it at $p = 0.6$; and show that $p = 0.35$ against
-   the wrong classes $(0.4, 0.15, 0.1)$ has limit $0$, because the largest wrong class
+1. **(derive) The vote formula at N = 5 and two wrong modes.** Write the
+   majority formula at N = 5 and evaluate it at p = 0.6; and show that p = 0.35 against
+   the wrong classes $(0.4, 0.15, 0.1)$ has limit 0, because the largest wrong class
    exceeds the correct one.
 1. **(derive) Samples for half coverage.** At a per-problem success rate of
-   $p = 0.01$, find the $N$ at which coverage reaches 50%; check the value of about
+   p = 0.01, find the N at which coverage reaches 50%; check the value of about
    69.
 1. **(derive) A Beta majority limit.** For $\mathrm{Beta}(2, 3)$, compute $\Pr[p \gt 1/2]$ and check the
-   value $0.3125$; compare it with the independence curve as $N$ grows.
-1. **(derive) Exact error against the bound.** At $p = 0.55$ and $N = 101$, compute the
+   value 0.3125; compare it with the independence curve as N grows.
+1. **(derive) Exact error against the bound.** At p = 0.55 and N = 101, compute the
    exact majority error and the Chernoff bound; check the values of about
    0.156 against 0.60.
 1. **(measure) Temperature against coverage.** On the live mini-run, vary the
    sampling temperature and report coverage and single-sample accuracy; say
-   whether lower temperature raises or lowers coverage at fixed $N$.
+   whether lower temperature raises or lowers coverage at fixed N.
 1. **(measure) Prefix-shared samples.** Compare coverage and majority accuracy
-   of prefix-shared samples with independent ones at the same $N$, and
-   estimate the correlation $\rho$ from the variance of the empirical rate.
+   of prefix-shared samples with independent ones at the same N, and
+   estimate the correlation ρ from the variance of the empirical rate.
 1. **(check) Answer equivalence.** Check that `d2l.answer_classes` puts `1/2`, `0.5` and `\frac{1}{2}` in one
    class, and test three more pairs that differ only in formatting with the
    canonical-answer rules of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr).
@@ -4289,9 +5275,9 @@ The deployed forms of the dial are effort levels. DeepSeek-V4.1-Flash takes a
 release encodes effort numerically in the prompt; gpt-oss sets one of three
 levels in the system prompt; Qwen3.8 exposes `reasoning_effort` with `preserve_thinking`, which keeps earlier
 reasoning across turns. The mechanism underneath is **budget forcing**:
-truncate the thinking block at $B$ tokens and let the model answer, or extend
+truncate the thinking block at B tokens and let the model answer, or extend
 it by stripping the end-of-thinking marker and appending a wait token up to
-$m$ times. The effort dial of the notebook runs through the `d2l.ChatAPI` of [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), whose
+m times. The effort dial of the notebook runs through the `d2l.ChatAPI` of [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), whose
 effort cell reports tokens and latency only; accuracy against effort lives
 here.
 
@@ -4306,12 +5292,12 @@ it; a null result is taught through the flip-rate exercise rather than hidden.
 
 ### Adaptive Allocation by Difficulty <a id="seq-alloc" name="seq-alloc"></a>
 
-More samples help less as there are more of them. With $n$ samples already
-drawn for problem $i$, the marginal gain of one more is
+More samples help less as there are more of them. With n samples already
+drawn for problem i, the marginal gain of one more is
 
 $$p\_i (1 - p\_i)^n,$$
 
-which is decreasing in $n$, so the objective is separable and concave and
+which is decreasing in n, so the objective is separable and concave and
 greedy allocation is optimal for a fixed total: at each step give the next
 sample to the problem with the largest marginal gain. Small budgets therefore
 fund the easiest problems first, and nothing goes to a problem whose $p\_i$ is
@@ -4322,7 +5308,7 @@ $$n\_i = \frac{\ln(\lambda / p\_i)}{\ln(1 - p\_i)},$$
 and a uniform budget is optimal only when the $p\_i$ are equal. On four problems
 with $p = (0.05, 0.2, 0.5, 0.8)$ and a budget of 10 samples, exhaustive search equals the greedy heap
 to $10^{-12}$; with 300 problems whose $p\_i$ come from $\mathrm{Beta}(0.5, 1)$ and a budget of 600, greedy
-coverage is $0.532$ against $0.474$ for two samples each (seeded, to be re-measured).
+coverage is 0.532 against 0.474 for two samples each (seeded, to be re-measured).
 
 In practice $p\_i$ is unknown, so the rule uses a difficulty signal: agreement
 among four pilot samples, or their mean ORM score. The policy is fitted on the
@@ -4338,7 +5324,7 @@ oracle-like signal, reported but never selected by the fit.
 
 The sequential form is a vote-lead rule: sample until one answer class leads
 by a fixed margin, then stop and return the leader. At $p\_A = 0.8$, $p\_B = 0.2$ and a lead of
-3, the rule errs with probability $0.0154$ and stops after $4.85$ samples on average;
+3, the rule errs with probability 0.0154 and stops after 4.85 samples on average;
 `d2l.vote_lead_stop` implements it. The greedy allocation on the four problems, with the oracle
 dashed and labelled "needs correctness, not deployable", is the toy of the
 section.
@@ -4352,11 +5338,11 @@ correct, and the **tail fraction** is the share of the trace after it; `d2l.firs
 math the extractor agreement is reported on 20 traces, and the position
 depends on the extractor and on the `Step` segmentation.
 
-Training can price length directly: add $-\mu l$ to the reward, where $\mu$ is the
+Training can price length directly: add $-\mu l$ to the reward, where μ is the
 exchange rate between accuracy and tokens, the slope of the frontier. A linear
 penalty on all answers rewards short wrong answers, so the shipped schemes
 gate the penalty by correctness (`scheme='kimi'` and `scheme='correct_only'`), and identical lengths in a
-group give reward $0.5$ for all (a guard). Length is measured in tokens, never
+group give reward 0.5 for all (a guard). Length is measured in tokens, never
 characters; accuracy is reported on fixed-weight strata with non-attempts
 counted as failures; a single penalty weight is a product decision, so the
 deliverable is the frontier, and the extra training steps are controlled by a
@@ -4364,14 +5350,14 @@ continued baseline. The checkpoint of [Section 25.4](24_chapter_lm-08-rl.md#sec_
 small and the notebook says so, or the editor adds the SFT-then-RL checkpoint
 of [Section 26.3](#sec_lm_reasoning_training) as a second baseline. A length reward on wrong answers is the
 reward-hacking loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). The KL-regularized optimum of [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
-tilts the policy by $e^{-\mu l/\beta}$ beside the reward tilt, with $\mu$ acting as the
+tilts the policy by $e^{-\mu l/\beta}$ beside the reward tilt, with μ acting as the
 multiplier of [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality).
 
-The length-penalty case makes the abandoned tail concrete. With $a\_\tau(l) = 1 - e^{-l/\tau}$ and $\mu = 0.004$,
-the optimum of $a\_\tau(l) - \mu l$ is $l^\star = \tau\ln(1/(\mu\tau))$ when $\mu\tau \lt 1$ and $0$ otherwise; $\tau \in \\{10, 30, 100, 300\\}$ gives $32$, $64$, $92$
-and $0$ tokens with accuracies $0.959$, $0.882$, $0.601$ and $0$. Problems harder
+The length-penalty case makes the abandoned tail concrete. With $a\_\tau(l) = 1 - e^{-l/\tau}$ and μ = 0.004,
+the optimum of $a\_\tau(l) - \mu l$ is $l^\star = \tau\ln(1/(\mu\tau))$ when $\mu\tau \lt 1$ and 0 otherwise; $\tau \in \\{10, 30, 100, 300\\}$ gives 32, 64, 92
+and 0 tokens with accuracies 0.959, 0.882, 0.601 and 0. Problems harder
 than $1/\mu$ are abandoned. `d2l.length_reward` reproduces the paper's example (group lengths
-100, 200, 300 give $0.5$, $0$, $-0.5$ for correct and $0$, $0$, $-0.5$ for
+100, 200, 300 give 0.5, 0, -0.5 for correct and 0, 0, -0.5 for
 wrong) and is permutation-invariant.
 
 ### Many Samples from a Small Model against One Large Answer <a id="seq-ladder" name="seq-ladder"></a>
@@ -4411,16 +5397,16 @@ and the T2 arm are different models, so their frontiers are compared stratum
 by stratum, never read as one model's curve.
 
 The T2 arm is a length-penalized continuation of the GRPO checkpoint of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)
-(`lm-grpo-qwen3-1p7b-base`) with `d2l.length_reward(scheme='kimi')` for $S$ steps, with $S$ set from the ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) so
+(`lm-grpo-qwen3-1p7b-base`) with `d2l.length_reward(scheme='kimi')` for S steps, with S set from the ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) so
 that one arm costs a stated fraction of that training's FLOPs. It is compared
-with a control continued for the same $S$ steps without the penalty and with
+with a control continued for the same S steps without the penalty and with
 the truncated baseline produced by `d2l.budget_force` at $B \in \\{64, \ldots, 1024\\}$. A shortest-of-8 SFT arm and a
 concision self-distillation arm (the teacher is the same weights under `d2l.concise_prompt`,
 through the `d2l.OnPolicyDistiller` of [Section 26.2](#sec_lm_onpolicy_distillation)) are optional second measurements on committed logs.
 
 The checks are the allocation, vote-lead and length-penalty cells above; `d2l.budget_force`
-on a stub engine emitting exactly $B$ thinking tokens when bound and at most
-$B$ with two wait insertions; `d2l.length_reward` reproducing the paper's example and
+on a stub engine emitting exactly B thinking tokens when bound and at most
+B with two wait insertions; `d2l.length_reward` reproducing the paper's example and
 permutation-invariant; the shuffled-label null test; and `d2l.match_budget` within 2%. The
 claims that survive the noise are: tokens rise with effort on every item while
 accuracy rises on hard items only, with paired intervals per item; the fitted
@@ -4450,20 +5436,20 @@ committed T2 logs (`lm-effic-logs-v1`).
 
 - Effort levels are the deployed form of budget forcing: the `reasoning` field of
   DeepSeek-V4.1-Flash, the three gpt-oss levels, Qwen3.8's `reasoning_effort` with `preserve_thinking`;
-  budget forcing truncates the thinking block at $B$ tokens or extends it with
-  wait tokens up to $m$ times, and tokens rather than latency are the cost
+  budget forcing truncates the thinking block at B tokens or extends it with
+  wait tokens up to m times, and tokens rather than latency are the cost
   axis.
 - Adaptive allocation is a concave knapsack: the marginal gain $p\_i(1-p\_i)^n$ is
   decreasing, greedy is optimal, the continuous solution funds $p\_i \ge \lambda$ with $n\_i = \ln(\lambda/p\_i)/\ln(1-p\_i)$,
   and a uniform budget is optimal only when the $p\_i$ are equal; the practical
   policy uses a pilot difficulty signal, is frozen after validation and
   charged the pilot tokens.
-- The vote-lead stopping rule at $p\_A = 0.8$, $p\_B = 0.2$ and lead 3 errs with probability $0.0154$
-  and stops after $4.85$ samples on average.
+- The vote-lead stopping rule at $p\_A = 0.8$, $p\_B = 0.2$ and lead 3 errs with probability 0.0154
+  and stops after 4.85 samples on average.
 - Overthinking is measured by first-correct-position and tail fraction; a
   length penalty $R - \mu l$ gates by correctness because a linear penalty on wrong
   answers rewards guessing, tilts the KL optimum by $e^{-\mu l/\beta}$, and with $a\_\tau(l)=1-e^{-l/\tau}$ and $\mu=0.004$
-  gives $l^\star = \tau\ln(1/(\mu\tau))$ for $\mu\tau \lt 1$ and $0$ otherwise.
+  gives $l^\star = \tau\ln(1/(\mu\tau))$ for $\mu\tau \lt 1$ and 0 otherwise.
 - Many samples from a small model against one large answer depend on
   difficulty and on memory-bound decode: FLOP-matched is not time-matched, and
   the break-even query count is $Q^\star = C\_{\text{train}}/(2 N\_{\text{ne}} \Delta l)$.
@@ -4479,15 +5465,15 @@ committed T2 logs (`lm-effic-logs-v1`).
    second derivative $n(1-p)^{n-2}((n+1)p-2)$ when a uniform budget is optimal.
 1. **(derive) The vote-lead stopping rule.** At $p\_A = 0.7$, $p\_B = 0.2$ and a lead of 2,
    derive the error probability and the expected stopping time; check the
-   values $0.0755$ and about $3.40$.
-1. **(derive) Abandoned difficulty.** With $\mu = 0.004$, find the $\tau$ at which a
+   values 0.0755 and about 3.40.
+1. **(derive) Abandoned difficulty.** With μ = 0.004, find the τ at which a
    problem is abandoned ($\tau \ge 250$) and the longest funded trace $1/(e\mu)$; check the
    threshold of the length-penalty cases.
 1. **(derive) The break-even query count.** Show that $Q^\star = C\_{\text{train}}/(2 N\_{\text{ne}} \Delta l)$ and evaluate it at
    $C\_{\text{train}} = 10^{17}$, $N\_{\text{ne}} = 1.4 \times 10^9$ and $\Delta l = 300$ tokens, checking $1.19 \times 10^5$; state why this is arithmetic, not
    data.
 1. **(measure) Budget forcing against the effort dial.** On the same items,
-   compare `d2l.budget_force` at $B$ with the API effort levels; report accuracy, tokens,
+   compare `d2l.budget_force` at B with the API effort levels; report accuracy, tokens,
    missing answers and the flip rate after extension.
 1. **(measure) Flip-rate analysis of extension.** For extended traces, count
    answers that change from right to wrong and back, and repeated n-gram
