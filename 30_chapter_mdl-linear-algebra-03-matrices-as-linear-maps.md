@@ -678,8 +678,7 @@ directly to eigenvalues and singular values.
        $\mathbf{x} - 2\mathbf{P}\mathbf{x}$ do to the component of
        $\mathbf{x}$ along $\mathbf{u}$?
     1. Prove $\det\mathbf{H} = -1$. Extend $\mathbf{u}$ to an orthonormal
-       basis, the columns of an orthogonal matrix $\mathbf{Q} = [\mathbf{u}\
-       \mathbf{q}\_2 \cdots \mathbf{q}\_n]$, compute
+       basis, the columns of an orthogonal matrix $\mathbf{Q} = [\mathbf{u}\ \mathbf{q}\_2 \cdots \mathbf{q}\_n]$, compute
        $\mathbf{Q}^\top\mathbf{H}\mathbf{Q}$, and use multiplicativity.
     1. Find the unit vector $\mathbf{u}$ whose reflection sends $(3, 4)$ to
        $(5, 0)$ (hint: $\mathbf{u}$ is parallel to $(3, 4) - (5, 0)$​), write
