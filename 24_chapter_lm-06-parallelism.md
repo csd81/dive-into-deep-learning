@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Resources and Further Reading](#resources-and-further-reading)
 - [Multi-Node Jobs and Hang Diagnosis](#sec_lm_multinode_jobs)
 - [Sharded Data Parallelism at Scale](#sec_lm_fsdp)
 - [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel)
@@ -24,6 +25,43 @@ The sections assume that the reader has met data parallelism on one node ([Secti
 Two conventions run through the chapter. Every section's cost function `*_costs(shape, par, ...)` returns a dictionary with the keys `comm`, `mem` and `flops`, per GPU per step, and every section prints a table of prediction against measurement. The interconnect of the node a run lands on is unknown until its `topo.txt` is read, so predictions usually carry two rows, one for a node with an NVLink switch and one for a node whose GPUs are joined in PCIe pairs; the committed topology decides which row is reported as the measurement's explanation. Every section also has a reduced path that runs on one machine: loopback CPU ranks with gloo in float64, a single GPU, or the two-GPU reference pair. The experiments that need NCCL or several nodes replay committed bundles, and the notebook says so where it does. All code is checked against `torch==2.15.0`; the APIs named in this chapter -- `init_device_mesh`, `fully_shard`, `parallelize_module`, `context_parallel`, `torch.distributed.pipelining`, `torch.distributed.checkpoint` and the flight recorder -- follow that version's documentation.
 
 Running examples use the shape of Qwen3-8B (36 layers, width 4,096, 32 query heads and 8 key-value heads of dimension 128, feed-forward width 12,288, untied output head) for derivations and for the multi-GPU runs, with random weights where a checkpoint is not the point; the expert-parallel profiles use Qwen3-30B-A3B, and correctness is checked against a float64 stack of `d2l.TransformerBlock` on the CPU. The T1 reductions train the reference model of [The Reference Pretraining Run](24_chapter_lm-04-pretraining.md#sec_lm_reference_model).
+
+## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
+
+The resources below accompany the sections of this chapter, and each names
+the section it goes with. All are freely accessible online. If you read only
+three, read the *Ultra-Scale Playbook*, the NCCL user guide and the Holistic
+Trace Analysis documentation. Between them they cover how a large run is laid
+out across the axes, what the collective library does on the wire, and how to
+read a distributed trace. The chapter has no notebook of further reading.
+
+**Courses**
+
+- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) gives its [second assignment](https://github.com/stanford-cs336/assignment2-systems) to systems: students profile a model, write FlashAttention-2 in Triton and reason about multi-GPU communication. It is the closest companion to [Profiling and Performance Debugging of Distributed Runs](#sec_lm_distributed_profiling) and [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel).
+- [CMU 11-868: Large Language Model Systems](https://llmsystem.github.io/llmsystem2026spring/) teaches GPU programming, GPU acceleration and distributed training in the order of this chapter, with lectures on MoE, serving and attention sinks.
+- The syllabus of [Scalable AI at Berkeley](https://scalable-ai.eecs.berkeley.edu/assets/syllabus.pdf) covers hardware constraints and interconnect topology, and gives each group of students one server with eight GPUs, the kind of machine whose layout [Composed Parallelism and Topology](#sec_lm_composing_parallelism) ranks.
+
+**Parallel strategies**
+
+- The [Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) walks through data, tensor, pipeline and context parallelism, ZeRO and the measurements behind each choice; read it beside [Sharded Data Parallelism at Scale](#sec_lm_fsdp) to [Context Parallelism](#sec_lm_context_parallel) and [Expert Parallelism](#sec_lm_expert_parallel).
+- [How to Scale Your Model](https://jax-ml.github.io/scaling-book/) derives the arithmetic of sharded training in its [sharding](https://jax-ml.github.io/scaling-book/sharding/) chapter, the counterpart of [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) and [Context Parallelism](#sec_lm_context_parallel).
+- The [Megatron Core developer guide](https://docs.nvidia.com/megatron-core/developer-guide/latest/index.html) documents the choices of the production implementation, and [Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM](https://arxiv.org/abs/2104.04473) derives them; both accompany [Tensor and Sequence Parallelism](#sec_lm_tensor_parallel) and [Pipeline Parallelism](#sec_lm_pipeline_parallel).
+- [TorchTitan](https://github.com/pytorch/torchtitan) is PyTorch's platform for pretraining at scale: its recipes are the executable form of the configurations of [Composed Parallelism and Topology](#sec_lm_composing_parallelism), and its [debugging notes](https://github.com/pytorch/torchtitan/blob/main/docs/debugging.md) accompany [Profiling and Performance Debugging of Distributed Runs](#sec_lm_distributed_profiling).
+- [DeepEP](https://github.com/deepseek-ai/DeepEP) holds the GPU-initiated dispatch and combine kernels for expert parallelism; it requires Hopper or newer, so it is described rather than run in [Expert Parallelism](#sec_lm_expert_parallel).
+
+**Collectives, jobs and debugging**
+
+- The [NCCL user guide](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/index.html) documents the environment variables and transport choices that [Multi-Node Jobs and Hang Diagnosis](#sec_lm_multinode_jobs) reads, and [nccl-tests](https://github.com/NVIDIA/nccl-tests) measures the two bandwidths the chapter uses.
+- [PyTorch distributed](https://docs.pytorch.org/docs/stable/distributed.html) documents `all_to_all_single`, the [DeviceMesh tutorial](https://docs.pytorch.org/tutorials/recipes/distributed_device_mesh.html) lays out named axes, and the `torchrun` [elastic run](https://docs.pytorch.org/docs/stable/elastic/run.html) page covers the world-size changes of [Failures, Elasticity and Goodput](#sec_lm_long_runs).
+- [Holistic Trace Analysis](https://github.com/facebookresearch/HolisticTraceAnalysis) and its [documentation](https://hta.readthedocs.io/) give the breakdown that [Profiling and Performance Debugging of Distributed Runs](#sec_lm_distributed_profiling) reimplements, with [Perfetto](https://ui.perfetto.dev/) as the viewer and the [PyTorch profiler](https://docs.pytorch.org/docs/stable/profiler.html) as the collector.
+- The [Machine Learning Engineering Open Book](https://github.com/stas00/ml-engineering) of Stas Bekman has practical chapters on benchmarking, debugging and fault tolerance that accompany [Multi-Node Jobs and Hang Diagnosis](#sec_lm_multinode_jobs) through [Failures, Elasticity and Goodput](#sec_lm_long_runs).
+
+**Checkpoints and reliability**
+
+- [PyTorch Distributed Checkpoint](https://docs.pytorch.org/docs/stable/distributed.checkpoint.html) and its [recipe](https://docs.pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html) document `save`, `load`, `async_save` and resharding, the interfaces of [Checkpoints at Scale](#sec_lm_checkpoints).
+- [torchft](https://github.com/pytorch/torchft) implements replica-group fault tolerance, the demonstration of [Failures, Elasticity and Goodput](#sec_lm_long_runs).
+- [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783) reports the 419-interruption table, [Revisiting Reliability in Large-Scale Machine Learning Research Clusters](https://arxiv.org/abs/2410.21680) fits rates and projections, and [MegaScale](https://arxiv.org/abs/2402.15627) describes health checks and hot spares; read them with [Failures, Elasticity and Goodput](#sec_lm_long_runs).
+- [Pollux](https://arxiv.org/abs/2008.12260) gives the origin of goodput, and [Oobleck](https://arxiv.org/abs/2309.08125) and [Bamboo](https://arxiv.org/abs/2204.12013) the pipeline-template and preemptible-instance recoveries named in [Failures, Elasticity and Goodput](#sec_lm_long_runs).
 
 ## Multi-Node Jobs and Hang Diagnosis <a id="sec_lm_multinode_jobs" name="sec_lm_multinode_jobs"></a>
 
