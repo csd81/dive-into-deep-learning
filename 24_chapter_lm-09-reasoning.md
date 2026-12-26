@@ -307,45 +307,275 @@ only the full-vocabulary arm.
 
 ## On-Policy Distillation <a id="sec_lm_onpolicy_distillation" name="sec_lm_onpolicy_distillation"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "9.2 On-Policy Distillation · T2").
-Blueprint: docs/llm/blueprints/ch09_reasoning.md section 9.2.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+The 9.1 student goes wrong at token 40 of a solution and never recovers; the
+teacher's samples never show the way back, because the teacher never made that
+mistake. The per-position reverse KL of the student's own samples to the
+teacher is flat until the first bad token and jumps there (`fig_lm_opd_position_kl`), which is the
+diagram of the failure. The teacher is exactly the expert that DAgger asks
+for, available at every state the student visits, and its distribution labels
+every token rather than one. This section turns that observation into a dense
+per-token reward with no critic, measures the two ways to estimate its
+gradient, and compares the cost with reinforcement learning from a verifier.
+How much cheaper it is, and what it copies that a verifier would not, are the
+open questions.
 
-**Idea:** Scoring the student's own samples with the teacher turns distillation into reinforcement learning with a dense reward and no critic, and trains the student on the states it actually visits.
-**Opening:** The 9.1 student goes wrong at token 40 of a solution and never recovers, and the teacher's samples never show the way back, because the teacher never made that mistake. The concrete example is `fig_lm_opd_position_kl`: the per-position reverse KL of the student's own samples to the teacher, flat and then jumping at the first bad token. The teacher is exactly the expert that DAgger asks for. The open question: how much cheaper is this than reinforcement learning with a verifier, and what does it copy that a verifier would not?
-**Teaches:**
-- The on-policy objective: sample from the student, score each token by the teacher's log-probability minus the student's, a dense per-token reward r_t with no critic; the objective is `eq_kl_objective` with beta equal to 1 and reference equal to the student, whose optimum is the teacher.
-- The two estimators: the return-to-go form (unbiased for the sequence reverse-KL gradient) and the discount-zero per-token form (unbiased only with the visited-state distribution held fixed); the difference is the state-distribution term, measured on the toy (cosine about 0.98, relative difference about 0.3).
-- `tab_lm_opd_prefix`: who generates the prefixes and who labels the tokens, for SFT, sequence-level KD, forward KL on teacher prefixes, GKD with mixing lambda, on-policy distillation, GRPO and self-distillation with privileged context (OPSD), each a one-line relative.
-- The cost ledger against RL: one sample per prompt against K equal to 8, teacher scoring as prefill (compute-bound) against student decode (memory-bound), and why the two orderings can disagree.
-**Derivation:** DAgger with a soft expert. With R(x, y) equal to log P minus log pi_ref (`eq_dpo_reward` at beta 1): D_KL(Q||P) equals D_KL(Q||pi_ref) minus E_Q R, so minimizing the sequence reverse KL is the KL-regularized objective; the optimum is pi_ref e^R, which is P; R decomposes per token; the gradient is minus the expectation of the score times the return-to-go. The compounding bound: on-policy distillation minimizes under the student's state distribution (condition (ii) of `subsec_il_error_bounds`), offline distillation minimizes D_KL(P||Q) (condition (i)); for a terminal reward in [0, 1] the regret is bounded by total variation, at most sqrt(D_KL(P||Q)/2) by Pinsker, and by the sum of per-step variations by the hybrid argument. Smallest case: a tabular student and teacher with vocabulary 3 and length 3 (13 prefixes, 27 sequences, seed 0): the identity holds to 1e-10 for a random reference, gradient descent reaches the teacher within total variation 1e-6, and finite differences match the enumerated return-to-go gradient to 1e-8.
-**Notebook:**
-1. Question: at matched generated tokens, how do offline distillation, on-policy distillation and GRPO compare on unseen templates and harder problems, and does the ranking survive an all-in FLOP count?
-2. Model and data: T2 student Qwen3-1.7B-Base with a rank-16 LoRA on all linear layers (17,432,576 adapter parameters), teacher Qwen3-8B in non-thinking mode; every arm starts from S0, a one-epoch SFT of the student on 500 teacher samples that teaches the `#### <integer>` format (committed as `lm-opd-student-sft0`). The `chain` train split is streamed; evaluation on 500 problems each of `test_unseen_templates`, `test_harder` and GSM8K test (public). Rollouts at temperature 1.0 with responses of at most 512 tokens; evaluation greedy; eight evenly spaced evaluations over a generated-token budget calibrated so that the GRPO arm takes about one hour on one A100 (value to be measured); three seeds per arm; AdamW at 1e-4.
-3. Arms: offline (teacher top-32 forward KL with 9.1's `kd_topk_loss`); on-policy distillation (one sample per prompt, 64 prompts per step, `OnPolicyDistiller(mode='sampled')`); GRPO (K equal to 8, 16 prompts per step, `d2l.grpo_train`); OPSD (one sample per prompt, `teacher_context='privileged'`).
-4. Checks: the `opd-kl-identity` and `opd-gradient-check` cells above; `d2l.token_logprobs` against `F.cross_entropy(reduction='none')` to 1e-6; trainer log-probabilities of 32 sampled responses against the sampler's within a staff tolerance; `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer` at beta 1 on identical logits to 1e-5 in fp32.
-5. Claim that survives noise: on-policy distillation reaches the offline arm's accuracy at fewer generated tokens, stated only if the paired interval excludes zero for at least two of three seeds and the seed ranges do not overlap; otherwise "unresolved". Per evaluation: accuracy on the three splits, mean length, per-token reverse KL to the teacher, unparsable fraction, generated tokens, teacher tokens, FLOPs and wall-clock.
-6. Reused pieces: `d2l.grpo_train`, `d2l.verify_math`, `d2l.sample_responses`, `d2l.sync_weights`, `d2l.token_logprobs`, `d2l.kd_topk_loss`, `d2l.ComputeLedger`, `d2l.make_problems`, `d2l.sft_train`, `d2l.add_lora`, `d2l.paired_bootstrap`.
-7. T1 reduction (`scale='t1'`): student Qwen3-0.6B-Base with LoRA, teacher Qwen3-1.7B, GRPO 12 steps, on-policy distillation 40 steps, 100 problems per split, then every plot rebuilt from the committed T2 logs. Hosts the mini-assignment.
-**Figures:** `fig_lm_opd_toy` (the tabular toy: offline against online reverse and forward KL over 20 seeds); `fig_lm_opd_position_kl` (per-position reverse KL of student samples, first-bad-token threshold at log 1e-3) (plot); `fig_lm_opd_tokens` (accuracy against generated tokens, four arms) (plot), with `fig_lm_opd_flops` and `fig_lm_opd_kl` as companion panels. Tables `tab_lm_opd_prefix`, `tab_lm_opd_cost` (tokens to reach 80% of the best arm's final accuracy), `tab_lm_opd_estimators`.
-**Restate / forward:** `subsec_il_dagger` and `subsec_il_error_bounds` (DAgger and the epsilon T against epsilon T-squared proposition, framed in one paragraph, not re-proved); 9.1's divergence table and ledger; `eq_kl_objective`, `eq_kl_optimum`, `eq_dpo_reward` and `subsec_kl_direction` from `sec_regularized`; `sec_baselines` (the zero-mean lemma and reward-to-go); `eq_ppo_clip` for the optional clipped ratio. Forward: none.
-**Exercises:** 7. Derive: the DAgger bound for a soft expert and when the quadratic term returns (one deviation loses all remaining reward); the optimum for general beta, Q* proportional to pi_ref^(1 minus 1/beta) P^(1/beta). Measure: teacher size against student gain (teacher Qwen3-4B against Qwen3-8B); the direction of the truncation bias on rewards (responses cut at 256 tokens). Check: the two estimators on the toy. Open: on-policy distillation as the last stage after RL, and the OPSD arm as a cautionary baseline if it is null.
-**Writer notes:**
-- The claim "removes the compounding error" is too strong for a soft teacher and must not be written; the quadratic term belongs to the model in which one deviation irrecoverably loses the remaining reward (blueprint ch09 §9.2, D2 step 6). Say which condition each method satisfies and show the bound.
-- The toy comparison confounds sample diversity with training direction; report both directions of KL and claim only the paired count (online lower reverse KL in 16 of 20 seeds in the author's run; re-measure).
-- Stale rollouts are partly off-policy and need the ratio rho_t or a refresh; the sampled-token reverse KL is unbiased but high-variance (the full-distribution mode removes sampling noise at the cost of teacher logits); truncated responses give no end-of-sequence reward and must be counted; on-policy distillation copies the teacher's errors, so verifier accuracy is reported, never KL alone; equal steps are not equal work (64 against 128 samples per step).
-- Privileged context (OPSD): the student prompt must never contain the hint (`d2l.privileged_prompt` asserts it); evaluation is question-only; the teacher may copy the answer and reward shortcuts, which the text names. The OPSD arm may be null; it then becomes the cautionary example and the baseline of the open exercise.
-- Memory on T2: weights 23.3 GB resident; if the peak exceeds 38 GiB, shrink the scoring micro-batch and the engine's `gpu_memory_utilization`, then swap the teacher to Qwen3-4B (8.04 GB in bf16, 3.6B non-embedding), then move to the T2 pair with teacher and engine on one GPU and the trainer on the other (`d2l.sync_weights` over NVLink). vLLM log-probabilities differ from the trainer's; recompute under `no_grad` and charge the ledger. If `grpo_train` cannot start from a LoRA-wrapped S0, a 40-line GRPO loop from `d2l.group_advantages` replaces it.
-- Template check: a cell prints the teacher's log-probability of the first 8 response tokens with and without Qwen's empty think block; the first-token rewards depend on it.
-- Library additions: `d2l.opd_loss(logp, old_logp, teacher_logp, mask, mode='sampled', clip=None) -> (loss, stats)` (stats: mean per-token reverse KL, token count, fraction clipped); `d2l.OnPolicyDistiller(student, tokenizer, teacher, engine, config)` with `.step(problems)` and `.train(problems, gen_token_budget)`, `config.mode` in {'sampled', 'full', 'jsd'}, `config.lam` (on-policy fraction, default 1.0), `config.teacher_context` in {'none', 'privileged'}; `d2l.privileged_prompt(problem, level='solution')`. Multi-teacher on-policy distillation at frontier scale is one sentence pointing to the DeepSeek-V4.1-Flash report (its section number is unverified; confirm at authoring); reports are analyzed only in Chapter 14.
-- T1 reduction: start from S0 at 0.6B (blueprint) or from the reader's A7 SFT checkpoint with S0's 500-sample warm-up applied in one cell (the mini-assignment's route, and the default). Either is acceptable; state the parsable-answer rate.
-**Sources:**
-- Papers: [GKD](https://arxiv.org/abs/2306.13649) (student-generated prefixes, mixing, divergence choice); [MiniLLM](https://arxiv.org/abs/2306.08543) (reverse KL as policy optimization); [Self-Distilled Reasoner](https://arxiv.org/abs/2601.18734) (privileged-context self-distillation, the OPSD arm); [On-Policy Context Distillation for Language Models](https://arxiv.org/abs/2602.12275) (context absorbed into parameters through student rollouts; bridge to 9.6's concision arm); [DeepSeek-V4.1-Flash report](https://arxiv.org/html/2609.19969v1) (multi-teacher on-policy distillation at frontier scale, one sentence); [Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783) (the Dr. GRPO divisor, restated from 8.4 for the GRPO arm).
-- Code and documentation: [verl OPD documentation](https://github.com/verl-project/verl/blob/main/docs/algo/opd.md) (teacher scoring and online trajectories in a production trainer); [OPSD repository](https://github.com/siyan-zhao/OPSD) (sampling, masking and teacher-update choices to inspect); [TRL GKD trainer](https://huggingface.co/docs/trl/gkd_trainer) (the `mode='full'` oracle at beta 1).
-- Courses, tutorials and blogs: Thinking Machines, [On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/) (the per-token reward and the compute comparison the hypothesis takes its direction from); Lilian Weng, [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/); [RLHF Book](https://rlhfbook.com/).
--->
+### The On-Policy Objective <a id="opd-objective" name="opd-objective"></a>
+
+Let $P$ be the teacher and $Q$ the student. Sample the response $y$ from the
+student, and score each token by
+
+$$r\_t = \log P(y\_t \mid s\_t) - \log \pi\_{\text{ref}}(y\_t \mid s\_t),$$
+
+where $\pi\_{\text{ref}}$ is the fixed reference (the starting student S0 in the notebook, or
+the sampling student in the sampled form). The sequence reward $R(y) = \sum\_t r\_t = \log P(y\mid x) - \log \pi\_{\text{ref}}(y\mid x)$ is the
+teacher's side of the implicit reward of [Eq. 15.8.3](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward) at $\beta = 1$, read as a reward rather
+than as a likelihood. The identity
+
+$$D\_{\text{KL}}(Q \Vert P) = D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}}) - \mathbb{E}\_{y\sim Q}\left[R(y)\right]$$
+
+turns minimizing the sequence reverse KL over $Q$ into maximizing $\mathbb{E}\_Q[R] - D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}})$, which
+is the KL-regularized objective [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at $\beta = 1$ with reference $\pi\_{\text{ref}}$. Its optimum,
+[Eq. 15.3.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum), is $\pi^\ast \propto \pi\_{\text{ref}} e^{R} = P$: the teacher is the fixed point of on-policy distillation. The
+reward decomposes per token, so there is a reward at every step and no critic:
+the return is the suffix sum of the $r\_t$ over the sampled tokens, and no value
+function is learned. The direction is the reverse divergence of [The Direction of the Divergence](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction),
+mode-seeking in the table of [Section 26.1](#sec_lm_distillation), which is why the student concentrates on the
+teacher's modes instead of covering its whole distribution.
+
+When $\pi\_{\text{ref}}$ is taken as the sampling student, $r\_t$ is the teacher's
+log-probability minus the student's at token $t$. The gradient of the reverse
+KL with respect to the student's parameters is
+
+$$\nabla\_\theta D\_{\text{KL}}(Q\_\theta \Vert P) = -\mathbb{E}\_{y\sim Q\_\theta}\left[\sum\_{t=1}^{|y|} G\_t\\, \nabla\_\theta \log Q\_\theta(y\_t \mid s\_t)\right], \qquad G\_t = \sum\_{t'=t}^{|y|} r\_{t'},$$
+
+minus the expectation of the score times the return-to-go. The zero-mean lemma
+and reward-to-go decomposition of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) are what make the form valid: rewards
+that arrive after token $t$ do not depend on the earlier action except through
+the state, and the score at a future token has mean zero given the past.
+
+### Two Estimators and the State-Distribution Term <a id="opd-estimators" name="opd-estimators"></a>
+
+The same gradient has two practical estimators, and they agree only when the
+state distribution is held fixed.
+
+| estimator | weight on token $t$ | unbiased for | difference |
+|---|---|---|---|
+| return-to-go | $G\_t = \sum\_{t'\ge t} r\_{t'}$ | the sequence reverse-KL gradient | includes the state-distribution term |
+| discount-zero per-token | $r\_t$ | the gradient at a fixed visited-state distribution | drops the state-distribution term |
+
+The return-to-go form is unbiased for the sequence reverse KL: every future
+reward is credited to the tokens that caused it to be reached. The
+discount-zero form puts only the token's own $r\_t$ on its score, which is the
+gradient of a per-token cross-entropy at fixed states; it is unbiased only if
+the states the student visits are held fixed, since it ignores the effect of
+an earlier token on the distribution of all later states. The difference is
+the state-distribution term. On the tabular toy the two estimators have cosine
+about $0.98$ and relative difference about $0.3$, so the shorter estimator points
+in nearly the right direction while missing a third of the magnitude; the
+notebook also constructs a finite-difference check of the return-to-go
+gradient to $10^{-8}$ and the KL identity to $10^{-10}$ with a random reference.
+
+The comparison of offline and online distillation on the same toy is
+confounded: the two arms also differ in sample diversity and in the direction
+of the KL (the toy reports both reverse and forward KL). The figure is read
+only for its paired count, online lower reverse KL in 16 of 20 seeds in the
+author's run, and the count is re-measured rather than assumed. A truncated
+response gives no end-of-sequence reward and must be counted; a stale rollout
+is partly off-policy and needs the ratio $\rho\_t$, clipped as in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) ([Eq. 15.2.9](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_ppo_clip)) or
+refreshed, before the estimator is used.
+
+### The DAgger Bound and Compounding Error <a id="opd-dagger" name="opd-dagger"></a>
+
+DAgger ([Dataset Aggregation](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_dagger)) asks the expert to label the states the learner visits, which is
+exactly the construction above with a teacher distribution in place of an
+action. The proposition of [Quadratic and Linear Error Growth](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) has two conditions. Condition (i) bounds the
+per-step disagreement on the expert's states and gives a shortfall of at most
+$\varepsilon T(T+1)/2 \le \varepsilon T^2$; condition (ii) bounds it on the learner's own states and gives at most
+$u\varepsilon T$ when one wrong step costs at most $u$. Offline distillation estimates the
+divergence on the teacher's prefixes, so it controls condition (i); on-policy
+distillation takes the expectation under the student's states, so it is
+condition (ii), the condition DAgger satisfies.
+
+This does not remove compounding error. For a soft teacher the student can
+leave the teacher's path and return, and the quadratic term belongs to the
+model in which one deviation irreversibly loses the remaining reward. The
+section therefore states which condition each method satisfies and shows the
+bound instead of claiming it vanishes. For a terminal reward in $[0, 1]$, the
+regret is bounded by the total variation between $P$ and $Q$, at most $\sqrt{D\_{\text{KL}}(P \Vert Q)/2}$ by
+Pinsker, and a hybrid argument over per-step variations gives the condition
+(ii) bound of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation); neither argument is re-proved here. On the toy, gradient
+descent reaches the teacher within total variation $10^{-6}$.
+
+### Prefixes, Labels and Relatives <a id="opd-prefix" name="opd-prefix"></a>
+
+Every distillation or reinforcement-learning arm in this part is a choice of
+who generates the prefixes and who labels the tokens:
+
+| method | prefix from | token label | divergence or signal |
+|---|---|---|---|
+| SFT | human corpus | hard human token | cross-entropy ([Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft)) |
+| sequence-level KD | teacher $P$ | sampled teacher token | one-sample forward KL ([Section 26.1](#sec_lm_distillation)) |
+| forward KL on teacher prefixes | teacher $P$ | teacher distribution, top-$k$ | $D\_{\text{KL}}(P \Vert Q)$ ([Section 26.1](#sec_lm_distillation)) |
+| GKD with mixing $\alpha$ | student with probability $\alpha$, teacher with $1 - \alpha$ | teacher distribution | generalized JSD with mixing $\alpha$ |
+| on-policy distillation | student $Q$ | teacher log-probability minus reference at every token | reverse KL $D\_{\text{KL}}(Q \Vert P)$ |
+| GRPO | student $Q$, $K$ samples per prompt | verifier scalar reward | clipped surrogate ([Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)) |
+| self-distillation with privileged context (OPSD) | student $Q$, no hint in its prompt | teacher with privileged context | reverse KL with a privileged teacher |
+
+The first four rows put the state on the teacher's or a human path, which is
+the path the student will leave; the on-policy row puts it on the student's
+own path. GKD interpolates the prefix source between the student and the
+teacher with a mixing coefficient $\alpha$ (the chapter writes GKD's coefficient
+$\alpha$ so that $\beta$ stays the KL coefficient). OPSD keeps the student's prefix but
+gives the teacher a privileged context, such as a hint or a solution; the
+student prompt must never contain it (`d2l.privileged_prompt` asserts this), evaluation is
+question-only, and the teacher may copy an answer the student could not
+produce, which is a shortcut rather than a signal. The OPSD arm may be null;
+it then stands as the cautionary example and the baseline of the open
+exercise.
+
+### The Cost Ledger against RL <a id="opd-cost" name="opd-cost"></a>
+
+The hypothesis of the section is that on-policy distillation buys the same
+accuracy as reinforcement learning with a verifier at fewer generated tokens.
+At matched generated tokens the accounting differs in two ways. First,
+on-policy distillation needs one sample per prompt, while GRPO of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) needs
+$K$ (8) per prompt for the group baseline; one arm therefore generates an
+eighth as many tokens per prompt at equal steps. Second, per sample, on-policy
+distillation needs the teacher to score the student's sampled tokens. That
+scoring is a prefill over the whole sampled response, compute-bound at $2 N\_{\text{ne}}$
+FLOPs per token, whereas the student's own generation is decode at batch
+width, memory-bound until the batch reaches the ridge of the roofline. The
+ledger of [Section 26.1](#sec_lm_distillation) charges both models' tokens and reports wall-clock beside the
+FLOPs, because the two orderings can disagree: a layout can be cheaper in
+FLOPs and slower in wall-clock when the decode batch is small.
+
+The head-to-head is at matched generated tokens, with evaluation on unseen
+templates, harder problems and GSM8K, and with the token budget calibrated so
+that the GRPO arm takes about one hour on one A100. `tab_lm_opd_cost` reports tokens to
+reach 80% of the best arm's final accuracy; equal steps are not equal work,
+since on-policy distillation samples 64 responses per step and GRPO 128. The
+teacher copies its own errors too, so verifier accuracy is reported, never KL
+alone.
+
+### What the Notebook Measures <a id="opd-notebook" name="opd-notebook"></a>
+
+The notebook asks whether, at matched generated tokens, offline distillation,
+on-policy distillation and GRPO compare as the hypothesis predicts on unseen
+templates and harder problems, and whether the ranking survives an all-in FLOP
+count.
+
+The T2 student is Qwen3-1.7B-Base with a rank-16 LoRA on all linear layers
+(17,432,576 adapter parameters) and the teacher is Qwen3-8B in non-thinking
+mode. Every arm starts from S0, a one-epoch SFT of the student on 500 teacher
+samples that teaches the `#### <integer>` format, committed as `lm-opd-student-sft0`. The `chain` train split is
+streamed; evaluation uses 500 problems each of `test_unseen_templates`, `test_harder` and GSM8K test
+(public). Rollouts are at temperature 1.0 with responses of at most 512
+tokens, evaluation is greedy, and there are eight evenly spaced evaluations
+over a generated-token budget calibrated so the GRPO arm takes about one hour
+on one A100; three seeds run per arm with AdamW at $10^{-4}$.
+
+The arms are offline distillation (teacher top-32 forward KL with the `d2l.kd_topk_loss` of
+[Section 26.1](#sec_lm_distillation)); on-policy distillation (one sample per prompt, 64 prompts per step,
+`d2l.OnPolicyDistiller(mode='sampled')`); GRPO ($K = 8$, 16 prompts per step, `d2l.grpo_train` of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)); and OPSD (one sample per
+prompt, `teacher_context='privileged'`). The checks are the KL identity and gradient check above, `d2l.token_logprobs`
+against `F.cross_entropy(reduction='none')` to $10^{-6}$, trainer log-probabilities of 32 sampled responses against
+the sampler's within the staff tolerance, and `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer` at $\beta = 1$
+on identical logits to $10^{-5}$ in fp32. A cell also prints the teacher's
+log-probability of the first 8 response tokens with and without Qwen's empty
+think block, since first-token rewards depend on it.
+
+The claim that survives the noise is: on-policy distillation reaches the
+offline arm's accuracy at fewer generated tokens, stated only if the paired
+interval excludes zero for at least two of three seeds and the seed ranges do
+not overlap; otherwise the table says "unresolved". Each evaluation reports
+accuracy on the three splits, mean length, per-token reverse KL to the
+teacher, unparsable fraction, generated tokens, teacher tokens, FLOPs and
+wall-clock. The reused pieces are `d2l.grpo_train`, `d2l.verify_math`, `d2l.sample_responses`, `d2l.sync_weights`, `d2l.token_logprobs`, `d2l.kd_topk_loss`, `d2l.ComputeLedger`, `d2l.make_problems`, `d2l.sft_train`,
+`d2l.add_lora` and `d2l.paired_bootstrap`.
+
+The T1 reduction (`scale='t1'`) uses student Qwen3-0.6B-Base with LoRA and teacher
+Qwen3-1.7B, GRPO for 12 steps and on-policy distillation for 40 steps on 100
+problems per split, with every plot rebuilt from the committed T2 logs; it
+starts from S0 at 0.6B or from the reader's A7 SFT checkpoint with S0's
+500-sample warm-up applied in one cell (the default), and states the
+parsable-answer rate. The section hosts the optional distillation
+mini-assignment. Its checks are the correctness of the estimator code (the `opd_loss`
+fixture to $10^{-10}$ and the two toy checks) and a written report, never a gain
+threshold, because 40 online steps on a 0.6B model give an accuracy change
+that noise can swamp. On T2 the weights are 23.3 GB resident; if the peak
+exceeds 38 GiB the scoring micro-batch and the engine's `gpu_memory_utilization` shrink, the
+teacher swaps to Qwen3-4B (8.04 GB in bf16, 3.6B non-embedding), and then
+teacher and engine share one GPU while the trainer takes the other, with `d2l.sync_weights`
+over NVLink. vLLM log-probabilities differ from the trainer's, so they are
+recomputed under `no_grad` and charged to the ledger; at T1 the teacher scoring fits
+with rollout batches of at most 32 and responses of at most 256 tokens.
+
+<!-- Figure slot: fig_lm_opd_toy: the tabular toy, offline against online reverse and forward KL over 20 seeds. -->
+<!-- Figure slot: fig_lm_opd_position_kl: per-position reverse KL of student samples, with the first-bad-token threshold at log 1e-3. -->
+<!-- Figure slot: fig_lm_opd_tokens: accuracy against generated tokens for the four arms. -->
+<!-- Figure slot: fig_lm_opd_flops: the companion FLOPs panel. -->
+<!-- Figure slot: fig_lm_opd_kl: the companion reverse-KL-to-teacher panel. -->
+
+### Summary <a id="summary-2" name="summary-2"></a>
+
+- On-policy distillation samples from the student and scores each token by the
+  teacher's log-probability minus the reference's, a dense per-token reward
+  with no critic; with $R = \log P - \log \pi\_{\text{ref}}$, $D\_{\text{KL}}(Q \Vert P) = D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}}) - \mathbb{E}\_Q[R]$, so minimizing reverse KL is the
+  KL-regularized objective [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at $\beta = 1$, whose optimum is the teacher.
+- The gradient is minus the expectation of the score times the return-to-go
+  $G\_t = \sum\_{t' \ge t} r\_{t'}$; the discount-zero per-token form drops the state-distribution term and
+  is unbiased only with the visited-state distribution held fixed, with cosine
+  about 0.98 and relative difference about 0.3 on the toy.
+- DAgger with a soft teacher: offline distillation controls condition (i) of
+  the compounding-error proposition on the teacher's states, on-policy
+  distillation condition (ii) on the student's; the regret for a terminal
+  reward in $[0, 1]$ is bounded by total variation, at most $\sqrt{D\_{\text{KL}}(P \Vert Q)/2}$ by Pinsker, and by
+  a hybrid argument. It does not remove compounding error, and the quadratic
+  term returns when one deviation irreversibly loses the remaining reward.
+- The prefix table places SFT, sequence-level KD, forward KL on teacher
+  prefixes, GKD with mixing $\alpha$, on-policy distillation, GRPO and OPSD by who
+  generates prefixes and who labels tokens; OPSD's student prompt never
+  contains the hint, evaluation is question-only, and the privileged teacher
+  may be a shortcut.
+- The cost ledger compares one sample per prompt against $K = 8$, teacher scoring
+  as compute-bound prefill against memory-bound student decode, and reports
+  tokens and FLOPs beside wall-clock because the two orderings can disagree;
+  `tab_lm_opd_cost` reports tokens to 80% of the best arm's final accuracy.
+- The notebook starts every arm from S0, runs offline, on-policy, GRPO and
+  OPSD on Qwen3-1.7B-Base with a Qwen3-8B teacher, checks the KL identity,
+  gradients, token log-probabilities and the TRL oracle, and states a
+  difference only under the paired interval and seed-range rule; T1 hosts the
+  0.6B reduction and the mini-assignment.
+
+### Exercises <a id="exercises-2" name="exercises-2"></a>
+
+1. **(derive) The DAgger bound for a soft expert.** Reproduce the bound for a
+   soft teacher that is a probability distribution rather than an action, and
+   identify the model in which the quadratic term returns: when one deviation
+   irreversibly loses the remaining reward, which term of the hybrid argument
+   becomes order $\varepsilon T^2$?
+1. **(derive) The optimum for general $\beta$.** Starting from $\max\_Q \mathbb{E}\_Q[R] - \beta D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}})$, show that the
+   optimum is $Q^\ast \propto \pi\_{\text{ref}}^{1-1/\beta} P^{1/\beta}$ for $R = \log P - \log \pi\_{\text{ref}}$, and check the limits $\beta = 1$ (the teacher) and $\beta \to \infty$ (the
+   reference).
+1. **(measure) Teacher size against student gain.** Run the on-policy arm with
+   teacher Qwen3-4B against Qwen3-8B at the same student and token budget;
+   report whether the larger teacher improves the student and at what
+   teacher-scoring FLOPs.
+1. **(measure) Truncation bias on rewards.** Cut responses at 256 tokens and
+   compare the estimator with and without the end-of-sequence reward on the
+   truncated prefixes; state the direction of the bias and its size.
+1. **(check) The two estimators on the toy.** On the tabular toy of vocabulary
+   3 and length 3, verify the return-to-go gradient against finite differences
+   to $10^{-8}$ and compare its direction and magnitude with the discount-zero
+   per-token gradient; check the KL identity to $10^{-10}$.
+1. **(measure) Sampled against full mode.** Compare `mode='sampled'` with `mode='full'` at the same
+   budget: report the variance of the reverse-KL estimate, teacher tokens,
+   FLOPs and wall-clock, and say which cost the full-distribution mode pays
+   for removing sampling noise.
+1. **(open) On-policy distillation after RL.** Use on-policy distillation as
+   the last stage after an RL run and compare it with the RL start and with
+   OPSD; if the OPSD arm is null, use it as the cautionary baseline and state
+   what the privilege would have to contain to earn its place.
 
 ## Training Reasoning Models <a id="sec_lm_reasoning_training" name="sec_lm_reasoning_training"></a>
 
