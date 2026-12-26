@@ -789,10 +789,9 @@ what to do when even the frozen weights do not fit — the last answered by
 
 ### The Low-Rank Layer <a id="lora-layer" name="lora-layer"></a>
 
-`d2l.LoRALinear` wraps a frozen linear weight $W \in \mathbb{R}^{d\_{\text{out}}
-\times d\_{\text{in}}}$. It adds two trainable factors $A \in
-\mathbb{R}^{r \times d\_{\text{in}}}$ and $B \in \mathbb{R}^{d\_{\text{out}}
-\times r}$, with $A$ initialized uniformly and $B$ at zero, so that at the
+`d2l.LoRALinear` wraps a frozen linear weight $W \in \mathbb{R}^{d\_{\text{out}} \times d\_{\text{in}}}$.
+It adds two trainable factors $A \in \mathbb{R}^{r \times d\_{\text{in}}}$ and $B \in \mathbb{R}^{d\_{\text{out}} \times r}$,
+with $A$ initialized uniformly and $B$ at zero, so that at the
 start the adapted model is exactly the base model. The forward pass is
 
 $$y = W x + \gamma B (A x), \qquad \gamma = \frac{\alpha}{r},$$
@@ -843,8 +842,8 @@ $$\lVert \Delta y \rVert \approx \eta \gamma r c \sqrt{d\_{\text{out}}},$$
 so rank independence needs $\gamma \propto 1/r$. The default is PEFT's
 $\alpha / r$; the rank-stabilized option $\alpha / \sqrt{r}$ is `rslora=True`.
 For $d\_{\text{in}} = 1{,}024$ and $d\_{\text{out}} = 512$ over ranks 1 to 256,
-the output-change ratio between rank 256 and rank 1 is about 200 at $\gamma =
-1$, about 0.8 under $\alpha / \sqrt{r}$ with SGD, and about 17 under
+the output-change ratio between rank 256 and rank 1 is about 200 at $\gamma = 1$,
+about 0.8 under $\alpha / \sqrt{r}$ with SGD, and about 17 under
 $\alpha / \sqrt{r}$ with Adam. The notebook checks both closed forms in NumPy.
 Changing $r$ at fixed $\alpha / r$ silently changes the scale, and comparing
 two ranks at one learning rate compares two different effective step sizes,
