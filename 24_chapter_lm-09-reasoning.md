@@ -579,44 +579,255 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
 
 ## Training Reasoning Models <a id="sec_lm_reasoning_training" name="sec_lm_reasoning_training"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "9.3 Training Reasoning Models · T3 (T2 reduced)").
-Blueprint: docs/llm/blueprints/ch09_reasoning.md section 9.3.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+After the reinforcement learning on checkable arithmetic of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), the reader's
+base model writes longer traces and its accuracy rises; after supervised
+fine-tuning on a stronger model's traces, the `<think>` format appears at once. Two
+responses to the same problem from the two checkpoints, with their lengths and
+the marker counts of `d2l.behavior_stats` beside them, are the concrete example: the SFT model
+imitates the teacher's form from the first token, while the RL model has
+learned its form from rewards on problems it could solve. Which of the two
+generalizes to templates the training never showed, at the same compute, is
+the open question.
 
-**Idea:** A reasoning model is made by cold-start supervised fine-tuning on traces, reinforcement learning with verifiable rewards and distillation, and each stage changes something different and measurable.
-**Opening:** After RL on checkable arithmetic (8.4) the reader's base model writes longer traces and its accuracy rises; after SFT on a stronger model's traces the `<think>` format appears at once. The concrete example is two responses to the same problem from the two checkpoints, with their lengths and `d2l.behavior_stats` marker counts beside them. The open question: which of the two generalizes to templates the training never showed, at the same compute?
-**Teaches:**
-- The pipeline and its stages (`tab_lm_reason_pipelines`): cold-start SFT on a few thousand verified traces, RL with verifiable rewards and a format reward, rejection-sampling SFT, distillation into smaller models; what each stage's data and signal are, as stated by the sources.
-- RL from a base model and the behaviours that appear (length, format, reflection markers, pass@1) against what pass@k at large k tests; the signal argument: a group of K binary rewards carries a nonzero advantage only when mixed, with probability 1 minus p^K minus (1 minus p)^K (for K equal to 8: 0.149 at p 0.02, 0.337 at 0.05, 0.832 at 0.2, 0.992 at 0.5), so a base model near zero gives all-zero groups.
-- Rejection-sampling SFT as REINFORCE without a baseline (fine-tuning on correct samples has expected gradient equal to the policy gradient); GRPO differs by the group-mean subtraction (negative evidence), the division by the standard deviation and the (K minus 1)/K shrinkage.
-- Prolonged RL and its plateau; reference resets; what changes with each stage (`tab_lm_reason_changes`: base, SFT, RL, SFT then RL, RFT).
-**Derivation:** none in the sense of a new result; the signal probability and the RFT identity above are stated with their check cell: 200,000 simulated groups for p in {0.02, 0.05, 0.2, 0.5} and K in {4, 8, 16} within 3 standard errors, and the four-prompt verifier toy of `sec_rl_sequences` where the exact RFT gradient equals the exact policy gradient to 1e-12 and the GRPO-centered update equals (K minus 1)/K times it at K equal to 2.
-**Notebook:**
-1. Question: at matched compute, does SFT on teacher traces or RL from the base generalize better to unseen templates, and which stage buys pass@1 against pass@64?
-2. Model and data: student Qwen3-1.7B-Base at T3, Qwen3-0.6B-Base at the T2 reduction (three seeds); trace teacher Qwen3.5-4B in thinking mode (temperature 0.6, top-p 0.95, top-k 20, never greedy), text-only, about 4,000 verified traces (up to four per problem) re-rendered through `d2l_chatml_v1`; the `chain` train split streamed with prompts never repeated; evaluation every C/8 FLOPs on 500 problems per split; responses of at most 1,024 student tokens (2,048 for the teacher); AdamW, bf16 weights with fp32 optimizer state.
-3. Arms: SFT on traces (two epochs, learning rate 1e-5; teacher tokens counted in the all-in ledger); RL from base (verifier plus 0.1 times `d2l.format_reward`, GRPO with K 8, 8.4's configuration, plain-text prompt without a chat template); SFT then RL (500 traces, one epoch, then RL, budget split 10/90 by FLOPs). At the T2 reduction only: rejection-sampling SFT (two rounds) and a reference-reset variant (every C/4). The RL arm is extended threefold on its own GPU pair (prolonged RL, no reset) and re-evaluated at pass@64 on the harder slice.
-4. Checks: `d2l.rejection_sample` keeps only verified samples; `d2l.format_reward` on 12 hand-written strings; `d2l.eval_families` with a stub engine at p 0.3 returns pass@8 equal to 1 minus 0.7^8 over 2,000 problems; the generator asserts (template, numbers) disjointness between train and every test split and prints the result.
-5. Claim that survives noise: the seen-unseen gap differs between arms, with pass@k intervals at k in {1, 8, 64} on 200 problems with n 64; at T3 one seed per arm, so a comparison is stated only if the difference exceeds twice the maximum seed spread of the T2 reduction and the paired interval (clustered by template) excludes zero, else "not resolved at one seed". Reported per split: accuracy at 1 (greedy and sampled), pass@8 and pass@64, mean tokens, truncation rate, answer-missing rate, marker rate, entropy.
-6. Reused pieces: `d2l.grpo_train` (through `d2l.grpo_train_with_reset` for the reset arm), `d2l.verify_math`, `d2l.sample_responses`, `d2l.sync_weights`, `d2l.sft_train`, `d2l.launch` (the T3 job script), `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.chunked_lm_loss`, `d2l.ComputeLedger`.
-7. T1 configuration: every table and plot rebuilt from the committed logs and evaluation JSON; a live opening cell on 100 problems with Qwen3-1.7B (thinking and non-thinking) and DeepSeek-R1-Distill-Qwen-1.5B loaded one at a time; an optional LoRA SFT smoke run on 200 traces for 30 steps.
-**Figures:** `fig_lm_reason_pipeline` (the four pipelines as stages with their data and signal); `fig_lm_reason_passk` (seen against unseen accuracy and pass@k by arm) (plot); `fig_lm_reason_flops` (accuracy against student-only and all-in FLOPs, the SFT arm drawn twice) (plot). Tables `tab_lm_reason_pipelines`, `tab_lm_reason_signal`, `tab_lm_reason_changes`, `tab_lm_reason_released` (flagged public).
-**Restate / forward:** 8.4's GRPO, verifier and checkpoints in one paragraph; `subsec_rl_sequences_group`, `subsec_leave_one_out`, `subsec_pg_loss_divisor` and `subsec_ppo_asymmetric` for group baselines, the divisor and the asymmetric clip (one sentence each); `subsec_il_sft` (SFT as behaviour cloning); 9.1's distillation and ledger; `sec_mdl-statistics` for the clustered bootstrap. Forward: none.
-**Exercises:** 7. Derive: the compute split of a three-stage pipeline that minimizes all-in FLOPs for a target unseen accuracy, on the committed grid; the signal probability at p 0.1 for K 8 (0.570) and K 32 (0.966). Measure: trace length against RL steps; the format reward's saturation step against the first accuracy gain. Check: the RFT identity on the toy. Open: rejection-sampling SFT with the shortest-first filter as a fourth arm at T1.
-**Writer notes:**
-- "RL teaches reasoning" is not a measurable claim; the measured effects are length, format, marker rate and pass@1, and capability is what pass@k at large k tests (Yue et al.). A rising marker count is not evidence of a new internal algorithm; inspect responses.
-- Compute accounting: equal steps or student-only FLOPs hide the teacher; the SFT arm is plotted twice (student-only, all-in dashed). The grid C is set in FLOPs from 8.4's measured ledger (to be measured).
-- The format reward is cheap to hack; check that it saturates before accuracy moves. Truncation looks like failure; report the truncation rate. A base model with p near zero on `test_harder` gives no signal; select the difficulty range from the base model's measured pass rate (committed pilot) before blaming the optimizer.
-- Templates: SFT arms, SFT then RL, RFT and evaluation prompts use `d2l_chatml_v1`; the RL-from-base arm uses a plain-text prompt ("Show your reasoning in `<think>` tags, then write `#### answer`") with no chat template; the teacher uses Qwen's template with thinking enabled and its traces are re-rendered. The teacher is Qwen3.5-4B (text-only load, thinking mode); if it yields too few verified traces at the T2 reduction, Qwen3-4B is the fallback. Teacher traces longer than 1,024 student tokens are capped and the dropped fraction is recorded in the all-in ledger.
-- T3 budget: three arms on two GPUs each, one rollout GPU and one training GPU; full fine-tuning state 27.5 GB leaves about 10 GB per training GPU, so gradient checkpointing and chunked loss are required; if the peak exceeds 38 GiB shorten the maximum response from 1,024 to 768, then move that arm to the T2 reduction, but never give one arm LoRA and the others full fine-tuning (a confound). The RFT arm and the reset variant are cut from T3 if the budget is tight. The T3 job runs once per release through `d2l.launch`.
-- Licences: Qwen3 and OpenR1 are Apache-2.0; DeepSeek-R1-Distill-Qwen-1.5B is MIT; derived weights of released reasoning models are not redistributed. Reference resets go through `d2l.grpo_train_with_reset(policy, tasks, cfg, reset_every, reward_fn=None)`; 8.4's trainer is unchanged.
-- Library additions: `d2l.format_reward(completion) -> float`, `d2l.grpo_train_with_reset`, `d2l.rejection_sample(engine, problems, n, keep, reward_fn, max_new_tokens, ledger=None)` (the ledger counts all generated tokens), `d2l.behavior_stats(text) -> dict` (a marker count, not a claim about cognition), `d2l.eval_families(model_or_engine, problems_by_split, n_samples=1, k_list=(1, 8, 64), ledger=None) -> DataFrame`, `d2l.compute_matched_grid(logs, flops_grid)` (log-linear interpolation, never extrapolates). Artifacts: `lm-reason-traces-v1`, `lm-reason-sft-q17b`, `lm-reason-rl-q17b`, `lm-reason-sftrl-q17b`, logs in `lm-reasoning-logs-v1`. Detail: blueprint ch09 §9.3.
-**Sources:**
-- Papers: [DeepSeek-R1](https://arxiv.org/abs/2501.12948) (the staged pipeline; distilling a stronger model beats large-scale RL on small models); [ProRL](https://arxiv.org/abs/2505.24864) (prolonged RL with entropy control and resets); [GSM-Symbolic](https://arxiv.org/abs/2410.05229) (templated families with held-out instantiations, the idea behind `make_problems`); [A Careful Examination of Large Language Model Performance on Grade School Arithmetic](https://arxiv.org/abs/2405.00332) (GSM1k, the fresh-split argument for the contamination policy); [Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783) (starting-model and optimization effects); [Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?](https://arxiv.org/abs/2504.13837) (pass@k as the capability test); [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388) (a released pipeline with thinking fusion).
-- Code and documentation: [Open R1](https://github.com/huggingface/open-r1) (SFT and GRPO recipes); [OpenR1-Math-220k](https://huggingface.co/datasets/open-r1/OpenR1-Math-220k) (candidate traces with provenance, optional); [Reasoning from Scratch](https://github.com/rasbt/reasoning-from-scratch) (code reference).
-- Courses, tutorials and blogs: Jay Alammar, [The Illustrated DeepSeek-R1](https://newsletter.languagemodels.co/p/the-illustrated-deepseek-r1) (the pipeline picture); Lilian Weng, [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/); [Stanford CS336, Spring 2026](https://cs336.stanford.edu/) (assignment A5, SFT and RL on math).
--->
+### The Staged Pipeline <a id="reason-pipelines" name="reason-pipelines"></a>
+
+A reasoning model is made by a pipeline of stages, and each stage changes
+something different and measurable. Cold-start SFT fits a few thousand
+verified traces, usually the teacher's reasoning filtered by a verifier; RL
+with verifiable rewards adds a scalar correctness reward and a small format
+reward; rejection-sampling SFT samples from the policy, keeps the
+verified-correct responses and fine-tunes on them; and distillation trains a
+smaller student on a larger model's traces or logits, the setting of [Section 26.1](#sec_lm_distillation). The
+four pipelines in the sources are:
+
+| pipeline | stages | data | signal |
+|---|---|---|---|
+| R1-Zero | RL from the base model | prompts and generated responses | verifier scalar, no SFT |
+| cold-start SFT then RL | SFT on verified traces, then RL | a few thousand verified traces, then verifier | cross-entropy on traces, then scalar correctness and format |
+| SFT, RL, rejection-sampling SFT, RL | four stages | traces, generated verified samples | cross-entropy on selected correct samples and scalar correctness |
+| distillation | SFT on a larger teacher's traces | teacher traces | cross-entropy on traces, no RL |
+
+The RL stage is the GRPO objective, the verifier and the checkpoints of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr),
+restated here in one paragraph: the policy samples $K$ responses per prompt,
+the verifier scores each with the canonical-answer check, the group advantages
+replace a critic, and the clipped ratio limits each update. The two stages
+added here are the SFT warm start, whose targets are a teacher's traces, and
+rejection-sampling SFT, whose targets are the policy's own correct samples.
+Each stage's data and signal are those stated by the sources; the notebook
+measures what each stage changes and does not assign the change to a method by
+assertion.
+
+### What RL from a Base Model Learns <a id="reason-rl-base" name="reason-rl-base"></a>
+
+RL from a base model changes behaviours that can be counted: the length of
+responses, the presence of the `<think>` format and the answer line, the rate of
+reflection markers counted by `d2l.behavior_stats`, and pass@1. What `pass@k` at large $k$ tests is
+capability: a base model may already solve a problem under some sample, and RL
+may sharpen the sampling distribution without adding a new ability. A rising
+marker count is therefore not evidence of a new internal algorithm; the
+responses are inspected. The measured effects of this section are length,
+format, marker rate and pass@1, and the capability question is answered by
+pass@64.
+
+The signal argument is about the group. For a binary reward with success
+probability $p$, a group of $K$ responses carries a nonzero advantage only
+when it is mixed, with probability
+
+$$P(\text{mixed}) = 1 - p^K - (1 - p)^K.$$
+
+At $K = 8$ this is $0.149$ at $p = 0.02$, $0.337$ at $0.05$, $0.832$ at $0.2$ and $0.992$ at $0.5$:
+
+| $p$ | $P(\text{mixed})$ at $K = 8$ |
+|---|---|
+| 0.02 | 0.149 |
+| 0.05 | 0.337 |
+| 0.20 | 0.832 |
+| 0.50 | 0.992 |
+
+A base model with pass rate near zero on `test_harder` produces all-zero groups and no
+gradient; the difficulty range is selected from the base model's measured pass
+rate (a committed pilot) before blaming the optimizer. The check cell
+simulates 200,000 groups for $p \in \\{0.02, 0.05, 0.2, 0.5\\}$ and $K \in \\{4, 8, 16\\}$, matching the formula within three
+standard errors.
+
+The group baseline of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_group) is the group mean; the leave-one-out baseline of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_leave_one_out)
+removes its $(K-1)/K$ shrinkage; the divisor of [The Loss Divisor](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_pg_loss_divisor) decides whether each response is
+divided by its length, the batch token count or a constant; and the asymmetric
+band of [Asymmetric Clipping Bands](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) raises only the upper bound so rare tokens can grow. Each is
+restated in one sentence and none is re-derived. The format reward `d2l.format_reward` has
+weight 0.1 beside the verifier; it is cheap to hack, so the notebook checks
+that it saturates before accuracy moves. A truncated response looks like a
+failure, so the truncation rate is reported separately, and entropy is tracked
+because it falls as the policy narrows.
+
+### Rejection-Sampling SFT Is REINFORCE Without a Baseline <a id="reason-rft" name="reason-rft"></a>
+
+Rejection-sampling fine-tuning samples responses from the current policy,
+keeps those the verifier marks correct, and fits them with the ordinary
+cross-entropy of supervised fine-tuning. Its expected gradient equals the
+policy gradient with the score weighted by the reward: fine-tuning on correct
+samples is REINFORCE with no baseline. GRPO differs in three ways: it
+subtracts the group mean, keeping the negative evidence that a rejected
+response supplies; it divides by the group standard deviation; and for a group
+of $K$ its centered update is smaller by $(K-1)/K$ than the uncentered one. The
+four-prompt verifier toy of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) checks the identity: the exact RFT gradient
+equals the exact policy gradient to $10^{-12}$, and the GRPO-centered update equals
+$(K-1)/K$ times it at $K = 2$.
+
+Supervised fine-tuning itself is behaviour cloning ([Supervised Fine-Tuning as Behavior Cloning](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_sft)), restated in one
+sentence: the loss is cross-entropy on the supervised tokens of the kept
+traces, with the mask of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft). Distillation into smaller models is the setting
+of [Section 26.1](#sec_lm_distillation): a larger teacher's traces or top-$k$ logits train the student, and `d2l.ComputeLedger`
+counts both models' tokens, since the student-only count would hide the
+teacher.
+
+### Prolonged RL, Resets and What Each Stage Changes <a id="reason-prolonged" name="reason-prolonged"></a>
+
+Prolonged RL extends one arm threefold on its own GPU pair with no reset;
+accuracy plateaus while the response length keeps growing and the entropy
+falls. Reference resets restore the reference every $C/4$ FLOPs through `d2l.grpo_train_with_reset(policy, tasks, cfg, reset_every, reward_fn=None)`,
+with the trainer of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) unchanged, and the reset variant runs at the T2
+reduction. The stages change different diagnostics:
+
+| stage | data | what changes | diagnostic |
+|---|---|---|---|
+| base | none | plain continuations, no think format | length, format, marker rate, pass@1 |
+| SFT | about 4,000 verified teacher traces | the `<think>` format appears at once; length tracks the teacher | format rate, mean tokens, pass@1 |
+| RL | verifier plus format reward | longer traces, reflection markers, pass@1 rises; entropy falls | length, marker rate, pass@1, pass@64, entropy |
+| SFT then RL | 500 traces, one epoch, then RL at 10/90 FLOPs | the format comes from SFT, then the RL effects | the same panel |
+| RFT | correct samples from the policy | its own correct samples are copied; no negative evidence | pass@1, pass@64, length, entropy |
+
+The comparison is at matched compute. The SFT arm is plotted twice,
+student-only and all-in, and the teacher's tokens are counted in the all-in
+FLOPs; equal steps or student-only FLOPs hide the teacher. The grid $C$ is set
+in FLOPs from the measured ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), to be measured, and the SFT arm's
+student-only curve is the solid one while the all-in curve is dashed.
+
+### What the Notebook Measures <a id="reason-notebook" name="reason-notebook"></a>
+
+The notebook asks whether, at matched compute, SFT on teacher traces or RL
+from the base generalizes better to unseen templates, and which stage buys
+pass@1 against pass@64.
+
+The student is Qwen3-1.7B-Base at T3 and Qwen3-0.6B-Base at the T2 reduction
+(three seeds); the trace teacher is Qwen3.5-4B in thinking mode (temperature
+0.6, top-p 0.95, top-k 20, never greedy), loaded text-only, producing about
+4,000 verified traces (up to four per problem) re-rendered through `d2l_chatml_v1`. The
+`chain` train split is streamed with prompts never repeated, and evaluation runs
+every $C/8$ FLOPs on 500 problems per split. Responses are at most 1,024 student
+tokens (2,048 for the teacher), and the optimizer is AdamW with bf16 weights
+and fp32 optimizer state.
+
+The arms are SFT on traces (two epochs, learning rate $10^{-5}$, with teacher tokens
+counted in the all-in ledger); RL from the base (verifier plus 0.1 times `d2l.format_reward`,
+GRPO with $K = 8$ and the configuration of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), plain-text prompt without a chat
+template); and SFT then RL (500 traces, one epoch, then RL with a 10/90 budget
+split by FLOPs). At the T2 reduction only there are also rejection-sampling
+SFT (two rounds) and a reference-reset variant every $C/4$. The RL arm is
+extended threefold on its own GPU pair as prolonged RL with no reset, and
+re-evaluated at pass@64 on the harder slice.
+
+The checks are: `d2l.rejection_sample` keeps only verified samples; `d2l.format_reward` is checked on 12
+hand-written strings; `d2l.eval_families` with a stub engine at $p = 0.3$ returns pass@8 equal to
+$1 - 0.7^8$ over 2,000 problems; the generator asserts that the (template, numbers)
+pairs are disjoint between train and every test split and prints the result;
+the RFT gradient identity and the signal simulation match as described above.
+Templates are part of the arm: the SFT, SFT-then-RL, RFT and evaluation
+prompts use `d2l_chatml_v1`, while RL from the base uses the plain-text prompt "Show your
+reasoning in `<think>` tags, then write `#### answer`" with no chat template. The teacher uses
+Qwen's template with thinking enabled, and its traces are re-rendered. If the
+teacher yields too few verified traces at the T2 reduction, Qwen3-4B is the
+fallback; teacher traces longer than 1,024 student tokens are capped and the
+dropped fraction is recorded in the all-in ledger.
+
+The claim that survives the noise is that the seen-unseen gap differs between
+arms, with pass@$k$ intervals at $k \in \\{1, 8, 64\\}$ on 200 problems with $n = 64$. At T3 there is
+one seed per arm, so a comparison is stated only if the difference exceeds
+twice the maximum seed spread of the T2 reduction and the paired interval
+(clustered by template, by the clustered bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)) excludes zero;
+otherwise it says "not resolved at one seed". Each split reports accuracy at 1
+(greedy and sampled), pass@8 and pass@64, mean tokens, truncation rate,
+answer-missing rate, marker rate and entropy, with `d2l.compute_matched_grid` interpolating the
+matched-FLOPs grid log-linearly and never extrapolating.
+
+The reused pieces are `d2l.grpo_train` (through `d2l.grpo_train_with_reset` for the reset arm), `d2l.verify_math`, `d2l.sample_responses`, `d2l.sync_weights`, `d2l.sft_train`,
+`d2l.launch` for the T3 job script, `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.chunked_lm_loss` and `d2l.ComputeLedger`. The T1 configuration
+rebuilds every table and plot from the committed logs and evaluation JSON; a
+live opening cell on 100 problems loads Qwen3-1.7B (thinking and non-thinking)
+and DeepSeek-R1-Distill-Qwen-1.5B one at a time, and an optional LoRA SFT
+smoke run trains 200 traces for 30 steps.
+
+The T3 job runs once per release through `d2l.launch`: three arms on two GPUs each, one
+rollout GPU and one training GPU. Full fine-tuning state of the 1.7B student
+is 27.5 GB, leaving about 10 GB per training GPU, so gradient checkpointing
+and the chunked loss of [Section 21.1](24_chapter_lm-04-pretraining.md#sec_lm_data_path) are required; if the peak exceeds 38 GiB the
+maximum response is shortened from 1,024 to 768, then that arm moves to the T2
+reduction, but one arm is never given LoRA while the others use full
+fine-tuning. The RFT arm and the reset variant are cut from T3 if the budget
+is tight. The licences are those of the released checkpoints: Qwen3 and OpenR1
+are Apache-2.0 and DeepSeek-R1-Distill-Qwen-1.5B is MIT, and derived weights
+of released reasoning models are not redistributed.
+
+| checkpoint | licence | use |
+|---|---|---|
+| Qwen3-1.7B, thinking and non-thinking | Apache-2.0 | live opening cell, 100 problems |
+| DeepSeek-R1-Distill-Qwen-1.5B | MIT | live opening cell |
+| OpenR1-Math-220k | Apache-2.0 | optional candidate traces with provenance |
+
+<!-- Figure slot: fig_lm_reason_pipeline: the four pipelines as stages with their data and signal. -->
+<!-- Figure slot: fig_lm_reason_passk: seen against unseen accuracy and pass@k by arm. -->
+<!-- Figure slot: fig_lm_reason_flops: accuracy against student-only and all-in FLOPs, with the SFT arm drawn twice. -->
+
+### Summary <a id="summary-3" name="summary-3"></a>
+
+- A reasoning model is a staged pipeline: cold-start SFT on verified traces,
+  RL with verifiable rewards and a format reward, rejection-sampling SFT, and
+  distillation into smaller models; each stage has its own data and signal,
+  stated by the sources and measured by the notebook.
+- RL from a base model changes length, format, reflection markers and pass@1;
+  pass@$k$ at large $k$ tests capability, and a rising marker count is not
+  evidence of a new internal algorithm. A binary group of $K$ carries nonzero
+  advantage only when mixed, probability $1 - p^K - (1-p)^K$: at $K = 8$, 0.149, 0.337, 0.832 and
+  0.992 for $p = 0.02, 0.05, 0.2, 0.5$.
+- Rejection-sampling SFT is REINFORCE without a baseline; GRPO differs by the
+  group-mean subtraction (negative evidence), the standard-deviation division
+  and the $(K-1)/K$ shrinkage. The toy checks the RFT gradient identity to $10^{-12}$ and
+  the shrinkage at $K = 2$.
+- Group baseline, leave-one-out, divisor and asymmetric clip are restatements
+  from Sections 14.8 and 15.8; SFT is behaviour cloning; distillation and the
+  compute ledger are those of Section 26.1.
+- Prolonged RL plateaus while length grows and entropy falls; reference resets
+  run through `d2l.grpo_train_with_reset`, and the SFT arm is plotted student-only and all-in because
+  teacher tokens are part of the cost.
+- The notebook compares SFT on traces, RL from the base, SFT then RL, plus the
+  T2-only RFT and reset arms, checks the rejection sampler, format reward and
+  stub pass@8, and states a difference only under the T3 seed-spread and
+  clustered-interval rule.
+
+### Exercises <a id="exercises-3" name="exercises-3"></a>
+
+1. **(derive) The compute split of a three-stage pipeline.** On the committed
+   FLOPs grid, find the split of SFT, RL and rejection-sampling SFT that
+   minimizes all-in FLOPs for a target unseen accuracy, using `d2l.compute_matched_grid`; state where
+   the teacher's tokens enter the objective.
+1. **(derive) The signal probability.** Evaluate $1 - p^K - (1-p)^K$ at $p = 0.1$ for $K = 8$ and $K = 32$;
+   check the values 0.570 and 0.966, and say which group size the easy and
+   hard ends of the difficulty range need.
+1. **(check) The RFT identity on the toy.** On the four-prompt verifier toy of
+   [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), show that the exact RFT gradient equals the exact policy gradient to
+   $10^{-12}$ and that the GRPO-centered update equals $(K-1)/K$ times it at $K = 2$.
+1. **(measure) Trace length against RL steps.** From the committed logs, plot
+   mean response length against RL steps for the RL-from-base and SFT-then-RL
+   arms and say whether length plateaus before accuracy does.
+1. **(measure) Format reward saturation.** Find the step at which `d2l.format_reward`
+   saturates and compare it with the first accuracy gain; state whether the
+   format reward could be the cause of the gain.
+1. **(measure) Pass@1 against pass@64 by stage.** On `test_unseen_templates`, compute the greedy
+   accuracy and pass@64 for each stage and say which stage buys pass@1 and
+   which buys pass@64.
+1. **(open) RFT with a shortest-first filter.** Add a fourth arm at T1 that
+   keeps the shortest correct sample per problem in rejection-sampling SFT;
+   report accuracy, mean length and pass@64 against the other arms.
 
 ## Verifiers and Process Supervision <a id="sec_lm_verifiers" name="sec_lm_verifiers"></a>
 
