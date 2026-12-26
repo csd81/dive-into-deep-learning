@@ -1125,44 +1125,295 @@ prolonged RL is [Section 26.3](24_chapter_lm-09-reasoning.md#sec_lm_reasoning_tr
 
 ## RL Training Systems <a id="sec_lm_rl_systems" name="sec_lm_rl_systems"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "8.5 RL Training Systems · T3").
-Blueprint: docs/llm/blueprints/ch08_rl.md section 8.6.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+In [Section 25.4](#sec_lm_rlvr) the phase timer put sampling first in every step: a 256-token response
+costs 256 forward passes at batch width, while the update costs one. An
+inference engine samples several times faster than the trainer's forward pass,
+but it holds its own copy of the weights, in its own process, with its own
+kernels and precision. A system can keep the two together and pay for
+synchronization, or separate them onto different GPUs and pay in policy lag:
+the gradient is then computed from samples of a policy that is one, four or
+sixteen optimizer steps old. This section times the four phases of an RL step,
+compares the colocated and disaggregated layouts on one node, and asks what a
+gradient means when the samples are stale. The probability tools that answer
+it, importance sampling and the effective sample size, are restated from [Section 36.8](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation);
+the two workloads that set the phase times were met in [Section 13.2](19_chapter_computational-performance.md#sec_hardware) ([Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads)).
 
-**Idea:** Generation dominates RL compute, so the system separates rollouts from updates, and the price of that separation is a gradient computed from samples of a policy several steps old.
-**Opening:** In 8.4 the phase timer put sampling first in every step: a 256-token response costs 256 forward passes at batch width, the update costs one. An inference engine samples several times faster than the trainer's forward pass, but it holds its own copy of the weights, in its own process, with its own kernels and precision. The open question is what a gradient means when its samples came from a sampler that is one, four or sixteen optimizer steps behind.
-**Teaches:**
-- The RL step as a pipeline of four phases, generation, verification or scoring, update and weight synchronization, timed on a shared timeline with `cuda.synchronize` and read as a Gantt chart; the roofline view (training and prefill at about $6N$ FLOPs per token, decode memory-bound until the batch reaches the ridge).
-- Engine and trainer as two services: colocated (one process group, the engine sleeps during the update, weights reloaded in place) against disaggregated (separate GPU pools, weights pushed by NCCL broadcast, CUDA IPC handles or, under LoRA, adapters only); weight bytes $2N$ (1.2 GB for 0.6B, 3.4 GB for 1.7B); FSDP gathers per layer before the push; versioned batches.
-- A timing model with its optimum: $T_{\textrm{col}} = (t_g + t_\tau)/G + c + s$, synchronous split $T^*_{\textrm{sync}} = (\sqrt{t_g} + \sqrt{t_\tau})^2/G + s$ at the generator share $G_g^* = G\sqrt{t_g}/(\sqrt{t_g} + \sqrt{t_\tau})$, asynchronous $T_{\textrm{async}} = \max(t_g / G_g,\ t_\tau / G_t + s)$, with the asynchronous-over-synchronous speedup bounded by $1 + 2\sqrt{t_g t_\tau}/(t_g + t_\tau) \le 2$.
-- Policy lag and the correction: the sequence-level importance weight $\pi_\theta / \pi_e$ is unbiased, the per-token surrogate is biased and lower-variance, the weights' spread grows with response length, truncation trades a bounded bias for a capped variance, and the trainer-engine log-probability mismatch at lag zero is itself a source of off-policy error.
-- The 2026 corrections as one design space in one paragraph: clipped or masked importance weights (robust at small lag, not at large), variance-controlled off-policy updates that scale the learning rate by the effective sample size with a closed-form baseline, off-policy learning without ratios, and single-rollout asynchronous optimization; which one a run needs depends on the lag the layout produces.
-**Derivation:** Effective sample size and the lag at which it halves. With $n$ weights $w_i$, $\textrm{ESS} = (\sum_i w_i)^2 / \sum_i w_i^2$; if per-token log-ratios are independent with variance $s^2$ over $T$ tokens, the sequence log-weight is Gaussian with variance $\varsigma^2 = T s^2$ and $\textrm{ESS}/n \to e^{-\varsigma^2}$; with $s^2$ growing linearly in the lag $k$, ESS halves at $k_{1/2} = \ln 2 / (T s_1^2)$. Smallest case: four samples with weights $(1, 1, 1, 1)$ give ESS 4, weights $(2, 2/3, 2/3, 2/3)$ give $16/5.33 = 3.0$, weights $(4, 0, 0, 0)$ give 1. The notebook checks $\textrm{ESS}/n$ against Monte Carlo at $\varsigma \in \\{0.3, 0.6, 1.0\\}$ (0.914, 0.698, 0.367) within 1% and the enumerated unbiasedness of the sequence weight to `1e-12`.
-**Notebook:**
-1. Question: how does wall-clock per RL step split across phases in colocated and split layouts, and what does policy lag do to accuracy per optimizer step?
-2. Model and data: `Qwen/Qwen3-1.7B-Base` with full-parameter FSDP2 (27.5 GB of training state, 9.2 GB per GPU on three trainer GPUs) and vLLM replicas at tensor parallel 1 on 8x A100 40 GB; `d2l.ArithmeticTasks('mixed')`, $K = 8$, 128 prompts per step, up to 512 new tokens, GRPO with 8.4's constant divisor and no normalization. Five T3 runs: colocated with sleep mode (lag 0), split synchronous 4+4 (lag 0), split asynchronous with maximum lag 1, 4 and 16; each run calibrates five steps, then runs the fixed number of optimizer steps that fits two hours.
-3. Check: the timing model's predictions against measured phase times within 15%; the effective-sample-size fraction and mean $|\log \rho|$ per lag; weight synchronization round trip (engine log-probabilities of eight fixed sequences within the measured bf16 tolerance at lag 0).
-4. Claim that survives noise: generation takes the largest share of GPU-seconds in every layout; the asynchronous layouts shorten the step over the synchronous one by less than the bound; accuracy per optimizer step is unchanged at lag 1 within the colocated run's two-seed range and falls at lag 16 beyond it, with the ESS fraction predicting the order.
-5. Reduced T1 configuration: Qwen3-0.6B with LoRA on one GPU, colocated against an emulated split (two processes sharing the GPU), 15 steps of 32 prompts, lag 0 and 1, two seeds; claims limited to the attribution and the correctness of the correction code. A T0 cell replays the committed `lm-rlsys-logs` through `d2l.simulate_pipeline` and reproduces the measured step times.
-6. Reused: `d2l.grpo_train` (8.4), `d2l.launch` (6.1), `d2l.fsdp_wrap` and `d2l.fsdp_train_step` (6.2), `d2l.chip_specs` (5.1).
-**Figures:** `fig_lm_rls_layouts` (both placements with the weight-synchronization path and the versioned batch queue); `fig_lm_rls_lag` (plot: accuracy per optimizer step and ESS fraction against lag); `fig_lm_rls_gantt` (plot: phase timeline of one step in two layouts).
-**Restate / forward:** `sec_mdl-bayesian-computation` (importance sampling reweights samples of one distribution to estimate expectations under another; the effective sample size measures the loss); `sec_hardware` (`subsec_hw-two-workloads`: decode is bandwidth-bound and prefill compute-bound). Forward: 13.2 (the engine's own batching).
-**Exercises:** 6 to 8. Derive: ESS at lag $k$ under the independent-token model; the asynchronous speedup bound and its maximum at $t_g = t_\tau$. Measure: synchronization time against model size and link (NVLink pair against PCIe); the trainer-engine log-probability gap at lag zero on 256 responses. Open: masked ratios and variance-controlled updates at lag 16 on the committed logs, which correction recovers the lag-1 curve.
-**Writer notes:**
-- Policy lag is the controlled variable of the section; the blueprint's four-layout design (ch08 §8.6) is reduced to the five runs above, with the colocated and synchronous layouts as the lag-zero references. The blueprint's `Qwen3-4B-Base` target is replaced by the running model `Qwen3-1.7B-Base`; if memory allows, 4B is the stretch, with the trainer on at least three GPUs (64.4 GB of state).
-- Timing without `cuda.synchronize()` measures queueing, not work. Compare layouts at equal GPU count and batch, in tokens trained per GPU-hour and accuracy per wall-clock hour, never in "steps per hour". Two processes on one GPU is not disaggregation; say so in the T1 cell.
-- The engine and the trainer disagree on log-probabilities at lag zero (kernels, precision, sampling path); measure the mismatch on 256 responses (mean, standard deviation, fraction beyond 0.1) before any lag experiment, because it is the floor of every correction.
-- Weight synchronization is version-sensitive: `d2l.sync_weights` wraps vLLM's weight-reload and sleep-and-wake hooks (`mode` in `nccl`, `ipc`, `lora_only`); the author records the vLLM, torch and transformers versions in `config.json`. Fallbacks: LoRA-only synchronization if FSDP2 and vLLM contend on NCCL; a PCIe-only node changes the synchronization cost by an order of magnitude, so measure link bandwidth first.
-- Do not re-teach: importance sampling and ESS (`sec_mdl-bayesian-computation`), the roofline (`sec_perf_model`), the stale-sample ratio and its clip (`sec_rl_sequences`, `sec_ppo`). Do not quote any system's reported speedup over another; `tab_lm_rls_systems` names what each system does, not how fast.
-- Hosting: T3 runs once per release; the notebook's analysis cells read `lm-rlsys-logs`. If the node is unavailable, the committed logs plus the simulator are the section, and the T1 cell runs live.
-- Blueprint detail: ch08 §8.6 (D1 timing model with its T0 simulation check, D2 on stale rollouts with truncation bias, `Timeline`, `rl_step_model`, the per-GPU memory table for 0.6B and 4B).
-**Sources:**
-- Papers: [HybridFlow](https://arxiv.org/abs/2409.19256) (the verl design: hybrid engine, resharding between training and generation); [AReaL](https://arxiv.org/abs/2505.24298) (asynchronous training with a staleness bound and a decoupled objective); [Asynchronous RLHF](https://arxiv.org/abs/2410.18252) (how far off-policy an RLHF run can go); [Stable Asynchrony: Variance-Controlled Off-Policy RL for LLMs](https://arxiv.org/abs/2602.17616) (learning rate scaled by effective sample size, closed-form baseline); [OpenRLHF](https://arxiv.org/abs/2405.11143) (colocated against separated placement).
-- Code and documentation: [verl documentation](https://verl.readthedocs.io/en/latest/) (hybrid engine on and off); [AReaL repository](https://github.com/inclusionAI/AReaL) (versioned rollouts; the repository now lives under the areal-project organization); [vLLM RLHF guide](https://docs.vllm.ai/en/latest/training/rlhf.html) (weight updates and sleep mode from the engine's side); [OpenRLHF repository](https://github.com/OpenRLHF/OpenRLHF) (the alternative worker layout).
-- Courses, tutorials and blogs: [ICML 2026 poster, Stable Asynchrony](https://icml.cc/virtual/2026/poster/62012) (the comparison of clipping and masking at low and high lag); [DeepSeek-V4.1-Flash report, §5.2](https://arxiv.org/html/2609.19969v1) (a frontier asynchronous post-training pipeline as a case study); [Berkeley CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) (off-policy correction lectures).
--->
+### The Four Phases of an RL Step <a id="rls-phases" name="rls-phases"></a>
+
+An RL step is a pipeline of four phases. **Generation** samples $K$ responses
+per prompt from the engine. **Verification or scoring** turns each response
+into a reward, by the checker of [Section 25.4](#sec_lm_rlvr) or the reward head of [Section 25.1](#sec_lm_reward_models). **Update**
+computes the GRPO objective on the batch and takes one optimizer step of the
+trainer. **Weight synchronization** pushes the trainer's updated weights to
+the engine. `d2l.Timeline` records the start and end of every phase on a shared clock;
+every interval is bracketed by `cuda.synchronize()`, because timing without it measures
+queueing rather than work. Read as a Gantt chart, the timeline shows which
+phases overlap and where the step waits.
+
+The roofline view of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) and [Section 13.2](19_chapter_computational-performance.md#sec_hardware) explains why the phases have such different
+sizes. Training and prefill need about $6N$ FLOPs per token, forward and
+backward over $N$ parameters ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)); decoding one token is a forward pass at
+batch width and stays memory-bound until the batch reaches the ridge of the
+roofline. A 256-token response is 256 sequential decode passes, while the
+update touches the same tokens once. Generation therefore takes the largest
+share of GPU-seconds in every layout measured, and the next subsection's
+separation tries to fill the trainer's waiting time with more generation.
+
+### Two Services: Colocated and Disaggregated <a id="rls-layouts" name="rls-layouts"></a>
+
+The trainer and the inference engine are two services, each with a copy of the
+weights, its own process and its own kernels and precision. The trainer
+computes log-probabilities by its autograd path, while the engine samples from
+optimized decoding kernels; even at identical weights the two
+log-probabilities disagree by a small bf16-level gap. In the **colocated**
+layout they share one process group and the same GPUs: the engine sleeps
+during the update, wakes when the weights have been reloaded in place, and the
+lag is zero. In the **disaggregated** layout the engine replicas and the
+trainer own separate GPU pools, generation and update run concurrently, and
+the trainer pushes updated weights to the engines: by NCCL broadcast, by CUDA
+IPC handles, or, with LoRA, as adapters only (`d2l.sync_weights`, whose `mode` is `nccl`, `ipc` or
+`lora_only`).
+
+A full-weight push moves $2N$ bytes: 1.2 GB for Qwen3-0.6B and 3.4 GB for
+Qwen3-1.7B in bf16, on a link whose bandwidth decides whether the push is
+noise or an order-magnitude term on a PCIe-only node. Under FSDP2 the training
+state is sharded, so the push gathers one layer at a time before broadcasting
+it rather than materializing the whole model on one rank. Each rollout batch
+is stamped with the policy version that generated it (`d2l.VersionedBatch`), so the lag in
+optimizer steps (`d2l.policy_lag`) is known for every sample; a queue of versioned batches
+is the input side of the asynchronous layout. `d2l.sync_weights` wraps vLLM's weight-reload
+and sleep-and-wake hooks, and the run records the vLLM, torch and transformers
+versions in `config.json` because the hooks are version-sensitive. If FSDP2 and vLLM
+contend on NCCL, the LoRA-only path is the fallback; a PCIe-only node changes
+the synchronization cost by an order of magnitude, so the link bandwidth is
+measured first.
+
+The systems below are compared by what they do, not by speed; no row quotes a
+system's reported speedup.
+
+| system | placement | weight synchronization | staleness | contribution |
+|---|---|---|---|---|
+| OpenRLHF | colocated or separated workers | worker reload | synchronous | a reference worker layout for actor, critic, reference and reward |
+| verl (HybridFlow) | hybrid engine, colocated or split | reshard between training and generation, then broadcast | synchronous or bounded | the hybrid engine design |
+| AReaL | disaggregated asynchronous | versioned rollout batches | decoupled objective with a staleness bound | asynchronous training with versioned batches |
+| vLLM RLHF hooks | engine side | sleep and wake, weight reload by NCCL, IPC or LoRA | set by the caller | engine-side weight synchronization |
+
+### A Timing Model with Its Optimum <a id="rls-timing" name="rls-timing"></a>
+
+Let $G$ be the total number of GPUs, $G\_g$ and $G\_t$ the GPUs given to generation
+and training with $G\_g + G\_t = G$, $t\_g$ and $t\_\tau$ the work of generation and update measured
+on one GPU, $c$ the per-step control cost (verification, batching, scheduling)
+and $s$ the weight-synchronization cost. The colocated layout runs the two
+phases one after the other on all $G$ GPUs:
+
+$$T\_{\text{col}} = \frac{t\_g + t\_\tau}{G} + c + s.$$
+
+The synchronous split partitions the GPUs and lets the pools take turns,
+generation on $G\_g$ and update on $G\_t$:
+
+$$T\_{\text{sync}} = \frac{t\_g}{G\_g} + \frac{t\_\tau}{G\_t} + s.$$
+
+Minimizing over $G\_g + G\_t = G$ gives the generator share $G\_g^\ast = G\sqrt{t\_g}/(\sqrt{t\_g} + \sqrt{t\_\tau})$ and
+
+$$T^\ast\_{\text{sync}} = \frac{(\sqrt{t\_g} + \sqrt{t\_\tau})^2}{G} + s.$$
+
+An asynchronous layout lets the pools work at the same time, so its step time
+is the slower of the two rates:
+
+$$T\_{\text{async}} = \max\left(\frac{t\_g}{G\_g},\ \frac{t\_\tau}{G\_t} + s\right).$$
+
+With the best split, the ratio of the synchronous optimum to the asynchronous
+time is $1 + 2\sqrt{t\_g t\_\tau}/(t\_g + t\_\tau)$, at most $2$ and equal to $2$ when $t\_g = t\_\tau$. When one phase dominates,
+the ratio tends to $1$ and separation buys almost nothing. The bound is why
+the question that follows is not whether the phases can overlap but how much
+staleness the gradient tolerates: the largest possible speedup is a factor of
+two, and it is paid for in a policy lag that grows with the overlap.
+
+### Policy Lag and Importance Weights <a id="rls-lag" name="rls-lag"></a>
+
+Let $\pi\_e$ be the policy the engine sampled from, the chapter's behavior policy,
+and $\pi\_\theta$ the trainer's current policy. The policy lag $k$ is the number of
+optimizer steps between the version stamp of a batch and the current step. For
+a response $y$, the sequence-level importance weight is the ratio of its
+probabilities under the two policies, equal to the product of the per-token
+ratios, restated from [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences):
+
+$$W(y) = \frac{\pi\_\theta(y\mid x)}{\pi\_e(y\mid x)} = \prod\_{t=1}^{|y|} \rho\_t, \qquad \rho\_t = \frac{\pi\_\theta(y\_t\mid s\_t)}{\pi\_e(y\_t\mid s\_t)}.$$
+
+Under samples from $\pi\_e$, multiplying by $W$ reweights them to expectations
+under $\pi\_\theta$:
+
+$$\mathbb{E}\_{y\sim\pi\_e}\left[W(y) f(y)\right] = \mathbb{E}\_{y\sim\pi\_\theta}\left[f(y)\right],$$
+
+so the sequence-weight gradient is unbiased for the on-policy gradient. This
+is the importance sampling identity of [Section 36.8](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation), and its effective sample size is
+the subject of the next subsection. The per-token surrogate instead puts $\rho\_t$
+in each token's term, or a clipped version of it as in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) and the ratio of
+[Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences); it is biased, because the expectation of a ratio does not commute with
+the product, and has lower variance because each weight is bounded near one
+and depends on one token. The spread of the sequence weight grows with
+response length: the log-weight is a sum of $|y|$ per-token terms, each of
+variance $\sigma^2$, so its variance is $|y|\sigma^2$; long responses have weights spanning
+more orders of magnitude, and the variance of the estimate grows with them.
+Truncating the weight, or clipping the ratio, trades a bounded bias for a
+capped variance.
+
+The floor of every correction is not the lag but the trainer-engine mismatch
+at lag zero. Even at identical weights, the engine's kernels, precision and
+sampling path yield log-probabilities that differ from the trainer's; the
+notebook measures the gap on 256 responses (mean, standard deviation and
+fraction beyond 0.1) before any lag experiment, because every correction above
+is built on ratios whose numerator and denominator carry that gap. `d2l.is_weights` checks
+the identity on enumerated responses, `d2l.ess` computes the effective sample size,
+and `d2l.policy_lag` reads the version stamps.
+
+### Effective Sample Size and the Lag at Which It Halves <a id="rls-ess" name="rls-ess"></a>
+
+For $n$ importance weights $w\_i$ under ordinary importance sampling, the
+effective sample size is
+
+$$\mathrm{ESS} = \frac{\left(\sum\_{i=1}^n w\_i\right)^2}{\sum\_{i=1}^n w\_i^2}.$$
+
+It equals $n$ when all weights are equal and $1$ when one weight carries all
+the mass; the fraction $\mathrm{ESS}/n$ is the share of the samples that effectively
+survive the reweighting. Four samples with weights $(1, 1, 1, 1)$ give ESS $4$; weights
+$(2, 2/3, 2/3, 2/3)$ give $16/5.33 = 3.0$; weights $(4, 0, 0, 0)$ give $1$.
+
+Suppose the per-token log-ratios are independent with variance $s^2$ over $T$
+tokens. Then the sequence log-weight is approximately Gaussian with variance
+$\varsigma^2 = T s^2$, and for log-normal weights the ratio converges to
+
+$$\lim\_{n\to\infty}\frac{\mathrm{ESS}}{n} = e^{-\varsigma^2}.$$
+
+With $s^2$ growing linearly in the lag $k$, take $s\_k^2 = k s\_1^2$; then $\varsigma\_k^2 = k T s\_1^2$ and the effective
+sample size halves at
+
+$$k\_{1/2} = \frac{\ln 2}{T s\_1^2}.$$
+
+At $\varsigma = 0.3, 0.6, 1.0$ the limit is $0.914, 0.698, 0.367$; the notebook checks those values by Monte Carlo
+within 1% (`d2l.ess`) and checks the enumerated unbiasedness of the sequence weight
+to $10^{-12}$ (`d2l.is_weights`). The formula also says what the layout should report: the ESS
+fraction is the number that predicts how much a lagged batch still
+contributes, and the committed logs record it per lag.
+
+### Corrections at Scale <a id="rls-corrections" name="rls-corrections"></a>
+
+At the frontier the lag of the layout sets which correction a run uses.
+Clipped or masked importance weights bound the weight of a stale token and are
+robust at small lag but not at large lag. Variance-controlled off-policy
+updates scale the learning rate by the effective sample size, with a
+closed-form baseline, so a batch whose ESS has fallen takes a smaller step.
+Off-policy learning without importance ratios drops the ratio entirely, and
+single-rollout asynchronous optimization trains on one rollout per prompt. The
+decoupled objective of AReaL allows a bounded staleness across versions. These
+are one design space, not a ranking: a run at lag one or four can keep a
+clipped ratio, while a run whose layout produces lag sixteen needs a
+variance-controlled or ratio-free update. Which one is needed is a property of
+the lag, and the lag is what the timing model predicts.
+
+### What the Notebook Measures <a id="rls-notebook" name="rls-notebook"></a>
+
+The notebook asks how wall-clock per RL step splits across the four phases in
+colocated and split layouts, and what policy lag does to accuracy per
+optimizer step.
+
+The T3 run uses `Qwen/Qwen3-1.7B-Base` with full-parameter FSDP2 (27.5 GB of training state, 9.2
+GB per GPU on three trainer GPUs) and vLLM replicas at tensor parallel 1 on a
+node of eight A100 40 GB GPUs, with `d2l.ArithmeticTasks('mixed')`, $K = 8$, 128 prompts per step, up to 512
+new tokens and GRPO with the constant divisor and no normalization of [Section 25.4](#sec_lm_rlvr).
+Five runs make the comparison: colocated with sleep mode (lag 0), split
+synchronous 4+4 (lag 0), and split asynchronous with maximum lag 1, 4 and 16.
+Each run calibrates five steps, then runs the fixed number of optimizer steps
+that fits two hours; layouts are compared at equal GPU count and batch, in
+tokens trained per GPU-hour and accuracy per wall-clock hour, never in steps
+per hour. If the node is unavailable, the committed logs and the simulator are
+the section, while the T1 cell runs live.
+
+The checks are: the timing model predicts the measured phase times within 15%
+(`d2l.rl_step_model` against `d2l.Timeline`); the effective-sample-size fraction and mean $\lvert\log\rho\rvert$ are
+reported per lag; and the weight-synchronization round trip is checked by the
+engine's log-probabilities of eight fixed sequences matching the trainer's
+within the measured bf16 tolerance at lag 0. A T0 cell replays the committed
+`lm-rlsys-logs` through `d2l.simulate_pipeline` and reproduces the measured step times.
+
+The claims that survive the noise are three: generation takes the largest
+share of GPU-seconds in every layout; the asynchronous layouts shorten the
+step over the synchronous one by less than the bound; and accuracy per
+optimizer step is unchanged at lag 1 within the colocated run's two-seed range
+and falls at lag 16 beyond it, with the ESS fraction predicting the order. The
+reduced T1 configuration is Qwen3-0.6B with LoRA on one GPU, colocated against
+an emulated split of two processes sharing the GPU, 15 steps of 32 prompts,
+lag 0 and 1, two seeds; its claims are limited to the phase attribution and
+the correctness of the correction code, and the notebook says that two
+processes on one GPU are not disaggregation.
+
+The reused pieces are `d2l.grpo_train` ([Section 25.4](#sec_lm_rlvr)), `d2l.launch` ([Section 23.1](24_chapter_lm-06-parallelism.md#sec_lm_multinode_jobs)), `d2l.fsdp_wrap` and `d2l.fsdp_train_step` ([Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp)) and `d2l.chip_specs` ([Section 22.1](24_chapter_lm-05-hardware.md#sec_lm_accelerator_design)).
+The engine's own batching is [Section 30.2](24_chapter_lm-13-serving.md#sec_lm_continuous_batching). A 4B model is the stretch if memory allows,
+with the trainer on at least three GPUs (64.4 GB of training state).
+
+<!-- Figure slot: fig_lm_rls_layouts: both placements with the weight-synchronization path and the versioned batch queue. -->
+<!-- Figure slot: fig_lm_rls_lag: accuracy per optimizer step and ESS fraction against lag. -->
+<!-- Figure slot: fig_lm_rls_gantt: phase timeline of one step in two layouts. -->
+
+### Summary <a id="summary-5" name="summary-5"></a>
+
+- An RL step has four phases, generation, verification or scoring, update and
+  weight synchronization; `d2l.Timeline` brackets each with `cuda.synchronize`, since timing without it
+  measures queueing, and the roofline explains why generation dominates: a
+  response is hundreds of memory-bound decode passes against one update.
+- Colocated layouts share GPUs and reload weights in place at lag zero;
+  disaggregated layouts push $2N$ bytes (1.2 GB for 0.6B, 3.4 GB for 1.7B) by
+  NCCL, IPC or adapters only, gathering FSDP layers one at a time, and stamp
+  every batch with its policy version (`d2l.VersionedBatch`).
+- The timing model gives $T\_{\text{col}} = (t\_g + t\_\tau)/G + c + s$, the optimal synchronous split $T^\ast\_{\text{sync}} = (\sqrt{t\_g} + \sqrt{t\_\tau})^2/G + s$ at $G\_g^\ast = G\sqrt{t\_g}/(\sqrt{t\_g} + \sqrt{t\_\tau})$, and
+  $T\_{\text{async}} = \max(t\_g/G\_g,\ t\_\tau/G\_t + s)$; the asynchronous speedup is at most $1 + 2\sqrt{t\_g t\_\tau}/(t\_g + t\_\tau) \le 2$, attained at $t\_g = t\_\tau$.
+- The sequence-level weight $W = \prod\_t \rho\_t$ is unbiased for the on-policy expectation,
+  while the per-token surrogate is biased and lower-variance; weight spread
+  grows with response length, truncation bounds bias and caps variance, and
+  the lag-zero trainer-engine log-probability mismatch is the floor of every
+  correction.
+- With log-normal weights, $\mathrm{ESS}/n \to e^{-\varsigma^2}$ for $\varsigma^2 = T s^2$, so with $s\_k^2 = k s\_1^2$ the ESS halves at $k\_{1/2} = \ln 2/(T s\_1^2)$; the
+  small cases give ESS 4, 3 and 1, and the Monte Carlo checks are 0.914, 0.698
+  and 0.367.
+- The 2026 corrections form one design space: clipped or masked weights work
+  at small lag but not large, variance-controlled updates scale the learning
+  rate by ESS with a closed-form baseline, ratio-free off-policy learning and
+  single-rollout asynchronous optimization drop the weight or the batch; the
+  layout's lag selects among them.
+- The notebook runs five T3 layouts on Qwen3-1.7B-Base, checks the timing
+  model within 15%, ESS per lag and the weight-sync round trip, compares
+  layouts in tokens per GPU-hour and accuracy per wall-clock hour, and keeps a
+  T1 emulated split and a T0 log replay.
+
+### Exercises <a id="exercises-5" name="exercises-5"></a>
+
+1. **(derive) ESS at lag $k$.** Under independent per-token log-ratios of
+   variance $s^2$, derive $\mathrm{ESS}/n \to e^{-\varsigma^2}$ for log-normal weights, check the small weight
+   cases, and derive $k\_{1/2} = \ln 2/(T s\_1^2)$ when $s\_k^2 = k s\_1^2$.
+1. **(derive) The asynchronous speedup bound.** Derive the optimal generator
+   share $G\_g^\ast$ and $T^\ast\_{\text{sync}}$, find the best asynchronous split, and show that the
+   speedup is $1 + 2\sqrt{t\_g t\_\tau}/(t\_g + t\_\tau) \le 2$ with its maximum at $t\_g = t\_\tau$.
+1. **(measure) Synchronization time against size and link.** Measure the round
+   trip of a full-weight push on an NVLink pair and across PCIe for Qwen3-0.6B
+   and Qwen3-1.7B; report GB/s and the factor by which the PCIe-only node
+   changes the cost.
+1. **(measure) The trainer-engine gap at lag zero.** On 256 responses, measure
+   the mean, standard deviation and fraction beyond 0.1 of the log-probability
+   difference between the engine and the trainer at lag zero; compare the
+   engine's sampling path with the trainer's forward pass and state the floor
+   it sets for every correction.
+1. **(open) Corrections at lag 16.** On the committed logs, apply masked
+   ratios and a variance-controlled update that scales the learning rate by
+   the ESS fraction; say which correction recovers the lag-1 accuracy curve
+   and how much of the gap remains.
+1. **(measure) Phase attribution in the T1 emulated split.** Run `d2l.Timeline` with `cuda.synchronize`
+   in the colocated and emulated-split T1 cells, report the per-phase seconds,
+   compare them with `d2l.rl_step_model`, and state what the emulation cannot show about
+   disaggregation.
+1. **(check) Version stamps and the weight-sync round trip.** Use `d2l.VersionedBatch` and `d2l.policy_lag`
+   to verify the lag stamped on a batch, check that after `d2l.sync_weights` the engine's
+   log-probabilities of eight fixed sequences match the trainer's within the
+   bf16 tolerance, and verify the enumerated unbiasedness of $W$ to $10^{-12}$.
 
 ## Reward Overoptimization <a id="sec_lm_overoptimization" name="sec_lm_overoptimization"></a>
 
