@@ -831,43 +831,234 @@ of released reasoning models are not redistributed.
 
 ## Verifiers and Process Supervision <a id="sec_lm_verifiers" name="sec_lm_verifiers"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "9.4 Verifiers and Process Supervision · T2").
-Blueprint: docs/llm/blueprints/ch09_reasoning.md section 9.4.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+Two candidate solutions reach the same wrong answer by different routes; an
+outcome scorer rates them alike, while a step scorer finds the first wrong
+step in each. One `chain` problem with two candidates split into `Step k:` lines, the
+Monte Carlo step labels under them, is the concrete example. An outcome reward
+model (ORM) reads the whole solution and returns one score for its
+correctness; a process reward model (PRM) reads the prefixes and returns a
+score at each step, which is what lets it localize the mistake and what makes
+its labels expensive. Who pays for those labels, and whether a scorer trained
+on one generator's mistakes still works on another's, are the open questions.
 
-**Idea:** A step-level scorer sees what an outcome scorer cannot, the first wrong step, and pays for it in labels that are only as good as the generator that produced them.
-**Opening:** Two candidate solutions reach the same wrong answer by different routes; an outcome scorer rates them alike, while a step scorer finds the first wrong step in each. The concrete example is one `chain` problem with two candidates split into `Step k:` lines, with Monte Carlo step labels under them. The open question: who pays for the labels, and does a scorer trained on one generator's mistakes still work on another's?
-**Teaches:**
-- Outcome against process reward models (`tab_lm_verifier_kinds`): what each reads, what each is trained on, and what each can localize.
-- Monte Carlo step labels: K rollouts from each prefix; the soft label is the fraction correct with variance V(1 minus V)/K, the hard label (any rollout correct) is optimistic with mean 1 minus (1 minus V)^K (at K 8: 0.337 at V 0.05, 0.942 at V 0.3); labeling cost is K L (S minus 1)/2 tokens, about 21 times the solution's own cost at S 6 and K 8.
-- Credit assignment: the value martingale V(s_j) equals the expected next value, the increments Delta_j are step advantages with zero cross-correlation, Var(R) equals the sum of their second moments, and local credit has the same expected gradient as the outcome weight; the variance ordering is not general and is measured, not asserted.
-- Generative verifiers that critique before a verdict (one worked paragraph with a zero-shot instance) and calibration across generators: a scorer trained on pi under-estimates a stronger generator and over-estimates a weaker one (the direction is a prediction, tested in the notebook); AUROC and ECE defined in one short paragraph each.
-**Derivation:** The variance of a Monte Carlo step label against rollouts per step, and the martingale identities. Smallest case: a chain of four independent steps each correct with probability 0.8 and R equal to their product, enumerated over 16 outcomes: the martingale and variance identities hold to 1e-12 (Var(R) 0.2418), the outcome weight, the value baseline and the local credit all have the same mean 0.0819 at every step, and the ORM-to-local variance ratios are 1.53, 1.12, 0.84, 0.64 across the four steps (re-measure; the evidence for "not ordered"); one million Monte Carlo labels at V in {0.05, 0.3} and K in {4, 8, 16} agree with the formulas within 3 standard errors.
-**Notebook:**
-1. Question: on the same candidate pools, does step-level reranking beat outcome reranking, per labeled solution and per FLOP, and does the gain survive a change of generator?
-2. Model and data: scorer backbone Qwen3-0.6B with a rank-32 LoRA and a scoring head (`d2l.ProcessScorer`, built on the pattern of 8.1's `d2l.RewardModel`, reading several positions); training solutions from Qwen3-1.7B in non-thinking mode on GSM8K train and `chain` train (1:1), four solutions per problem, n_train in {500, 2,000, 8,000} problems; labels ORM, PRM-hard and PRM-soft at K 8; one epoch, learning rate 1e-4, three seeds. Evaluation pools of 16 samples per problem from each of three generators (Qwen3-0.6B, 1.7B, 4B) on 500 problems per test split.
-3. Reranking n in {1, 2, 4, 8, 16} with `d2l.select_by_score` (200 trials); baselines random, majority (from 9.5) and the oracle pass@n; three PRM aggregations (minimum, product, last); cost as labeling FLOPs plus 6N training plus 2N inference per candidate.
-4. Checks: the `verifier-credit` cell above; a stub engine reproduces 2,000 labelings within 3 standard errors; the causal check that an earlier step's score does not depend on later tokens (1e-5 in fp32); `d2l.ece` of 20,000 calibrated draws is below 0.02; `d2l.auroc` equals the brute-force pair count; `select_by_score` with a perfect scorer equals 1 minus C(m minus c, n)/C(m, n) against `d2l.pass_at_k` to 1e-9.
-5. Claim that survives noise: the process scorer's gain at best-of-16 on the training generator and its drop on the other two, stated only if the paired interval (common random seed across scorers) excludes zero and the sign agrees in all three seeds; the ORM may win per FLOP and the notebook is allowed to find so. Reported: best-of-n accuracy, AUROC, ECE and reliability diagrams per generator.
-6. Reused pieces: `d2l.score_choices`, `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.verify_math`, `d2l.sample_responses`, `d2l.add_lora`, `d2l.paired_bootstrap`, `d2l.ComputeLedger`.
-7. T1 configuration: committed labels (`lm-prm-mc-labels-v1`) and pools; one live ORM and PRM-soft scorer on 2,000 solutions with one seed; a labeling demonstration on 20 solutions; the three-seed tables from committed results.
-**Figures:** `fig_lm_prm_labels` (step labels on one trace, soft and hard, with the rollouts that produced them); `fig_lm_prm_rerank` (best-of-n accuracy by scorer and generator, oracle dashed) (plot); `fig_lm_verifier_calibration` (reliability diagrams, 15 bins, per generator) (plot). Tables `tab_lm_verifier_kinds`, `tab_lm_verifier_credit`, `tab_lm_verifier_labelcost` (K in {4, 8, 16}, S in {3, 6, 10}).
-**Restate / forward:** 8.1's reward head in one sentence (the constructor pattern only); `sec_regularized`'s dense-against-terminal-rewards paragraph (restated, then made quantitative); `subsec_rl_sequences_hacking` (a scorer used as an RL reward without a guard invites it); `subsec_mdl-paired-comparisons` and `sec_mdl-statistics` for the paired test and the bootstrap. Forward: none.
-**Exercises:** 7. Derive: rollouts per step for a target label confidence; the V that maximizes the hard-label bias, 1 minus K^(minus 1/(K minus 1)), about 0.26 at K 8. Measure: the three step aggregations (minimum, product, last) on the committed score tables; agreement of `d2l.verify_math` with exact integer match on `chain`. Check: the martingale identities on the four-step chain. Open: a generative verifier that writes a critique before its verdict, scored zero-shot with the part's Qwen3.8-27B judge and compared with the trained scorers on MATH-500.
-**Writer notes:**
-- A Monte Carlo-trained process scorer learns the value under the labeling generator, not step correctness; this is the section's central caution and the reason the cross-generator drop is predicted rather than discovered. Hard labels are optimistic and soft labels noisy; report both.
-- Step boundaries: `d2l.split_steps` uses `Step k:` lines with a blank-line fallback; use the training splitter at evaluation; drop solutions with fewer than 2 or more than 12 steps from PRM training and report the fraction. Qwen3 may ignore the `Step k:` instruction; the blank-line splitter is the fallback.
-- Never use the same problems for labeling, training and evaluation; charge verifier inference tokens in every best-of-n comparison; rankings within a generator are more stable than thresholds across generators.
-- Reference implementation: TRL's `PRMTrainer` or `RewardTrainer` in the pinned release (to verify) as an optional production cell; `search-and-learn` as the fallback oracle. Released PRMs are not a dependency. `peiyi9979/Math-Shepherd` declares no licence (checked 2026-10-29) and is download-only, analysis-only; `lm-prm-mc-labels-v1` contains no Math-Shepherd rows. PRM800K (MIT) and `Qwen/ProcessBench` (Apache-2.0) are optional.
-- Compute: labeling dominates the T2 budget; if it does not fit, lower K to 4 and the problem count to 2,000 and report the ledger. The generator for labeling runs under the rollout engine, never concurrently with scorer training.
-- Library additions: `d2l.split_steps(text) -> list[tuple[int, int]]`, `d2l.mc_step_labels(engine, problem, steps, K=8, reward_fn=None, max_new_tokens=256, ledger=None) -> dict`, `d2l.ProcessScorer(model_id, mode='orm'|'prm', lora_rank=32)` with `.forward(input_ids, attention_mask, read_positions) -> Tensor[B, S]` and `.score_solution(problem, solution)`, `d2l.scorer_loss(logits, targets, mask, soft=True)`, `d2l.aggregate_prm(step_scores, how='min'|'prod'|'last'|'mean')`, `d2l.ece(probs, labels, bins=15)`, `d2l.auroc(scores, labels)`, `d2l.select_by_score(scores, correct, n, n_trials=200, seed=0)` (reused by 9.5). Artifacts: `lm-prm-mc-labels-v1` (JSONL: problem_id, generator, step_spans, soft, hard, n_gen_tokens), `lm-scorers-v1` (LoRA scorer weights per mode and seed), per-candidate score tables with `orm_score` and `prm_scores` for 9.5. Detail: blueprint ch09 §9.4.
-**Sources:**
-- Papers: [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050) (process against outcome supervision with human labels on MATH); [Math-Shepherd](https://arxiv.org/abs/2312.08935) (Monte Carlo step labels without human annotation); [Solving math word problems with process- and outcome-based feedback](https://arxiv.org/abs/2211.14275) (the trace-error metric; similar final-answer error on GSM8K, confirm in the abstract); [Training Verifiers to Solve Math Word Problems](https://arxiv.org/abs/2110.14168) (the outcome verifier and best-of-n on GSM8K); [Generative Verifiers: Reward Modeling as Next-Token Prediction](https://arxiv.org/abs/2408.15240) (critique-then-verdict scoring, the open exercise); [ProcessBench](https://arxiv.org/abs/2412.06559) (step-error identification as a benchmark, optional data).
-- Code and documentation: [PRM800K repository](https://github.com/openai/prm800k) (step labels and data structures, MIT); [search-and-learn](https://github.com/huggingface/search-and-learn) (PRM-guided search, the oracle); [TRL documentation](https://huggingface.co/docs/trl/index) (the `PRMTrainer` and `RewardTrainer` production pointer; verify the API in the pinned release).
-- Courses, tutorials and blogs: Hugging Face, [Scaling test-time compute with open models](https://huggingface.co/spaces/HuggingFaceH4/blogpost-scaling-test-time-compute) (PRM-guided search walkthrough); Lilian Weng, [Why We Think](https://lilianweng.github.io/posts/2025-05-01-thinking/) (PRM and ORM vocabulary); [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) (test-time compute lecture).
--->
+### Outcome and Process Scorers <a id="prm-kinds" name="prm-kinds"></a>
+
+A verifier can read the answer, the whole solution, or its steps:
+
+| scorer | what it reads | trained on | what it localizes |
+|---|---|---|---|
+| outcome reward model | the whole solution | a correctness label, here the verifier's | the outcome only |
+| process reward model | each prefix at a `Step k:` boundary | Monte Carlo or human step labels | the first wrong step, if the labels are good |
+| generative verifier | the solution and its own critique | critique-then-verdict data, or zero-shot | the step named in the critique |
+| exact verifier | the canonical answer | no learning | nothing beyond right or wrong |
+
+The rows are ordered by how much a label costs and how much it localizes. The
+exact verifier of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) is free per answer and says nothing about where a wrong
+solution went wrong; the ORM adds a learned score for correctness at the same
+granularity; the PRM splits the difference by reading prefixes. The scorer
+backbone is Qwen3-0.6B with a rank-32 LoRA and a scoring head (`d2l.ProcessScorer`, built on
+the pattern of the reward head of [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models) and reading several positions), and `d2l.split_steps`
+cuts a solution into `Step k:` lines, with blank lines as the fallback when the
+generator ignores the instruction.
+
+### Monte Carlo Step Labels <a id="prm-labels" name="prm-labels"></a>
+
+A step label says how likely the solution is to finish correctly from a
+prefix. Since the generator does not tell us that probability, it is estimated
+by continuing from the prefix. Run $K$ rollouts from each prefix, check each
+with the exact verifier, and let $V$ be the true probability that a rollout is
+correct. The **soft label** is the fraction of correct rollouts, with mean $V$
+and variance
+
+$$\mathrm{Var}\left(\hat{V}\_K\right) = \frac{V(1 - V)}{K};$$
+
+the **hard label** is the indicator that at least one rollout is correct, with
+mean $1 - (1 - V)^K$, which is optimistic whenever $0 \lt V \lt 1$. At $K = 8$ the hard label has mean $0.337$
+at $V = 0.05$ and $0.942$ at $V = 0.3$, against true values of $0.05$ and $0.3$. One million
+simulated labels at $V \in \\{0.05, 0.3\\}$ and $K \in \\{4, 8, 16\\}$ agree with the two formulas within three
+standard errors.
+
+| $K$ | $S = 3$ | $S = 6$ | $S = 10$ |
+|---|---|---|---|
+| 4 | 4 | 10 | 18 |
+| 8 | 8 | 20 | 36 |
+| 16 | 16 | 40 | 72 |
+
+Labeling costs tokens: $K$ rollouts from each of the $S - 1$ prefixes, each of
+length at most $L$, costs about $K L (S - 1)/2$ tokens (the table gives the factor in
+units of $L$), about 21 times the solution's own cost at $S = 6$ and $K = 8$. That
+cost dominates the T2 budget, so `d2l.mc_step_labels` charges every rollout to the ledger, and
+if the budget does not fit, $K$ drops to 4 and the problem count to 2,000 with
+the ledger reported.
+
+The central caution is what a Monte Carlo-trained process scorer learns: the
+value of a prefix **under the labeling generator**, not step correctness in
+the abstract. The labels are the generator's success rate from that prefix,
+and the scorer learns to imitate them. Step boundaries matter too: solutions
+with fewer than 2 or more than 12 steps are dropped from PRM training and the
+dropped fraction is reported.
+
+### Credit Assignment along a Chain <a id="prm-credit" name="prm-credit"></a>
+
+Write $V(s\_j)$ for the value of the prefix through step $j$, the probability that
+the solution is correct from there, with $V(s\_0)$ the prior success rate and $R = V(s\_S) \in \\{0, 1\\}$
+the outcome. Along the chain of prefixes, $V(s\_j)$ is a martingale, $V(s\_j) = \mathbb{E}[V(s\_{j+1}) \mid s\_j]$, so the
+increments
+
+$$\Delta\_j = V(s\_j) - V(s\_{j-1})$$
+
+are step advantages: $\mathbb{E}[\Delta\_i \Delta\_j] = 0$ for $i \ne j$, and
+
+$$\mathrm{Var}(R) = \sum\_{j=1}^{S} \mathbb{E}\left[\Delta\_j^2\right].$$
+
+Local credit uses $\Delta\_j$ as the weight on step $j$'s score in place of the
+outcome weight $R$; by the martingale property the two have the same expected
+gradient, as does the value baseline. The variance ordering is not general: on
+the four-step chain below the ORM-to-local variance ratios are $1.53$, $1.12$, $0.84$
+and $0.64$ across the steps, so local credit is noisier than the outcome at the
+first step and quieter at the last; the notebook measures the ordering rather
+than asserting it. A local step reward is the dense-against-terminal case of
+[Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized), now with a scorer that supplies the dense signal; and a scorer used as an
+RL reward without a guard invites the reward hacking of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking), which is why this
+section uses its scorers for reranking only.
+
+The smallest case enumerates a chain of four independent steps, each correct
+with probability $0.8$, $R$ their product, over the 16 outcomes. The martingale
+and variance identities hold to $10^{-12}$ and $\mathrm{Var}(R) = 0.2418$; the outcome weight, the value
+baseline and the local credit all have expected gradient $0.0819$ at every step;
+and the ORM-to-local variance ratios are the four numbers above.
+
+### Generative Verifiers and Calibration across Generators <a id="prm-calibration" name="prm-calibration"></a>
+
+A **generative verifier** writes a critique before its verdict: the model
+reads the candidate solution, names the step it disagrees with and why, and
+only then emits correct or incorrect. The critique is the localization, the
+verdict is the label, and the same model does both. In the zero-shot instance
+a single prompt asks the part's Qwen3.8-27B judge to critique the solution
+step by step and then give a verdict; the critique's first disagreement marks
+the step, and the exercise compares this zero-shot verifier with the trained
+scorers on MATH-500.
+
+Two numbers summarize a scorer's quality. **AUROC** is the probability that a
+randomly chosen correct solution receives a higher score than a randomly
+chosen incorrect one, i.e., the area under the receiver operating
+characteristic curve; it measures ranking and is what reranking needs.
+
+**ECE** (expected calibration error) is the weighted average gap between predicted
+probability and observed frequency across bins of predicted confidence, here
+15 bins with reliability diagrams; it measures whether a score of 0.7 means
+correct seven times in ten. `d2l.auroc` and `d2l.ece` compute both.
+
+Calibration is tied to the generator that produced the labels. A scorer
+trained on the labeling generator $\pi$ estimates the continuation success rate
+under $\pi$; on a stronger generator the true rate is higher than the scorer
+predicts, so the scorer under-estimates it, and on a weaker generator the true
+rate is lower, so it over-estimates. The direction is a prediction of the
+section and is tested on the three evaluation pools (Qwen3-0.6B, 1.7B and 4B).
+The scorer may also be the right answer only for its own generator: the
+process gain at best-of-16 on the training generator and its drop on the other
+two is the claim the notebook can state or fail to state.
+
+### What the Notebook Measures <a id="prm-notebook" name="prm-notebook"></a>
+
+The notebook asks whether, on the same candidate pools, step-level reranking
+beats outcome reranking per labeled solution and per FLOP, and whether the
+gain survives a change of generator.
+
+The scorer backbone is Qwen3-0.6B with a rank-32 LoRA and a scoring head
+(`d2l.ProcessScorer`). Training solutions come from Qwen3-1.7B in non-thinking mode on GSM8K
+train and `chain` train in a 1:1 mix, four solutions per problem, with $n\_{\text{train}} \in \\{500, 2000, 8000\\}$
+problems; labels are ORM, PRM-hard and PRM-soft at $K = 8$; training is one epoch
+at learning rate $10^{-4}$ with three seeds. Evaluation pools hold 16 samples per
+problem from each of three generators (Qwen3-0.6B, 1.7B, 4B) on 500 problems
+per test split.
+
+Reranking uses $n \in \\{1, 2, 4, 8, 16\\}$ candidates with `d2l.select_by_score` over 200 trials, against random
+selection, the majority baseline of [Section 26.5](#sec_lm_parallel_tts) and the oracle pass@$n$; the three PRM
+aggregations over steps are minimum, product and last. Cost is labeling FLOPs
+plus $6N$ training and $2N$ inference per candidate, and every comparison
+charges verifier inference tokens.
+
+The checks are: the verifier-credit cell of the four-step chain; a stub engine
+reproducing 2,000 labelings within three standard errors; a causal check that
+an earlier step's score does not depend on later tokens (to $10^{-5}$ in fp32); `d2l.ece`
+of 20,000 calibrated draws below 0.02; `d2l.auroc` equal to the brute-force pair
+count; and `d2l.select_by_score` with a perfect scorer equal to $1 - C(m - c, n)/C(m, n)$ against `d2l.pass_at_k` (of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring)) to $10^{-9}$.
+
+The claims that survive the noise are: the process scorer's gain at best-of-16
+on the training generator and its drop on the other two, stated only if the
+paired interval (with a common random seed across scorers, the paired
+comparisons of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) and the bootstrap of that section) excludes zero and the
+sign agrees in all three seeds; the ORM may win per FLOP and the notebook is
+allowed to find so. Reported per generator are best-of-$n$ accuracy, AUROC,
+ECE and reliability diagrams. The reused pieces are `d2l.score_choices`, `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.verify_math`, `d2l.sample_responses`,
+`d2l.add_lora`, `d2l.paired_bootstrap` and `d2l.ComputeLedger`.
+
+The T1 configuration uses the committed labels `lm-prm-mc-labels-v1` and the pools; one live ORM
+and PRM-soft scorer run on 2,000 solutions with one seed, a labeling
+demonstration runs on 20 solutions, and the three-seed tables come from the
+committed results. Problems are never shared between labeling, training and
+evaluation; the generator for labeling runs under the rollout engine and never
+concurrently with scorer training.
+
+<!-- Figure slot: fig_lm_prm_labels: step labels on one trace, soft and hard, with the rollouts that produced them. -->
+<!-- Figure slot: fig_lm_prm_rerank: best-of-n accuracy by scorer and generator, with the oracle dashed. -->
+<!-- Figure slot: fig_lm_verifier_calibration: reliability diagrams, 15 bins, per generator. -->
+
+### Summary <a id="summary-4" name="summary-4"></a>
+
+- An outcome scorer reads the whole solution and localizes only the outcome; a
+  process scorer reads each prefix and localizes the first wrong step; a
+  generative verifier writes a critique before its verdict; an exact verifier
+  is free and says only right or wrong.
+- Monte Carlo step labels run $K$ rollouts from each prefix: the soft label
+  has mean $V$ and variance $V(1-V)/K$, the hard label is optimistic with mean $1 - (1-V)^K$
+  ($0.337$ at $V = 0.05$ and $0.942$ at $V = 0.3$ for $K = 8$), and labeling costs about $K L (S-1)/2$ tokens,
+  roughly 21 times the solution at $S = 6$ and $K = 8$.
+- A Monte Carlo-trained PRM learns the value under the labeling generator, not
+  step correctness; the calibration direction is therefore a prediction:
+  under-estimate on a stronger generator and over-estimate on a weaker one.
+- Value is a martingale along the chain of prefixes, the increments $\Delta\_j$ have
+  zero cross-correlation, $\mathrm{Var}(R) = \sum\_j \mathbb{E}[\Delta\_j^2]$, and local credit has the same expected gradient
+  as the outcome weight and the value baseline; the variance ordering is not
+  general (ORM-to-local ratios 1.53, 1.12, 0.84 and 0.64 on the four-step
+  chain).
+- AUROC measures ranking and ECE measures calibration; the notebook trains
+  ORM, PRM-hard and PRM-soft scorers, reranks with minimum, product and last
+  aggregation, and compares against random, majority and oracle, with verifier
+  tokens charged.
+- The claim is the process gain at best-of-16 on the training generator and
+  its drop on the other two, under a paired interval and a three-seed sign
+  test; the ORM may win per FLOP and the notebook is allowed to report that.
+
+### Exercises <a id="exercises-4" name="exercises-4"></a>
+
+1. **(derive) Rollouts for a target confidence.** Show that the soft label
+   with $K$ rollouts has standard error $\sqrt{V(1 - V)/K}$, and find the number of rollouts
+   needed for a standard error of at most 0.05 at $V = 0.05$, $0.3$ and $0.5$.
+1. **(derive) The worst hard-label bias.** Show that the bias of the hard
+   label, $1 - (1 - V)^K - V$, is maximized at $V = 1 - K^{-1/(K-1)}$, evaluate it at $K = 8$ (about 0.26) and
+   compare the bias there with the bias at $V = 0.05$ and $0.3$.
+1. **(check) The martingale identities.** On the four-step chain of
+   independent $0.8$ steps, enumerate the 16 outcomes and verify the martingale
+   property, the zero cross-correlation of the increments, $\mathrm{Var}(R) = 0.2418$ and the equal
+   expected gradient $0.0819$ at every step to $10^{-12}$.
+1. **(measure) The three step aggregations.** On the committed score tables,
+   compare minimum, product and last-step aggregation for best-of-16 per
+   generator; state which aggregation wins and whether the ordering is the
+   same on the other two generators.
+1. **(measure) The verifier on `chain`.** Check that `d2l.verify_math` agrees with exact integer
+   matching on the `chain` family across all canonical forms, and report every
+   disagreement with its response and canonical answer.
+1. **(measure) Calibration across generators.** Using the committed score
+   tables, report AUROC and ECE for the ORM and both PRMs on each of the three
+   generators; test the direction of the under- and over-estimation claim and
+   plot the reliability diagrams.
+1. **(open) A generative verifier.** Prompt the part's Qwen3.8-27B judge to
+   write a critique before its verdict, score it zero-shot, and compare it
+   with the trained ORM and PRM on MATH-500 in both orders; report the
+   localization agreement and whether the critique names the same first wrong
+   step.
 
 ## Parallel Test-Time Compute <a id="sec_lm_parallel_tts" name="sec_lm_parallel_tts"></a>
 
