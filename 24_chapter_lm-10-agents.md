@@ -1428,6 +1428,903 @@ syntax is not a correct answer: the constrained arm keeps the parse rate at
 100% by construction, while the accuracy effect of the grammar is a separate
 question for the notebook.
 
+### JSON Schema and the Languages That Can Be Constrained <a id="so-json" name="so-json"></a>
+
+The constrained decoding of this section covers a restricted class of JSON
+schemas, and the restriction is the price of a token mask. A token mask is
+computed from a finite automaton over bytes, so the language it enforces must
+be regular; a JSON schema with arbitrarily nested objects or an unbounded
+array is a context-free or richer language, not a regular one. The schemas
+used for tool arguments are shallow: an object with a fixed set of keys,
+scalar values, enums, and at most one level of array of scalars. That fragment
+is regular because the depth and the order of the keys are fixed: the schema
+says which keys are required and in what order they must appear (the
+restricted tool-call format asks for required keys first and optional keys as
+an optional group), and the value of each key has a type with a finite
+pattern. `d2l.schema_to_regex` compiles this fragment to a regular expression and the
+derivatives of that expression are the automaton.
+
+A schema leaves JSON's official language in several ways once a decoder is
+involved. The JSON standard allows the object's keys in any order and
+whitespace anywhere; the tool-call grammar fixes the key order and a
+whitespace policy, because an arbitrary-order object is also regular but its
+automaton is a state for every subset of keys and an arbitrary whitespace is a
+state per whitespace run. The grammar therefore chooses a restricted,
+deterministic serialization and the answer's content is unaffected. A schema's
+`"type": "string"` with a regex `pattern` is regular if the pattern is regular; `"type": "number"` is not exactly
+regular (the JSON number grammar is regular, but the semantic constraint "an
+integer in a range" needs the grammar to enumerate or to bound digits), and a
+bounded integer with at most four digits can be enumerated as a finite
+pattern. `"type": "array"` of a scalar with a length bound is regular; an unbounded array
+with a repeated element is regular only if the length is bounded or the
+repetition is allowed as a star. The automaton's state count is the cost of
+the bound.
+
+| schema construct | regular? | how the restricted compiler treats it |
+|---|---|---|
+| object with fixed keys | yes | keys in the schema's order, optional keys as optional groups |
+| scalar with `enum` | yes | alternation of the literal values |
+| integer bounded to $d$ digits | yes | a digit pattern with an optional sign and a length bound |
+| number, floating-point | yes as syntax | JSON number syntax; value range enforced after parsing, not by the mask |
+| string with a regular `pattern` | yes | intersect the JSON string pattern with the regex |
+| array of fixed length | yes | repeated element patterns a fixed number of times |
+| array of unbounded length | yes with a star | the compiler takes a star if the limit is None |
+| arbitrary nested object | no (unbounded depth) | the compiler bounds the depth or raises |
+| `$ref` and recursive schema | no in general | out of the implemented fragment; the exercise adds bounded recursion |
+| one-of / any-of | yes if branches are disjoint in first token | alternation; ambiguity is allowed but the mask may over-approximate |
+
+The last row is the subtle one. An alternation of two branches whose first
+characters overlap is still regular, but the derivative automaton's state
+after the shared prefix is the derivative of the union, which is the union of
+the derivatives; a mask built from the union admits any continuation that
+either branch admits. That is correct for the language (the union) and may be
+higher-precision than a regex that commits to a branch too early. The
+derivative construction handles it by keeping the expression symbolic and
+computing nullable and derivative on demand; a naive DFA construction would
+expand the union into a set of states, which is also correct but can be large.
+The automaton's state count in the chapter's patterns is a few tens for the
+integer and the enum, and larger for the calculator call because the string
+arguments carry a bounded alphabet and a length pattern.
+
+The JSON string itself is a small language with escape rules. A JSON string
+begins and ends with a quote, may contain any character except an unescaped
+quote or backslash and the control characters below $0x20$, and uses `\\n`, `\\t`,
+`\\r`, `\\b`, `\\f`, `\\"`, `\\\\` and `\\uXXXX` for the rest. A schema's pattern on strings is
+matched against the decoded string, not the escaped JSON text, so a regex
+constraint on the string has to be compiled into the language of escaped JSON
+strings whose decoded value matches the regex; for the restricted alphabet in
+the tool schemas the compiler works over the byte pattern directly and the
+notebook's checks compare only patterns whose characters do not need escapes.
+A string pattern that contains a quote or a backslash is a real extension
+problem and is left out of the fragment rather than approximated silently.
+
+Whitespace is a policy, not a schema property. JSON permits zero or more of
+space, tab, newline and carriage return between any two tokens; the schema
+does not say whether the model should write a space after a colon. The
+compiler offers `ws='none'`, `ws='single'` and `ws='any'`. `none` produces no discretionary whitespace and
+is the safest for validity and token cost; `single` allows one space where JSON's
+conventional style puts one, which matches the model's training data more
+closely; `any` allows any amount between tokens and creates an unbounded run
+that the generation budget has to bound. The notebook's whitespace arm
+compares the three on accuracy, spurious calls and time; the model's habit is
+the empirical part, and the guarantees are unaffected by the choice as long as
+the policy is fixed and the automaton includes it.
+
+### Building and Minimizing the Derivative Automaton <a id="so-automaton-build" name="so-automaton-build"></a>
+
+The derivative of a regular expression with respect to a character $c$,
+written $D\_c(r)$, is the expression for the language of strings $w$ such that $cw$
+is in $r$'s language. For a literal $c$ the derivative of the literal is the
+empty word $\epsilon$; the derivative of the empty expression is the empty
+expression; and the derivative is defined compositionally: $D\_c(r \mid s) = D\_c(r) \mid D\_c(s)$, $D\_c(rs) = D\_c(r)s \mid \mathrm{null}(r)D\_c(s)$, and $D\_c(r^\ast) = D\_c(r)r^\ast$,
+where $\mathrm{null}(r)$ is true when $r$ accepts the empty string. A state of the
+automaton is an expression modulo simplification (dropping empty alternatives
+and $\emptyset$ terms); the start state is the original expression; a state is final
+when nullable; and the transition on a byte is its derivative. Brzozowski's
+theorem says the derivatives finite automaton recognizes the same language as
+the expression, and the construction gives it without a separate
+determinization step.
+
+The state count depends on the simplification. A literal string has one state
+per prefix; a star over a small set has a handful; a union of two branches can
+multiply the states if the branches are not confused. A calculator call with a
+function name, a parenthesis, a signed integer with up to four digits and a
+closing parenthesis has states for the name prefix, the quote or parenthesis,
+the sign, each digit prefix, the separators and the closing tokens, on the
+order of a few dozen. An integer pattern `-?(0|[1-9][0-9]*)` has a state for the start, the
+optional minus, the zero (which must not be followed by another digit), the
+nonzero first digit, and the "more digits" state; the derivative construction
+gives exactly those states, which is why the chapter's smallest pattern is a
+good picture of the method. The notebook prints the automaton's state count
+and the number of transitions per state for each pattern; the sizes are the
+inputs to the mask cost.
+
+The state identity is expression equality modulo the algebraic
+simplifications, and the memoization key is the expression's canonical form.
+The compiler normalizes the expression into a hashable tree (sorted
+alternatives, flattened concatenations, collapsed nested stars) before
+memoizing, so two derivatives that denote the same expression reach the same
+state. Without normalization the state count can blow up; with it, the number
+of distinct states equals the number of residuals of the language, which is
+the minimal DFA's state count for the restricted fragment. The construction is
+lazy: a state is created on demand by a byte, so only the reachable states are
+built. The lazy reachability is what makes a long literal cheap: the chain of
+states is built as the generation walks down it, and no state for an
+unreachable branch is ever constructed.
+
+Over a vocabulary, the automaton must run a token's bytes, not a single
+character. A token is a string of bytes of length up to a few dozen; the token
+transition from a state is the composition of the byte derivatives along the
+token, followed by the check that the result is not the dead state. `d2l.TokenFSM` does
+this with a trie of the vocabulary's byte strings: start at the current state
+and walk the trie, computing the byte derivative at each edge; the nodes where
+a token ends and the resulting state is live are allowed tokens. A token that
+ends in the middle of a multi-byte UTF-8 sequence is allowed only if the bytes
+read so far are a prefix of a character the grammar admits; the trie walk sees
+bytes, so it knows. The cost of a mask is the size of the trie's visited part
+times the derivative cost; with memoized states and a cached mask per state,
+the cost is paid once per state and the mask reuse for the common states is
+what keeps a generation fast.
+
+Caching masks per state is both the main optimization and a memory budget. The
+number of states reachable in a generation is at most the number of tokens
+generated times the branching of the trie; the masks are bitvectors of length
+the model's vocabulary (151,936 bits, about 19 KB each), so ten thousand
+cached states would be 190 MB in dense form. The implementations store sparse
+masks (indices of allowed tokens), which are small for a grammar state that
+admits only a few tokens, or a compressed bitset; the notebook's timing table
+separates the cost of computing a mask from the cost of applying it. A state
+revisited in a different generation or a different request hits the cache; the
+cache key includes the pattern and the tokenizer revision, since a tokenizer
+change changes the vocabulary's byte strings.
+
+### Mask Mechanics, Logits and Engines <a id="so-mask-mechanics" name="so-mask-mechanics"></a>
+
+The mathematical mask is a set of allowed token ids; the implementation is a
+vector operation on the logits. The engine computes the logits of a state over
+the model's vocabulary size $V$ (151,936 for Qwen3), sets the logit of every
+disallowed token to $-\infty$ (or, equivalently, adds a large negative constant) and
+then samples or selects from the modified distribution. The masked probability
+is $p(a \mid s)\mathbf{1}[a \in A(s)]/Z(s)$ with $Z(s)$ the allowed mass; in floating point the masking must be
+applied before temperature, top-$k$ and top-$p$ rather than after; the
+section's policy. The boolean mask has $V$ entries; the logits have $V$
+entries; the operation is cheap compared with the forward pass at $V \approx 152$
+thousand, but the mask's construction, not its application, is what costs.
+
+The vocabulary size and the tokenizer's length differ, and the gap is a real
+source of bugs. Qwen3's model has 151,936 logit columns; the tokenizer has
+151,669 ids; the extra columns are padding or unused. The mask is built for
+the model's `vocab_size`; padding ids are always masked; and the end-of-turn token is
+allowed exactly at a final state. A special token that appears in the model's
+vocabulary but not in the tokenizer's trie cannot be reached by walking the
+tokenizer's vocabulary, so the mask builder must add it explicitly if the
+grammar admits it; the notebook's mask-for-mask comparison with XGrammar
+reports the differences that come from these special tokens, end tokens and
+partial UTF-8, and every difference is classified rather than left as noise.
+The chapter's `d2l.TokenFSM` takes the model's vocab size and the vocabulary's byte
+strings as two arguments so that the mismatch is explicit.
+
+Prefill, decode and speculative decoding treat the mask differently. In
+prefill the prompt is already fixed and is not constrained (unless the prompt
+itself contains a partial grammar state), so the first mask is needed only at
+the first generated token. In decode, each step has a current state, a mask
+for the state, and a step on the chosen token. In speculative decoding a draft
+model proposes several tokens; the verifier accepts a prefix and the mask must
+correspond to the verifier's state after the accepted prefix; a speculative
+token that the grammar would disallow is rejected even if the target model's
+probability for it is high. XGrammar's support for the rollback that
+speculative verification needs is why the notebook allows it as the production
+implementation; the book's pure-Python automaton is the reference, not the
+high-throughput path. Beam search likewise needs one mask per beam, because
+the beams can be in different states; the chapter's engine sets the batch's
+masks from a list of states, one per sequence.
+
+The tokenization is byte-level and the grammar is byte-level, so a token whose
+bytes are a valid prefix of a grammar character is allowed even if the token
+itself ends mid-character. A UTF-8 character is one to four bytes; a token can
+contain the first three bytes of a four-byte character and the next token
+contains the last byte. The mask at the prefix state admits the continuation;
+the string level accepts the concatenated bytes. Decoding a partial UTF-8
+token as text does not give its bytes, so the implementation works in bytes
+and never calls a string decode on a state's partial character; the notebook's
+check compares `re.fullmatch` on the fully decoded string, not intermediate tokens. Bytes
+at or above $0x80$ are admitted freely by the byte automaton, so the grammar can
+produce a byte string that is invalid UTF-8 unless it enforces strict UTF-8;
+the exercise adds a strict UTF-8 automaton by intersecting with the UTF-8 byte
+language.
+
+The integration into an engine is where a grammar's guarantee can be lost. The
+mask must be applied at every step, including after the end-of-turn token,
+where generation stops; a beam search's completed hypotheses leave the
+grammar; a batched request with different grammars needs a different mask per
+row; and a streaming API must not deliver tokens before the mask check. The
+engines' interfaces differ: XGrammar exposes a compile-and-match API with a
+bitmask of the vocabulary, Outlines compiles a regex or JSON schema to a
+finite-state machine and applies it in the sampler, llguidance compiles
+grammars to pushdown automata, and vLLM's `structured_outputs` integrates the grammar into its
+sampler. The section's comparisons are mask-for-mask on identical patterns and
+tokenizers, not speed comparisons across engines; the speed table reports the
+seconds per step filling masks for the engines the notebook could install,
+with the pure-Python reference as the row that always runs.
+
+### Grammars beyond JSON: Context-Free Constraints <a id="so-grammar-constructs" name="so-grammar-constructs"></a>
+
+A regular language is the fragment of context-free languages that needs no
+stack, and a constrained decoder's grammar can be context-free if it carries a
+pushdown automaton. An EBNF production such as `expr := term ('+' term)*` followed by `term := number | '(' expr ')'` describes
+balanced parentheses, which no regular expression can; a pushdown automaton
+recognizes it with a stack of open parentheses. XGrammar and llguidance
+compile context-free grammars in this form; the chapter's own automaton is
+regular and the section says so, keeping the context-free extensions as a
+named boundary rather than a silently approximated feature. The languages of
+JSON with arbitrary nesting, of Python expressions, and of many
+domain-specific formats are context-free; a regular-only decoder has to bound
+the depth, and the bound is the approximation.
+
+Incremental parsing is what makes a context-free mask cheap enough to serve.
+The grammar is parsed left to right; the parser's state is the stack of
+nonterminals still open and the prefix within the current production; the set
+of tokens that can extend the prefix into a valid sentence is computed from
+that state by the grammar's FIRST sets. As each token is accepted the parser
+advances, and the mask for the next step is computed from the new state.
+Earley or LR parsers give this state directly; a general CFG compiler can
+produce the same with a chart. The state is larger than a DFA state — a stack,
+not a node — so the mask computation is slower, and the engines' support for
+context-free grammars is a separate feature from their regular masks. The
+notebook's regular automaton and the cited engines' boundaries are the two
+sides of the same design: a regular grammar can be cached per state and is
+fast, a context-free grammar pays for the stack.
+
+A grammar's design affects what the model can say. An arithmetic grammar that
+requires the answer as a single number and nothing else gives a 100% valid
+answer; a grammar that allows a reasoning field before the answer lets the
+model show its work; a grammar that forces the reasoning into a JSON string
+with escaped newlines changes the model's tokenization and can change its
+accuracy. The side probe of [Section 27.2](#sec_lm_structured_outputs) is the experiment: free-form reasoning
+followed by `Answer: N`, a constrained `{"answer": N}`, and a constrained object with both a
+reasoning and an answer field; the comparison is about the answer quality, not
+about validity, which is 100% for the constrained arms. A grammar is a policy
+on the output's surface, and the surface influences the model's computation
+more than a pure syntax specification would suggest.
+
+Recursion and `$ref` are the features of JSON Schema that a bounded compiler
+cannot support as general mechanisms. A recursive schema for a tree of depth
+$D$ needs a depth bound $D$ for the automaton to be finite; a `$ref` to another
+schema is an alias that the compiler can inline at compile time if the
+reference graph is acyclic, and a cycle needs a bound. The chapter's
+implementation raises on a recursive schema rather than approximating it, and
+the exercise adds bounded recursion by expanding the reference $D$ levels. A
+schema with `oneOf` of two overlapping object branches is regular but the
+compiler's alternation includes both branches' continuations at a shared
+prefix; the language is the union, which is what the schema means, and the
+mask is a union mask. The general lesson is that a schema is a language
+specification and the compiler's fragment is the set of specifications it can
+compile exactly; anything outside the fragment is refused, bounded or
+explicitly approximated, never silently miscompiled.
+
+### What Constrained Decoding Changes in Accuracy <a id="so-accuracy" name="so-accuracy"></a>
+
+Keeping the parse rate at 100% does not settle the accuracy question. The
+model under a mask samples from a different distribution (the masked
+distribution of [Masking Is Not Conditioning](#so-distortion)), so the same question can receive a different answer than
+it would have unconstrained; the change can be positive (the format removes a
+failure) or negative (the format forces a tokenization or an ordering the
+model handles poorly). The notebook compares unconstrained, forced-call and
+triggered arms on the BFCL items with greedy decoding and paired intervals
+clustered by function name; the parse rate is asserted 100% for the
+constrained arms by construction, and the accuracy differences are reported
+without a direction unless the interval excludes zero. The chapter's claim is
+therefore a valid-output claim and a measurement of its side effect, not a
+claim that constraints improve reasoning.
+
+The mechanism of the side effect is the conditioning mismatch of the earlier
+subsection. Masked sampling computes $q(y) = p(y)/\prod\_t Z(s\_t)$ rather than $p(y)/p(L)$; the discrepancy
+depends on how the normalizer varies across the completions in the language. A
+grammar that forces a single long prefix (a fixed schema template at the start
+of the answer) is a strong intervention: every completion shares the forced
+prefix, the model's probability of the prefix is conditioned away, and the
+distribution over the answer content is the model's conditional on that
+prefix, not its unconditional preference. If the model was trained on a
+different rendering of the task (for example free-text answers rather than
+JSON), the forced prefix is off-distribution and the conditional distribution
+degrades. The side probe in the notebook varies exactly this: free-form
+reasoning as plain text, followed by an answer; a constrained answer field
+alone; and a constrained object with a reasoning field — the ordering and the
+amount of reasoning the model can do before the answer field are the
+variables.
+
+The published debate the chapter refers to is whether structured output
+constrains the model's reasoning; the notebook does not resolve it. What it
+does report is the measurement protocol: greedy decoding to remove sampling
+noise, paired items, intervals clustered by function, the same schema list,
+and a pre-registered primary comparison. In the side probe a pair of arms
+differs only in the format; the answer correctness is scored by the exact
+verifier, and a constrained arm that does not do better is reported as no
+change rather than as a loss. The distinction between a loss that is due to
+the constraint and one due to the task's difficulty is the same
+difficulty-controlled comparison of [Section 27.1](#sec_lm_tool_calling): the items are the same, so the
+difficulty cancels in the pair.
+
+Accuracy is also affected by the model's tokenizer through the mask's
+tokenization choice. A grammar that admits both `"12"` and `12` (a string and a
+number) lets the model choose whichever it would have written; a grammar that
+admits only one forces the tokenization and the quote tokens into the
+sequence, and the model's probability of the closing quote is part of the
+masked distribution. A whitespace policy that requires a space after a colon
+changes the tokens after every key; `ws='none'` removes that perturbation but is
+further from the model's training text. The notebook's whitespace arm and its
+pattern table show the difference: the whitespace policy is not a cosmetic; it
+is part of the conditioning, and the lowest-distortion policy is the one
+closest to the model's training distribution. The arm comparisons are reported
+with the same intervals as the accuracy claims.
+
+A different failure is semantic validity: a grammar for an integer admits any
+integer, correct or not. The section's guarantee is about syntax; correctness
+is the task's. A model under a grammar can produce a syntactically valid
+answer with a wrong value, and the evaluation counts it as incorrect. The
+chapter evaluates correctness on the parsed value through the same verifier as
+[Section 27.1](#sec_lm_tool_calling), and the constrained arm's correctness is not assumed from its validity.
+The output-validity rate of the unconstrained arm is the baseline the
+constrained arm is compared with; the parse rate is a property of the decoder,
+the accuracy is a property of the model and the decoder together. A table that
+reports only the parse rate would hide the whole trade.
+
+### Constrained Decoding for Tool Calls <a id="so-tool-use" name="so-tool-use"></a>
+
+Tool calling is the schema-constrained decoding problem with a trigger and a
+carrier. The carrier is the chat template's assistant turn; the call is one or
+more JSON objects (Qwen3's format) or a line-based function block (Qwen3.5's);
+and the trigger decides when the grammar is active. A **triggered grammar**
+lets the model write free text until it emits the call's opening tag, then
+switches the mask to the call grammar; the mask admits the opening tag as an
+ordinary token when the free-text state is active, and once the tag is emitted
+the state is the call grammar's start state. A **forced grammar** puts the
+mask on the call grammar from the first generated token, which admits no free
+text at all; this is the right decoder for an API that expects a JSON-only
+answer and the wrong one for a model that reasons before calling, because it
+removes the model's reasoning channel. The notebook's arms are unconstrained,
+forced with a single whitespace, triggered, and forced with no whitespace; the
+forced arm calls on every irrelevance item because the grammar has no way to
+say "do not call", while the triggered arm can answer freely.
+
+The grammar's language is more than the schema. It includes the wrapping
+tokens of the chosen format, the schema's object, any policy for partial calls
+(most engines allow ending only at a final state), and the end-of-turn token
+at the final state. A Qwen3 call grammar is the open tag, the JSON object
+compiled from the schema, the close tag and the end-of-turn token; a
+parallel-call grammar permits a sequence of call blocks, each matching the
+same or another schema, with the end-of-turn token only after the last block.
+The decision between one call and several calls is itself a schema-level
+choice: a grammar that allows one call and stops cannot produce a parallel
+call, and a grammar that allows an unbounded sequence of calls makes the
+number of calls the model's choice. The evaluation's parallel and
+parallel-multiple categories need the latter, and the count error of the
+unconstrained model is replaced by the grammar's admissible counts.
+
+The tool's result is not part of the constrained generation. After the call
+stops at a final state, the host executes the call and appends the result as a
+tool turn; the model's next assistant turn is again free text until a trigger
+or, in a forced API, again the call grammar. In a loop with two rounds, the
+grammar state for the second round starts fresh at the beginning of the second
+assistant turn; the state is not carried across the tool turn, because the
+tool's result is not part of the call language. That is a design choice: a
+grammar that carries state across turns would be enforcing a sequence of calls
+and results, which is an agent's plan rather than a single call's syntax. The
+chapter's engine resets the state per assistant turn and reports the number of
+mask computations per item as the product of calls and turns.
+
+Constraining the arguments is the main reliability gain. The unconstrained
+failure of [Section 27.1](#sec_lm_tool_calling) is a call that is syntactically a call but violates the schema:
+a wrong type, a missing required field, an enum value outside its set. The
+mask removes those failures by construction; the schema-to-regex compiler must
+therefore be exact on the schema fragment the model uses, and the notebook's
+test of 100 valid instances against 100 mutated instances is the check. What
+the mask does not remove is a call with a semantically wrong argument: an
+integer of the right type but the wrong value passes the grammar and the
+schema. The repair loop of [Section 27.1](#sec_lm_tool_calling) still has a role for `E_VALUE` and `E_EXECUTION`, but `E_SCHEMA` and
+`E_SYNTAX` are gone. The error table of the notebook compares the two arms and shows
+which classes the mask removed.
+
+The tool list interacts with the grammar through the schema it contains. A
+long list's selection ambiguity is unchanged by the mask: the grammar can
+enforce that the name is one of the listed tools, not that it is the right
+tool. A constrained arm can still select the wrong tool or call on an
+irrelevance item; the parse rate is 100% and the selection accuracy is a
+separate measurement. The constraint's effect on selection is a mixed
+empirical question: on one hand a valid call removes noise, on the other the
+forced syntax can make the model commit to the first tool name it writes, and
+the enabled-trigger allows the model to abstain by writing no tag. The
+notebook reports call accuracy, name accuracy and the spurious rate beside the
+parse rate, and the claim is only the validity one.
+
+Constrained decoding may also be used on the *result's* format if the
+application lets the model format the final answer; then the second asset is
+the same machinery applied to a different schema. The chapter does not require
+it: tool results are data, and the final answer is free text scored by the
+task's checker. An application that returns a JSON answer can use the same
+compiler with the answer's schema and the same trigger; the trade is
+identical, including the risk that the format removes the model's reasoning
+channel. The exercise on the answer-format probe is the measurement of that
+risk.
+
+### The Cost and Latency of Masking <a id="so-cost" name="so-cost"></a>
+
+A mask is a bitvector of length the model's vocabulary and it must be produced
+at every generated token. The application of the mask to the logits is
+negligible: $V$ comparisons and additions on the GPU's logits vector of
+151,936 entries are microseconds; the computation of the mask from the grammar
+state is the cost that matters. The pure-Python trie walk of [From a Schema to a Byte Automaton](#so-automaton) visits the
+vocabulary's byte trie until the grammar state's allowed language excludes a
+branch; the number of visited nodes is bounded by the vocabulary's size
+(151,669 tokens, with total byte length in the millions), and the
+byte-derivative cost per node is the cost of computing the derivative of the
+current expression with respect to one byte. The notebook's timing table
+reports the seconds per step filling masks for the four engines on the four
+patterns; the pure-Python row is the reference and the numbers are the point,
+not a particular machine's ranking.
+
+The cost falls in three ways. First, the state's mask is cached: a state's
+mask depends only on the state and the tokenizer, so a repeated state within a
+generation or across generations is a lookup. The grammar's states are few for
+the small patterns, so after the first pass the mask cost is a hash lookup.
+Second, the transitions are precomputed per state only for the tokens the
+state admits (the sparse mask), not for all $V$; the next step's state after
+the chosen token is a dictionary lookup rather than another trie walk. Third,
+the trie walk can be restricted to the set of tokens whose first byte the
+derivative admits; the derivative's first-byte set is usually much smaller
+than the alphabet, so the first level of the trie filters most of the
+vocabulary before any derivative is computed. The implementations that quote
+per-step mask costs rely on these three reductions; the chapter's reference
+implements the first two and the notebook reports where the walk dominates.
+
+The state count is the memory cost. Each cached state holds a dictionary from
+token ids to next states and a mask; a state with a sparse mask of a few
+tokens is small, a state with a dense mask (for example a free-string state
+inside a quote) is a 151,936-entry bitvector, about 19 KB. A long free string
+hovers in one state and pays one dense mask; a schema with many distinct
+branches creates many states, and the cache's bound and eviction policy
+matter. The notebook's worst-case row is a schema with an unbounded whitespace
+or a free string; the `ws='any'` policy is the pathological one because the state
+after one space and the state after two spaces are different and the
+generation can dwell there. The policy `ws='none'` bounds that; the generation budget
+bounds it in any case, and the notebook's time measurement is with the budget
+on.
+
+Jump-forward decoding is the speed-oriented extension. In a state where the
+grammar admits exactly one token, the sampler can emit that token without
+drawing it, and if the grammar forces a run of exactly one-token states, the
+whole run is emitted without sampling. This leaves the distribution unchanged
+for the forced tokens because their probability is one under the mask; it
+saves the forward pass of the model for the run's positions. A schema's
+structural tokens — the opening quote of a key, the colon, the comma between
+fixed fields, the closing braces — are often forced or nearly forced and make
+the forward saving real: a calculator call has several forced tokens. The
+notebook's optional cell measures the number of sampling steps saved on the
+patterns; the correctness check is that the forced run's decoded string and
+the sampled run's decoded string agree on all non-forced tokens.
+
+The cost is per request and the engines exploit batching. A batched server
+with different grammars per row computes the masks for the batch's distinct
+states; the states are cached per grammar, and a grammar shared across rows is
+compiled once. The first request that uses a grammar pays its compilation (the
+regex derivative automaton, the trie walk, the mask cache); the later requests
+pay the lookups. The notebook's engines table includes the compile once and
+the per-step costs separately; a serving deployment pins the compiled grammars
+as artifacts, keyed by schema hash and tokenizer revision, exactly as the
+notebook caches them to disk. The memory of the masks, the latency of the
+compile and the throughput of the mask application are three different
+numbers, and the table's columns say which is which.
+
+The fallback when the cost is too high is a smaller pattern set: the
+pure-Python walk followed by a visited-state precomputation if a state exceeds
+one second, the headline restricted to the tools of [Section 27.1](#sec_lm_tool_calling), and masks cached to
+disk keyed by pattern and tokenizer revision. The notebook's measurement
+protocol is the same in all cases: the same items, the same masks compared
+against the oracle, and no reduction that changes the language accepted.
+Cutting a spec to meet a latency budget is a design change, not a performance
+tweak.
+
+### Correctness, Tests and Oracles <a id="so-correctness" name="so-correctness"></a>
+
+A constrained decoder needs an oracle that can say, for any string, whether
+the grammar accepts it, without sharing the decoder's code. The chapter's
+choices are `re.fullmatch` for the regular patterns, `d2l.validate_args` and `jsonschema.validate` for the schemas, and a
+reference base64/JSON parser for the wrapping. The oracle must accept exactly
+the language the spec defines, not the automaton's implementation of it: `re`
+over the decoded string is the independent implementation for a regex pattern;
+a JSON parser plus a schema validator is independent of the regex compiler for
+a schema. The notebook's agreement tests compare the automaton with the oracle
+on decoded byte strings over random token paths, and the schema compiler's
+test enumerates valid and mutated instances against both the regex and the
+validator. If the regex compiler and the validator disagree on a schema, one
+of them is wrong and the test finds it before a model uses it.
+
+The tests are of four kinds. A **hold-out acceptance test** draws valid
+strings from a generator and requires both the automaton and the oracle to
+accept them; a **mutation test** flips a byte, removes a required field,
+changes a type or inserts whitespace outside the policy and requires both to
+reject; a **boundary test** checks the empty string, the shortest accepted
+string, a maximal-length integer, a string with escapes, unicode and a number
+at the range edge; and a **fuzz test** walks random token paths through the
+automaton and the oracle on the decoded string, requiring the acceptance bits
+to agree at every step. The chapter's tests are of the first three kinds; the
+notebook's random token paths, 10 patterns by 200 paths, are a small fuzz test
+because the vocabulary is large and the byte paths can end inside characters.
+
+The end-of-turn token is the boundary that a byte-level oracle does not see.
+The automaton allows the end token exactly at a nullable state; a string that
+is a valid prefix but not a complete sentence is rejected by the oracle (`re.fullmatch`
+fails) and by the automaton (no end token allowed), but the model can stop at
+the generation cap on such a prefix, which is a valid prefix and an invalid
+output. The tests must distinguish the two: a string accepted by the automaton
+with an end token is an output, a string whose token sequence ends at a
+non-final state is a prefix. The notebook's `is_final` check applies to the grammar
+state after the last token, and the generation cell reports the fraction of
+items cut by the cap whose state was not final.
+
+The oracles are also how the implementations' differences are interpreted.
+XGrammar and the chapter's automaton may differ on end tokens, special tokens,
+partial UTF-8 inside a token and whitespace; the mask-for-mask comparison runs
+50 completions by 10 patterns, finds identical masks on ASCII patterns, and
+classifies every difference into one of those categories. The classification
+is the deliverable: a difference that is an XGrammar convenience (allowing the
+end token one token earlier, or including a padding token) is not a bug in
+either; a difference that changes the language accepted is. The notebook's
+table of differences lists the category and the count; the `re` oracle decides
+the language.
+
+The distinction between syntax validity and semantic validity has a test of
+its own: a valid string with a wrong value. The schema admits any integer; a
+valid string with a wrong integer is accepted by the grammar and rejected by
+the task's checker, so the syntax tests pass and the accuracy is not one. The
+notebook's task-level check runs the final-answer verifier; a model that is
+perfectly syntax-valid and always wrong is not a success. The tests'
+separation into grammar-level (acceptance), schema-level (validation),
+execution-level (the call runs) and task-level (the answer is right) is the
+same hierarchy as the error classes of [Section 27.1](#sec_lm_tool_calling), and the notebook's checks name
+which level each test addresses.
+
+The final correctness matter is the version of the tokenizer and the model's
+vocabulary. A change of tokenizer changes the byte strings of tokens, hence
+the masks; a change of the model's `vocab_size` changes the mask's length; a change of
+the model's special tokens changes the end-token handling. The notebook pins
+the tokenizer revision, records the model's vocab size and the end-token id,
+and the cached masks are keyed by all three. A run whose tokenizer moved
+between the compile and the generation has a cache built for the wrong
+vocabulary; the version fields are the only way to detect that, and they are
+part of the check suite rather than the performance table.
+
+### Distortion, KL and the Exact Conditional <a id="so-distortion-math" name="so-distortion-math"></a>
+
+The masked distribution and the true conditional are related by a normalizer
+product, and the relation has an exact form that the chapter states and this
+subsection derives. Let $L$ be the language, $p$ the model's distribution over
+strings, and for a prefix state $s\_t$ let $Z(s\_t) = \sum\_{a \in A(s\_t)} p(a \mid s\_t)$ be the allowed mass. The masked
+sampler chooses each token with probability $p(a \mid s\_t)/Z(s\_t)$ for an allowed token; the
+probability of a string $y = y\_1\ldots y\_T$ under the masked sampler is $\prod\_t p(y\_t\mid s\_{\lt t})/Z(s\_{\lt t})$, where the
+numerator product telescopes to $p(y)$ and the denominator is the product of the
+normalizers along $y$'s path. The true conditional on the language is $p\_L(y) = p(y)/p(L)$
+because the events over the language partition the support. The ratio $q(y)/p\_L(y) = p(L)/\prod\_t Z(s\_t)$
+depends on the path only through the normalizers' product. The KL divergence
+follows from the log ratio: $D\_{\text{KL}}(q\Vert p\_L) = \log p(L) - \mathbb{E}\_{y\sim q}[\sum\_t \log Z(s\_t)]$, which is the chapter's closed form.
+
+The two distributions agree when the normalizer product is constant over the
+language. On a free string, the normalizers are $Z(s\_t) = 1$ at every state (all tokens
+are allowed), so the product is 1 and the distributions agree. On a language
+whose allowed set has the same total mass at every constrained step, the
+product is a constant and the ratio is 1. The disagreement appears when the
+allowed mass varies with the prefix: the toy language of [Masking Is Not Conditioning](#so-distortion) has a first-step
+normalizer of 0.9 and second-step normalizers 0.01 and 0.9, so the product is
+0.009 for one completion and 0.81 for the other, and the masked sampler
+reweights them by a factor of 40.56. The path-dependence is the distortion; it
+is not an approximation error but a property of the two measures.
+
+The exact fix is the completion probability: select token $a$ with weight
+proportional to $p(a\mid s\_t)$ times the probability that $L$ can be completed after $a$.
+That completion probability is $p(L \mid s\_t a)$, computable in a finite automaton by
+backward dynamic programming if the automaton's states are finite and the
+completion probability depends only on the state. On a DFA over token states,
+one computes for each state the probability that the remaining language is
+generated by the model; that is a system of linear equations on the DFA
+states, or a sum over paths for an acyclic grammar, and it can be computed
+once per grammar and model. For the toy, the completion weights are $p(x\mid a) = 0.01$ and
+$p(y\mid b) = 0.9$; weighting the first-step choice by them gives the exact conditional. In a
+general grammar with an unbounded length the completion probability is a sum
+over arbitrarily long paths and can be computed exactly only for a DFA with a
+finite state space, which the regular grammar has; the cost is the backward
+pass over the state graph, which is the reason the exact fix is described as
+intractable in general and the masked sampler is used in practice.
+
+The distortion has an upper bound in terms of the mass lost by the mask. If
+$Z(s\_t) \ge 1 - \lambda$ for every constrained state, then $\sum\_t \log Z(s\_t) \ge T \log(1-\lambda)$, and the KL is at most $T\log(1/(1-\lambda))$. The
+bound grows linearly in the number of constrained steps, so a long forced
+template can accumulate a large divergence even with a small per-step loss;
+the exercise evaluates $T = 20$, $\lambda = 0.05$ at about 1.03 nats. The bound is loose in
+cases where the normalizers are near one on the high-probability paths; the
+measured KL in the notebook's real-model enumeration is the number to compare
+with the bound, not a substitute for it.
+
+Temperature changes the picture. The masked sampler applies the mask to the
+temperature-scaled distribution; the normalizers $Z\_t$ are computed from the
+same scaled distribution, and the ratio's form holds with $p$ the scaled
+distribution. A low temperature makes the allowed mass concentrate on the top
+token, the normalizer drops toward zero where the top token is disallowed, and
+the KL can jump; a high temperature flattens the distribution and moves the
+normalizers toward the allowed fraction of the vocabulary. The policy's
+mask-before-temperature rule is about validity, not about the KL: applying the
+mask after scaling also keeps validity, but the order changes the distribution
+of the tokens inside the mask in a way that is hard to reason about. Top-$p$
+after the mask cuts the allowed set by mass, and if the cutoff removes every
+allowed token the sampler must fall back to the allowed set or fail; the
+chapter's rule explains why the top-$p$ is applied after the mask on the
+normalized allowed distribution.
+
+The relation to the model's own likelihood is not a defect to be fixed away.
+The model was trained to predict the next token unconditionally or under a
+prompt; its conditional on a forced schema is not a distribution it was
+trained on. A grammar that is close to the model's training distribution (a
+schema whose JSON style the model has seen) gives normalizers near one; a
+grammar far from it gives distorted conditionals. The chapter's practical
+recommendation follows: choose the grammar's whitespace policy and key order
+to match the model's training format, and measure the distortion; a change in
+the model's outputs under a mask is a change in the conditional, not evidence
+against the mask's validity.
+
+### Validity Is Not Semantics: Boundaries and Abuse <a id="so-grammar-leak" name="so-grammar-leak"></a>
+
+The guarantee of constrained decoding is that the output is in the language;
+the language is the schema's syntax, not the task's answer. A grammar for a
+calculator call admits a call with the wrong operands; a grammar for a
+multiple-choice answer admits the wrong letter; a grammar for an integer
+answer admits a wrong integer. The chapter never claims that syntax validity
+gives correctness, and its notebook's accuracy arms are the empirical part:
+constrained validity is asserted, accuracy is measured with intervals. A model
+trained or prompted into a schema can still be wrong in all the ways the
+schema allows.
+
+A malformed request can abuse a grammar's language. A schema with an unbounded
+string or `ws='any'` lets the model write an arbitrarily long answer until the token
+budget; a schema with an unbounded array admits an array that fills the
+context; a schema with a broad enum admits every string. The parser does not
+see this as an error because the output is valid; the budget and the length
+are limits outside the grammar. The chapter's schemas bound the string lengths
+and the whitespace, and the notebook's budget cell reports the tokens per
+answer under each whitespace policy. A user-supplied schema is untrusted input
+to the server: a giant schema or a pathological regex can make the compiler
+slow, and the compiler must cap the schema size and the regex's state count,
+exactly as a JSON parser caps depth. The "grammar injection" analogue of
+prompt injection is a schema whose language is more permissive than the
+application intended; the host must compile only schemas it has reviewed.
+
+The grammar cannot express abstention unless it has a no-call branch. In the
+triggered form the model can decline by writing no tag; in the forced form
+every completion is a call, so the irrelevance items are all spurious calls by
+construction. This is not a model failure but a mismatch of the language and
+the task: the right grammar for a task with abstention includes an "answer"
+branch and a call branch, and the trigger implements that branch. The
+chapter's triggered arm is that branch for the tool-call format; the forced
+arm is the measurement of what removing it costs. The notion "a grammar that
+cannot express do-not-call makes the model hallucinate a call" is exact.
+
+The boundary with the model's reasoning is the other abuse. A schema that
+orders the fields `{"answer": ..., "reasoning": ...}` forces the answer before the reasoning; a schema with a
+long forced prefix may make the model's chain-of-thought infeasible to
+express; a tokenizer that splits a schema's punctuation differently from the
+training text adds tokens the model never saw. The side probe measures these
+three forms: free-form reasoning then answer, constrained answer, and
+constrained object with reasoning before answer. The ordering of the fields is
+a substantive choice in the schema's design: the same JSON schema with the two
+keys swapped is a different conditioning, and the compiler cannot know which
+order the application means. The chapter's recommendation is to put the
+reasoning field first in the schema when a reasoning model is constrained, and
+to test the answer accuracy by order; the section's claim stays on validity
+and the side probe is the measurement of the semantics.
+
+The public debate around constrained decoding and reasoning is a special case
+of the distinction: a model's accuracy can fall when its reasoning is forced
+into a format, a finding that does not contradict the mask's validity
+guarantee. The chapter's approach is to separate the two claims — the decoder
+guarantees validity, and the accuracy is measured in both formats with the
+same items and seeds — and to report both rather than argue that one implies
+the other. The notebook's claims table has a validity row that is 100% by
+construction and an accuracy row that is the paired comparison; a reader
+should compare the arms on the accuracy row, not be reassured by the validity
+row.
+
+The consequence for a production system is defense in depth: the grammar
+enforces the syntax, the semantic validator enforces the types and ranges, the
+execution sandbox enforces the side effects, and the task's checker enforces
+the answer. Each layer has a boundary the others do not enforce; a schema can
+admit a value but not an action, a token budget can bound length but not
+meaning, and a judge can score correctness but not validity. The chapter's
+sections are the layers in this order: the mask for syntax, the registry for
+execution, the checker for the task, and the safety gates for the system.
+
+### Implementing the Regex Layer and `d2l.TokenFSM` <a id="so-impl" name="so-impl"></a>
+
+The regex layer has three pieces: a parser from the restricted regex syntax to
+an expression tree, a derivative function with algebraic simplification, and
+the token-level automaton. The parser reads literals, character classes,
+alternation, concatenation, the star and the optional marker, and the empty
+word; the tool schemas need no backreferences, lookaround or counted
+repetitions beyond a bounded form, and the implementation raises on the
+constructs outside the fragment rather than approximating them. The expression
+tree is normalized to a hashable form: alternatives sorted and deduplicated,
+concatenations flattened, stars of stars collapsed, empty nodes dropped.
+Equality of two states is then structural equality of the normalized trees,
+and the memo table of derivatives is keyed by (state, byte).
+
+The derivative function implements the rules of the previous subsection. For a
+literal $c$ and input $b$, the derivative is the empty word if $c = b$ and the
+empty language otherwise; for a character class, membership; for alternation,
+the alternatives' derivatives; for concatenation, the derivative of the left
+followed by the right, unioned with the left followed by the derivative of the
+right when the left is nullable; for the star, the star followed by the
+derivative of the body. The empty language's derivative is the empty language;
+the empty word's derivative is the empty language. The simplification
+normalizes the result so that the memo key is canonical. A derivative of the
+empty language is the dead state and every transition into it is pruned; a
+state whose expression is nullable is final.
+
+The token automaton builds, for each state, the allowed tokens and the next
+state for each allowed token. The vocabulary is a list of byte strings; the
+trie is a dictionary at each node keyed by byte, with the token ids ending at
+a node stored there. Walking the trie from the current state: at the root
+compute the byte derivative for each child, recurse on the child only if the
+derivative is not the dead state, and at each node with token ids record the
+state's derivative of that node as the token's next state. A token whose bytes
+lead to a live state is allowed; a token whose byte sequence is a prefix of a
+character the grammar can accept is allowed with the state of that prefix; a
+token whose last byte leads to the dead state is masked. The walk is typically
+cut early because the first byte's derivative removes most of the trie.
+
+The API of the automaton is small: `start()` returns the start state; `mask(state)` returns
+the allowed token mask; `step(state, token_id)` returns the next state or a dead marker; `is_final(state)`
+reports whether the end token is allowed. The notebook's `d2l.TokenFSM` adds `state` and `mask`
+caching and the vocabulary-size argument. The mask is a torch boolean tensor
+if the caller is a torch sampler, or a set of indices if the caller is the
+notebook's CPU loop; the conversion is explicit and the two paths are tested
+on the same masks. The inference engines call the same logical API through
+their own bindings; the chapter's API is the reference by which their masks
+are compared.
+
+The tests are the ones in [Correctness, Tests and Oracles](#so-correctness). A tiny language with a known automaton — `{ab}`
+with the vocabulary `{a, b, ab}` — checks the hand-computed states; a pattern set from
+the notebook checks the counts; the `re` oracle checks acceptance; the
+token-path fuzz checks that no reachable state has an empty mask (a live state
+that admits no token of the vocabulary is a warning that the mask's tokenizer
+is wrong) and that the mask's allowed tokens' decoded bytes reach a live
+state. The check that no reachable state has an empty mask is subtle: a state
+can be live in the byte automaton yet have no token of this vocabulary that
+starts a valid continuation (for example a byte sequence the vocab lacks); the
+implementation then either has a dead end to be avoided by construction or
+must treat the state as dead, and the test reports it rather than letting the
+mask be empty.
+
+The extension to context-free grammars replaces the state with a parse stack
+and the derivative with the parser's transition; the mask's computation is
+from the FIRST sets of the stack's top and the parser's state. The chapter's
+implementation keeps the regular automaton and names the extension; a reader
+who builds the context-free layer reuses the trie walk, the mask and the step
+API, with a different mask function. The notebook's accounting table separates
+the regular patterns from the context-free examples: the table's numbers are
+for the regular fragment, and the context-free notes are the boundary of what
+this implementation guarantees.
+
+### Worked Examples: From Schema to Mask <a id="so-worked" name="so-worked"></a>
+
+A walk through four patterns shows how the automaton's states, masks and token
+spans behave. The first is the five-word enum: the schema is `{"type": "string", "enum": ["north", "south", "east", "west", "center"]}` and the
+language is the union of the five quoted strings. The compiler produces an
+alternation of five literals wrapped in quotes; the derivative states are the
+prefixes of the five words. At the start the allowed first bytes are the quote
+and the first letters `n`, `s`, `e`, `w`, `c`; after the quote the state is
+the union of the five prefixes and the mask admits any token whose byte string
+is a prefix of one of them. The vocabulary contains tokens such as `north`, `south`,
+`n` and `orth`; the trie walk from the start state admits `n` (the derivative
+after `n` is live) and `north` (the derivative after all five bytes is a final
+state), and both are non-canonical splits of the same string. After `n` the
+mask admits `orth` and `o`, not `south`; the state tracks the set of live
+prefixes, so the mask is the union over the five words' derivatives. A word's
+last character leads to the state where the closing quote is allowed; the
+quote leads to the final state where the end token is allowed. The number of
+states is the number of distinct prefixes of the five words plus the state
+after the closing quote, which is small, and the notebook's pattern table
+prints it.
+
+The second is the ISO date: the schema is a string matching `\d{4}-\d{2}-\d{2}`, and the
+language is the quoted string with a four-digit year, a dash, a two-digit
+month, a dash and a two-digit day. The derivative states are the position in
+the pattern; the states after the year are one state, and the mask there
+admits only the dash; the states after the dash admit two digits; the month's
+digits are any digits in the pattern's fragment, though a semantic constraint
+on the month would need a finite set of the twelve valid values and a union of
+branches. The date is a regular language, but the semantic validity of the
+date — the month being 01 to 12, the day being valid for that month — is not
+enforced by the digit pattern unless the pattern is the union of the valid
+values. The schema's pattern admits `\d{2}` for every position; the chapter's
+implementation reports the semantic gap: the mask guarantees a date-shaped
+string, and the validator checks the actual date if the schema has a semantic
+constraint. The notebook does not claim the date is valid; it claims the shape
+is.
+
+The third is the calculator call: the schema for `calculator(expression: str)` is an object with a
+required `expression` string, and the tool-call grammar for Qwen3 wraps it in the call
+tags. The language is the tag, the JSON object with the key, a string of
+digits, operators and parentheses, then the closing tag and the end token. The
+string's language is the JSON string of a bounded alphabet and length; its
+derivative states distinguish the open string, a string with an open
+parenthesis, a string with a digit, and the state after a closing quote. The
+states of an open parenthesis are positive depth; if the grammar only admits
+the characters and does not enforce the parentheses' balance, the string's
+language includes unbalanced expressions, which the parser or the executor
+then catches. The chapter's grammar admits the string characters and leaves
+the balance to the executor; the state count is small and the masks are dense
+inside the string. The token-spanning case is real here: a token like `12`
+spans two digit transitions, and a token like `"` ends a string; the mask
+after a digit admits a digit, an operator, a parenthesis and the closing
+quote, and the derivative after the digit is one state. The notebook's table
+prints the number of states and the average mask density for the string state,
+which is where the dense-mask cost comes from.
+
+The fourth is the answer object of the side probe: `{"answer": N}` has a single integer
+field, and `{"reasoning": S, "answer": N}` adds a free string before the integer. The second schema's
+language has a free-string state whose mask is almost the whole vocabulary —
+only the closing quote and the escape characters are restricted — and a long
+reasoning string can dwell in that state for hundreds of tokens. The mask
+density there is close to one, the state count is constant, and the mask's
+cost is one dense bitvector per state; the forced prefix of the key and the
+ordering of the fields are the conditioning changes that the side probe
+measures. The first schema's forced prefix is short and the integer's grammar
+is small; the difference between the two schemas' accuracy is the difference
+between a model allowed to reason in the string and one that is not, which is
+why the ordering of fields in a schema is a design decision with an accuracy
+effect, not a syntax preference.
+
+A fifth pattern, the array of fixed length, makes the length bound visible.
+The schema `{"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 4}` compiles to a bracket, two to four comma-separated integers and
+a closing bracket; the automaton's states are the bracket, the first integer,
+the optional second through fourth with the comma separators, and the closing
+bracket. The minimum and maximum are what make the language finite in length;
+without them the array's language is the star of comma-separated integers,
+which is regular but unbounded, and the generation budget is the only bound on
+the length. The derivative states of the star are the same as the bounded case
+plus the loop state; the mask at the loop state admits a comma or the closing
+bracket, and the choice between them is the model's. The notebook's timing
+table treats the bounded and unbounded arrays as two rows to show the cost of
+the star's loop state.
+
+| pattern | states (order) | mask at the start | dense states |
+|---|---|---|---|
+| five-word enum | prefix states of the five words | quote and first letters of the five words | only the quoted string states |
+| ISO date | position in the pattern | quote and digits | digits inside the date |
+| calculator call | tag, object, string states | the open tag | the string's interior |
+| `{"answer": N}` | object, integer | the opening brace | the integer state |
+| array 2–4 integers | bracket, elements, commas | the opening bracket | the element states |
+
+The examples make three points. The first is that the number of states is a
+property of the pattern's structure, not of its length: the date's pattern has
+a state per position, the enum has a state per distinct prefix, and the
+string's interior is one state for an unbounded run. The second is that the
+dense states (those whose mask is most of the vocabulary) are the ones whose
+cost dominates: a free string's mask is dense and its state is single, while a
+fixed punctuation is sparse and cheap. The third is that the semantic
+constraints — date validity, parentheses balance, integer range — are not in
+the syntax unless the schema's language is enumerated; the grammar guarantees
+shape, and the validator, the executor and the task's checker guarantee
+meaning. A reader who takes only these points from the walk has the mental
+model the rest of the section assumes.
+
+The notebook's pattern table is the quantitative version of the walk: for each
+of the four patterns it prints the number of states of the derivative
+automaton, the number of transitions, the state with the largest mask, the
+average mask density, and the time to build the mask for the first token. The
+engine table then reports the seconds per step for XGrammar, Outlines,
+llguidance and the pure-Python reference, with the pattern set and the
+tokenizer pinned. A row that disagrees with the walk's expectation is the
+first thing to inspect; the checks of [Correctness, Tests and Oracles](#so-correctness) are what make the inspection
+possible.
+
 ### What the Notebook Measures <a id="so-notebook" name="so-notebook"></a>
 
 The notebook asks whether a tokenizer-aware masker keeps the call accuracy of
@@ -1504,6 +2401,43 @@ enumeration is capped at 500 paths.
   schema, automaton, toy and XGrammar masks, and reports accuracy with paired
   intervals and no direction asserted.
 
+- JSON schemas compile to a regular language when the depth is bounded and key
+  order is fixed; the restricted compiler handles fixed keys, enums, bounded
+  integers and regular string patterns, takes `ws` as a policy (`none`, `single`, `any`),
+  and refuses or bounds recursive and arbitrary-depth schemas rather than
+  silently approximating.
+- The derivative automaton is built lazily with canonicalized expressions, so
+  states are residuals memoized by structural equality; the token automaton
+  walks the vocabulary's byte trie one state per token, allows non-canonical
+  tokenizations, and requires the model's `vocab_size` (151,936) rather than the
+  tokenizer's length (151,669), with padding ids masked.
+- Masking is not conditioning: the masked sampler gives $q(y) = p(y)/\prod\_t Z(s\_t)$ against the true
+  conditional $p(y)/p(L)$, the KL is $\log p(L) - \mathbb{E}\_q[\sum\_t \log Z(s\_t)] \le T\log(1/(1-\lambda))$, and the exact conditional needs completion
+  probabilities $p(L\mid s\_t a)$, computable by backward DP on the finite automaton but
+  intractable for unbounded grammars.
+- Context-free grammars need a pushdown state and FIRST-set masks; a
+  regular-only decoder bounds the depth, an unbounded array/whitespace state
+  is the cost pathology, jump-forward emits forced runs without sampling, and
+  speculative decoding must roll back the grammar state with the verifier.
+- Constrained decoding guarantees parse validity, not correctness, abstention
+  or reasoning quality: the triggered grammar permits a no-call branch while a
+  forced grammar calls on every irrelevance item, the side probe compares
+  reasoning orders and formats, and accuracy changes are measured with paired
+  intervals rather than inferred from validity.
+- For tool calls the grammar covers wrapping tokens, one or many call blocks
+  and the end token; `E_SCHEMA`/`E_SYNTAX` disappear, while wrong argument values, wrong
+  tools and wrong counts remain, which the evaluation reports with name,
+  argument and spurious-call rates beside the 100% parse rate.
+- The cost is in building masks, not applying them: mask caching per state,
+  sparse transitions and first-byte filtering reduce it; dense states are free
+  strings (about 19 KB per bitvector at 151,936 columns), the wildcard
+  whitespace policy creates unbounded states, and compiles are cached per
+  schema hash and tokenizer revision.
+- Correctness rests on independent oracles (`re.fullmatch`, JSON schema validators and a
+  JSON parser), hold-out acceptance, mutation, boundary and token-path fuzz
+  tests, and a mask-for-mask comparison against XGrammar whose differences are
+  classified as end tokens, special tokens, partial UTF-8 or whitespace.
+
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. **(derive) When the end token is allowed.** Show that the end-of-turn token
@@ -1530,6 +2464,34 @@ enumeration is capped at 500 paths.
    in the byte grammar; add `$ref` and recursive schemas to `d2l.schema_to_regex`; and implement
    jump-forward decoding for a single-choice state, reporting the sampling
    steps saved and the distribution change.
+
+1. **(derive) State counts of a bounded pattern.** For the date pattern `\d{4}-\d{2}-\d{2}`
+   and the enum of five finite words, count the derivative states by hand and
+   compare them with the notebook's pattern table.
+1. **(derive) First-byte filtering of the trie walk.** For the five-word enum
+   and a vocabulary of 151,669 tokens, bound the number of allowed first bytes
+   at the state after the opening quote and the fraction of the trie whose
+   first edge survives the filter.
+1. **(derive) The exact conditional on a DFA.** For the language $\\{ax, by\\}$ with the
+   toy distribution, compute the completion probabilities $p(L\mid a)$ and $p(L\mid b)$ and show
+   that weighting the first-step choice by them gives the exact conditional
+   $0.0137$ and $0.9863$; state the linear system the general DFA needs.
+1. **(measure) Whitespace policies in the cost table.** Measure the number of
+   states, the densest mask and the seconds per step for none, single and any
+   whitespace on the calculator call; say which cost is the generation
+   budget's and which is the mask's.
+1. **(measure) Triggered against forced on irrelevance.** Compare the spurious
+   rate of the triggered, forced and unconstrained arms on the irrelevance
+   items, and report the accuracy on the other categories for the arms with a
+   paired interval.
+1. **(check) A schema outside the fragment.** Give a recursive schema and an
+   unbounded-depth schema to `d2l.schema_to_regex`, and check whether it raises, bounds the
+   depth or emits a wrong language; compare the outcome with the document's
+   fragment description.
+1. **(open) Jump-forward on the calculator call.** Implement jump-forward
+   decoding for the forced runs of the call grammar, count the forward passes
+   saved per call, and verify that the non-forced tokens' distribution is
+   unchanged on 200 samples.
 
 ## Agent Loops and Harnesses <a id="sec_lm_agent_loops" name="sec_lm_agent_loops"></a>
 
