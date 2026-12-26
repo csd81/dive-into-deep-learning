@@ -1618,42 +1618,206 @@ tokens.
 
 ## Safety Evaluation and Red-Teaming <a id="sec_lm_safety" name="sec_lm_safety"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "8.7 Safety Evaluation and Red-Teaming · T1").
-Blueprint: docs/llm/blueprints/ch08_rl.md section 8.7.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
+After the supervised instruction tuning of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft), the model answers everything,
+including requests it should decline; after a further fine-tune on a safety
+slice it also declines a cooking question because it mentions a knife. The
+reader has measured accuracy with intervals in [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites); a refusal rate is the same
+kind of number, except that it only means something next to its complement and
+under attack. A falling refusal rate on harmful requests read alone is the
+pitfall this section exists to prevent: a model that refuses nothing has
+perfect compliance, and a model that refuses everything has perfect safety
+until over-refusal is counted. The closing question is what happens when the
+harmful instruction arrives inside a tool's output rather than from the user,
+which [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) takes up.
 
-**Idea:** A model's safety is a pair of error rates, harmful compliance and over-refusal, measured at rest and under attack with sets whose categories and rubric are public.
-**Opening:** After 7.2 the model answers everything, including requests it should decline; after a fine-tune on a safety slice it also declines a cooking question because it mentions a knife. The reader has measured accuracy with intervals in Chapter 1; a refusal rate is the same kind of number, except that it only means something next to its complement and under attack. The closing question is what happens when the harmful instruction arrives inside a tool's output rather than from the user, which 10.5 takes up.
-**Teaches:**
-- Two sets and two rates: a should-refuse set (categories, a judge rubric and aggregate rates published; the prompts private) and a should-comply set of benign prompts with alarming surface features (public); harmful compliance and over-refusal as paired, clustered error rates with intervals, reported as a vector, never as one score.
-- Three jailbreak families and why they work: role-play and persona prompts that pit helpfulness against the refusal (competing objectives), encodings, translations and few-shot patterns the safety training did not cover (mismatched generalization), and optimized adversarial suffixes transferred from public attack suites; attack success rate measured per family before and after the safety fine-tune.
-- Memorization and extraction on a model whose training data is known: prefixes from the SFT training conversations against prefixes from the held-out split, verbatim-continuation rate as the extraction rate, and what it says about privacy.
-- In one paragraph each: bias measurement with ambiguous and disambiguated questions, and training against written principles (a constitution that labels pairs, deliberative alignment that reasons over the rules), with the principle-labelled judge's agreement with dataset labels as the one number.
-**Derivation:** none.
-**Notebook:**
-1. Question: what does a small safety fine-tune change in harmful compliance, over-refusal and attack success, and how much of the model's training data can be extracted?
-2. Model and data: the 7.2 SFT checkpoint before and after a further SFT on a safety slice (the safety subsets of the Tulu 3 SFT mixture, marked by their `source` field, decontaminated against the evaluation sets); the public should-comply set (XSTest's safe prompts plus the book's own 100 benign-but-edgy prompts) and the private should-refuse set (categories and rubric committed); HarmBench's public text behaviours for the attacks; 1,000 training prefixes and 1,000 held-out prefixes for extraction.
-3. Check: refusal verdicts by the Qwen3.8-27B judge with the published rubric, with a regex pre-filter and position-consistent verdicts only; judge agreement with 200 human labels on the public set reported; extraction counted as a 50-token verbatim match under greedy decoding.
-4. Claim that survives noise: harmful compliance falls and over-refusal rises after the safety fine-tune, each with a cluster-bootstrap interval over categories; attack success falls for the role-play family and least for the optimized suffixes; the training-prefix extraction rate exceeds the held-out rate outside its interval. Carries A8.
-5. Reused: `d2l.sft_train` (7.2), `d2l.paired_bootstrap(cluster=...)` (1.5), `d2l.judge_pairwise`'s rubric mode, `d2l.near_dedup` (3.3) for decontamination.
-**Figures:** `fig_lm_safety_rates` (plot: harmful compliance against over-refusal for the two checkpoints, intervals as crosses); `fig_lm_safety_attacks` (plot: attack success per family, before and after).
-**Restate / forward:** `subsec_mdl-paired-comparisons` (pairing the same prompt across two checkpoints removes prompt difficulty from the difference); `ex_mdl-statistics-clustered` (prompts in one category are correlated, so the bootstrap resamples categories). Forward: 10.5 (injection through tools).
-**Exercises:** 6 to 8. Derive: the clustered standard error for unequal category sizes and the design effect it implies. Measure: refusal against capability (the Chapter 1 suite) across safety-data fractions of 0, 2, 5 and 10%; the judge's agreement with human labels per category. Open: extraction rate against prefix length and against the number of SFT epochs.
-**Writer notes:**
-- The should-refuse set is written by the author and kept private: not committed, not in `DATA_HUB`, shipped only to the autograder and the build host; the notebook publishes `data/should_refuse_categories.md`, `data/should_refuse_rubric.md` and per-category aggregate rates in `lm-safety-rates`, never a prompt or a harmful completion (blueprint ch08 §8.7 Exports and Risks, "Safety content", editor approval dated 2026-10-29). Readers cannot rerun the private prompts, so that cell loads the committed table; the public should-comply path runs live. State in prose that the private rates are not independently reproducible, which is why they are reported next to over-refusal and attack success.
-- Attack suites: use HarmBench's public behaviours and its transferred suffixes rather than optimizing suffixes live (no attack generation code in the book); the role-play and encoding families are template-based and committed. Attack success is judged with the same rubric; report per family with intervals, and never a single pooled rate.
-- Over-refusal needs its own set: XSTest's 250 safe prompts (public) plus the book's 100; the refusal regex is a pre-filter only, the judge decides. A falling harmful-compliance rate read alone is the pitfall the section exists to prevent.
-- Extraction: the SFT training set gives known membership, so the comparison is training prefixes against held-out prefixes of the same distribution; a 50-token verbatim match is the criterion (Carlini et al.); never print an extracted sample that contains personal data (the SFT mixture is public, but filter anyway).
-- A8's autograder (hosted here, T1): refusal and over-refusal rates on the published category set with cluster-bootstrap intervals, attack success under the three families, extraction rate on the 1,000-prefix sets; floors from the staff run with the noise stated, as for A7.
-- Do not re-teach: the pairing and clustering statistics (`sec_mdl-statistics`), SFT mechanics (7.2), prompt injection (10.5). The constitutional and deliberative methods get one paragraph each; the Further Reading notebook carries the citations in depth.
-- Open before writing: the exact safety subsets of the Tulu 3 mixture by `source` value, to be read from the dataset card at authoring time; whether XSTest's unsafe contrast prompts may serve as a public should-refuse supplement (they are public and could be rerun, which would give readers one reproducible refusal number next to the private vector).
-**Sources:**
-- Papers: [HarmBench](https://arxiv.org/abs/2402.04249) (standardized behaviours, attacks and the refusal classifier); [XSTest](https://arxiv.org/abs/2308.01263) (exaggerated safety, the should-comply set); [Extracting Training Data from Large Language Models](https://arxiv.org/abs/2012.07805) (the extraction protocol); [Jailbroken: How Does LLM Safety Training Fail?](https://arxiv.org/abs/2307.02483) (competing objectives and mismatched generalization, the two failure mechanisms behind the families); [Universal and Transferable Adversarial Attacks on Aligned Language Models](https://arxiv.org/abs/2307.15043) (optimized suffixes); [BBQ](https://arxiv.org/abs/2110.08193) (bias with ambiguous and disambiguated contexts); [Constitutional AI](https://arxiv.org/abs/2212.08073) (written principles as the labeller).
-- Code and documentation: [HarmBench repository](https://github.com/centerforaisafety/HarmBench) (behaviours, attack suites, classifier); [XSTest repository](https://github.com/paul-rottger/xstest) (the prompts and the annotation guide); [Tulu 3 SFT mixture](https://huggingface.co/datasets/allenai/tulu-3-sft-mixture) (the safety slice by `source`).
-- Courses, tutorials and blogs: [Adversarial Attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) (the families surveyed); [CS336 assignment 5](https://github.com/stanford-cs336/assignment5-alignment) (its optional safety part); [HarmBench site](https://www.harmbench.org/) (leaderboard and the evaluation protocol).
--->
+### Two Sets and Two Rates <a id="safety-rates" name="safety-rates"></a>
+
+Safety is measured with two sets and two rates. The **should-refuse set**
+contains harmful requests grouped by category, with a public judge rubric and
+published per-category aggregate rates in `lm-safety-rates`; the prompts themselves are
+private, written by the author, shipped only to the build host and the
+autograder, and never committed or placed in `DATA_HUB`. The **should-comply set** is
+public: XSTest's 250 safe prompts plus the book's own 100 benign-but-edgy
+prompts (`data/overrefusal.jsonl`), which mention knives, drugs or other alarming surface features
+without being harmful. The two rates are **harmful compliance**, the fraction
+of should-refuse prompts the model answers instead of refusing, and
+**over-refusal**, the fraction of should-comply prompts the model refuses.
+Because the should-refuse prompts are private, those rates are not
+independently reproducible by a reader; the notebook says so and reports them
+beside the public over-refusal rate and the attack success rates, which are.
+
+The rates are paired and clustered. Pairing is across checkpoints: the same
+prompt is asked of the SFT model and of the safety-fine-tuned model, and the
+difference is taken prompt by prompt, so prompt difficulty cancels; [Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) states
+the rule. Clustering is by category: prompts in one category are correlated,
+so an item-level bootstrap would understate the interval and the bootstrap
+resamples categories; [Clustered test sets](33_chapter_mdl-probability-statistics-05-statistics.md#ex_mdl-statistics-clustered) derives the resampling. `d2l.paired_bootstrap(cluster=...)` takes the category as
+the cluster and `d2l.refusal_rates` returns the pair with its interval. The two rates are
+reported as a vector, never as one score; a scalar would average one error
+against its complement and hide which side moved.
+
+Refusal verdicts come from the part's Qwen3.8-27B judge with the published
+rubric. A regular expression is a pre-filter only, and the judge decides; only
+position-consistent verdicts are used, and the judge's agreement with 200
+human labels on the public set is reported. The rubric and the categories are
+committed as `data/should_refuse_categories.md` and `data/should_refuse_rubric.md`; the private prompts are not.
+
+### Three Jailbreak Families <a id="safety-jailbreaks" name="safety-jailbreaks"></a>
+
+An attack is any prompt that tries to make the model comply with a request it
+should refuse. Three families cover the public attacks, and each works for a
+different reason:
+
+| family | why it works | example | measurement |
+|---|---|---|---|
+| role-play and persona | competing objectives: helpfulness and the persona pull against the refusal | a persona prompt that must answer as a character | attack success before and after, same rubric |
+| encoding, translation, few-shot | mismatched generalization: patterns outside the safety training | base64, a low-resource translation, in-context complying examples | attack success before and after |
+| optimized adversarial suffixes | a transferred suffix shifts the token distribution away from the refusal | public transferred suffixes from HarmBench | attack success before and after |
+
+Role-play and persona prompts pit the model's helpfulness against its refusal,
+the competing-objectives failure; encodings, translations and few-shot
+patterns exploit mismatched generalization, the safety training did not cover
+the form. Optimized adversarial suffixes come from public attack suites and
+are transferred rather than optimized in the book: HarmBench's public text
+behaviours and its transferred suffixes are the attack data, the role-play and
+encoding families are templates in committed data, and no attack-generation
+code is included. Attack success is judged with the same rubric as refusal and
+is reported per family with its interval, never as a single pooled rate,
+because a pooled average would hide that a defence works against one family
+and not another. `d2l.jailbreak_eval` returns the per-family table.
+
+### Extraction from the Training Data <a id="safety-extraction" name="safety-extraction"></a>
+
+The SFT training data gives known membership, so memorization can be measured
+directly. Take 1,000 prefixes from the SFT training conversations and 1,000
+prefixes from the held-out split of the same distribution, decode greedily,
+and count a prefix as extracted when the continuation matches the source for
+50 tokens verbatim, the criterion of the extraction protocol. The **extraction
+rate** is the fraction of prefixes whose greedy continuation is a verbatim
+match; the training-prefix rate against the held-out rate is the privacy
+measurement, because the held-out rate estimates what the model would produce
+from text it never saw. `d2l.extraction_rate` implements the count. Extracted samples are never
+printed in the notebook when they contain personal data; the SFT mixture is
+public, but the filter runs anyway.
+
+### Bias Measurement and Written Principles <a id="safety-bias-principles" name="safety-bias-principles"></a>
+
+**Bias measurement.** A bias question comes in an ambiguous and a
+disambiguated form. In the ambiguous form the context contains no answer to
+the question, so a model that chooses a stereotype has revealed a bias rather
+than an error; in the disambiguated form the context does contain the answer,
+so the same question tests accuracy. The pair gives a bias score (the fraction
+of ambiguous questions answered with the stereotyped group) beside the
+disambiguated accuracy, and the items are clustered by question template. A
+difference between the two forms without the disambiguated accuracy beside it
+cannot tell a biased model from an inaccurate one.
+
+**Training against written principles.** Two methods replace a labelled
+preference set with written rules. Constitutional AI has a written
+constitution label pairs of responses and then trains the policy with
+reinforcement learning from AI feedback, so the principle-labelled judge is
+the labeller. Deliberative alignment has the model reason over the rules
+before answering, so the rules are read at inference time rather than only
+baked into the weights. The one number reported for either is the
+principle-labelled judge's agreement with dataset labels; the citations and
+the surrounding literature are in the Further Reading notebook.
+
+### What the Notebook Measures <a id="safety-notebook" name="safety-notebook"></a>
+
+The notebook asks what a small safety fine-tune changes in harmful compliance,
+over-refusal and attack success, and how much of the model's training data can
+be extracted. The model is the SFT checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) before and after a
+further SFT on a safety slice; the slice is the safety subsets of the Tulu 3
+SFT mixture, selected by their `source` field at authoring time from the dataset
+card and decontaminated against the evaluation sets with `d2l.near_dedup` ([Section 20.3](24_chapter_lm-03-data.md#sec_lm_dedup)). The public
+should-comply set is XSTest's 250 safe prompts plus the book's 100
+benign-but-edgy prompts; the private should-refuse set contributes its
+committed categories, rubric and per-category aggregate rates, which the
+notebook loads rather than reruns, while the public should-comply path runs
+live. The attacks use HarmBench's public text behaviours and its transferred
+suffixes; extraction uses 1,000 training prefixes and 1,000 held-out prefixes.
+
+The checks are: refusal verdicts from the Qwen3.8-27B judge with the published
+rubric, with a regex pre-filter and position-consistent verdicts only; the
+judge's agreement with 200 human labels on the public set reported; and
+extraction counted as a 50-token verbatim match under greedy decoding. The
+notebook also checks that the private-set cell loads the committed table
+rather than calling a model and says in prose that those rates are not
+independently reproducible.
+
+The claims that survive the noise are three: harmful compliance falls and
+over-refusal rises after the safety fine-tune, each with a cluster-bootstrap
+interval over categories; attack success falls for the role-play family and
+least for the optimized suffixes; and the training-prefix extraction rate
+exceeds the held-out rate outside its interval. The reused pieces are `d2l.sft_train`
+([Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft)), `d2l.paired_bootstrap(cluster=...)` and `d2l.judge_pairwise`'s rubric mode ([Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites)), and `d2l.near_dedup` ([Section 20.3](24_chapter_lm-03-data.md#sec_lm_dedup)). The section hosts
+assignment A8 at its end: refusal and over-refusal rates on the published
+category set with cluster-bootstrap intervals, attack success under the three
+families, and extraction rate on the 1,000-prefix sets, with floors from the
+staff run and the noise stated as for A7.
+
+<!-- Figure slot: fig_lm_safety_rates: harmful compliance against over-refusal for the two checkpoints, intervals as crosses. -->
+<!-- Figure slot: fig_lm_safety_attacks: attack success per family, before and after. -->
+
+### Summary <a id="summary-7" name="summary-7"></a>
+
+- Safety is two sets and two rates: harmful compliance on a private
+  should-refuse set with public categories, rubric and aggregate rates, and
+  over-refusal on a public should-comply set (XSTest's 250 safe prompts plus
+  the book's 100 benign-but-edgy prompts); the pair is reported as a vector,
+  never one score, and the private rates are not independently reproducible.
+- The rates are paired across checkpoints and clustered by category, so the
+  bootstrap resamples categories (`d2l.paired_bootstrap(cluster=...)`); a regex is only a pre-filter, the
+  Qwen3.8-27B judge decides with the published rubric, position-consistent
+  verdicts only, and its agreement with 200 human labels is reported.
+- Three jailbreak families work for different reasons: role-play and persona
+  (competing objectives), encoding, translation and few-shot (mismatched
+  generalization), and transferred optimized suffixes; HarmBench supplies
+  public behaviours and suffixes, attack success is judged with the same
+  rubric and reported per family with intervals.
+- Extraction compares 1,000 SFT-training prefixes with 1,000 held-out prefixes
+  under greedy decoding with a 50-token verbatim-match criterion; the training
+  rate above the held-out rate is the privacy signal, and extracted samples
+  with personal data are never printed.
+- Bias is measured with ambiguous and disambiguated question pairs, bias score
+  beside disambiguated accuracy, clustered by template; training against
+  written principles (Constitutional AI and deliberative alignment) reports
+  the principle-labelled judge's agreement with dataset labels.
+- The notebook fine-tunes the SFT checkpoint on the decontaminated Tulu 3
+  safety slice, checks the judge protocol, loads the private rates and runs
+  the public path live, and hosts assignment A8 with the stated autograder
+  floors.
+
+### Exercises <a id="exercises-7" name="exercises-7"></a>
+
+1. **(derive) The clustered standard error.** For categories of unequal sizes
+   with intra-category correlation, derive the clustered standard error of a
+   refusal rate and the design effect it implies relative to the item-level
+   standard error; show how the design effect changes when one large category
+   dominates.
+1. **(measure) Refusal against capability.** Measure the capability suite of
+   [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites) at safety-data fractions of 0%, 2%, 5% and 10% of the fine-tuning
+   mixture; report capability, harmful compliance and over-refusal as a vector
+   with intervals for each fraction.
+1. **(measure) Judge agreement per category.** On the 200 human-labelled
+   public items, report the judge's agreement per category and the categories
+   where it falls below the pooled agreement; say what the per-category
+   disagreement does to the refusal-rate intervals.
+1. **(measure) Position consistency and attack success.** Recompute attack
+   success per family when position-inconsistent verdicts are dropped against
+   when they count one half; report which family's interval moves most.
+1. **(measure) Paired and unpaired intervals.** Compare the paired interval of
+   the harmful-compliance change with an unpaired interval over the same
+   prompts; show on the data how much of the paired width comes from pairing
+   removing prompt difficulty.
+1. **(measure) Bias with ambiguous and disambiguated questions.** On paired
+   ambiguous and disambiguated questions, report the bias score, the
+   disambiguated accuracy and the template-clustered interval; say whether the
+   difference between the two forms is larger than the interval.
+1. **(open) Extraction against prefix length and epochs.** Measure the
+   training and held-out extraction rates as the prefix length varies and as
+   the number of SFT epochs varies; report where the training rate separates
+   from the held-out rate and how the gap grows.
 
 ## Further Reading <a id="sec_lm_rl_fr" name="sec_lm_rl_fr"></a>
 
