@@ -31,8 +31,8 @@ The policy-gradient and verifier material comes from
 from [Chapter 19](24_chapter_lm-02-encoders.md#chap_lm_encoders), chat
 templates from [Section 18.3](24_chapter_lm-01-pretrained.md#sec_lm_prompting);
 prefix caching for served agents is [Section 30.4](24_chapter_lm-13-serving.md#sec_lm_prefix_caching),
-KV-cache compression is [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization)
-and [Section 29.7](24_chapter_lm-12-inference.md#sec_lm_kv_eviction), and the
+KV-cache compression is [Section 29.6](24_chapter_lm-12-inference-06-kv-cache-quantization.md#sec_lm_kv_quantization)
+and [Section 29.7](24_chapter_lm-12-inference-07-kv-cache-eviction-and-selective-reading.md#sec_lm_kv_eviction), and the
 sharded training state of [Section 27.4](#sec_lm_agentic_rl) rests on
 [Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp).
 

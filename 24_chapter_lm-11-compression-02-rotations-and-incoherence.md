@@ -531,7 +531,7 @@ online transform in front of $W\_2$. The table is the map of the section:
 | residual stream (R1) | $R\_1$ | $d$ (2,048) | stream coordinates of every block | fused into embedding, head and block linears offline | free |
 | inside attention (R2) | $R\_2$ | $d\_h$ per head (128) | value vectors between $W\_v$ and $W\_o$ | fused into $W\_v$ rows and $W\_o$ columns offline | free |
 | inside the MLP (R3) | $R\_3$ | $f$ (6,144) | SwiGLU product before $W\_2$ | online Hadamard; inverse fused into $W\_2$ | $O(f \log f)$ per token, fused into the quantizer epilogue |
-| KV cache (R4) | $R\_4$ | $d\_h$ per head (128) | keys after RoPE | online per token | online kernel; [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization) |
+| KV cache (R4) | $R\_4$ | $d\_h$ per head (128) | keys after RoPE | online per token | online kernel; [Section 29.6](24_chapter_lm-12-inference-06-kv-cache-quantization.md#sec_lm_kv_quantization) |
 
 **The residual site (R1).** The rotation of the previous subsection: the
 stream is stored in rotated coordinates, every reader takes $W R\_1^\top$
@@ -599,7 +599,7 @@ what enters the KV cache: the cache stores keys in rotated coordinates and
 the queries are rotated by the matching transform at the same time. This is
 an online site with its own kernel, and it targets the cache's outliers at
 long context; it is named here for completeness and is the subject of
-[Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization), where
+[Section 29.6](24_chapter_lm-12-inference-06-kv-cache-quantization.md#sec_lm_kv_quantization), where
 the KV cache is compressed. The values of the cache need no separate R4
 treatment at this site because the value rotation $R\_2$ already covers the
 value path at the attention site.
@@ -644,7 +644,7 @@ for a few percent to matter. Fused, the transform reads nothing extra: the
 producer already holds the product vector, and the epilogue produces the
 rotated, quantized vector. The notebook's measurement of the fused path is
 a correctness and traffic statement in simulation; the kernel's speed is
-[Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s kind of
+[Section 29.1](24_chapter_lm-12-inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder)'s kind of
 measurement, not this section's.
 
 **Group-sized rotations and block formats.** The block-scaled formats of
@@ -1209,7 +1209,7 @@ implementations quantize the rotated weights with GPTQ as the default,
 where this section's main W4A4 arms use round-to-nearest to isolate the
 rotation's effect and reserve rotation plus GPTQ for one row. They rotate
 all four sites; this section's arms apply R1, R2 and R3 and leave the key
-cache to [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization).
+cache to [Section 29.6](24_chapter_lm-12-inference-06-kv-cache-quantization.md#sec_lm_kv_quantization).
 And the released configurations are for larger models than Qwen3-1.7B,
 where the same W4A4 recipe is closer to the BF16 model; the small model's
 persistent gap at W4A4 is a property of the model's size in this section's
@@ -1265,7 +1265,7 @@ as [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#
 them incoherent for the pruning mask the same way, but the mask's patterns
 and the speed claims are a separate subject and are not measured here.
 
-**The KV cache** of [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization)
+**The KV cache** of [Section 29.6](24_chapter_lm-12-inference-06-kv-cache-quantization.md#sec_lm_kv_quantization)
 is the fourth site's home: the key-cache rotation after RoPE is an online
 rotation at the same head width as R2, and the cache's quantization
 measurements belong there.
@@ -1283,7 +1283,7 @@ ordering could be assumed. The quality is the rotated checkpoint's quality
 evaluated through fake quantization in the book's forward pass: no speed is
 claimed here, the fused rotations add no arithmetic but the online rotation
 needs a kernel, and the kernel's timing belongs to
-[Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder). The three
+[Section 29.1](24_chapter_lm-12-inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder). The three
 seeds are three draws of the signs; the across-seed range 0.7 exceeds the
 paired interval and is the reason no ordering between rotations is claimed
 below it. The Haar arm is one seed, the learned rotation is one layer for
@@ -1404,7 +1404,7 @@ stream (fused, free), the attention value path per head (fused into $W\_v$
 and $W\_o$, free), the MLP product before the down projection (online,
 because SiLU does not pass a rotation through, with its inverse folded into
 $W\_2$ and its kernel fused into the quantizer's epilogue), and the KV cache
-after RoPE (online, [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization)).
+after RoPE (online, [Section 29.6](24_chapter_lm-12-inference-06-kv-cache-quantization.md#sec_lm_kv_quantization)).
 For the block formats of [Section 28.5](#sec_lm_qat) the online rotation is
 group-sized to keep the per-block epilogue. On the grid, a four-bit per-token
 scale moves from a step of 4.7 root mean squares with 98 percent of
@@ -1496,7 +1496,7 @@ it says so.
   columns, free; R3, the MLP product before the down projection, online
   because SiLU does not commute with a rotation, its inverse folded into
   $W\_2$ and its kernel fused into the quantizer epilogue; R4, the KV cache
-  after RoPE, online and left to [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization).
+  after RoPE, online and left to [Section 29.6](24_chapter_lm-12-inference-06-kv-cache-quantization.md#sec_lm_kv_quantization).
   Block formats use group-sized rotations to keep per-block scale fusion.
 - On the grid, a per-token four-bit absmax scale moves from a step of 4.7
   root mean squares and 98 percent zeros to 0.56 and 22 percent zeros
@@ -3569,7 +3569,7 @@ precision. **Quantization-aware training** of [Section 28.5](#sec_lm_qat)
 is the training-aware relative on the other axis: its straight-through
 estimator keeps the weights it has and moves them; the pruning mask fixes
 which weights exist and the recovery trains what remains. **KV-cache
-eviction** in [Section 29.7](24_chapter_lm-12-inference.md#sec_lm_kv_eviction)
+eviction** in [Section 29.7](24_chapter_lm-12-inference-07-kv-cache-eviction-and-selective-reading.md#sec_lm_kv_eviction)
 prunes tokens from the cache rather than weights from the model, and is a
 relative in name only.
 

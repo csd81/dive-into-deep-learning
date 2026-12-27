@@ -3006,7 +3006,7 @@ floating-point additions with the batch, so the probabilities of a prompt
 depend on which other prompts share its batch, and a near tie can flip its
 label. One request at a time, every server returns the same bits for the same
 prompt
-([Deterministic and Batch-Invariant Inference](24_chapter_lm-12-inference.md#sec_lm_deterministic_inference) explains why). A build reads the
+([Deterministic and Batch-Invariant Inference](24_chapter_lm-12-inference-03-deterministic-and-batch-invariant-inference.md#sec_lm_deterministic_inference) explains why). A build reads the
 labels, checks the provenance stored with them, and prints the pilot's check:
 32 prompts scored again on another server, in reverse order.
 

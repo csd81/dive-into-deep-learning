@@ -1075,7 +1075,7 @@ group's columns across the row. Formats carry the permutation either in a
 field of the GPTQ format) and pay an indirection in the kernel, or by
 building the grids as *static groups* — computing each group's scales before
 the permutation so the packed scales stay contiguous and the codes carry the
-order. The `d2l.QTensor` layout read by [Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)
+order. The `d2l.QTensor` layout read by [Section 29.1](24_chapter_lm-12-inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder)
 and [Section 28.1](#sec_lm_quant_inference) stores one scale per contiguous
 group of 128 input channels and no index array, so the packed checkpoint
 `lm-c11-qwen3-1p7b-gptq-w4g128` is written in the natural order without
@@ -1424,7 +1424,7 @@ The quantization rows are labelled **simulated (fake quantization)**: the
 layer runs in BF16 with the quantized weights dequantized in the forward
 pass, so the quality is the packed checkpoint's quality but no speed is
 claimed from this section; the speed of the packed format is measured in
-[Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder).
+[Section 29.1](24_chapter_lm-12-inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder).
 
 The additions are `d2l.accumulate_hessian`, `d2l.gptq_quantize`,
 `d2l.quantize_model_gptq`, `d2l.obs_step` and `d2l.brute_force_quantize`.
@@ -1477,7 +1477,7 @@ notebook's `d2l.quantize_model_gptq` call in under fifteen minutes. Its
 consumers are [Section 28.4](24_chapter_lm-11-compression-02-rotations-and-incoherence.md#sec_lm_rotations) (rotate, then quantize
 against this baseline), [Section 28.5](24_chapter_lm-11-compression-02-rotations-and-incoherence.md#sec_lm_qat) (the post-training
 comparator), [Section 28.6](24_chapter_lm-11-compression-02-rotations-and-incoherence.md#sec_lm_pruning) (the starting point of the
-sweep that chooses zeros) and [Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder),
+sweep that chooses zeros) and [Section 29.1](24_chapter_lm-12-inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder),
 which loads it as its quantized target.
 
 **Rounding conventions.** The asymmetric grid stores a scale and a zero per
@@ -1571,7 +1571,7 @@ site survey's locations to be Qwen3's, not the literature's — and the arm
 ordering would have to be re-measured rather than assumed. The quality is
 the packed checkpoint's quality evaluated through fake quantization in the
 book's forward pass; no speed is claimed here, and the kernel's behavior on
-the packed format is [Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s
+the packed format is [Section 29.1](24_chapter_lm-12-inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder)'s
 measurement. The calibration ablation is one draw of seed 0; the main arms
 have two draws, and the paired interval over windows is narrow enough that
 differences of a few hundredths are called only when they survive both. The

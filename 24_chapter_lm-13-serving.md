@@ -14,7 +14,7 @@
 - [Serving Many Adapters](#sec_lm_multi_model_serving)
 
 
-The reader has [A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s decoder, which answers one request near the bandwidth bound. A service never sees one request: it sees an arrival process, a mix of prompt and output lengths, a latency contract, and a hundred users who are each waiting. This chapter builds the mechanisms inside a serving engine, each with an invariant a test can check and a measurement against a reference server, from the contract a service makes to the layouts that spread one model over a node.
+The reader has [A Fast Decoder on One GPU](24_chapter_lm-12-inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder)'s decoder, which answers one request near the bandwidth bound. A service never sees one request: it sees an arrival process, a mix of prompt and output lengths, a latency contract, and a hundred users who are each waiting. This chapter builds the mechanisms inside a serving engine, each with an invariant a test can check and a measurement against a reference server, from the contract a service makes to the layouts that spread one model over a node.
 
 <!-- Author brief, copied verbatim from the Language Models part plan
 (docs/llm/language_models_part_plan.md, "Chapter 13 Serving Systems").
@@ -71,7 +71,7 @@ The chapter has no notebook of further reading.
 ## Workloads and Service Objectives <a id="sec_lm_serving_workloads" name="sec_lm_serving_workloads"></a>
 
 The reader sends two requests to the decoder of
-[A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)
+[A Fast Decoder on One GPU](24_chapter_lm-12-inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder)
 and the second waits; with ten clients the waiting dominates the time the GPU
 spends computing. The opening cell replays the same 200 requests against the
 same vLLM server three ways — one at a time, closed loop with 32 clients, and

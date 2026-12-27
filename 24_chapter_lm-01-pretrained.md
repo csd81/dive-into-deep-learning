@@ -17931,7 +17931,7 @@ floor for the flagship only.
 
 A seed promises reproducibility only for a sampler and kernels that we
 control, and behind an API we control neither.
-[Deterministic and Batch-Invariant Inference](24_chapter_lm-12-inference.md#sec_lm_deterministic_inference) shows what it takes to make
+[Deterministic and Batch-Invariant Inference](24_chapter_lm-12-inference-03-deterministic-and-batch-invariant-inference.md#sec_lm_deterministic_inference) shows what it takes to make
 inference repeatable. Note also what would not have been evidence. Had all
 60 hosted replies been identical, that would not have shown determinism,
 only that no near-tie happened to flip.
