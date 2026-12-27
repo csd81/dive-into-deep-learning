@@ -125,7 +125,7 @@ For sight of the big picture,
 Figure: Pretrained text representations can be fed to various deep learning… shows that
 the pretrained text representations can be fed to
 a variety of deep learning architectures for different downstream natural language processing applications.
-We will cover them in [Natural Language Processing: Applications](17_natural-language-processing-applications.md#chap_nlp_app).
+We will cover them in [Natural Language Processing: Applications](17_nlp-applications.md#chap_nlp_app).
 
 ## Word Embedding (word2vec) <a id="sec_word2vec" name="sec_word2vec"></a>
 
@@ -2153,7 +2153,7 @@ on large corpora can be
 applied to downstream
 natural language processing tasks,
 which will be covered later
-in [Natural Language Processing: Applications](17_natural-language-processing-applications.md#chap_nlp_app).
+in [Natural Language Processing: Applications](17_nlp-applications.md#chap_nlp_app).
 To demonstrate 
 semantics of pretrained word vectors
 from large corpora in a straightforward way,
@@ -2572,7 +2572,7 @@ conceptually simple yet empirically powerful pretraining of deep representations
 
 In the rest of this chapter,
 we will dive into the pretraining of BERT.
-When natural language processing applications are explained in [Natural Language Processing: Applications](17_natural-language-processing-applications.md#chap_nlp_app),
+When natural language processing applications are explained in [Natural Language Processing: Applications](17_nlp-applications.md#chap_nlp_app),
 we will illustrate fine-tuning of BERT for downstream applications.
 
 <a id="bert-bert-combining-the-best-of-both-worlds" name="bert-bert-combining-the-best-of-both-worlds"></a>
@@ -3552,7 +3552,7 @@ encoded_pair_crane = encoded_pair[:, 2, :]
 encoded_pair.shape, encoded_pair_cls.shape, encoded_pair_crane[0][:3]
 ```
 
-In [Natural Language Processing: Applications](17_natural-language-processing-applications.md#chap_nlp_app), we will fine-tune a pretrained BERT model
+In [Natural Language Processing: Applications](17_nlp-applications.md#chap_nlp_app), we will fine-tune a pretrained BERT model
 for downstream natural language processing applications.
 
 ### Summary <a id="summary-10" name="summary-10"></a>
