@@ -2385,6 +2385,28 @@ than others. A cost model built from the formulas of the preceding sections can
 rank the feasible configurations before any of them runs. The question of this
 section is whether its ranking agrees with measurement, and where it is wrong.
 
+A composition is not a sum of independent choices: the axes couple through the product $N = k t p c e$, through the state division (context parallelism does not divide the weights), through the batch (a pipeline needs microbatches and a data-parallel replica needs tokens), and through the links (every axis competes for the same NVLink and network bandwidth). The five axes are different in kind, and the table is the single-page summary of what the chapter has established.
+
+| axis | what it divides | dominant traffic | frequency | preferred link | key constraint |
+|---|---|---|---|---|---|
+| data (FSDP, $k$) | state, $16P/k$ | gradient reduce-scatter and gather | once per block per step | network; tolerates bisection | tokens per GPU above $T\_f^\ast$ |
+| tensor ($t$) | weights and per-layer activations, $1/t$ | four all-reduces of $b s d$ per layer | per layer, twice per pass | NVLink, low latency | $t$ divides heads and features |
+| pipeline ($p$) | layers, state by $p$ | activation and gradient point-to-point | per microbatch per boundary | latency-tolerant | microbatch count and bubble |
+| context ($c$) | sequence, attention work and KV, $1/c$ | KV blocks around a ring or all-to-all | per layer, $c - 1$ hops | ring: any; Ulysses: NVLink | Ulysses needs $c$ dividing heads |
+| expert ($e$) | expert weights, $1/e$ | dispatch and combine all-to-all | per layer, twice per pass | NVLink, full bisection | experts divide $e$; skew |
+
+The table's "preferred link" is the arrangement the rearrangement inequality produces when the volumes are the ones of this chapter; the feasibility checks and the MFU waterfall make it quantitative. The "frequency" column is the reason two axes with the same total bytes can cost different amounts: a per-layer all-reduce has to be waited on at every layer, while a per-step reduction has the whole backward pass to hide in, and an all-to-all has to synchronize every rank at every layer. The "what it divides" column is the reason the axes are not interchangeable for memory either: only data, tensor, pipeline and expert parallelism divide the training state, while context parallelism divides the key-value cache and the attention work but leaves every weight and optimizer moment replicated. A layout that needs more memory and a longer sequence must therefore grow two different axes, and the product $N$ is spent on both.
+
+### The Coupling Between Axes <a id="par-coupling" name="par-coupling"></a>
+
+Two examples of coupling make the rest of the section's arithmetic look less arbitrary. The first is the state division with all five axes present. Parameter count $P$ splits as $P\_{\text{expert}}$ over the expert axis and $P\_{\text{attn}}$ over the tensor and data axes; context parallelism replicates both, and pipeline parallelism splits the layers across stages rather than each layer's parameters. The persistent state per rank is therefore
+
+$$M\_{\text{state}} = \frac{16 P\_{\text{expert}}}{k t p e} + \frac{16 P\_{\text{attn}}}{k t p},$$
+
+which is the formula [Section 23.2](#sec_lm_fsdp) used with $P$ replaced by the model's axis-relevant parts; a dense model is the special case $P\_{\text{expert}} = 0$, $P\_{\text{attn}} = P$. The second example is the batch. With a global batch of $B$ tokens, $k$ data-parallel replicas, $m$ pipeline microbatches and $a$ gradient-accumulation steps, the tokens per microbatch are $B / (k m a)$; the pipeline's bubble and the FSDP gather threshold are both functions of that number, so spending a factor on $k$ or $m$ reduces the tokens each hidden-gather and each layer sees. The product of all axes is fixed by the hardware, and each term of the cost model is a function of one of the factors and of the products of the others.
+
+The third coupling is the link. An axis's traffic uses the same NVLink switch as the other axes' traffic when both are placed inside the node, and the bandwidth $\beta$ in each ratio is the bandwidth left after the others have taken their share rather than the raw link rate. The practical form is that the cost model's $\beta$ for tensor and expert parallelism is calibrated on a run where the other axes are active, not on an empty node: a node running TP=4, EP=2 and FSDP at once has three streams of traffic on one switch, and the sum of their exposed times can exceed the maximum the rearranged formula suggests because each term's $\beta$ was assumed alone. The notebook's residual table is where the sum is checked; the model's first-order ranking survives the sharing because the axes with the largest volumes are placed on the fastest links first.
+
 ### The Mesh and the Five Axes <a id="par-mesh" name="par-mesh"></a>
 
 Write a configuration as a mesh with named axes: the tensor-parallel degree $t$,
@@ -2440,6 +2462,18 @@ coordinate tuple $(i\_k, i\_t, i\_p, i\_c, i\_e)$ has the row-major rank $(((i\_
 are neighbours and therefore which link each axis group spans, while the
 counts are unchanged.
 
+The coordinate formula is easiest to use through an example. On two nodes of eight GPUs, take tensor degree 4, pipeline depth 2 and data-parallel degree 2, world size $k t p c e = 2 \cdot 4 \cdot 2 \cdot 1 \cdot 1 = 16$, in the order data, tensor, pipeline, context, expert. The rank of coordinate $(i\_k, i\_t, i\_p, 0, 0)$ is $(4 i\_k + i\_t) 2 + i\_p$, so the axis strides are: expert 1, context 1, pipeline 1, tensor 2, data 8 -- in general $s\_e = 1$, $s\_c = e$, $s\_p = c e$, $s\_t = p c e$ and $s\_k = t p c e$. The groups and their node placement follow directly.
+
+| axis | size | stride | group at coordinate $(0,0,0)$ | spans |
+|---|---|---|---|---|
+| tensor | 4 | 2 | ranks 0, 2, 4, 6 | node 0 only |
+| pipeline | 2 | 1 | ranks 0, 1 | node 0 only |
+| data | 2 | 8 | ranks 0, 8 | crosses from node 0 to node 1 |
+
+The tensor group's four ranks are the even ranks of the first node; the pipeline pairs are adjacent ranks; the data-parallel pair is two ranks eight apart, on different nodes. Every group is the set of ranks that share the other coordinates and vary the axis, which is the same membership rule as the device mesh of [Section 23.1](#sec_lm_multinode_jobs); the row-major order is what makes the innermost axis's groups contiguous and the outer axes' groups strided, so putting an axis innermost is also what puts its group inside the node's rank block. A layout's node placement is therefore read off the strides with the exact test of [Section 23.1](#sec_lm_multinode_jobs): the group along axis $a$ has span $(d\_a - 1) s\_a$, and it fits in one node only if the block of `gpus_per_node` ranks that contains its first member also contains its last; the span test is necessary and the block check is the one that decides. In the table the tensor group's span is 6 and the node block is 0 to 7, so it fits; the data group's span is 8 and crosses the block boundary at 7 and 8, so it does not.
+
+The rearrangement argument has numbers too. Two axes with exposed volumes $U\_1 = 100$ MB per step and $U\_2 = 10$ MB per step, on an NVLink at 300 GB/s and a network card at 15 GB/s, cost the sorted placement $100/300 + 10/15 = 1.0$ ms per step and the swapped placement $100/15 + 10/300 = 6.7$ ms; the difference, 5.7 ms, is the formula's $(U\_1 - U\_2)(1/\beta\_2 - 1/\beta\_1) = 90 \times (1/15 - 1/300) = 5.7$ ms. The exercise of the next subsection puts a third link and a third axis into the same exchange and sorts them; the rule is the same adjacent-swap argument, and the cost model's ranking is the global minimum of the sum over the assignments the constraints allow.
+
 ### Feasibility <a id="par-feasible" name="par-feasible"></a>
 
 A configuration is feasible when every GPU fits its share of the state and of
@@ -2494,6 +2528,21 @@ are added on top, and the card fits with room. A layout that puts the same
 four tensor ranks across the two nodes moves the all-reduces of [Section 23.3](#sec_lm_tensor_parallel) onto the
 slow link and is rejected by the time model rather than by the memory check.
 
+The enumeration on sixteen GPUs can be read as a short list of rejections. The model is Qwen3-8B with 36 layers, 32 query heads, 8 key-value heads and a sequence of 4,096 tokens; the global batch is 2,097,152 tokens. For each of the 35 ordered four-factor factorizations of 16 into $(k, t, p, c)$ with $e = 1$, the divisibility checks run first. Pipeline depth 8 or 16 is rejected because 8 and 16 do not divide 36 layers (flexible grouping would allow them, at the cost of uneven stages); $p \in \\{1, 2, 4\\}$ is the divisible set. Tensor degree 16 is allowed only with replicated key-value heads, since $H\_{kv} = 8$ does not divide by 16; tensor degree 32 never appears at 16 GPUs, and tensor degree 1 with context parallelism needs the Ulysses head divisibility. A Ulysses context degree must divide the query heads left after the tensor split, $H / t$: $t = 4$ leaves 8 query heads and allows $c \in \\{1, 2, 4, 8\\}$; $t = 8$ leaves 4 and leaves $c \le 4$. Ring context parallelism imposes only that the sequence divide by $c$, which 4,096 does for every $c \le 16$.
+
+The memory check then removes the layouts the product does not save. Because context parallelism replicates the weights, the state per rank is $16 P / (k t p)$ with $e = 1$: $(k, t, p, c) = (2, 4, 2, 1)$ gives 8.2 GB, while $(1, 2, 2, 4)$ gives the same $16/4 = 4$-fold division as $(1, 2, 4, 1)$ but spends the factor on a context degree that leaves the 32.8 GB state per rank untouched -- the configuration with $k t p = 4$ and $c = 4$ has the same state as one with $k t p = 4$ and no context parallelism, and four times the attention shard. It is feasible only if 32.8 GB of state plus the activations fits the card, which is the check that rejects it on a 40 GB node. Of the 35 factorizations, pipeline divisibility removes the four with $p = 8$ or $16$, the Ulysses head condition rejects the context layouts whose degree does not divide $H / t$, and the memory check removes the ten whose $k t p$ product is below 8 (those with $c \ge 4$), leaving a small table the notebook ranks by predicted step time.
+
+| layout $(k, t, p, c)$ | $k t p$ | state per rank (GB) | divisibility note | memory verdict |
+|---|---|---|---|---|
+| (2, 4, 2, 1) | 16 | 8.2 | all divide | fits |
+| (4, 2, 2, 1) | 16 | 8.2 | all divide | fits |
+| (1, 8, 2, 1) | 16 | 8.2 | $t = 8$ divides $H$ and $H\_{kv}$ | fits, TP across nodes |
+| (1, 2, 2, 4) | 4 | 32.8 | $c = 4$ divides $H/t = 16$ | state alone leaves 7 GB |
+| (2, 1, 4, 2) | 8 | 16.4 | $p = 4$ divides 36; $c = 2$ ring | fits with checkpointing |
+| (16, 1, 1, 1) | 16 | 8.2 | $k = 16$ FSDP across two nodes | fits, gather threshold |
+
+The last row is the data-parallel-only layout at sixteen GPUs: all state is sharded, no activation or KV is, and the FSDP gather threshold of [Section 23.2](#sec_lm_fsdp) is the constraint that decides whether the tokens per GPU hide it. The table's (1, 8, 2, 1) row passes every feasibility check and is still the slow control: its tensor group spans the node boundary at stride 2, so its per-layer all-reduces run on the 15 GB/s card at $\rho\_{\text{TP}} = 5.3$, and the time model rejects it where the feasibility checks cannot. The distinction is the section's first lesson: feasibility is a set of necessary conditions, the ranking is a separate computation on the survivors, and a layout that fits can still be the slowest of the list.
+
 ### Placement and the MFU Waterfall <a id="par-mfu" name="par-mfu"></a>
 
 The step-time model is the five axes' formulas composed through one identity.
@@ -2547,6 +2596,29 @@ the runs whose step time is off by more than 15% and attributes each to one of
 these; a model retuned until the residual vanished on those runs would be
 overfit, and the pre-registration is what prevents the retune.
 
+The exposed time $T\_{\text{exp}}$ is a sum over axes, and the sum's terms have the alpha-beta shapes the preceding sections derived. Writing each axis's exposed time as a ratio to the compute time $T\_{\text{compute}}$:
+
+$$T\_{\text{exp}} = T\_{\text{compute}}\left(\rho\_{\text{DP}} + \rho\_{\text{TP}} + \rho\_{\text{CP}} + \rho\_{\text{EP}}\right) + T\_{\text{PP,lat}},$$
+
+where the data-parallel term $\rho\_{\text{DP}}$ is the exposed part of the FSDP gathers and the gradient reduce-scatter (the fraction of the gather threshold left below $T\_f^\ast$, and the part of the all-reduce not overlapped), $\rho\_{\text{TP}}$ is the ratio of [Section 23.3](#sec_lm_tensor_parallel) reduced by the overlap the schedule achieves, $\rho\_{\text{CP}}$ is the ring's exposed hop time per layer, $\rho\_{\text{EP}}$ is the dispatch ratio of the expert layer, and the pipeline's bubble is already in the $(1 - b)$ factor rather than in $T\_{\text{exp}}$, with the per-message pipeline latency entering as $T\_{\text{PP,lat}}$. The decomposition is a checklist rather than an exact identity: two axes' exposed intervals can coincide or overlap, the same link's bandwidth is shared as the coupling subsection noted, and a collective can be exposed for one rank and hidden for another. The notebook measures each axis's term separately by running the layout with that axis's degree reduced to one and differencing the step times, then sums the measured terms and compares the sum with the measured total; the exercise asks for the residual of that comparison.
+
+Two limits of the layout choice follow from the decomposition. Strong scaling, with the global batch fixed, grows $N$ by growing $k$, $t$ or $c$: growing $k$ lowers the tokens per GPU until the FSDP gather threshold is crossed and $\rho\_{\text{DP}}$ turns on; growing $t$ raises $\rho\_{\text{TP}}$ linearly in $t - 1$ until the tensor group spills across the node; growing $c$ shrinks $n/c$ until the ring's latency floor turns on and adds the parameter-gradient reduction of [Section 23.5](#sec_lm_context_parallel). Each axis has a knee, and the best layout at a fixed batch moves to a different axis once the first knee is reached. Weak scaling, with the tokens per GPU fixed, keeps every ratio constant and grows the batch with $N$, but the batch is then bounded by the critical batch of [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size); beyond it additional GPUs add no useful samples, and the MFU waterfall's compute term is no longer the right denominator for the training progress. The model reports both regimes because a cluster's job can be at either knee, and the ranking of layouts differs between them.
+
+### A 16-GPU Ranking by Hand <a id="par-worked" name="par-worked"></a>
+
+Four layouts of Qwen3-8B on sixteen GPUs in two nodes of eight make the ranking exercise concrete. Fix the global batch at 2,097,152 tokens with $m = 8$ pipeline microbatches and $a = 2$ accumulation steps, taken-link achieved rate $\eta F = 200$ TFLOP/s, and the NVSwitch and 15 GB/s rows of [Section 23.3](#sec_lm_tensor_parallel) for the tensor all-reduces. The compute term is the same for every layout at fixed $N$ and batch, so the ranking is by the overhead factor: the recomputation factor $4/3$, the pipeline factor $1/(1 - b)$ with $b = (p - 1)/(m + p - 1)$, and one plus the exposed ratios.
+
+| layout $(k, t, p, c)$ | state per rank (GB) | tensor group | $\rho\_{\text{TP}}$ | bubble $b$ | $\rho\_{\text{DP}}$ | relative step time |
+|---|---|---|---|---|---|---|
+| A: (2, 4, 2, 1) | 8.2 | intra-node | 0.11 | 0.111 | 0.03 | 1.71 |
+| B: (4, 2, 2, 1) | 8.2 | intra-node | 0.04 | 0.111 | 0.04 | 1.62 |
+| C: (1, 8, 2, 1) | 8.2 | across nodes | 5.3 | 0.111 | 0.00 | 9.45 |
+| D: (2, 2, 2, 2) | 16.4 | intra-node | 0.04 | 0.111 | 0.02 | 1.59 |
+
+The relative step time is $(4/3)/(1 - b) \times (1 + \rho\_{\text{TP}} + \rho\_{\text{DP}})$, with the context ratio left out of D because its ring hops (2,048 tokens per rank, adjacent ranks inside the node) are above the threshold and hidden. The rows tell three stories. C passes every feasibility check and is five times slower than the others: its tensor group of eight ranks spans both nodes at stride 2, so every layer's all-reduces run at the 15 GB/s row's $\rho\_{\text{TP}} = 5.3$, which is why the time model rejects what memory and divisibility accepted. A and B spend the same $k t p = 16$ factor on the state and differ in where the tensor degree sits: A's tensor degree 4 is still intra-node and its ratio is 0.11; B moves a factor from tensor to data parallelism, halves the tensor degree to 2, and its ratio falls to 0.04, while the larger data-parallel group raises the exposed gradient reduction only slightly. And D wins by a small margin not because context parallelism divides state -- it does not, D's state is twice A's and B's -- but because it achieves $t = 2$ with the factor spent on context sharding that keeps its ring inside the node and its hidden gathers above threshold. D's margin over B is 0.03, within the calibration's noise; the notebook's pre-registered calibration decides whether the rank of D and B reproduces, and the memory verdict is why D needs activation checkpointing where B does not.
+
+The exercise's third link changes the ranking again. Add a third class of link, for instance a slower remote rack at 5 GB/s, and the adjacent-exchange argument sorts the three axes' volumes over the three rates; the layout whose largest ratio is on the middle link is the one that moves the space of feasible placements the most. The hand table's purpose is not to replace the enumeration but to show why the enumeration's output can differ between the pre-registration and the measured order by one adjacent pair, and which pair is at risk.
+
 ### Tools and a Recipe <a id="par-tools" name="par-tools"></a>
 
 The library landscape is surveyed in [Section 39.6](37_chapter_appendix-tools-for-deep-learning.md#sec_training_systems)
@@ -2573,6 +2645,82 @@ attention FLOPs are included, and whether recomputation is charged to the
 nominal FLOPs. Megatron-LM's arguments, DeepSpeed's configuration file and the
 book's `d2l.ParallelConfig` express the same five degrees under other names; the notebook
 prints the field mapping of whoever is run.
+
+The field mapping is field-specific because the same idea has a different name in each library, and the differences are where a recipe is misread. The following table gives the mapping the notebook prints; the names drift between releases, which is why the notebook resolves them from the installed library rather than hard-coding a version's spelling.
+
+| concept | `d2l.ParallelConfig` | TorchTitan recipe | Megatron-LM argument | DeepSpeed config |
+|---|---|---|---|---|
+| FSDP shard degree | $k$ | `data_parallel_shard_degree` | distributed optimizer and sharding flags | `zero_optimization.stage` 3 |
+| tensor degree | $t$ | `tensor_parallel_degree` | `--tensor-model-parallel-size` | tensor parallel size |
+| pipeline depth | $p$ | `pipeline_parallel_degree` | `--pipeline-model-parallel-size` | pipeline configuration |
+| context degree | $c$ | `context_parallel_degree` | `--context-parallel-size` | sequence parallel configuration |
+| expert degree | $e$ | `expert_parallel_degree` | `--expert-model-parallel-size` | MoE expert parallel configuration |
+| microbatch tokens | $b\_m$ | `microbatch_size` | `--micro-batch-size` | train micro batch size |
+| pipeline schedule | `policy` | `pipeline_schedule` | `--pipeline-schedule` | schedule name |
+
+Reading a recipe back into the cost model is four steps: multiply the five degrees and check the product equals the world size; check the divisibility conditions of the feasibility table against the model shape; derive the microbatch tokens from the global batch as $B / (k m a)$ and the tokens per GPU from the shape; and evaluate the axis cost functions with the request's link rows. The batch arithmetic is the step that most often disagrees with a recipe: a recipe that names a per-device batch of 16 sequences of 4,096 tokens, $k = 4$, $m = 8$ and $a = 2$ implicitly sets $B = 16 \times 4{,}096 \times 4 \times 8 \times 2 = 4{,}194{,}304$ tokens, twice the section's reference batch, and the comparison to another layout is only like for like after the global batch is pinned. `d2l.validate_config(cfg)` is the check in code:
+
+```python
+def validate_config(cfg):
+    assert cfg.k * cfg.t * cfg.p * cfg.c * cfg.e == cfg.world_size
+    assert cfg.layers % cfg.p == 0 or cfg.flexible_grouping
+    assert cfg.heads % cfg.t == 0
+    if cfg.context_method == "ulysses":
+        assert (cfg.heads // cfg.t) % cfg.c == 0
+    assert cfg.experts % cfg.e == 0
+    tokens_mb = cfg.global_batch // (cfg.k * cfg.m * cfg.accum)
+    assert tokens_mb >= 1 and cfg.m >= cfg.p - 1
+    return cfg.cost_model.memory_per_gpu(cfg) <= cfg.card_bytes
+```
+
+The function is a necessary-condition checker, not a predictor: the memory line is the cost model's memory entry of the composition of the five sections, and the returned boolean is the feasibility verdict that the enumeration filters on. The lines are deliberately argument-free asserts with the constraint's name in the error, so that a rejected configuration reports which condition failed -- the named constraint the feasibility subsection requires.
+
+The library landscape beyond these four is surveyed in [Section 39.6](37_chapter_appendix-tools-for-deep-learning.md#sec_training_systems); what matters for this section is that every library's launcher eventually builds the same named mesh, creates the groups on the matching axes, and passes the same five degrees to its parallelization plans. The recipe is a serialization of the mesh; a library that accepts a recipe and a library that accepts five command-line arguments are running the same grid, and the byte and memory entries of the model are functions of the grid, not of the spelling.
+
+### Hierarchical Collectives on Multi-Node Topologies <a id="par-hierarchy" name="par-hierarchy"></a>
+
+The sum over axes assumed that a collective's $\beta$ is the rate of one link, and on a multi-node cluster the all-reduce of an axis that spans nodes uses two rates at once. A hierarchical all-reduce replaces one flat ring over all $N = n g$ ranks -- $n$ nodes of $g$ GPUs -- by a reduce-scatter within each node, an all-reduce of the $g$ shards across the $n$ nodes, and an all-gather within each node. For a gradient of $M$ bytes the intra-node reduce-scatter moves $(g - 1)M/g$ bytes per rank on NVLink and the all-gather moves the same, while the inter-node all-reduce works on the $M/g$ shard and moves $2(n - 1)M/(n g)$ bytes per rank across the network; the total is
+
+$$B\_{\text{hier}} = 2\frac{g - 1}{g} M + \frac{2(n - 1)}{n g} M,$$
+
+which for $g = 8$, $n = 2$ is $1.75 M + 0.125 M = 1.875 M$, the same total as the flat ring's $2(N - 1)M / N = 1.875 M$. The totals are equal and the distributions are not. In a flat ring ordered node by node, the two edges that cross the node boundary carry every rank's chunk at some point in the 30 steps, so the ranks adjacent to those edges send $1.875 M$ each over the slow link and are the stragglers, while every other rank's traffic stays on NVLink; the hierarchical form gives every rank the same inter-node share $M/g = 0.125 M$ and spreads it over all $g$ network adapters, so the slow link carries a sixteenth of the tensor per rank instead of the whole thing twice. The cost model therefore charges the inter-node part at the NIC rate and the intra-node part at the NVLink rate: an axis that must cross nodes is not priced at one $\beta$ but at the alpha-beta composition of the two levels, which is the "hierarchical all-reduce of the hardware chapter" that the step-time model's $T\_{\text{exp}}$ refers to.
+
+The same two-level reasoning applies to the other collectives. An all-to-all that spans nodes -- expert dispatch with a node-spanning expert group, or Ulysses with a node-spanning head group -- first exchanges within the node and then across the network, and its bisection demand is set by the fraction of the exchange that crosses; the node-limited routing of [Section 23.6](#sec_lm_expert_parallel) is precisely an attempt to lower that fraction before the exchange. Pipeline point-to-point messages are so small that they cross nodes at the latency rate with little bandwidth cost, which is why the pipeline axis is the one placed across the slowest boundary in the layouts of the previous section. Context-parallel rings have a neighbour pattern that can be mapped along a chain of nodes with one boundary hop, and their hierarchical form puts the ring's hops inside the node and the stage boundary crossing at the network. A fat-tree switch gives all-to-all axes a bisection bandwidth, while a rail-optimized topology gives the same bandwidth between corresponding GPUs of different nodes but not between arbitrary pairs, so a placement that puts the tensor or expert group across nodes on a rail-optimized cluster must either use the rail's matching rank pairs or pay the oversubscribed cross-rail path. The cost model's link rows are named after these link classes for that reason, and a placement is ranked only against the row of the topology that was actually allocated.
+
+The hierarchical formula also bounds what a "flat" collective can be worth. Since the total bytes of the flat and hierarchical all-reduces are equal, the gain of the hierarchy is a bottleneck-relief effect, not a byte reduction: it moves the same volume off the slow link by using all the fast links in parallel. A cluster whose network has enough bisection bandwidth for the flat ring sees little difference; a cluster with a single slow link between two nodes sees the flat ring's boundary ranks dominate and the hierarchical form lift the limit. The notebook measures both on the committed two-node bundle and reports the per-rank exposed time, not only the step time, so that the bottleneck is identified as the boundary edge rather than as "the network".
+
+### How the Choice Shifts with Model, Sequence and Cluster <a id="par-regimes" name="par-regimes"></a>
+
+The layouts the chapter has examined are a few points in a space, and the ranking rule is more useful as a guide to how the best layout moves. Four regimes cover most training runs.
+
+| regime | binding constraint | axis to grow first | check on the choice |
+|---|---|---|---|
+| dense model, short sequence, memory-bound | state per rank | data (FSDP) and tensor | tokens per GPU above $T\_f^\ast$; tensor group inside the node |
+| dense model, long sequence | KV and attention work | context (ring across nodes, Ulysses inside) | $n/c$ above the ring threshold; parameter-gradient all-reduce over $c$ |
+| mixture of experts, large total state | expert shards plus attention state | expert (inside the node), then FSDP or data | dispatch ratio on the link row; skew and capacity; node-limited routing across nodes |
+| large cluster, weak scaling | critical batch and communication ratio | the axis whose knee is farthest away | critical batch of [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size); critical token count of the gather and ring; MFU waterfall |
+
+Two shifts cut across the table. When the global batch is small -- a fine-tuning run or a late stage of decay -- the pipeline's microbatch count is limited and its bubble is large, the ring's local block is short and its hops are exposed, and the tensor latency floor of [Section 23.3](#sec_lm_tensor_parallel) is high; the small-batch job prefers the axes that scale with the batch (data parallelism's gradient reduction is once per step and overlapped) and avoids the per-layer axes whose latency does not shrink with tokens. When the cluster's interconnect is slow relative to the node's NVLink -- the usual case across nodes -- the ranking pushes every per-layer axis inside the node, accepts the bubble of the pipeline across nodes, and uses the hierarchical data-parallel reduction across the node boundary. The model's ranking at the two link rows already encodes this; the table says which row is likely to bind when the measured layout differs from the predicted one.
+
+A worked shift makes the point. The recommended layout for Qwen3-8B on sixteen GPUs in the previous worked example had $t = 2$, $k = 4$, $p = 2$ and no context parallelism, with the tensor group inside the node. Raise the sequence from 4,096 to 65,536 tokens at the same batch and the key-value cache and the per-layer activations of the short-sequence layout grow sixteen-fold, past what the card holds; the context axis becomes the one to grow. Because the tensor group fits inside a node only while $t p c \le 8$ for a block of eight ranks, the same sixteen GPUs must take the factor for $c$ from the data-parallel degree: $(k, t, p, c) = (2, 2, 2, 2)$ keeps $t p c = 8$ with every tensor group inside a node, halves the key-value block per rank and leaves $n/c = 32{,}768$ tokens in the ring's local block, well above the threshold; its state rises from 8.2 to 16.4 GB per rank and the parameter-gradient reduction over the context group of two replaces the data-parallel reduction of four, at a similar order of bytes. Pushing further to $c = 4$ inside the node requires $t = 1$ or $p = 1$: $(2, 1, 2, 4)$ has no tensor all-reduce at all, state 32.8 GB per rank and a context-gradient reduction over four, so it fits only with activation checkpointing. The same sixteen GPUs therefore move from $(4, 2, 2, 1)$ to $(2, 2, 2, 2)$ and possibly to $(2, 1, 2, 4)$ as the sequence grows, and the crossover is where the context ring's exposed hops and gradient reduction drop below the data-parallel all-reduce and gather the short-sequence layout pays -- a calculation the cost model makes before the long run starts.
+
+### Calibrating the Terms and Reading the Ranking's Ties <a id="par-calibration" name="par-calibration"></a>
+
+The cost model's inputs are measured, not assumed, and each has a protocol. The GEMM efficiency $\eta$ is a table per shape from compute-only microbenchmarks of the model's matrix sizes, not a single number from a square matrix; the link rates $\beta$ and latencies $\alpha$ come from the alpha-beta fits of [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware) per message size; the overlap fraction is measured by running one collective inside a compute loop and comparing with the sequential sum, as in the sweep of [Section 23.2](#sec_lm_fsdp); the pipeline costs $F\_r$, $B\_{i,r}$ and $W\_r$ are calibrated per stage on one node as [Section 23.4](#sec_lm_pipeline_parallel) describes; and the transparent bubble $b$ is read from the simulator on those costs. Each input carries a measured spread over repeats, and the spread is kept with the value in the calibration artifact. The model's step-time prediction is not a single number but an interval obtained by propagating the spreads: $\eta$, $\beta$ and the overlap fraction vary by their measured standard errors, and the terms they enter are perturbed together in a Monte Carlo of the formula. The predicted ranking reports the interval of each layout's step time and marks two layouts whose intervals overlap as a tie. That marking is the honest form of the ranking: the hand table's D and B differ by 0.03 in relative time, about two percent, which is smaller than the calibration's spread on the data-parallel overlap term and is reported as a tie to be broken by the measured run rather than by the model.
+
+The Monte Carlo also explains which calibration errors matter for the ranking. A layout's step time is most sensitive to the inputs that enter its largest bar of the waterfall: for a tensor-heavy layout it is $\eta$ and the tensor link's $\beta$; for a data-heavy layout it is the overlap fraction and the FSDP gather threshold's $\beta$; for a pipeline-heavy layout it is the stage times and the bubble. Two layouts that differ in the axis whose input is uncertain are hard to separate; two that differ in an axis whose input is well measured are ranked with confidence. This is why the notebook's prediction table prints the sensitivity of each top layout's prediction to each calibration entry, and why the pre-registration records the calibration's spread before the two-node runs: a layout whose predicted score wins by less than the propagated spread is a tie, not a prediction, and the measured run resolves it. The distinction between a model disagreement and a measurement noise is then a named bar of the waterfall rather than a retuned coefficient.
+
+A compact reference of the five sections' terms is useful when reading a new configuration. Each axis has one state formula, one byte formula, one ratio or threshold and one crossover; the composed model evaluates them on the shared degrees.
+
+| axis | state contribution | bytes per rank per step | ratio or threshold | crossover |
+|---|---|---|---|---|
+| data (FSDP) | $16P/k$ | $\frac{k-1}{k}(b\_p P(1 + r) + b\_r P)$ | gather hidden above $T\_f^\ast$ | tokens per GPU $T\_f^\ast$ |
+| tensor | $1/t$ of weights, activations | $8\frac{t-1}{t} b s d e$ per layer | $\rho\_{\text{TP}} = \frac{4}{3}(t-1)\frac{d e \eta F}{P\_L \beta}$ | $t$ from the link row |
+| pipeline | $1/p$ of layers | $2 m b s d e$ per interior stage | bubble $(p-1)/(m+p-1)$ | microbatches $m$ and $F/\alpha$ |
+| context | weights replicated; KV $/c$ | $2\frac{c-1}{c} n d\_{kv} e$ per layer (ring) | $n/c \ge \kappa \eta F e d\_{kv}/(2\beta d\_q)$ | local block $n/c$ |
+| expert | $1/e$ of expert state | $4 n k d e\_b (e-1)/e$ per layer | $\rho\_{\text{EP}} = \frac{2 e\_b}{9}\frac{e-1}{e}\frac{\eta F}{f \beta}$ | dispersion and link row |
+
+The table's second and fourth columns are the ones the composed ranking evaluates with the shared degrees substituted; the third column is where the links enter, and the last column names the quantity whose value decides whether the axis is hidden or exposed. A layout's total is the compute term plus the sum of the exposed parts of the ratios, multiplied by the recomputation factor and divided by the pipeline's $(1 - b)$; a reader who substitutes the five degrees and the link row can reproduce the notebook's ranking without running a single kernel.
 
 ### What the Notebook Measures <a id="par-notebook" name="par-notebook"></a>
 
@@ -2610,6 +2758,8 @@ cross-node tensor-parallel layout is slower by the factor the link ratio of
 predicts. The residuals are published; a model that fits the cluster it was
 measured on and nothing else is reported as overfit rather than as a result.
 
+The protocol's order is what makes the claims falsifiable. The calibration commit is tagged before the two-node allocation starts and records the GEMM-efficiency table, the overlap parameter, the stage times and the link rows; the ranking of the 35 factorizations is written to a file by the T0 cells before any measured time exists; only then does the bundle run. The measured run reads its layout from the ranked file rather than choosing interactively, so a decision made after seeing a timing cannot leak into the prediction. Each run's waterfall uses the calibration's $\eta$ and the timeline's $b$ and `exposed_comm`, and the attribution of a residual above 5 percent to an unmodelled term is by the name list of the model's omissions, not by refitting a coefficient; the residual file is committed beside the prediction. The strong- and weak-scaling cells reuse the same calibration and vary only the batch or the GPU count, so the knee's location is predicted by the fitted thresholds rather than read off the measured curve; a disagreement of the knee's location by more than one configuration is reported as a model failure alongside the numerical residuals.
+
 <!-- Figure slot: fig_lm_par_mesh_links: the five axes on two nodes' links, with the group of one GPU highlighted. -->
 <!-- Figure slot: fig_lm_par_layout_rank: predicted against measured step time for the layouts run. -->
 <!-- Figure slot: fig_lm_par_mfu_waterfall: MFU factors as bars per run. -->
@@ -2639,6 +2789,11 @@ measured on and nothing else is reported as overfit rather than as a result.
 - The notebook pre-registers a one-node calibration, predicts the order of the
   layouts before the two-node runs, and checks the MFU waterfall within 5% and
   step times within 15%.
+- The axes couple through the mesh strides (a group fits a node when its stride times its size stays inside the block), through the state division $16P\_{\text{expert}}/(ktpe) + 16P\_{\text{attn}}/(ktp)$ with context parallelism excluded from the state, through the microbatch tokens $B/(k m a)$ and through the shared link bandwidth.
+- On sixteen GPUs the 35 factorizations reduce by pipeline, Ulysses-head and memory checks to a small table; the hand ranking $(4,2,2,1)$, $(2,4,2,1)$, $(2,2,2,2)$ and the cross-node control $(1,8,2,1)$ shows the double-ring layout winning by a margin within calibration noise and the cross-node tensor layout losing by the link ratio.
+- The exposed time is a sum of the four per-axis ratios plus the pipeline latency, checked by differencing runs with each axis at degree one; strong scaling hits a knee on each axis, weak scaling is bounded by the critical batch.
+- The hierarchical all-reduce moves the same bytes as the flat ring, $2(g-1)M/g + 2(n-1)M/(ng) = 2(N-1)M/N$, but spreads the inter-node share over $g$ links so the boundary ranks are not stragglers.
+- The recipe's fields map one-to-one to the five degrees and the batch arithmetic $B/(k m a)$; `d2l.validate_config` checks the necessary conditions with named assertions.
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
@@ -2661,6 +2816,12 @@ measured on and nothing else is reported as overfit rather than as a result.
    1.7B mixture and re-rank the layouts; say which term of the model moves.
 1. **(open) A TorchTitan recipe.** Write the TorchTitan recipe for the top
    layout and compare its MFU convention with the book's on the same tokens.
+1. **(derive) Strides and node blocks.** For a mesh of shape $(k, t, p, c, e) = (2, 2, 2, 2, 1)$ on two nodes of eight GPUs in the book's order, compute every axis's stride and group span, and decide which groups cross the node boundary. Repeat with the tensor and context axes swapped and say which placement the rearrangement inequality prefers for the volumes of [Section 23.3](#sec_lm_tensor_parallel) and [Section 23.5](#sec_lm_context_parallel) at 64k tokens.
+1. **(derive) The hierarchical all-reduce.** Derive $B\_{\text{hier}} = 2(g-1)M/g + 2(n-1)M/(ng)$ for $n = 2$ nodes of $g = 8$ GPUs, and compute the per-rank inter-node share for the flat ring ordered node by node and for a flat ring that interleaves the nodes. Which ordering is better on a rail-optimized cluster and why?
+1. **(derive) Batch arithmetic.** A recipe gives device batch 16 sequences of 4,096 tokens, $k = 4$, $m = 8$, $a = 2$. Compute the global batch in tokens, the microbatch tokens per replica and the tokens per GPU, and compare with the section's reference batch. Which degree would you change to restore the reference batch without changing the GPU count?
+1. **(measure) The waterfall's sum.** Run one layout at two degrees of $t$ and at two degrees of $c$, difference the step times to estimate each axis's exposed ratio, sum the measured ratios, and compare with the measured total exposure. Attribute the residual to overlapping intervals or shared link bandwidth.
+1. **(check) A rejected layout.** Pick one of the 35 factorizations rejected by the memory check on the 40 GB card and compute its per-term memory from the five sections. Then show which single-block change -- checkpointing, FSDP degree or context degree -- brings it under the limit.
+1. **(open) The knee under strong scaling.** At the fixed global batch of two million tokens, predict by the cost model the GPU count at which the best layout's MFU begins to fall, run the two configurations on either side of the predicted knee, and report whether the knee moves by more than one configuration when the link row changes from NVLink to the PCIe pair.
 
 ## Profiling and Performance Debugging of Distributed Runs <a id="sec_lm_distributed_profiling" name="sec_lm_distributed_profiling"></a>
 
