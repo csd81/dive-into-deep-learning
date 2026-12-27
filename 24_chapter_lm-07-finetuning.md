@@ -1157,9 +1157,12 @@ chosen on the test split.
 - The logits term is chunked by `d2l.chunked_lm_loss`; at 4,096 tokens and
   vocabulary 151,936 the unchunked logits and their gradient need about 6.2 GB.
 - A bf16 weight changes only if $|\Delta| \ge \frac12\mathrm{ulp}(w)$ with
-  $\mathrm{ulp}(w) = 2^{\lfloor \log\_2 |w| \rfloor - 7}$, so a pure-bf16 run at
-  $\eta = 10^{-5}$ cannot move weights above about $2.6 \times 10^{-3}$; the
-  fp32 master copy or stochastic rounding removes the threshold.
+  $\mathrm{ulp}(w) = 2^{\lfloor \log\_2 |w| \rfloor - 7}$. With an Adam-sized
+  update $|\Delta| \approx \eta = 10^{-5}$, weights below about $2.6 \times 10^{-3}$
+  are guaranteed to be changeable, while weights above about $5.1 \times 10^{-3}$
+  cannot change; between those bounds absorption depends on the weight's bf16
+  spacing and the update direction. An fp32 master copy or stochastic rounding
+  avoids this fixed representable-update threshold.
 - Forgetting is the paired retention delta on the evaluation suite; it grows
   with the trainable fraction, and replay is the remedy measured in [Section 24.7](#sec_lm_merging).
 - The notebook verifies the ledger within 3%, the chunked loss, pooling masks,
@@ -1317,10 +1320,11 @@ labels = torch.where(mask, ids, -100)
 ```
 
 What goes wrong when the mask is wrong is visible at inference. If the newline
-after `<|im_end|>` is supervised, the model learns to emit it and continue
-rather than stop; if neither the newline nor `<|im_end|>` is supervised, the
-model never learns to end a turn and does not stop. Supervising the role header
-teaches the model to write `<|im_start|>user`, which is not its turn. A
+after `<|im_end|>` is supervised, it changes the teacher-forced objective after
+the end marker, but generation configured to stop at `<|im_end|>` halts before
+that newline can be emitted. If `<|im_end|>` is not supervised, the model gets
+no direct training target for ending a turn. Supervising the role header teaches
+the model to write `<|im_start|>user`, which is not its turn. A
 full-sequence loss that includes the user's tokens is a different objective,
 not a worse one: it trains the model to predict questions and system prompts
 too, and variant B of the notebook measures what that costs on assistant
@@ -1360,8 +1364,10 @@ over-weights tokens of short micro-batches by $N / (K n\_k)$. With two
 micro-batches of 10 and 90 tokens, $L'$ weights the short one's tokens 5 times
 and the long one's 0.56 times. `d2l.sft_loss(model, batch, num_items)` takes
 `num_items` equal to the supervised-token count of the whole effective batch,
-computed before the first backward pass and all-reduced under DDP, and divides
-the summed token losses by it. The per-sequence alternative — averaging each
+computed before the first backward pass and all-reduced under DDP. Because
+standard DDP averages gradients across ranks, each rank scales its local summed
+token loss by `world_size / num_items`, producing the gradient of the global
+token-average objective. The per-sequence alternative — averaging each
 sequence's mean loss — is a different objective with its own weighting of long
 and short answers; the notebook checks `sft_loss(num_items=N)` against the
 gradient of $L$ to $10^{-6}$ in fp32 and prints the naive version's ratio.
@@ -1527,10 +1533,11 @@ The spans cover the assistant's content tokens and the single `<|im_end|>` token
 closes the turn, and nothing else: not the `<|im_start|>assistant` header, not the newline after
 the header (the header's newline is not part of the content), not the newline
 after `<|im_end|>`, and no user or system token. The **reasoning for the two
-boundaries** is the inference behaviour: if the newline after `<|im_end|>` is
-supervised, the model learns to emit it and continue rather than stop; if
-neither the newline nor `<|im_end|>` is supervised, the model never learns to end a
-turn and does not stop; and supervising the role header teaches the model to
+boundaries** is the inference behaviour: supervising the newline after
+`<|im_end|>` adds a teacher-forced target after the end marker, but generation
+stops at the configured `<|im_end|>` and does not emit that newline. If
+`<|im_end|>` is not supervised, the model gets no direct target for ending a
+turn; and supervising the role header teaches the model to
 write `<|im_start|>user`, which is not its turn.
 
 The **wrong masks and their symptoms** are the section's diagnostic list. A
@@ -1600,14 +1607,18 @@ gradient by the same factor.
 
 The **fix** is to sum the token losses over the micro-batches and divide once
 by N. `d2l.sft_loss(model, batch, num_items)` takes `num_items` equal to the supervised-token count of the whole effective
-batch, computes the summed token loss for the micro-batch, and divides by `num_items`.
+batch and computes the summed token loss for the micro-batch. Under standard
+DDP gradient averaging, each rank scales that local sum by
+`world_size / num_items`; without DDP it divides by `num_items` directly.
 With accumulation, the caller either divides each micro-batch's sum by N and
 adds the gradients, or sums the losses and divides the accumulated gradient
 once; the two are algebraically the same and the notebook's check uses the
 first. `num_items` is computed before the first backward pass and all-reduced under
 DDP, because the supervised-token counts differ across ranks — a rank with a
-longer answer carries more tokens — and dividing by the local count would
-reintroduce the imbalance at the data-parallel level.
+longer answer carries more tokens. Multiplying each rank's local summed loss
+by `world_size / num_items` compensates for DDP's gradient averaging; dividing
+by the global count without that factor would shrink the global gradient by
+the world size.
 
 The **per-sequence alternative** is a different objective: average each
 sequence's mean loss over its tokens, then average the sequences. Its gradient
@@ -2095,8 +2106,9 @@ protocol as a checklist.
    against the fixture's expected counts.
 6. **Normalize by the effective batch's supervised-token count.** Sum the
    token losses and divide once by N = sum n_k; compute `num_items` before the first
-   backward and all-reduce it under DDP; with two micro-batches of 10 and 90
-   tokens the naive mean weighs the short batch 5 times and the long 0.56
+   backward and all-reduce it under DDP; scale each rank's local summed loss by
+   `world_size / num_items` to compensate for DDP gradient averaging. With two
+   micro-batches of 10 and 90 tokens the naive mean weighs the short batch 5 times and the long 0.56
    times.
 7. **Pack with a block-diagonal causal mask.** Best-fit-decreasing into fixed
    rows, document ids and continuous positions, block-diagonal causal mask,
@@ -2136,8 +2148,9 @@ live in `generation_config.json`. The prefix invariant — the generation-prompt
 token prefix of the full render — is the property that makes the training
 prefix equal the inference prompt, and the 14 fixtures pin it. The
 completion-only mask supervises the assistant's content and its closing `<|im_end|>`
-and nothing else; supervising the trailing newline breaks stopping, omitting
-the end token prevents stopping, and a full-sequence loss is a different
+and nothing else; supervising the trailing newline adds a target after the end
+marker, but generation stops at `<|im_end|>` when configured as EOS; omitting
+the end token removes its direct target, and a full-sequence loss is a different
 objective. The loss over K micro-batches divides all token losses by N = sum
 n_k rather than averaging the per-micro-batch means, whose weights distort
 short micro-batches by N/(K n_k) — 5 and 0.56 for 10 and 90 tokens. Packing
@@ -2297,8 +2310,9 @@ document ids and its position ids. The loader yields the packed micro-batch of
 
 The **effective batch** is the micro-batch times the accumulation steps; its
 supervised-token count N is summed over the accumulation and all-reduced under
-DDP before the first backward (`num_items`). The loss is the summed token loss over
-the effective batch divided by N. The **optimizer** is AdamW with the base
+DDP before the first backward (`num_items`). Under standard DDP gradient
+averaging, each rank scales its local summed token loss by
+`world_size / num_items` to obtain the global token-average gradient. The **optimizer** is AdamW with the base
 learning rate $10^{-5}$, the schedule the chapter's, and the weight decay on
 matrices only; the step count is the supervised-token budget divided by the
 tokens per step. With about two million supervised tokens per variant and
@@ -2448,8 +2462,9 @@ allowed with a wider band.
   think block; `<|im_end|>` (151645) is end-of-turn, `<|endoftext|>` (151643) padding and packing,
   and the stop ids live in `generation_config.json`.
 - Completion-only masks supervise the assistant's content and the closing `<|im_end|>`
-  and nothing else; supervising the trailing newline breaks stopping, omitting
-  the end token prevents stopping, and a full-sequence loss is a different
+  and nothing else; supervising the trailing newline adds a target after the end
+  marker, but generation stops at `<|im_end|>` when configured as EOS; omitting
+  the end token removes its direct target, and a full-sequence loss is a different
   objective.
 - The prefix invariant — the generation-prompt render is an exact prefix of
   the full render — is checked on 200 validation conversations and pinned by
@@ -2478,13 +2493,16 @@ allowed with a wider band.
   newlines, a BOS-like string, the generation-prompt case and three notebook
   cases); render the whole conversation and tokenize once.
 - The completion-only mask supervises the assistant's content and its closing
-  `<|im_end|>` and nothing else; supervising the trailing newline breaks stopping,
-  omitting the end token prevents stopping, supervising the header teaches
+  `<|im_end|>` and nothing else; supervising the trailing newline adds a target after the end marker, but
+  generation stops at `<|im_end|>` when configured as EOS; omitting the end token
+  removes its direct target, supervising the header teaches
   `<|im_start|>user`, and a full-sequence loss is a different objective (variant B).
 - With $K$ micro-batches of $n\_k$ supervised tokens, $N = \sum\_k n\_k$, the intended loss
   divides all token losses by N, while the mean of means weights tokens by $N/(K n\_k)$
   — 5 and 0.56 for 10 and 90 tokens, 2, 1 and 0.67 for 20, 40 and 60; `d2l.sft_loss`
-  takes `num_items` before the first backward and all-reduces it under DDP.
+  takes `num_items` before the first backward and all-reduces it under DDP;
+  under standard DDP, each rank scales its local summed loss by
+  `world_size / num_items` to account for gradient averaging.
 - Packing with best-fit-decreasing and a block-diagonal causal mask is exact
   with continuous rotary positions; varlen kernels need the position reset; an
   explicit mask blocks cross-document attention but does not skip its
@@ -2597,9 +2615,10 @@ teacher's style and errors rather than its knowledge.
 ### Rating, Selection and the Length Control <a id="instr-select" name="instr-select"></a>
 
 Quality is scored by a small model that rates an example on a 1-to-5 scale;
-`d2l.llm_rating` turns the scorer's next-token distribution into an expected
-rating by summing the probabilities of the digit tokens weighted by their
-values. The expected rating lies in $[1, 5]$ and is checked to be invariant to
+`d2l.llm_rating` turns the scorer's next-token distribution into a conditional
+expected rating: it sums digit-token probabilities weighted by their values,
+then divides by the total probability mass on digits 1 through 5. When that mass
+is positive, the rating lies in $[1, 5]$ and is checked to be invariant to
 batch size to $10^{-3}$. Complexity is scored the same way, and the selection
 score is quality times complexity. Selection keeps the top 30% quality tier and
 then chooses among it by farthest-first traversal: start from an arbitrary or
@@ -2700,8 +2719,9 @@ carry the generator's errors, not its knowledge.
 candidates, a filter or a person selects. The section's Mixture C (scored and
 selected by a model, with a decontamination pass) is the automatic version; a
 human selection of model drafts is the expensive version. The hybrid's
-provenance has two entries — the generator and the selector — and the licence
-inherits both.
+provenance has two entries — the generator and the selector — and the record
+tracks the applicable terms for each component without assuming that one
+licence automatically governs all generated or selected material.
 
 The **provenance record** the section stores with every row is the kind's
 consequence: the dataset identifier, its revision, the split, the licence and
@@ -2736,8 +2756,10 @@ with some non-commercial subsets, UltraChat MIT, Dolly CC-BY-SA, OASST1
 Apache-2.0 and No Robots CC-BY-NC.
 
 The licences differ in what a use may do. **Apache-2.0** and **MIT** are
-permissive with attribution; **CC-BY-SA** adds share-alike — a derivative
-mixture must carry the same licence — and **CC-BY-NC** forbids commercial use;
+permissive with attribution; **CC-BY-SA** requires adaptations of licensed
+material to use the same or a compatible licence, while inclusion in a
+collection does not automatically relicense the other contents; **CC-BY-NC**
+restricts commercial use of the licensed material;
 **ODC-By** is the Open Data Commons attribution licence for databases and has
 its own attribution and sharing terms. The Tulu 3 mixture's "some
 non-commercial subsets" is the row-level problem: the dataset-level licence
@@ -2746,12 +2768,13 @@ against the dataset-level one and reports every row whose terms are stricter.
 The section's table is explicit that it is not legal advice: it records what
 the sources say, and a deployment's counsel reads the sources.
 
-**Generated data's terms** are the generator's. A model-generated row inherits
-the generator's licence and terms, its revision and its sampling parameters;
-the notebook stores all of them with the rows, because the generator's terms
-and behaviour can change between revisions. The legal status of model outputs
-is unsettled in several jurisdictions, and the section does not opine: it
-stores the provenance and cites the generator's terms. The **stricter stance**
+**Generated data's provenance** includes the generator's licence and terms,
+model revision and sampling parameters; the notebook records these with each
+row so users can assess the applicable terms for the generator and its outputs.
+A row does not automatically inherit the model-weight licence, and the legal
+status of model outputs is unsettled in several jurisdictions. The section
+records provenance and cites the generator's terms without asserting that those
+terms necessarily license every output. The **stricter stance**
 is the chapter's switch: if a commercial use wants only the permissive
 sources, the pool switches to UltraChat (MIT), and the notebook's arm list
 says which arms are available under the strict stance.
@@ -2779,9 +2802,10 @@ store the revision and the date beside every derived number.
 
 Quality is scored by a small model — Qwen3.5-2B — prompted to rate an example
 on a 1-to-5 scale. The scorer does not emit a digit and parse it; `d2l.llm_rating` turns
-the scorer's next-token distribution into an **expected rating**: it sums the
-probabilities of the digit tokens 1, 2, 3, 4, 5, weighted by their values, and
-returns the sum. The expectation lies in [1, 5], is smooth in the digits'
+the scorer's next-token distribution into a **conditional expected rating**: it
+sums the probabilities of digit tokens 1, 2, 3, 4 and 5, weighted by their
+values, then divides by the total probability mass on those five tokens. When
+that mass is positive, the rating lies in [1, 5], is smooth in the digits'
 probabilities, and is the statistic the section uses. The check that it is
 invariant to batch size to $10^{-3}$ is the check that the computation is a per-item
 function of the logits and not an artifact of batching; a scorer whose rating
@@ -2789,10 +2813,12 @@ changes with the batch size is a scorer with a padding or attention-mask bug.
 
 The **prompt** is fixed and recorded: the example is rendered, the rubric is
 the 1-to-5 scale, and the scorer's answer is restricted to the digit tokens.
-The **expected rating** is read from the distribution over the five digits at
-the answer position; the probability mass on the five digits is the scorer's
-confidence in the scale, and the mass on other tokens is the scorer's refusal
-to answer on the scale — the notebook reports the mass alongside the rating. A
+The **conditional expected rating** is read from the distribution over the
+five digits at the answer position, after renormalizing their probabilities
+to sum to one; the original probability mass on the five digits is the
+scorer's probability of producing a valid rating token. Probability on other
+tokens is not necessarily a refusal; the notebook reports that mass alongside
+the rating. A
 rating whose digit mass is low is a rating to distrust; the **calibration**
 question — whether an expected rating of 4 means better than 3, and whether
 the differences are meaningful — is the check's other half. The notebook
@@ -3085,10 +3111,11 @@ evaluation rests on IFEval and GSM8K rather than on a reward.
 **The expected rating.** With digit probabilities (0.05, 0.10, 0.20, 0.40,
 0.25) over the digits 1 to 5, the expected rating is 1×0.05 + 2×0.10 + 3×0.20
 + 4×0.40 + 5×0.25 = 0.05 + 0.20 + 0.60 + 1.60 + 1.25 = 3.70. The digit mass is
-the sum, 1.00; if the scorer puts 0.2 of its mass on other tokens, the digit
-mass is 0.8 and the expectation is the conditional expectation given the
-digits — the reported rating is the expectation over the digit probabilities
-as they stand, and the mass is the confidence. A rating at the extreme of the
+the sum, 1.00; if the scorer puts 0.2 of its mass on other tokens while
+preserving the relative probabilities of the five digits, their mass becomes
+0.8 and the conditional expected rating remains 3.70. The unnormalized
+weighted sum becomes 2.96, while the digit mass is reported separately as
+the probability assigned to valid rating tokens. A rating at the extreme of the
 scale is a distribution concentrated on 1 or on 5; the expected rating's
 smoothness is why the section uses it rather than the mode.
 
@@ -3317,7 +3344,8 @@ checklist.
    licence, generator, scorer, judge, seed, template hash; the data card is
    the aggregate.
 3. **Score offline and commit the scored pool.** Quality and complexity by the
-   expected rating (in [1, 5], batch-size invariant to $10^{-3}$), the embedding per
+   conditional expected rating (in [1, 5] when digit mass is positive, batch-size
+   invariant to $10^{-3}$), the embedding per
    item, the scorer's identity; commit `lm-ch07-instr-pool`.
 4. **Deduplicate and decontaminate before selection.** Near-duplicate removal
    (`d2l.near_dedup`), hashed 8-grams against every evaluation set, the planted-8-gram
@@ -3346,8 +3374,9 @@ The section's exact content is a selection procedure and a detection
 calculation. Instruction data comes from four kinds of source — human,
 templated, model-generated and hybrid — and the licence audit reads the Hub
 API live and records the date, the generator's terms and the row-level terms.
-Quality and complexity are expected ratings over the digit tokens of a small
-scorer's next-token distribution, in [1, 5] and batch-size invariant;
+Quality and complexity are conditional expected ratings over the five digit
+tokens of a small scorer's next-token distribution, renormalized to digit mass
+and in [1, 5] when that mass is positive;
 selection keeps the top 30 percent quality tier and traverses it by
 farthest-first, a 2-approximation to k-center with an outlier tendency that
 the embedding-space check makes visible. The budget unit is supervised tokens,
@@ -3497,9 +3526,9 @@ assignment's mixture names are the ones the later sections' runs expect.
 The section's symbols are the detection formula's and the rating's. L is the
 item's token length, n the n-gram length (8 in the filter), ρ the
 token-preserving paraphrase's retention probability, and the expected
-survivors $(L - n + 1)\rho^n$; P(detect) is the detection probability $1 - \exp(-(L - n + 1)\rho^n)$. The expected rating
-is the sum over the five digit tokens of the digit value times its
-probability, in [1, 5]; the digit mass is the sum of the five probabilities.
+survivors $(L - n + 1)\rho^n$; P(detect) is the detection probability $1 - \exp(-(L - n + 1)\rho^n)$. The expected rating is the sum over the five digit tokens of digit value times
+probability, divided by the sum of the five probabilities; it is in [1, 5]
+when the digit mass is positive. The digit mass is reported separately.
 The selection score is quality times complexity; the top 30 percent tier is by
 quality; k is the number of centers in the k-center problem and OPT its
 optimal radius; the 2-approximation is farthest-first's radius over OPT.
@@ -3764,8 +3793,8 @@ and the judge is Qwen3.8-27B in RedHat's W4A16 build on one whole 24 GB card.
   (Self-Instruct from seed tasks, Magpie from the user-turn opener); licences
   are read live from the Hub API, generator terms are stored with generated
   rows, and the generator, scorer and judge come from different models.
-- `d2l.llm_rating` gives an expected rating in $[1, 5]$ from digit-token
-  probabilities; quality times complexity ranks examples, and farthest-first
+- `d2l.llm_rating` gives a conditional expected rating in $[1, 5]$ by
+  renormalizing the probabilities of digit tokens 1 through 5; quality times complexity ranks examples, and farthest-first
   selection within the top 30% is a 2-approximation with an outlier tendency.
 - "The same amount of data" means the same supervised-token budget, within one
   item; the length-matched arm R_len controls for the correlation between
@@ -3787,8 +3816,8 @@ and the judge is Qwen3.8-27B in RedHat's W4A16 build on one whole 24 GB card.
   from the Hub API with the date, row-level terms are checked against the
   dataset-level one, and generator revision and sampling parameters are stored
   with generated rows.
-- `d2l.llm_rating` gives an expected rating in $[1, 5]$ from the digit-token probabilities of a
-  small scorer (batch-size invariant to $10^{-3}$); quality times complexity ranks
+- `d2l.llm_rating` gives a conditional expected rating in $[1, 5]$ by
+  renormalizing the digit-token probabilities from a small scorer (batch-size invariant to $10^{-3}$); quality times complexity ranks
   the pool, the top 30 percent quality tier is the filter, and farthest-first
   within it is a 2-approximation to k-center with an outlier tendency.
 - "The same amount of data" is the same supervised-token budget within one
@@ -3845,9 +3874,10 @@ and the judge is Qwen3.8-27B in RedHat's W4A16 build on one whole 24 GB card.
    3.05, 22.8; 19 percent, 95 percent, certain); compare n = 4 and n = 12 at ρ
    = 0.5 (3.3 and 0.012) and state the exponent's role.
 1. **(derive) The expected rating.** From a digit distribution over 1 to 5,
-   compute the expected rating and the digit mass (for example (0.05, 0.10,
-   0.20, 0.40, 0.25) gives 3.70 and mass 1.00); show that adding 0.2 mass on
-   other tokens leaves the expectation and changes the reported confidence.
+   compute the conditional expected rating and the digit mass (for example (0.05,
+   0.10, 0.20, 0.40, 0.25) gives 3.70 and mass 1.00); show that scaling those
+   digit probabilities proportionally to total 0.8 leaves the conditional rating
+   unchanged while changing the reported confidence.
 1. **(derive) Length matching and total variation.** Show that the L1 distance
    between two histograms is twice their total variation distance, and
    construct a random sample of 20 lengths whose histogram is within L1 0.05

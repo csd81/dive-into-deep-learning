@@ -147,7 +147,7 @@ info = res.nccl_info()                 # transport summary from the NCCL header
 
 Two conditions of the launcher are worth stating because they are not checked by software. The run directory must be shared by every node: the worker script is written there by rank 0 and read there by every other rank, and a node whose view of the directory is a local copy fails with a missing-file error or, worse, with a stale copy of the previous script. The launcher's hostname list must match the hosts that the scheduler actually allocated: an `ssh` launch with a wrong name starts a job on a machine that is not in the allocation while the intended node sits idle.
 
-### Device Meshes and the Contiguity Condition <a id="device-meshes" name="device-meshes"></a>
+### Device Meshes and Node Locality <a id="device-meshes" name="device-meshes"></a>
 
 Rendezvous gives every worker a single integer, its global rank, and a process group that contains all of them. Every parallel strategy in the rest of the chapter wants something finer: data parallelism wants groups of ranks that share a replica's shard, tensor parallelism wants groups that hold the pieces of one weight matrix, pipeline parallelism wants a group ordered by stage. A device mesh is the object that names these groups on axes of a shaped grid of ranks.
 
@@ -159,13 +159,11 @@ mesh = init_device_mesh("cuda", (2, 8), mesh_dim_names=("dp", "tp"))
 
 assigns rank $r$ the coordinates $(\lfloor r/8 \rfloor, r \bmod 8)$: the `dp` axis has size 2 and stride 8, the `tp` axis has size 8 and stride 1. The group along `tp` at coordinate $\text{dp} = 0$ is ranks 0 to 7; the group along `tp` at $\text{dp} = 1$ is ranks 8 to 15; the group along `dp` at $\text{tp} = j$ is ranks $\\{j, 8 + j\\}$. `mesh["dp"]` is the submesh for one axis, `mesh.get_group("dp")` is the process group of that axis, and `dist.get_process_group_ranks(group)` prints the ranks in it. Later sections pass these submeshes to `fully_shard`, `parallelize_module` and the pipeline schedule; the mesh is the one object through which the layout of a run is described.
 
-Whether a group stays inside one node decides which links its collectives use: ranks in one node talk over NVLink or PCIe, ranks in different nodes talk over the network. Rank numbers assigned by the launcher run over the nodes first, so a group is intra-node when all its ranks fall in the same block of `gpus_per_node` consecutive ranks. For a mesh of shape $(d\_1, \ldots, d\_k)$, row-major order gives axis $a$ the stride $s\_a = d\_{a+1} \cdots d\_k$: the members of a group along axis $a$ differ from one another by multiples of $s\_a$, and the smallest offset of a member within its group is one of $0, \ldots, s\_a - 1$ depending on the coordinates of the other axes. A group fits inside one node when its last member, at worst $(s\_a - 1) + (d\_a - 1) s\_a = d\_a s\_a - 1$, is still in the first node; that is the condition
+Whether a group stays inside one node decides which links its collectives use: ranks in one node talk over NVLink or PCIe, ranks in different nodes talk over the network. Rank numbers assigned by the launcher run over the nodes first, so a group is intra-node when all its ranks fall in the same block of `gpus_per_node` consecutive ranks. For a mesh of shape $(d_1, \ldots, d_k)$, row-major order gives axis $a$ the stride $s_a = d_{a+1} \cdots d_k$: the members of a group along axis $a$ differ from one another by multiples of $s_a$. The span of those ranks is at most $d_a s_a - 1$, so $d_a s_a \le \text{gpus_per_node}$ is necessary for every group to fit, but it is not sufficient: a group can start near the end of a node's rank block and cross the boundary. The exact test is to check, for every group, whether all member ranks map to the same host (or equivalently the same block of `gpus_per_node` ranks). The hostname check below does that at runtime.
 
-$$s\_a \cdot d\_a \le \text{gpus\\_per\\_node}.$$
+For example, on three nodes of eight GPUs, a row-major mesh of shape $(4, 3, 2)$ has middle-axis size 3 and stride 2, so the product is 6, at most 8. Yet the group with outer coordinate 1 and inner coordinate 0 contains ranks 6, 8 and 10; it crosses the node boundary between ranks 7 and 8. Product alone cannot establish locality.
 
-The condition is the product of an axis's stride and its size, and it says what intuition misses: an axis whose size is small can still span nodes when its stride is large, and an axis whose stride is small can still span nodes when its size exceeds the GPUs on a node.
-
-Two examples on two nodes of eight GPUs make the rule concrete. For the $(2, 8)$ mesh above, `dp` has stride 8 and size 2, so $8 \cdot 2 = 16 > 8$: its groups are pairs $\\{j, 8 + j\\}$ that join one GPU from each node, which is exactly what data parallelism across nodes wants. The `tp` axis has stride 1 and size 8, so $1 \cdot 8 = 8 \le 8$: every tensor-parallel group is the eight GPUs of one node, connected by NVLink, which is exactly what tensor parallelism wants. For a $(4, 4)$ mesh on the same two nodes, `dp` has stride 4 and size 4, so $4 \cdot 4 = 16 > 8$ and it spans nodes; `tp` has stride 1 and size 4, so $1 \cdot 4 = 4 \le 8$ and it is intra-node, with two `tp` groups per node. Swap the axes and call the first axis `tp` on a $(8, 2)$ mesh: its stride is 2 and its size 8, so $2 \cdot 8 = 16 > 8$, and no assertion against the hostnames will agree that the first axis is intra-node; the condition, not the name, decides.
+Two examples on two nodes of eight GPUs make the test concrete. For the $(2, 8)$ mesh above, `dp` groups span the two hosts and `tp` groups are each inside one host. For a $(4, 4)$ mesh on the same two nodes, the contiguous `tp` groups are each inside a node, while `dp` groups cross nodes. Swapping the axes to $(8, 2)$ makes the first-axis groups cross nodes as well. In every case the hostname check, rather than the product bound, decides locality.
 
 The mesh and the gathered hostnames check each other. At startup every rank broadcasts its hostname, and for each named axis the ranks of one group are compared:
 
@@ -181,7 +179,7 @@ for name in ("dp", "tp"):
     print(name, ranks[:4], "intra-node:", inside)
 ```
 
-For the $(2, 8)$ mesh the first four ranks of a `dp` group span two hostnames and the `tp` group has one, as the condition predicted. This check is cheap enough to run at the start of every job, and it catches the most common configuration mistake in distributed training: a mesh whose layout was designed for a different number of GPUs per node than the node the scheduler happened to assign. When the condition fails, the group still works; its collectives simply take the network instead of the NVLink switch, and the first-order effect is the ratio of the two link times quoted in [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware). The ranking of layouts that follows from that ratio is the subject of [Section 23.7](#sec_lm_composing_parallelism).
+For the $(2, 8)$ mesh the first four ranks of a `dp` group span two hostnames and the `tp` group has one. This check is cheap enough to run at the start of every job, and it catches the most common configuration mistake in distributed training: a mesh whose layout was designed for a different number of GPUs per node than the node the scheduler happened to assign. When a group crosses hosts, its collectives still work but use the network instead of only the NVLink switch, and the first-order effect is the ratio of the two link times quoted in [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware). The ranking of layouts that follows from that ratio is the subject of [Section 23.7](#sec_lm_composing_parallelism).
 
 ### Rank-Tagged Logs and Clock Alignment <a id="rank-logs" name="rank-logs"></a>
 
@@ -285,7 +283,7 @@ The notebook does the three things this section taught: it runs one data-paralle
 
 The model is the small reference model of [Section 21.2](24_chapter_lm-04-pretraining.md#sec_lm_reference_model), placed under DDP with synthetic tokens and 16,000 tokens per GPU, so that a step fits comfortably in 20 GB on the T3 machines. The prediction for the step time uses the alpha-beta fits of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) and the inter-node link term measured in [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware): the measured two-node step time should equal the one-node step time plus the exposed inter-node all-reduce term, within fifteen percent. If the inter-node link class is missing from the committed fits, the notebook measures a six-point sweep, fits it with `d2l.fit_alpha_beta`, and keeps the fit inside its bundle rather than registering a new key; the prediction table then carries the source of each coefficient.
 
-The mesh cells build the $(2, 8)$ and the $(4, 4)$ meshes of the section, gather the hostnames, and assert the predictions of the contiguity condition group by group. The counter-example is the mesh whose first axis has stride 2 and size 8: its first-axis groups span both hosts, and the assertion stops the cell rather than letting a tensor-parallel run take the network.
+The mesh cells build the $(2, 8)$ and the $(4, 4)$ meshes of the section, gather the hostnames, and check every group directly. A synthetic three-node case illustrates the limit of the stride-times-size bound: with shape $(4, 3, 2)$, the middle-axis group at outer coordinate 1 and inner coordinate 0 spans ranks 6, 8 and 10 despite the bound being at most 8.
 
 The hang cells run two scripted order mismatches on two ranks. The equal-count mismatch returns the hand-computed value 11 on both ranks, and the notebook compares against the value computed by hand rather than against a tolerance. The unequal-count mismatch blocks; the process-group timeout is set to sixty seconds so the cell finishes, and the flight-recorder dump it produces is parsed by the same function the launcher uses. Both cells assert that the parser names the offending rank and the source line of the call. These two cells need NCCL and run on the two-GPU pair; in the reduced T1 configuration the notebook runs `mode="loopback"` with two nodes of two CPU ranks over gloo in float64, and the NCCL-only cells replay committed dumps from the T3 run and say so in their output. The reduced cells are the ones a reader without a cluster can run to completion.
 
@@ -296,7 +294,7 @@ The claims that survive the noise of a shared machine are therefore: the two-nod
 - A job across machines is a set of processes that must agree on their ranks, their groups and the order of every collective; the default failure mode of disagreement is a hang, or a silently wrong numerical result when the shapes match.
 - `torchrun --nnodes --node_rank --nproc_per_node --rdzv_backend --rdzv_endpoint` with the same endpoint and distinct node ranks starts one job on several nodes; `--standalone` on each node starts several jobs. SLURM starts the same job from `srun`/`sbatch`, either one `torchrun` per node or one process per GPU.
 - `d2l.launch` wraps the four launch modes, writes the worker script to a shared directory, captures per-rank outputs, the NCCL header and flight-recorder dumps into a bundle, and cleans up after failures.
-- A device mesh reshapes ranks into named axes. A group along an axis lies inside one node exactly when the axis's stride times its size is at most the GPUs per node; gathering hostnames checks the claim at runtime.
+- A device mesh reshapes ranks into named axes. The axis's stride times its size must be at most the GPUs per node, but that bound alone does not ensure locality; checking that every group's ranks share a hostname is the exact runtime test.
 - `d2l.rank_log` writes JSON lines with wall and monotonic timestamps. Durations come from the monotonic clock; cross-node comparison needs alignment from synchronization events; the rank-to-host map is the first check that the job is the job the launcher described.
 - On one communicator the $i$-th collective of each rank matches the $i$-th of every other rank. Equal $(\text{op}, \text{count}, \text{dtype})$ sequences with different buffers corrupt values silently; different sequences hang or error.
 - The flight recorder dumps in-flight collectives on timeout and, with stack traces, names the rank and the call site; `NCCL_DEBUG=INFO` names the transport of each channel. The first is for a frozen job, the second for a job that runs on the wrong links.
@@ -304,7 +302,7 @@ The claims that survive the noise of a shared machine are therefore: the two-nod
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
-1. **(derive) A three-axis mesh.** Derive the contiguity condition for a mesh of shape $(2, 2, 4)$ on two nodes of eight GPUs, and decide for each axis whether its groups are intra-node. Which axis would you assign to tensor parallelism, and which to data parallelism, and why?
+1. **(derive) A three-axis mesh.** For a mesh of shape $(2, 2, 4)$ on two nodes of eight GPUs, compute the stride-times-size bound for each axis, then check every axis group against the node rank blocks. Which axis would you assign to tensor parallelism, and which to data parallelism, and why?
 1. **(derive) Launch probability at scale.** At $q = 0.1\\%$, compute $(1 - q)^N$ for $N = 2, 64, 2048$, compare each with $e^{-qN}$, and state how many nodes have to be excluded or retried before a 2,048-node launch is likely to start on the first attempt.
 1. **(measure) Launch overhead.** Measure the time from the launch command to the first collective for one node and for two nodes. Attribute the difference to rendezvous, NCCL initialization and the first all-reduce, and say which of the three dominates on your cluster.
 1. **(measure) Clock offset and drift.** Using the synchronization events of the rank logs, measure the wall-clock offset between two nodes and the change in the offset over an hour. Compare the observed drift with the tolerance of the crystal oscillators on the two hosts.
@@ -1330,9 +1328,9 @@ sharding. Before attention each rank holds $n/c$ tokens with every head; one
 all-to-all gives every rank the full $n$ tokens for its share, $1/c$, of the
 heads. Each rank runs attention over the full sequence for those heads, and a
 second all-to-all restores the sequence-sharded layout for the output. The two
-collectives per forward move on each rank about $\frac{1 + d\_q / d\_{kv}}{c}$
-times the ring's bytes: for an MHA model, where $d\_q = d\_{kv}$, that is
-$2/c$, and for Qwen3-8B's four-to-one grouping it is $5/c$. The price is a
+collectives per forward move on each rank exactly $\frac{1 + d\_q / d\_{kv}}{c}$
+times the ring's wire bytes. For MHA this is $2/c$; for Qwen3-8B's
+four-to-one grouping it is $5/c$. The price is a
 divisibility constraint: $c$ must divide the head count in the straightforward
 layout (both query and key-value heads, unless the key-value heads are
 replicated), whereas the ring imposes none.
@@ -1356,13 +1354,19 @@ the axes are ranked and placed on a topology is the subject of [Section 23.7](#s
 
 The Ulysses count comes from the same ledger. Before the first all-to-all a
 rank holds its $n/c$ tokens with every head; after it, all $n$ tokens with its
-$1/c$ share of the heads. Per rank the first all-to-all moves $n d\_q e / c$ bytes of
-queries and $2 n d\_{kv} e / c$ of keys and values, and the second moves $n d\_q e / c$ of outputs back,
-so the forward total is $2 n (d\_q + d\_{kv}) e / c$. Against the ring's $2 (c - 1) n d\_{kv} e / c$ the ratio is $(1 + d\_q/d\_{kv})/(c - 1)$, about
-$(1 + d\_q/d\_{kv})/c$ for large $c$: $2/c$ for MHA and $5/c$ for Qwen3-8B's four-to-one grouping.
-The two variants hold the same key-value memory, $2 n d\_{kv} e / c$, in different layouts,
-sequence-sharded for the ring and head-sharded for Ulysses; the all-gather is
-the one that holds $c$ times the sequence.
+$1/c$ share of the heads. Its input has $n(d_q + 2d_{kv})e/c$ bytes, but the
+portion for the rank itself stays local. The $c - 1$ remote destinations each
+receive a $1/c$ share, so the first all-to-all sends
+$n(c - 1)(d_q + 2d_{kv})e/c^2$ bytes over the wire per rank. The second
+all-to-all sends the remote portions of the output, another
+$n(c - 1)d_q e/c^2$ bytes. The forward total is therefore
+$2n(c - 1)(d_q + d_{kv})e/c^2$. Against the ring's
+$2(c - 1)n d_{kv}e/c$ wire bytes, the ratio is exactly
+$(1 + d_q/d_{kv})/c$: $2/c$ for MHA and $5/c$ for Qwen3-8B's four-to-one
+grouping. The two variants hold the same key-value memory,
+$2 n d_{kv} e / c$, in different layouts, sequence-sharded for the ring and
+head-sharded for Ulysses; the all-gather is the one that holds $c$ times the
+sequence.
 
 ### What the Notebook Measures <a id="cp-notebook" name="cp-notebook"></a>
 
@@ -2211,10 +2215,13 @@ run backwards.
 `d2l.StragglerDetector(window=50, k=5.0, consecutive=5)` is the robust
 statistic. It standardises each rank's compute time against its own recent
 window with a median and a median absolute deviation and flags a rank whose
-z-score exceeds $k$ for `consecutive` steps. The false-positive probability for
-one rank in one step, when the noise is normal, is $1 - \Phi(k)$, and for a run
-of $c$ consecutive flags it is $(1 - \Phi(k))^c$; at $k = 5$ and $c = 5$ it is
-negligible, so a flag is worth reading. [Section 23.10](#sec_lm_long_runs) imports the detector and treats a
+z-score exceeds $k$ for `consecutive` steps. If those standardized scores were
+independent standard-normal draws, the one-step false-positive probability
+would be $1 - \Phi(k)$ and the probability of $c$ consecutive flags would be
+$(1 - \Phi(k))^c$. In this detector the rolling estimates make adjacent scores
+dependent, and the finite-window robust score is not exactly standard normal,
+so these expressions are only idealized reference rates; calibrate the actual
+rate with the detector on representative healthy traces. [Section 23.10](#sec_lm_long_runs) imports the detector and treats a
 persistent straggler as a reliability problem; a temporary straggler is a
 performance question.
 
@@ -2328,9 +2335,10 @@ the one-group wrap raises the exposed fraction by the amount the threshold of
 - Jitter costs a synchronous step the expected maximum, about
   $\mu + \sigma\sqrt{2\ln n}$: 5.8% at 64 ranks and 2% noise, 8.8% at 16,384
   ranks. A persistent straggler costs every rank its excess every step.
-- `d2l.StragglerDetector` flags a rank on a robust z-score over a window; one
-  rank's false-positive probability is $1 - \Phi(k)$ per step and
-  $(1 - \Phi(k))^c$ for $c$ consecutive flags.
+- `d2l.StragglerDetector` flags a rank on a robust z-score over a window. The
+  normal-tail rate $1 - \Phi(k)$ per step, and its $c$-th power for consecutive
+  flags, are idealized independent-normal references; rolling robust scores
+  need empirical false-positive calibration.
 - The catalogue maps each bug (host synchronization, launch-bound kernels, data
   stall, unfused optimizer, exposed communication, uneven work, communication on
   SMs, allocator thrash, throttling, profiling overhead) to its signature.
