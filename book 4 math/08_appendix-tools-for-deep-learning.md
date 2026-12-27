@@ -2932,16 +2932,9 @@ This design has three practical consequences:
 
 * **Never edit generated files.** A `.qmd` or `.ipynb` edit is destroyed
   by the next build. Edit the `.md` source and regenerate.
-* **Framework tabs live in one file.** A code block tagged `%%tab pytorch`
-  appears only in the PyTorch view; an untagged Python block appears in
-  every notebook of the file. The file yields one notebook for each
-  framework that at least one of its blocks is tagged for, and a file
-  without tagged blocks yields a PyTorch notebook only. One source file
-  thus yields up to four notebooks that must all execute. Chapters of the
-  Basics, Image Models, Mathematics for Deep Learning, and Tools for Deep
-  Learning parts carry all four frameworks; chapters of the Advanced part
-  carry PyTorch and JAX (with [Chapter 14](06_reinforcement-learning.md#chap_reinforcement_learning) in
-  PyTorch), and the Language Models part carries PyTorch.
+* **PyTorch only.** Code blocks are not tagged by framework: every Python
+  block runs in the PyTorch notebook the build generates, and one source
+  file yields one notebook.
 * **Cell identity is stable.** Every Python block carries a permanent ID
   (assigned by `tools/add_cell_ids.py`) so that slides, executed outputs,
   and framework views can refer to a cell across renames and moves.
@@ -3095,26 +3088,9 @@ generated file, is what changed.
 
 ### Summary <a id="summary-8" name="summary-8"></a>
 
-A single Markdown source per section generates the website, PDFs, per-framework notebooks, slides, and the `d2l` package, while executed outputs live separately under version control and generated files are never edited by hand. Keeping prose and code in plain Markdown yields clean, line-level Git diffs so a book of more than 600 notebooks remains straightforward to review and maintain. Every contribution follows the same loop: fork the repository, create a focused branch, edit the `.md` source, verify by linting, re-executing touched notebooks, capturing outputs, and rendering, and open a small pull request. Because the build rules are documented and verification is executable, coding agents can automate much of the mechanical multi-framework work while human contributors review and take responsibility for the resulting changes.
+A single Markdown source per section generates the website, PDFs, PyTorch notebooks, slides, and the `d2l` package, while executed outputs live separately under version control and generated files are never edited by hand. Keeping prose and code in plain Markdown yields clean, line-level Git diffs so a book of more than 600 notebooks remains straightforward to review and maintain. Every contribution follows the same loop: fork the repository, create a focused branch, edit the `.md` source, verify by linting, re-executing touched notebooks, capturing outputs, and rendering, and open a small pull request. Because the build rules are documented and verification is executable, coding agents can automate much of the mechanical build work while human contributors review and take responsibility for the resulting changes.
 
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
-
-1. <a id="ex_developers-guide-framework-tabs" name="ex_developers-guide-framework-tabs"></a>**Framework tabs.** A source file contains exactly five code blocks, in
-   this order: (1) a block tagged `%%tab pytorch` that runs `import torch`
-   and `x = torch.arange(6.0)`; (2) a block tagged `%%tab jax` that runs
-   `import jax.numpy as jnp` and `x = jnp.arange(6.0)`; (3) an untagged
-   block `y = x * 2`; (4) a block tagged `%%tab pytorch` that runs
-   `x[0] = 10.0`; (5) an untagged block `print(y.sum(), x.sum())`.
-    1. Which notebooks does the build generate from this file, which
-       blocks does each of them contain, and what does each print?
-    1. A contributor deletes the tag of block (4) so that every framework
-       runs it. Which notebook now fails, and with which error? Replace
-       block (4) by tagged blocks so that both notebooks print the same
-       values.
-    1. You edit block (3) in the generated PyTorch notebook, and the VS
-       Code extension writes the edit back into the source file. Which
-       notebooks does the edit change, and which of them must you run
-       before you submit it?
 
 1. <a id="ex_developers-guide-stale-outputs" name="ex_developers-guide-stale-outputs"></a>**Stale outputs.** The committed store keeps the outputs of a notebook
    in `outputs/<fw>/<chapter>/<stem>.json`, filed under the ID of the cell
