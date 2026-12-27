@@ -260,7 +260,6 @@ datasheet says.
 <a id="accelerator-design-imports" name="accelerator-design-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -272,7 +271,6 @@ from d2l import torch as d2l
 <a id="accelerator-design-extras" name="accelerator-design-extras"></a>
 
 ```python
-%%tab pytorch
 import pandas as pd
 ```
 
@@ -284,7 +282,6 @@ vendor states nothing, the cell is empty. We do not estimate.
 <a id="accelerator-design-chip-specs" name="accelerator-design-chip-specs"></a>
 
 ```python
-%%tab pytorch
 def chip_specs():  #@save
     """The accelerator table, one row per chip (indexed by name): memory
     (GB, TB/s), on-chip SRAM (MB), dense peaks (TFLOP/s) in 16, 8 and 4
@@ -313,7 +310,6 @@ own.
 <a id="accelerator-design-three-chips" name="accelerator-design-three-chips"></a>
 
 ```python
-%%tab pytorch
 specs = d2l.chip_specs()
 cfg_8b = d2l.hw_config('Qwen/Qwen3-8B')
 W_8b = d2l.config_memory(cfg_8b, 1, 1)['weights']  # bytes in bf16
@@ -445,7 +441,6 @@ five stacks of HBM3 and the B200 eight of HBM3e.
 <a id="accelerator-design-hbm-stack" name="accelerator-design-hbm-stack"></a>
 
 ```python
-%%tab pytorch
 stack_bits = 1024  # HBM interface width per stack (JEDEC)
 stacks = {'H100 SXM': 5, 'B200': 8}
 for chip, n_stacks in stacks.items():
@@ -517,7 +512,6 @@ we just computed by hand.
 <a id="accelerator-design-derive-ratios" name="accelerator-design-derive-ratios"></a>
 
 ```python
-%%tab pytorch
 def derive_ratios(df):  #@save
     """Add the design ratios to a chip table: the ridge point (FLOP/byte,
     dense 16-bit), the sweep time C / beta (ms), the scale-out and
@@ -542,7 +536,6 @@ no ridge point and goes to the strip below the plane, by sweep time alone.
 <a id="accelerator-design-ratios-plane" name="accelerator-design-ratios-plane"></a>
 
 ```python
-%%tab pytorch
 ratios = d2l.derive_ratios(specs)
 d2l.plot_chip_plane(ratios)
 ```
@@ -646,7 +639,6 @@ batch, and the token rate per user that the step time allows.
 <a id="accelerator-design-sweep-floor-def" name="accelerator-design-sweep-floor-def"></a>
 
 ```python
-%%tab pytorch
 def sweep_floor(specs, cfg, L, mem_util=0.9):  #@save
     """The decode floor of a model that fills each chip: the largest batch
     b_max of sequences of L tokens whose weights W and KV cache fit
@@ -672,7 +664,6 @@ A100 PCIe card where the full card gave 25.7.
 <a id="accelerator-design-sweep-floor" name="accelerator-design-sweep-floor"></a>
 
 ```python
-%%tab pytorch
 L = 8192  # tokens per sequence
 off_chip = specs[specs.mem_type != 'SRAM']
 floor = d2l.sweep_floor(off_chip, cfg_8b, L).dropna()
@@ -709,7 +700,6 @@ vendor's figure, and the cell prints it.
 <a id="accelerator-design-sram-chips-def" name="accelerator-design-sram-chips-def"></a>
 
 ```python
-%%tab pytorch
 def sram_chips_needed(model_bytes, sram_bytes, eta=0.8):  #@save
     """Chips of sram_bytes each that hold model_bytes when a fraction eta
     of every chip is usable (the rest holds activations and buffers)."""
@@ -723,7 +713,6 @@ Qwen3's design with the dimensions of Llama 3 70B (80 layers of width
 <a id="accelerator-design-sram-chips" name="accelerator-design-sram-chips"></a>
 
 ```python
-%%tab pytorch
 eta = 0.8  # usable fraction of each chip's SRAM
 W_70b = d2l.config_memory(d2l.HW_SHAPES['dense-70b'], 1, 1)['weights']
 for chip in ('Groq LPU', 'Cerebras WSE-3'):
@@ -788,7 +777,6 @@ this record.
 <a id="accelerator-design-fingerprint" name="accelerator-design-fingerprint"></a>
 
 ```python
-%%tab pytorch
 env = d2l.env_fingerprint()
 d2l.show_env(env)
 ```
@@ -823,7 +811,6 @@ without returning to Python between them.
 <a id="accelerator-design-copy-bench" name="accelerator-design-copy-bench"></a>
 
 ```python
-%%tab pytorch
 def hw_copy_bench(nbytes, kind='copy', repeats=20, graph=True):  #@save
     """Bandwidth (GB/s) of streaming nbytes of fp32 on the GPU: 'read'
     reads them `passes` times in one kernel (passes x nbytes moved), 'copy'
@@ -847,7 +834,6 @@ below 1,008 GB/s on the right and something faster on the left.
 <a id="accelerator-design-ladder" name="accelerator-design-ladder"></a>
 
 ```python
-%%tab pytorch
 ladder = d2l.hw_bandwidth_ladder(sizes=2**np.arange(18, 33),
                                  kinds=('read', 'copy'))
 d2l.plot_ladder(ladder, specs,
@@ -909,7 +895,6 @@ on later ones. On an older GPU `hw_matmul_op` refuses the format, and
 <a id="accelerator-design-matmul-bench" name="accelerator-design-matmul-bench"></a>
 
 ```python
-%%tab pytorch
 def hw_matmul_op(m, n, k, dtype, device='cuda'):  #@save
     """A zero-argument (m x k) @ (k x n) product in a format: 'fp32',
     'tf32' (both FP32 storage), 'bf16', 'fp16', or 'fp8' (E4M3 with
@@ -946,7 +931,6 @@ the 16-bit rates near 165 TFLOP/s and fp8 near twice that.
 <a id="accelerator-design-dtype-ladder" name="accelerator-design-dtype-ladder"></a>
 
 ```python
-%%tab pytorch
 dtypes = d2l.hw_dtype_ladder(n=8192,
                              formats=('fp32', 'tf32', 'bf16', 'fp16', 'fp8'))
 ```
@@ -992,7 +976,6 @@ that say so (`sm_89` is the architecture name of this card, `sm_100` and
 <a id="accelerator-design-the-format-ladder-1" name="accelerator-design-the-format-ladder-1"></a>
 
 ```python
-%%tab pytorch
 fp4 = d2l.hw_fp4_matmul(n=8192, formats=('nvfp4', 'mxfp4'))
 ```
 
@@ -1017,7 +1000,6 @@ whichever level the working set fits in.
 <a id="accelerator-design-smem-latency" name="accelerator-design-smem-latency"></a>
 
 ```python
-%%tab pytorch
 smem = d2l.hw_smem_bench()
 lat = d2l.hw_latency_bench(sizes=2**np.arange(12, 31))
 d2l.plot_latency(lat)
@@ -1047,7 +1029,6 @@ The last cell of the recorded run puts every level next to its reference.
 <a id="accelerator-design-datasheet-vs-measured" name="accelerator-design-datasheet-vs-measured"></a>
 
 ```python
-%%tab pytorch
 d2l.datasheet_vs_measured(specs.loc['RTX 4090'], ladder, dtypes, smem, fp4)
 ```
 
@@ -1073,7 +1054,6 @@ Until we have, the cell below prints the datasheet column alone.
 <a id="accelerator-design-a100-twin" name="accelerator-design-a100-twin"></a>
 
 ```python
-%%tab pytorch
 d2l.datasheet_vs_measured(specs.loc['A100 PCIe 40 GB'],
                           d2l.hw_campaign_log('a100-microbench'))
 ```
@@ -1253,7 +1233,6 @@ this a compiler does for us.
 <a id="kernels-imports" name="kernels-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -1265,7 +1244,6 @@ from d2l import torch as d2l
 <a id="kernels-extras" name="kernels-extras"></a>
 
 ```python
-%%tab pytorch
 import pandas as pd
 import triton
 import triton.language as tl
@@ -1288,7 +1266,6 @@ bytes and as a fraction of the L2 cache of the GPU the cell runs on.
 <a id="kernels-shapes" name="kernels-shapes"></a>
 
 ```python
-%%tab pytorch
 specs = d2l.chip_specs()
 R = d2l.r2_config('r2').arch  # the reference model's architecture
 cfg_8b = d2l.hw_config('Qwen/Qwen3-8B')
@@ -1331,7 +1308,6 @@ in fp32.
 <a id="kernels-chunked-attention" name="kernels-chunked-attention"></a>
 
 ```python
-%%tab pytorch
 def chunked_causal_attention(q, k, v, chunk=512):  #@save
     """Exact causal attention of q (B, H, N, d) against k and v
     (B, H_kv, N, d), one chunk of keys at a time with the online softmax;
@@ -1383,7 +1359,6 @@ describes the protocol).
 <a id="kernels-three-ways" name="kernels-three-ways"></a>
 
 ```python
-%%tab pytorch
 q, k, v = d2l.attention_inputs(R, batch=8, seq=seq)
 ways = d2l.time_attention({
     'chunked': d2l.chunked_causal_attention,
@@ -1513,7 +1488,6 @@ rows of the chip table of the previous section.
 <a id="kernels-tile-roof-def" name="kernels-tile-roof-def"></a>
 
 ```python
-%%tab pytorch
 def tile_intensity(Tm, Tn, b=2):  #@save
     """FLOPs per byte loaded of a Tm x Tn output tile: each K-slab of depth
     T_k brings b T_k (Tm + Tn) bytes for 2 Tm Tn T_k FLOPs."""
@@ -1538,7 +1512,6 @@ column "T >= bR", with $b$ for $b\_\textrm{el}$.)
 <a id="kernels-tile-roof" name="kernels-tile-roof"></a>
 
 ```python
-%%tab pytorch
 for T in (64, 128, 256, 512):
     print(f'{T} x {T} tile: {d2l.tile_intensity(T, T):.0f} FLOP per byte')
 d2l.show_table(d2l.tile_roof(specs.loc[['RTX 4090', 'A100 PCIe 40 GB']]),
@@ -1607,7 +1580,6 @@ the traditional name of the library routine for a general matrix product.)
 <a id="kernels-gemm-shapes-def" name="kernels-gemm-shapes-def"></a>
 
 ```python
-%%tab pytorch
 def gemm_shapes(cfg, tokens):  #@save
     """The weight products of one forward pass over `tokens` tokens of a
     decoder (an Arch or a Transformers config): per product, the shape
@@ -1629,7 +1601,6 @@ the model trains on a sequence of that length, or reads a prompt.
 <a id="kernels-gemm-shapes" name="kernels-gemm-shapes"></a>
 
 ```python
-%%tab pytorch
 b = 2  # bytes per bf16 element
 table = pd.concat({name: d2l.gemm_shapes(cfg, seq).set_index('name')
                    for name, (cfg, _) in shapes.items()})
@@ -1664,7 +1635,6 @@ against $M$ with the datasheet peak as a dashed line.
 <a id="kernels-shape-sweep" name="kernels-shape-sweep"></a>
 
 ```python
-%%tab pytorch
 sweep = d2l.hw_shape_sweep(cfg_8b, M=2**np.arange(9, 15))
 d2l.plot_shape_sweep(sweep, specs,
                      reference=d2l.hw_campaign_log('a100-microbench'))
@@ -1719,7 +1689,6 @@ cache together. A second program would find no room.
 <a id="kernels-sawtooth" name="kernels-sawtooth"></a>
 
 ```python
-%%tab pytorch
 wave = d2l.hw_wave_sweep(M=4096, K=4096, N=range(1024, 8193, 64))
 d2l.plot_wave(wave)
 ```
@@ -1791,7 +1760,6 @@ program takes one row.
 <a id="kernels-rmsnorm-kernel" name="kernels-rmsnorm-kernel"></a>
 
 ```python
-%%tab pytorch
 @triton.jit  #@save
 def _rmsnorm_kernel(X, W, Y, d, eps, BLOCK: tl.constexpr):
     row = tl.program_id(0)  # one program per row
@@ -1829,7 +1797,6 @@ one.
 <a id="kernels-rmsnorm-formula" name="kernels-rmsnorm-formula"></a>
 
 ```python
-%%tab pytorch
 def rms_norm_formula(x, weight, eps=1e-6):  #@save
     """RMSNorm as written: x / sqrt(mean(x^2) + eps) * weight."""
     return x * torch.rsqrt(x.pow(2).mean(-1, keepdim=True) + eps) * weight
@@ -1851,7 +1818,6 @@ kernel.
 <a id="kernels-rmsnorm-check" name="kernels-rmsnorm-check"></a>
 
 ```python
-%%tab pytorch
 d = 4096
 x = torch.randn(8 * 4096, d, device='cuda')  # 8 sequences of 4,096 tokens
 w = torch.randn(d, device='cuda')
@@ -1932,7 +1898,6 @@ the tiles beyond the diagonal, which the causal skip never loads, shaded. -->
 <a id="kernels-flash-kernel" name="kernels-flash-kernel"></a>
 
 ```python
-%%tab pytorch
 @triton.jit  #@save
 def _attend(q, K_tile, V_tile, m, s, acc, start, rows, N, scale,
             MASK: tl.constexpr, CAUSAL: tl.constexpr, BLOCK_K: tl.constexpr):
@@ -2022,7 +1987,6 @@ largest error relative to the largest output, and we accept 2%.
 <a id="kernels-flash-check" name="kernels-flash-check"></a>
 
 ```python
-%%tab pytorch
 for name, shape in shapes.items():
     d2l.attention_error(d2l.flash_attention_triton, shape, seq, name=name)
 ```
@@ -2076,7 +2040,6 @@ each shape.
 <a id="kernels-flash-sweep" name="kernels-flash-sweep"></a>
 
 ```python
-%%tab pytorch
 flash = d2l.flash_sweep(shapes, seq, block_q=(64, 128), block_k=(32, 64, 128),
                         num_warps=(4, 8))
 ```
@@ -2120,7 +2083,6 @@ for Qwen3-8B and "w4" for 4 warps.
 <a id="kernels-spill" name="kernels-spill"></a>
 
 ```python
-%%tab pytorch
 d2l.triton_spills(d2l.flash_attention_triton, flash)
 ```
 
@@ -2184,7 +2146,6 @@ operations it fused, so the names are a record of its decisions.
 <a id="kernels-inductor-kernels" name="kernels-inductor-kernels"></a>
 
 ```python
-%%tab pytorch
 d2l.inductor_kernels(torch.compile(d2l.chunked_causal_attention), q, k, v)
 ```
 
@@ -2283,7 +2244,6 @@ and of no other chip.
 <a id="kernels-a100-twin" name="kernels-a100-twin"></a>
 
 ```python
-%%tab pytorch
 d2l.flash_sweep_table(d2l.hw_campaign_log('a100-microbench'))
 ```
 
@@ -2482,7 +2442,6 @@ model built from a datasheet can be trusted.
 <a id="workload-hardware-imports" name="workload-hardware-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -2494,7 +2453,6 @@ from d2l import torch as d2l
 <a id="workload-hardware-extras" name="workload-hardware-extras"></a>
 
 ```python
-%%tab pytorch
 import pandas as pd
 ```
 
@@ -2508,7 +2466,6 @@ once ahead of its derivation, to see where we are heading.
 <a id="workload-hardware-opening" name="workload-hardware-opening"></a>
 
 ```python
-%%tab pytorch
 specs = d2l.chip_specs()
 chip, a100 = specs.loc['RTX 4090'], specs.loc['A100 PCIe 40 GB']
 cfg_8b, cfg_06b, cfg_moe = (d2l.hw_config(name) for name in (
@@ -2557,7 +2514,6 @@ remaining arguments are needed only at the very end.
 <a id="workload-hardware-serving-model" name="workload-hardware-serving-model"></a>
 
 ```python
-%%tab pytorch
 class ServingModel:  #@save
     """Time and memory of serving a dense Qwen3 or Qwen3-MoE configuration
     (or DeepSeek-V3's, with MLA and a shared expert) on n_chips identical
@@ -2591,7 +2547,6 @@ comparison of this section.
 <a id="workload-hardware-n-params" name="workload-hardware-n-params"></a>
 
 ```python
-%%tab pytorch
 @d2l.add_to_class(ServingModel)  #@save
 def experts(self):
     """(E, K, d_ff of an expert, MoE layers); (1, 1, d_ff, 0) when dense."""
@@ -2648,7 +2603,6 @@ KiB per token of [The Sweep-Time Floor](#subsec_lm_hw_sweep_floor).
 <a id="workload-hardware-bytes" name="workload-hardware-bytes"></a>
 
 ```python
-%%tab pytorch
 @d2l.add_to_class(ServingModel)  #@save
 def weight_bytes(self):
     return self.n_params()[0] * self.dtype_bytes
@@ -2685,7 +2639,6 @@ the batch. We return to the `coverage` argument when we need it.
 <a id="workload-hardware-three-workloads-three-requirement-cards-1" name="workload-hardware-three-workloads-three-requirement-cards-1"></a>
 
 ```python
-%%tab pytorch
 @d2l.add_to_class(ServingModel)  #@save
 def read_bytes(self, b, coverage=None):
     """Weight bytes one step of b tokens reads; coverage: the fraction of
@@ -2748,7 +2701,6 @@ shorter than about the ridge point, where the products have too few rows.
 <a id="workload-hardware-prefill" name="workload-hardware-prefill"></a>
 
 ```python
-%%tab pytorch
 @d2l.add_to_class(ServingModel)  #@save
 def prefill_time(self, n, b=1):
     """Seconds to prefill b prompts of n tokens up to the last position's
@@ -2824,7 +2776,6 @@ to which we come below.
 <a id="workload-hardware-train-model" name="workload-hardware-train-model"></a>
 
 ```python
-%%tab pytorch
 class TrainStepModel:  #@save
     """Seconds per training step on one chip: forward and backward at its
     FLOP/s, then one AdamW pass over the state at its bandwidth. Recipe
@@ -2859,7 +2810,6 @@ that the card was measured to reach. Whoever quotes an MFU should name both.
 <a id="workload-hardware-train-step" name="workload-hardware-train-step"></a>
 
 ```python
-%%tab pytorch
 @d2l.add_to_class(TrainStepModel)  #@save
 def step_time(self, b, s, ckpt=False):
     """b sequences of s tokens; ckpt recomputes the forward pass."""
@@ -2886,7 +2836,6 @@ from a quoted datasheet. Nothing in it was measured.
 <a id="workload-hardware-cards" name="workload-hardware-cards"></a>
 
 ```python
-%%tab pytorch
 s, n, L = 4096, 2048, 2048  # training sequence, prompt, decode context
 cards = {}
 for name, c in (('RTX 4090, datasheet', chip),
@@ -2985,7 +2934,6 @@ further down. Until then they are one and zero.
 <a id="workload-hardware-decode-step" name="workload-hardware-decode-step"></a>
 
 ```python
-%%tab pytorch
 @d2l.add_to_class(ServingModel)  #@save
 def decode_terms(self, b, L, coverage=None):
     """Seconds of one decode step of b sequences at context L: matrix
@@ -3062,7 +3010,6 @@ the reasons for the cache compression of [Shrinking the KV Cache](03_transformer
 <a id="workload-hardware-b-star" name="workload-hardware-b-star"></a>
 
 ```python
-%%tab pytorch
 @d2l.add_to_class(ServingModel)  #@save
 def L_crit(self):
     """Context beyond which no batch makes decode compute-bound."""
@@ -3083,7 +3030,6 @@ Qwen3-0.6B, a model with 1.2 GB of weights, on the RTX 4090.
 <a id="workload-hardware-decode-limits" name="workload-hardware-decode-limits"></a>
 
 ```python
-%%tab pytorch
 contexts = (512, 2048, 8192)
 models = {'8B, RTX 4090': (cfg_8b, chip), '8B, A100 PCIe': (cfg_8b, a100),
           '0.6B, RTX 4090': (cfg_06b, chip)}
@@ -3157,7 +3103,6 @@ that makes a single stream fast is used up by a modest batch.
 <a id="workload-hardware-moe-coverage" name="workload-hardware-moe-coverage"></a>
 
 ```python
-%%tab pytorch
 def moe_expert_coverage(E, K, b):  #@save
     """Expected number of distinct experts that b tokens touch when each
     picks K of E uniformly (and independently of the others)."""
@@ -3179,7 +3124,6 @@ box, so the cell loads the recorded result and runs nothing.
 <a id="workload-hardware-moe" name="workload-hardware-moe"></a>
 
 ```python
-%%tab pytorch
 cov = d2l.hw_moe_coverage('box')
 d2l.plot_coverage(cov, d2l.moe_expert_coverage)
 ```
@@ -3199,7 +3143,6 @@ the card had room for 61 GB, which it has not.
 <a id="workload-hardware-moe-bytes" name="workload-hardware-moe-bytes"></a>
 
 ```python
-%%tab pytorch
 moe = d2l.ServingModel(cfg_moe, chip)
 L = 2048
 rows = {}
@@ -3248,7 +3191,6 @@ their sizes.
 <a id="workload-hardware-hw-calibrate" name="workload-hardware-hw-calibrate"></a>
 
 ```python
-%%tab pytorch
 def hw_calibrate(device=None, log=None):  #@save
     """The chip as measured: P_eff_bf16 (FLOP/s), beta_eff (byte/s),
     alpha_k (seconds per kernel in a CUDA graph), the GPU, and the
@@ -3269,7 +3211,6 @@ def hw_calibrate(device=None, log=None):  #@save
 <a id="workload-hardware-calibrate" name="workload-hardware-calibrate"></a>
 
 ```python
-%%tab pytorch
 calib = d2l.hw_calibrate(log=d2l.hw_box_log('box-microbench'))
 d2l.show_calib(calib, chip, live=d2l.hw_calibrate())
 ```
@@ -3301,7 +3242,6 @@ No serving kernel does that, and the harness avoids the path.
 <a id="workload-hardware-decode-bench" name="workload-hardware-decode-bench"></a>
 
 ```python
-%%tab pytorch
 def hw_decode_bench(model, b, L, steps=64):  #@save
     """Milliseconds per decode step of b sequences at context L: median
     and MAD over steps replays of one CUDA graph."""
@@ -3328,7 +3268,6 @@ is longer, by tokenization and by the time that a request waits in a queue.
 <a id="workload-hardware-prefill-bench" name="workload-hardware-prefill-bench"></a>
 
 ```python
-%%tab pytorch
 def hw_prefill_bench(model, n, b=1, repeats=5):  #@save
     """Milliseconds to prefill b random prompts of n tokens: median and MAD
     after one warm-up."""
@@ -3358,7 +3297,6 @@ it is before we extrapolate.
 <a id="workload-hardware-train-bench" name="workload-hardware-train-bench"></a>
 
 ```python
-%%tab pytorch
 def hw_train_bench(model, b, s, repeats=10, warmup=3, chunk=2048):  #@save
     """Milliseconds per training step on b random sequences of s tokens:
     median and MAD."""
@@ -3391,7 +3329,6 @@ the card, by `max_batch`, is cut and listed.
 <a id="workload-hardware-grid" name="workload-hardware-grid"></a>
 
 ```python
-%%tab pytorch
 grid = d2l.hw_workload_grid('box')
 ```
 
@@ -3423,7 +3360,6 @@ random arms measure the noise between runs.
 <a id="workload-hardware-real-weights" name="workload-hardware-real-weights"></a>
 
 ```python
-%%tab pytorch
 control = d2l.hw_weight_control('Qwen/Qwen3-8B', b=1, L=2048)
 ```
 
@@ -3464,7 +3400,6 @@ scores the four models.
 <a id="workload-hardware-launch" name="workload-hardware-launch"></a>
 
 ```python
-%%tab pytorch
 @d2l.add_to_class(ServingModel)  #@save
 def launch(self, passes=1):
     """Kernel cost of passes forward passes on a calibrated chip (M2):
@@ -3477,7 +3412,6 @@ def launch(self, passes=1):
 <a id="workload-hardware-ladder" name="workload-hardware-ladder"></a>
 
 ```python
-%%tab pytorch
 fits = d2l.fit_workload_models(grid, calib, chip)
 ```
 
@@ -3581,7 +3515,6 @@ and cost per token of large models in these terms.
 <a id="workload-hardware-frontier-def" name="workload-hardware-frontier-def"></a>
 
 ```python
-%%tab pytorch
 @d2l.add_to_class(ServingModel)  #@save
 def frontier(self, L, batches):
     """Per-user and per-GPU tokens/s at each context in L and batch in
@@ -3615,7 +3548,6 @@ straight line.
 <a id="workload-hardware-frontier" name="workload-hardware-frontier"></a>
 
 ```python
-%%tab pytorch
 m_fit = d2l.ServingModel(cfg_8b, chip, calib=fits['calib']['Qwen/Qwen3-8B'])
 front = m_fit.frontier(L=(512, 2048, 8192), batches=2**np.arange(8))
 measured = d2l.plot_frontier(front, m_fit, measured=grid, fits=fits)
@@ -3656,7 +3588,6 @@ points of the frontier under M3.
 <a id="workload-hardware-gpu-seconds" name="workload-hardware-gpu-seconds"></a>
 
 ```python
-%%tab pytorch
 L = 2048
 b_cap = m_fit.max_batch(L)
 points = {f'interactive, b = 1, L = {L:,}': (1, L),
@@ -3718,7 +3649,6 @@ of `n_params` and `kv_bytes_per_token` exist for it.
 <a id="workload-hardware-other-chips" name="workload-hardware-other-chips"></a>
 
 ```python
-%%tab pytorch
 snap = d2l.inferencex_snapshot()
 ranks = d2l.rank_against(snap, specs)
 ```
@@ -3756,7 +3686,6 @@ this section remains a datasheet.
 <a id="workload-hardware-a100-twin" name="workload-hardware-a100-twin"></a>
 
 ```python
-%%tab pytorch
 fits_a100 = d2l.fit_workload_models(d2l.hw_campaign_log('a100-workloads'),
                                     chip=a100)
 ```
@@ -3974,7 +3903,6 @@ optimizer that lives in host memory, on a training run.
 <a id="memory-tiers-imports" name="memory-tiers-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -3986,7 +3914,6 @@ from d2l import torch as d2l
 <a id="memory-tiers-extras" name="memory-tiers-extras"></a>
 
 ```python
-%%tab pytorch
 import pandas as pd
 ```
 
@@ -4004,7 +3931,6 @@ which the book is built: four RTX 4090 cards in PCIe slots
 <a id="memory-tiers-opening" name="memory-tiers-opening"></a>
 
 ```python
-%%tab pytorch
 specs = d2l.chip_specs()
 chip = specs.loc['RTX 4090']
 cfg_8b = d2l.hw_config('Qwen/Qwen3-8B')
@@ -4048,7 +3974,6 @@ date of retrieval beside it.
 <a id="memory-tiers-tier-table" name="memory-tiers-tier-table"></a>
 
 ```python
-%%tab pytorch
 tiers = d2l.tier_table()
 ```
 
@@ -4110,7 +4035,6 @@ caller. The direction is `h2d`, from host to device, or `d2h`.
 <a id="memory-tiers-h2d-bench" name="memory-tiers-h2d-bench"></a>
 
 ```python
-%%tab pytorch
 def hw_h2d_bench(nbytes, pinned=True, direction='h2d', numa=None,  #@save
                  device=None, repeats=10, huge_pages=False):
     """Milliseconds per copy (median and MAD over repeats) and GB/s of
@@ -4160,7 +4084,6 @@ and their rate is better read off the plot.
 <a id="memory-tiers-fit-alpha-beta" name="memory-tiers-fit-alpha-beta"></a>
 
 ```python
-%%tab pytorch
 def fit_alpha_beta(sizes, times, weights=None):  #@save
     """Fit t = alpha + s / beta to transfer times (seconds) at sizes
     (bytes) by weighted least squares, weights 1 / t^2 by default (each
@@ -4220,7 +4143,6 @@ works in the slower case.
 <a id="memory-tiers-host-link" name="memory-tiers-host-link"></a>
 
 ```python
-%%tab pytorch
 h2d = d2l.hw_h2d_sweep(sizes=2**np.arange(12, 31),
                        modes=('pinned', 'pinned-2M', 'pageable'),
                        directions=('h2d', 'd2h'))
@@ -4321,7 +4243,6 @@ bytes of the arrays that it reads and writes.
 <a id="memory-tiers-four-cards" name="memory-tiers-four-cards"></a>
 
 ```python
-%%tab pytorch
 agg = d2l.hw_h2d_concurrent('box')
 dram = d2l.hw_host_mem_bench(threads=(8, 16, 32))  # read, copy, triad
 ```
@@ -4404,7 +4325,6 @@ nearly full.
 <a id="memory-tiers-nvme" name="memory-tiers-nvme"></a>
 
 ```python
-%%tab pytorch
 fio = d2l.hw_fio_sweep('box')
 ```
 
@@ -4443,7 +4363,6 @@ it asks for eight ranges at the same time.
 <a id="memory-tiers-object-store" name="memory-tiers-object-store"></a>
 
 ```python
-%%tab pytorch
 obj = d2l.hw_object_store('box')
 ```
 
@@ -4476,7 +4395,6 @@ states the very quantity that we measured.
 <a id="memory-tiers-tiers-measured" name="memory-tiers-tiers-measured"></a>
 
 ```python
-%%tab pytorch
 measured = d2l.tier_measurements(links, agg, dram, fio, obj)
 compare = d2l.plot_tiers(tiers, measured)  # datasheet bars, measured dots
 d2l.show_table(compare, digits={'datasheet': 1, 'measured': 1,
@@ -4536,7 +4454,6 @@ patient reader of the dashed curves in the plot of the drives.
 <a id="memory-tiers-shard-rule" name="memory-tiers-shard-rule"></a>
 
 ```python
-%%tab pytorch
 rule = d2l.shard_rule(links, fio, obj)
 ```
 
@@ -4686,7 +4603,6 @@ argument, since other number formats move other amounts.
 <a id="memory-tiers-offload-breakeven" name="memory-tiers-offload-breakeven"></a>
 
 ```python
-%%tab pytorch
 def offload_breakeven(p_eff, link_bw, bytes_per_param_per_dir=2):  #@save
     """T_link, the tokens per GPU and step above which the transfers of an
     offloaded optimizer (bytes_per_param_per_dir down and as many up per
@@ -4728,7 +4644,6 @@ microbenchmarks. (In the output, `beta_l` is our $\beta\_\textrm{link}$ and
 <a id="memory-tiers-offload-threshold" name="memory-tiers-offload-threshold"></a>
 
 ```python
-%%tab pytorch
 calib = d2l.hw_calibrate(log=d2l.hw_box_log('box-microbench'))
 P_eff = calib['P_eff_bf16']  # FLOP/s, the GPU's best bf16 product
 s_adam = d2l.hw_cpu_adam_bench(threads=8)  # seconds per parameter
@@ -4803,7 +4718,6 @@ computing takes as long as the slower of transferring and updating.
 <a id="memory-tiers-offload-run" name="memory-tiers-offload-run"></a>
 
 ```python
-%%tab pytorch
 run = d2l.hw_offload_run('box')
 d2l.plot_offload(run)  # predicted from the run's own rate and times
 ```
@@ -4936,7 +4850,6 @@ is at least as fast.
 <a id="memory-tiers-kv-def" name="memory-tiers-kv-def"></a>
 
 ```python
-%%tab pytorch
 def kv_load_vs_recompute(cfg, n, link_bw, p_eff, chip=None,  #@save
                          alpha=0.0, n_max=None, beta_eff=None):
     """Seconds to load the KV cache of prefixes of n tokens over a link
@@ -4970,7 +4883,6 @@ three tiers of the shard table with their fitted $\alpha$ and $\beta$.
 <a id="memory-tiers-kv-recompute" name="memory-tiers-kv-recompute"></a>
 
 ```python
-%%tab pytorch
 prefix = 8192  # tokens of a cached prompt
 kv = {tier: d2l.kv_load_vs_recompute(cfg_8b, [prefix], r.beta, P_eff, chip,
                                      alpha=r.alpha,
@@ -5015,7 +4927,6 @@ once with `O_DIRECT`, and how fast `PackedStream`, the loader of
 <a id="memory-tiers-data-rate" name="memory-tiers-data-rate"></a>
 
 ```python
-%%tab pytorch
 shards = d2l.fwedu_shards('100m')
 read = d2l.hw_shard_read(shards, tokens=2**26)
 tokens_per_s = 1e6  # a node training at a million tokens per second
@@ -5062,7 +4973,6 @@ has not been made.
 <a id="memory-tiers-node-twin" name="memory-tiers-node-twin"></a>
 
 ```python
-%%tab pytorch
 node = d2l.tier_table(d2l.hw_campaign_log('node-storage'))
 ```
 
@@ -5329,7 +5239,6 @@ GPU inside one server. The network between servers follows in
 <a id="server-paths-imports" name="server-paths-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -5353,7 +5262,6 @@ the codes in them.
 <a id="server-paths-topology" name="server-paths-topology"></a>
 
 ```python
-%%tab pytorch
 topo = d2l.parse_topo_matrix(d2l.hw_capture('topo'))  # nvidia-smi topo -m
 p2p = d2l.parse_topo_matrix(d2l.hw_capture('topo-p2p'))  # topo -p2p r
 d2l.show_topo(topo, p2p, samples=('nvswitch-node', 'bridged-workstation'))
@@ -5454,7 +5362,6 @@ the sourced rows and computes the PCIe rows.
 <a id="server-paths-links-table" name="server-paths-links-table"></a>
 
 ```python
-%%tab pytorch
 links = d2l.links_table()
 ```
 
@@ -5488,7 +5395,6 @@ applies these rules and labels each edge with its rate from the table, and
 <a id="server-paths-graph" name="server-paths-graph"></a>
 
 ```python
-%%tab pytorch
 g = d2l.topo_graph(topo, links)
 d2l.show_edges(g)
 ```
@@ -5608,7 +5514,6 @@ GB/s of the table, and the cell asserts that none does.
 <a id="server-paths-gpu-matrix" name="server-paths-gpu-matrix"></a>
 
 ```python
-%%tab pytorch
 mat = d2l.hw_gpu_matrix(nbytes=2**28)
 d2l.plot_gpu_matrix(mat)  # GB/s per ordered pair, labelled by relation
 host = links.loc['PCIe Gen 4 x16', 'gbs_per_dir']  # one host link, GB/s
@@ -5719,7 +5624,6 @@ for a given message is the subject of [Section 22.7](#sec_lm_collectives).
 <a id="server-paths-busbw-def" name="server-paths-busbw-def"></a>
 
 ```python
-%%tab pytorch
 def nccl_busbw_factor(op, k):  #@save
     """Bus bandwidth over algorithm bandwidth (nccl-tests' convention): the
     bytes each GPU's link carries per byte of the message."""
@@ -5762,7 +5666,6 @@ copy.
 <a id="server-paths-nccl-sweeps" name="server-paths-nccl-sweeps"></a>
 
 ```python
-%%tab pytorch
 nccl = d2l.nccl_sweeps('box')
 d2l.plot_nccl(nccl, host_link=d2l.hw_box_log('box-storage'))
 ```
@@ -5808,7 +5711,6 @@ line fits.
 <a id="server-paths-fits" name="server-paths-fits"></a>
 
 ```python
-%%tab pytorch
 ab = d2l.fit_collectives(nccl, alpha_below=2**16, plateau_from=2**22)
 d2l.show_fits(ab)
 pairs = ab.loc[('all_reduce', 2)].beta / 1e9  # GB/s: PHB and NODE pairs
@@ -5851,7 +5753,6 @@ them belongs to NCCL or to the path.
 <a id="server-paths-copy-engine" name="server-paths-copy-engine"></a>
 
 ```python
-%%tab pytorch
 ce = d2l.copy_engine_effect(nbytes=2**28)  # one pair per relation class
 assert (ce.knob / ce.default > 2).all()  # S3: copy engines, not the link
 ```
@@ -5961,7 +5862,6 @@ memory, above the uplinks.
 <a id="server-paths-tree-loads-def" name="server-paths-tree-loads-def"></a>
 
 ```python
-%%tab pytorch
 def tree_link_loads(k, groups, pattern, S=1.0, staged=False):  #@save
     """Bytes on each link of a two-level tree, its busier direction, when
     k GPUs (groups: the GPUs below each uplink) run pattern on S bytes per
@@ -6016,7 +5916,6 @@ of $2(k-1)S/k$ for the ring.
 <a id="server-paths-d2" name="server-paths-d2"></a>
 
 ```python
-%%tab pytorch
 for k in (4, 8):  # two groups of k / 2, one uplink each
     halves = [tuple(range(k // 2)), tuple(range(k // 2, k))]
     a2a = tree_link_loads(k, halves, 'alltoall')['uplink 0']
@@ -6068,7 +5967,6 @@ then NCCL's ratio.
 <a id="server-paths-bisection" name="server-paths-bisection"></a>
 
 ```python
-%%tab pytorch
 groups = mat['groups']  # the GPUs behind each host bridge
 k = sum(len(grp) for grp in groups)
 beta = np.nanmedian(mat['gbs']) * 1e9  # one staged copy, bytes/s
@@ -6184,7 +6082,6 @@ we quote and have not measured, with no latency added.
 <a id="server-paths-tp-cost" name="server-paths-tp-cost"></a>
 
 ```python
-%%tab pytorch
 cfg_8b = d2l.hw_config('Qwen/Qwen3-8B')
 S = 4096 * cfg_8b.hidden_size * 2  # 4,096 tokens of activations in bf16
 nv = links.loc['NVLink 3 (A100 SXM)', 'gbs_per_dir'] * 1e9
@@ -6253,7 +6150,6 @@ that the planned run has in our records.
 <a id="server-paths-node-twin" name="server-paths-node-twin"></a>
 
 ```python
-%%tab pytorch
 for log in ('node-p2p', 't2pair-p2p'):
     d2l.show_fits(d2l.fit_collectives(d2l.hw_campaign_log(log)))
 ```
@@ -6463,7 +6359,6 @@ outside.
 <a id="networks-imports" name="networks-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -6475,14 +6370,12 @@ from d2l import torch as d2l
 <a id="networks-extras" name="networks-extras"></a>
 
 ```python
-%%tab pytorch
 import pandas as pd
 ```
 
 <a id="networks-opening" name="networks-opening"></a>
 
 ```python
-%%tab pytorch
 systems = d2l.systems_table()
 a100 = d2l.chip_specs().loc['A100 SXM 80 GB']  # bf16 312 TFLOP/s, as 40 GB
 cfg_70b = d2l.HW_SHAPES['dense-70b']
@@ -6547,7 +6440,6 @@ section of this chapter.
 <a id="networks-systems" name="networks-systems"></a>
 
 ```python
-%%tab pytorch
 d2l.show_table(systems[list(d2l.SYSTEMS_SHORT)], headers=d2l.SYSTEMS_SHORT)
 ```
 
@@ -6728,7 +6620,6 @@ three tiers is used in an exercise.
 <a id="networks-fat-tree-def" name="networks-fat-tree-def"></a>
 
 ```python
-%%tab pytorch
 def fat_tree(radix, tiers, oversub=1.0, rails=1):  #@save
     """A two-tier (leaf-spine) or three-tier fat tree of radix-port
     switches whose edge switches have `down` endpoint ports and
@@ -6769,7 +6660,6 @@ half of $\beta$ at $o = 2$.
 <a id="networks-fat-tree" name="networks-fat-tree"></a>
 
 ```python
-%%tab pytorch
 r, beta = 64, 400e9 / 8  # switch radix; one 400 Gb/s port, bytes/s per dir
 for o in (1.0, 2.0):
     ft = fat_tree(radix=r, tiers=2, oversub=o, rails=8)
@@ -6827,7 +6717,6 @@ be a fair guess. What the libraries add is the open question.
 <a id="networks-gloo-floor" name="networks-gloo-floor"></a>
 
 ```python
-%%tab pytorch
 tcp = d2l.loopback_sweep(backend='tcp', ranks=(2,), max_bytes=2**24)
 floor = d2l.loopback_sweep(backend='gloo', ranks=(2, 4), max_bytes=2**24)
 ```
@@ -6848,7 +6737,6 @@ latencies. Pin first, then measure.
 <a id="networks-nccl-socket" name="networks-nccl-socket"></a>
 
 ```python
-%%tab pytorch
 sock = d2l.loopback_sweep(
     backend='nccl', ranks=(2,), max_bytes=2**28,
     env='NCCL_P2P_DISABLE=1 NCCL_SHM_DISABLE=1 NCCL_IB_DISABLE=1 '
@@ -6871,7 +6759,6 @@ by its ring steps, or half a round trip.
 <a id="networks-floor-compare" name="networks-floor-compare"></a>
 
 ```python
-%%tab pytorch
 quoted = d2l.quoted_latencies()
 ladder = d2l.transport_ladder(tcp, floor, sock, d2l.box_alpha_beta(),
                               quoted=quoted)
@@ -7061,7 +6948,6 @@ $b\_\textrm{el}$ and `T` is $n\_\textrm{tok}$.
 <a id="networks-axis-ratio-def" name="networks-axis-ratio-def"></a>
 
 ```python
-%%tab pytorch
 def layer_params(cfg):  #@save
     """Matmul parameters of one transformer layer that a token uses: the
     attention projections plus the MLP (K experts of width d_ff for a
@@ -7099,7 +6985,6 @@ an A100 at 125 TFLOP/s, so that they differ in the link alone.
 <a id="networks-axis-ratios" name="networks-axis-ratios"></a>
 
 ```python
-%%tab pytorch
 cfg_8b = d2l.hw_config('Qwen/Qwen3-8B')
 cfg_moe = d2l.hw_config('Qwen/Qwen3-30B-A3B')
 s, tokens_per_step, k = 4096, 1024 * 4096, 8  # sequence, tokens, replicas
@@ -7201,7 +7086,6 @@ chips of the tensor, pipeline and expert axes. Activations are not counted.
 <a id="networks-layout-def" name="networks-layout-def"></a>
 
 ```python
-%%tab pytorch
 AXIS_OVERLAP = {'tp': 0.0, 'ep': 0.5, 'pp': 0.9, 'dp': 0.9}  #@save
 
 def layout_fit(cfg, system, layout, tokens_per_step, p_eff=None, eps=0.15,
@@ -7248,7 +7132,6 @@ is the box, runs the job on the chips it has.
 <a id="networks-layout-for" name="networks-layout-for"></a>
 
 ```python
-%%tab pytorch
 def layout_for(cfg, system, degrees, job_chips, tokens_per_step, **kw):  #@save
     """The usual placement of a job of job_chips chips (all the system's
     chips when it has no scale-out network): the largest power-of-two t,
@@ -7285,7 +7168,6 @@ the table the cell draws a plot, to which we come once the table is read.
 <a id="networks-layout-fit" name="networks-layout-fit"></a>
 
 ```python
-%%tab pytorch
 job_chips = 1024
 degrees = {'8B': (cfg_8b, dict(t=8, e=1, p=4)),
            '30B-A3B': (cfg_moe, dict(t=1, e=8, p=4))}
@@ -7404,7 +7286,6 @@ changes.
 <a id="networks-epsilon" name="networks-epsilon"></a>
 
 ```python
-%%tab pytorch
 d2l.show_epsilon(fits, eps_values=(0.05, 0.3))
 flips = [x for f in fits for x in f.ratio.dropna()
          if (x <= 0.05) != (x <= 0.3)]
@@ -7461,7 +7342,6 @@ assumption for such a run.
 <a id="networks-diloco" name="networks-diloco"></a>
 
 ```python
-%%tab pytorch
 def diloco_wan_bandwidth(n_params, bytes_per_param, h_steps, t_step_s):  #@save
     """Bytes/s a WAN must carry to hide one synchronization of the
     parameters every h_steps steps of t_step_s seconds."""
@@ -7498,7 +7378,6 @@ $\alpha$ and $\beta$ for each rail. Today the cell prints one status line
 <a id="networks-cluster-twin" name="networks-cluster-twin"></a>
 
 ```python
-%%tab pytorch
 d2l.show_fits(d2l.fit_perftest(d2l.hw_campaign_log('cluster-nccl')))
 ```
 
@@ -7709,7 +7588,6 @@ this section.
 <a id="collectives-imports" name="collectives-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -7721,7 +7599,6 @@ from d2l import torch as d2l
 <a id="collectives-extras" name="collectives-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import heapq
 import itertools
@@ -7732,7 +7609,6 @@ from torch import distributed as dist
 <a id="collectives-opening" name="collectives-opening"></a>
 
 ```python
-%%tab pytorch
 n = torch.cuda.device_count()  # sizes the live checks below
 ab = d2l.box_alpha_beta()  # sec_lm_server_paths' all-reduce on all cards
 d2l.coll_symptoms(d2l.hw_box_log('box-coll'), ab)
@@ -7857,7 +7733,6 @@ every rank is a leaf in one tree and an inner rank in the other. -->
 <a id="collectives-closed-forms-def" name="collectives-closed-forms-def"></a>
 
 ```python
-%%tab pytorch
 def ring_allreduce_time(S, G, alpha, beta):  #@save
     """Seconds of a ring all-reduce of S bytes on G ranks: 2 (G - 1)
     steps, each sending S / G bytes over a link of beta bytes/s and paying
@@ -7925,7 +7800,6 @@ and asserts that the two time functions agree there.
 <a id="collectives-closed-forms" name="collectives-closed-forms"></a>
 
 ```python
-%%tab pytorch
 G, alpha, beta = 16, 10e-6, 25e9  # ranks, s, bytes/s (a 200 Gb/s NIC)
 for n_nodes, g in ((16, 1), (2, 8)):  # one rank per node; two nodes of 8
     d = (g - 1) + math.ceil(math.log2(n_nodes))  # hops, leaf to root
@@ -8038,7 +7912,6 @@ is wrong with such a number except the belief that it measures a link.
 <a id="collectives-hier-forms-def" name="collectives-hier-forms-def"></a>
 
 ```python
-%%tab pytorch
 def hier_allreduce_time(S, n, g, a_in, b_in, a_out, b_out, rails=1):  #@save
     """Seconds of a hierarchical all-reduce on n nodes of g GPUs:
     reduce-scatter in the node, a ring all-reduce of each GPU's shard of
@@ -8064,7 +7937,6 @@ numbers below are computed, and none of them is measured.
 <a id="collectives-hier-forms" name="collectives-hier-forms"></a>
 
 ```python
-%%tab pytorch
 n_nodes, g, S = 2, 8, 1e9  # two nodes of eight GPUs, one 1 GB all-reduce
 b_in = d2l.links_table(show=False).loc['NVLink 3 (A100 SXM)',
                                        'gbs_per_dir'] * 1e9
@@ -8145,7 +8017,6 @@ rank to its parent.
 <a id="collectives-trees-def" name="collectives-trees-def"></a>
 
 ```python
-%%tab pytorch
 def double_binary_tree(G):  #@save
     """NCCL's two trees over G ranks as {rank: parent} dicts (None at the
     root). In the first, the odd ranks are leaves; the second mirrors it
@@ -8177,7 +8048,6 @@ again.
 <a id="collectives-simulator-def" name="collectives-simulator-def"></a>
 
 ```python
-%%tab pytorch
 def sim_collective(topo, algo, S, chunks):  #@save
     """Seconds of an all-reduce of S bytes, simulated message by message.
     Every rank has a sending and a receiving port of topo['beta'] bytes/s;
@@ -8256,7 +8126,6 @@ deviates from the formula.
 <a id="collectives-simulator" name="collectives-simulator"></a>
 
 ```python
-%%tab pytorch
 factors = (0.01, 1, 100)  # S / S_b: far below, at and far above balance
 closed_form = {
     'ring': lambda S, G: ring_allreduce_time(S, G, alpha, beta),
@@ -8401,7 +8270,6 @@ that of the box.
 <a id="collectives-debug-header" name="collectives-debug-header"></a>
 
 ```python
-%%tab pytorch
 info = d2l.nccl_info(gpus=tuple(range(min(n, 4))))  # NCCL_DEBUG=INFO, digested
 ```
 
@@ -8495,7 +8363,6 @@ Ring/LL.
 <a id="collectives-forced-pairs" name="collectives-forced-pairs"></a>
 
 ```python
-%%tab pytorch
 pairs = d2l.nccl_algo_proto_sweeps('box')  # every NCCL_ALGO x NCCL_PROTO
 d2l.plot_algo_crossover(pairs)
 units = d2l.protocol_order(pairs)  # Ring/LL at 8 B, Ring/Simple at 256 MiB
@@ -8554,7 +8421,6 @@ this prediction, and the measured crossover that the dotted line marks.
 <a id="collectives-fit-pairs" name="collectives-fit-pairs"></a>
 
 ```python
-%%tab pytorch
 fits = d2l.fit_pairs(pairs)
 d2l.show_pair_fits(fits)
 ```
@@ -8606,7 +8472,6 @@ forcing. As a yardstick it serves in either case.
 <a id="collectives-tuner-verdict" name="collectives-tuner-verdict"></a>
 
 ```python
-%%tab pytorch
 regret = d2l.tuner_regret(pairs)
 ```
 
@@ -8666,7 +8531,6 @@ copy in pinned host memory.
 <a id="collectives-hier-code" name="collectives-hier-code"></a>
 
 ```python
-%%tab pytorch
 def hier_allreduce(tensor, intra_group, inter_group):  #@save
     """All-reduce tensor in place over every rank in three stages:
     reduce-scatter among the ranks of intra_group, all-reduce of each
@@ -8708,7 +8572,6 @@ of NCCL from [Collectives on the Box](#subsec_lm_hw_box_collectives) and those o
 <a id="collectives-hier-run" name="collectives-hier-run"></a>
 
 ```python
-%%tab pytorch
 hier = d2l.hier_vs_flat('box')  # 2 x 2: NCCL pairs, gloo across them
 at = hier[hier['size'] == 2**28].set_index('variant')  # 256 MiB
 gain = at.us['flat gloo'] / at.us['hierarchical']
@@ -8752,7 +8615,6 @@ line.
 <a id="collectives-cluster-twin" name="collectives-cluster-twin"></a>
 
 ```python
-%%tab pytorch
 d2l.show_pair_fits(d2l.fit_pairs(d2l.hw_campaign_log('cluster-nccl')))
 ```
 
@@ -8978,7 +8840,6 @@ owning a chip is cheaper than renting one.
 <a id="energy-cost-imports" name="energy-cost-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -8990,7 +8851,6 @@ from d2l import torch as d2l
 <a id="energy-cost-extras" name="energy-cost-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import pandas as pd
 ```
@@ -9061,7 +8921,6 @@ serves one user?
 <a id="energy-cost-idle-and-peak" name="energy-cost-idle-and-peak"></a>
 
 ```python
-%%tab pytorch
 prof = d2l.power_profile(workloads=('idle', 'decode-b1', 'matmul-8192'),
                          seconds=10)
 w = prof.set_index('workload')  # mean board power (W), median SM clock
@@ -9144,7 +9003,6 @@ clock, if any, at which the measured power curve steepens.
 <a id="energy-cost-dvfs-fit-def" name="energy-cost-dvfs-fit-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 DVFSFit = collections.namedtuple('DVFSFit', [
     'P_s', 'k', 'f_star', 'f_min', 'f_knee', 'knee_x', 'step', 'edge',
@@ -9195,7 +9053,6 @@ lies.
 <a id="energy-cost-dvfs" name="energy-cost-dvfs"></a>
 
 ```python
-%%tab pytorch
 sweep = d2l.hw_clock_sweep_log()  # committed: a notebook never locks clocks
 fit = d2l.dvfs_fit(sweep)
 d2l.plot_dvfs(fit)
@@ -9281,7 +9138,6 @@ raises a `PermissionError` and changes nothing.
 <a id="energy-cost-clock-sweep-def" name="energy-cost-clock-sweep-def"></a>
 
 ```python
-%%tab pytorch
 def hw_clock_sweep(clocks, workloads, device=0):  #@save
     """Board power, clocks and work rate of each named workload with the SM
     clock locked at each of clocks (MHz) on visible GPU `device`; needs
@@ -9327,7 +9183,6 @@ than the noise means nothing.
 <a id="energy-cost-clock-effect" name="energy-cost-clock-effect"></a>
 
 ```python
-%%tab pytorch
 effect = d2l.clock_effect(sweep, caps=False)  # against the default clocks
 ```
 
@@ -9362,7 +9217,6 @@ few tenths of a percent, which is more than the noise of the decode step.
 <a id="energy-cost-cap-effect" name="energy-cost-cap-effect"></a>
 
 ```python
-%%tab pytorch
 caps = d2l.cap_effect(sweep)  # against the 450 W cap, run with the caps
 floor = caps.attrs['decode_floor']  # lowest cap: decode within its noise
 row = caps.set_index('cap W').loc[floor] if floor else None
@@ -9430,7 +9284,6 @@ the trapezoid rule.
 <a id="energy-cost-energy-per-token-def" name="energy-cost-energy-per-token-def"></a>
 
 ```python
-%%tab pytorch
 def energy_per_token(power_trace, tokens):  #@save
     """Joules per token of a traced window: the trapezoid integral of the
     samples' power (W) over their times (s), divided by the tokens
@@ -9488,7 +9341,6 @@ than the rate.
 <a id="energy-cost-decode-energy" name="energy-cost-decode-energy"></a>
 
 ```python
-%%tab pytorch
 specs = d2l.chip_specs()
 chip = specs.loc['RTX 4090']
 cfg_06b = d2l.hw_config('Qwen/Qwen3-0.6B')
@@ -9567,7 +9419,6 @@ must not be compared without conversion.
 <a id="energy-cost-train-energy" name="energy-cost-train-energy"></a>
 
 ```python
-%%tab pytorch
 R = d2l.r2_config('r2').arch
 tr = d2l.train_energy(R, tokens_per_step=(8192, 32768), micro_batch=2)
 assert np.allclose(tr.j_per_token_counter, tr.power_w / tr.tokens_per_s,
@@ -9650,7 +9501,6 @@ buying a machine in [Section 39.4](08_appendix-tools-for-deep-learning.md#sec_ha
 <a id="energy-cost-prices" name="energy-cost-prices"></a>
 
 ```python
-%%tab pytorch
 prices = d2l.hw_prices()
 ```
 
@@ -9702,7 +9552,6 @@ token is inversely proportional to each of them.
 <a id="energy-cost-cost-defs" name="energy-cost-cost-defs"></a>
 
 ```python
-%%tab pytorch
 #@save
 def cost_per_mtok_train(price_gpu_h, flops_per_token, p_peak, mfu,
                         goodput=1.0):
@@ -9729,7 +9578,6 @@ GPU-hours.
 <a id="energy-cost-six-nd" name="energy-cost-six-nd"></a>
 
 ```python
-%%tab pytorch
 N, D, P_h100 = 1e9, 1e12, specs.loc['H100 SXM'].p16_tflops * 1e12
 gpu_h = d2l.cost_per_mtok_train(1.0, 6 * N, P_h100, 0.4) * D / 1e6  # $1/h
 print(f'6 N D at N = 1e9, D = 1e12, MFU 0.4, H100: {gpu_h:,.0f} GPU-hours')
@@ -9750,7 +9598,6 @@ stated 0.9. Read the source column before the dollar column.
 <a id="energy-cost-train-cost" name="energy-cost-train-cost"></a>
 
 ```python
-%%tab pytorch
 g, g_source = d2l.training_goodput(stated=0.9)
 mfu = d2l.training_mfu()
 cfgs = {'reference': R, 'Qwen3-8B': d2l.hw_config('Qwen/Qwen3-8B')}
@@ -9814,7 +9661,6 @@ the batch to act on the price as it acted on the energy.
 <a id="energy-cost-serve-cost" name="energy-cost-serve-cost"></a>
 
 ```python
-%%tab pytorch
 grid = d2l.hw_box_log('box-workloads', 'grid-box')
 price, u = d2l.rent_per_hour(prices, 'RTX 4090'), 0.5  # u: busy half the time
 points = d2l.frontier_points(grid, 'Qwen/Qwen3-8B', L=2048, batches=(1, 4, 16))
@@ -9894,7 +9740,6 @@ $$
 <a id="energy-cost-owned-def" name="energy-cost-owned-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def owned_vs_rented(capex, life_h, power_kw, pue, elec_per_kwh, ops_per_h,
                     rent_per_h):
@@ -9926,7 +9771,6 @@ moves one input at a time, and its hatched bars are assumptions.
 <a id="energy-cost-owned-rented" name="energy-cost-owned-rented"></a>
 
 ```python
-%%tab pytorch
 inputs = d2l.owned_inputs(prices, specs)  # the seven inputs per chip
 for name, x in inputs.items():
     u_star = d2l.owned_vs_rented(**x)['u_star']
@@ -9974,7 +9818,6 @@ arguments that carry their units and prints what comes out.
 <a id="energy-cost-units" name="energy-cost-units"></a>
 
 ```python
-%%tab pytorch
 d2l.check_cost_units()
 ```
 

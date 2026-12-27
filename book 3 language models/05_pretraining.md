@@ -275,7 +275,6 @@ of what all this costs come last.
 <a id="data-path-imports" name="data-path-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -287,7 +286,6 @@ from d2l import torch as d2l
 <a id="data-path-the-pretraining-data-path-1" name="data-path-the-pretraining-data-path-1"></a>
 
 ```python
-%%tab pytorch
 import collections
 ```
 
@@ -317,7 +315,6 @@ works, the two agree up to rounding.
 <a id="data-path-opening-leak" name="data-path-opening-leak"></a>
 
 ```python
-%%tab pytorch
 torch.manual_seed(0)
 vocab, lengths = 128, torch.tensor([5, 4, 3])  # three documents, one window
 T = int(lengths.sum())
@@ -365,7 +362,6 @@ some 160 repeats among the 640.
 <a id="data-path-opening-restart" name="data-path-opening-restart"></a>
 
 ```python
-%%tab pytorch
 r = d2l.reseeded_restart_overlap(n_seq=10_000, batch=64, crash_step=40,
                                  steps=50)
 print(f're-seeded restart: {r.naive_match} of {r.steps} later batches as '
@@ -434,7 +430,6 @@ sizes.
 <a id="data-path-shards" name="data-path-shards"></a>
 
 ```python
-%%tab pytorch
 train, val = d2l.reference_shards('100m'), d2l.reference_shards('val')
 for name, shards in (('train', train), ('val', val)):
     print(f'{name}: {shards.n_tokens:,} tokens in {shards.n_docs:,} '
@@ -481,7 +476,6 @@ indices carries the latest start forward to every token.
 <a id="data-path-doc-ids" name="data-path-doc-ids"></a>
 
 ```python
-%%tab pytorch
 #@save
 def doc_ids_from_eos(tokens, eos_id=0):
     """Document index and position within the document of every token of a
@@ -499,7 +493,6 @@ A test window of seven tokens covers the cases that go wrong.
 <a id="data-path-doc-ids-fixture" name="data-path-doc-ids-fixture"></a>
 
 ```python
-%%tab pytorch
 doc_ids, pos_ids = doc_ids_from_eos(torch.tensor([5, 6, 0, 7, 0, 0, 8]))
 print('doc_ids:', doc_ids.tolist())
 print('pos_ids:', pos_ids.tolist())
@@ -546,7 +539,6 @@ shapes at every step, so this happens once.
 <a id="data-path-packed-attention" name="data-path-packed-attention"></a>
 
 ```python
-%%tab pytorch
 #@save
 PackCtx = collections.namedtuple('PackCtx', ['doc_ids', 'pos_ids'])
 
@@ -594,7 +586,6 @@ RoPE by a learned table of absolute positions, indexed by `pos_ids`.
 <a id="data-path-packed-gpt" name="data-path-packed-gpt"></a>
 
 ```python
-%%tab pytorch
 #@save
 class PackedGPT(d2l.Qwen3GPT):
     """Qwen3GPT for pretraining on packed windows: forward(X, ctx) with
@@ -669,7 +660,6 @@ positions restart.
 <a id="data-path-packed-equals-alone" name="data-path-packed-equals-alone"></a>
 
 ```python
-%%tab pytorch
 vocab, lengths = 128, torch.tensor([5, 9])  # two documents, one window
 T, n_1 = int(lengths.sum()), int(lengths[0])
 torch.manual_seed(0)
@@ -745,7 +735,6 @@ grid of the training shard, and plots the histogram on a logarithmic axis.
 <a id="data-path-window-cuts" name="data-path-window-cuts"></a>
 
 ```python
-%%tab pytorch
 offsets = train.offsets(0).astype(np.int64)  # the stream the run packs
 ell, starts = np.diff(offsets), offsets[:-1]  # document lengths and starts
 print(f'{"T":>5} {"predicted":>10} {"measured":>9}')
@@ -857,7 +846,6 @@ on.
 <a id="data-path-losses" name="data-path-losses"></a>
 
 ```python
-%%tab pytorch
 #@save
 def token_weighted_loss(logits, labels, ignore_index=-100):
     """Summed next-token NLL over the valid targets (fp32) and their count."""
@@ -901,7 +889,6 @@ of means with the prediction of [Eq. 21.1.2](#eq_lm_pdp_cov).
 <a id="data-path-token-weighting" name="data-path-token-weighting"></a>
 
 ```python
-%%tab pytorch
 n_k, ell_k = torch.tensor([1024., 300.]), torch.tensor([3.0, 4.0])
 print(f'two batches: token-weighted {(n_k * ell_k).sum() / n_k.sum():.2f}, '
       f'mean of means {ell_k.mean():.2f}')
@@ -954,7 +941,6 @@ the gradients.
 <a id="data-path-chunked-memory" name="data-path-chunked-memory"></a>
 
 ```python
-%%tab pytorch
 B, T, d, vocab = 8, 1024, 384, 32768  # t1 widths, the R2 vocabulary
 if torch.cuda.is_available():
     torch.manual_seed(0)
@@ -1042,7 +1028,6 @@ workers and takes the place of the `DataModule` for pretraining.
 <a id="data-path-packed-stream" name="data-path-packed-stream"></a>
 
 ```python
-%%tab pytorch
 #@save
 class PackedStream:
     """Windows of seq_len + 1 tokens at offsets i * seq_len of a shard set.
@@ -1099,7 +1084,6 @@ offers `load_state_dict` a state that was saved for another window length.
 <a id="data-path-resume" name="data-path-resume"></a>
 
 ```python
-%%tab pytorch
 T, G = 1024, 64  # the t1 window and global batch (sequences)
 stream = PackedStream(train, T, G, seed=0)
 stream.step = 37  # the run dies here; a fresh process resumes
@@ -1171,7 +1155,6 @@ gradient of a single process that holds all the data.
 <a id="data-path-ddp" name="data-path-ddp"></a>
 
 ```python
-%%tab pytorch
 def ddp_loss(sum_loss, n_valid_global, world):
     """One rank's loss: DDP averages the ranks' gradients, so scaling by
     world over the global count of valid targets yields the gradient of
@@ -1240,7 +1223,6 @@ finding.
 <a id="data-path-throughput" name="data-path-throughput"></a>
 
 ```python
-%%tab pytorch
 tp = d2l.packing_throughput(
     d2l.r2_config('t1'), pipelines=('padded', 'packed', 'sdpa-mask',
                                     'flex-mask'),
@@ -1297,7 +1279,6 @@ duration of the `flex-mask` training step from the table above.
 <a id="data-path-data-wait" name="data-path-data-wait"></a>
 
 ```python
-%%tab pytorch
 batches = iter(PackedStream(train, 1024, 64))  # the t1 window, batch
 t_batch = d2l.Benchmark(lambda: next(batches), warmup=5, repeats=50).time
 t_step = tp.set_index(['pipeline', 'T']).step_ms[('flex-mask', 1024)] / 1e3
@@ -1329,7 +1310,6 @@ multiplier for two degrees of freedom is 4.3, where a large sample would have
 <a id="data-path-mask-runs" name="data-path-mask-runs"></a>
 
 ```python
-%%tab pytorch
 runs = d2l.packing_comparison(d2l.r2_config('t1'), tokens=25_000_000,
                               seeds=(0, 1, 2))
 for r in runs.table.itertuples():
@@ -1363,7 +1343,6 @@ more than one document. The intervals are 95% intervals over the windows.
 <a id="data-path-leak" name="data-path-leak"></a>
 
 ```python
-%%tab pytorch
 leak = runs.leak
 axes = d2l.plot_intervals(leak.layer + 1,
                           {'unmasked, seed 0': (leak.leak, leak.lo, leak.hi)},
@@ -1566,7 +1545,6 @@ gives us no failure to study.
 <a id="reference-model-imports" name="reference-model-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -1578,7 +1556,6 @@ from d2l import torch as d2l
 <a id="reference-model-the-reference-pretraining-run-1" name="reference-model-the-reference-pretraining-run-1"></a>
 
 ```python
-%%tab pytorch
 import collections
 import dataclasses
 import pandas as pd
@@ -1599,7 +1576,6 @@ furthest above that of the reference run.
 <a id="reference-model-opening" name="reference-model-opening"></a>
 
 ```python
-%%tab pytorch
 MILD, DELTA = 3, 0.3  # a mild event; a loss failure: DELTA above baseline
 log = d2l.reference_run_log()
 event = d2l.gradient_event(log, mild=MILD, delta=DELTA)
@@ -1660,7 +1636,6 @@ looked up when a later cell uses one.
 <a id="reference-model-config" name="reference-model-config"></a>
 
 ```python
-%%tab pytorch
 #@save
 Arch = collections.namedtuple('Arch',
                               'L d H H_kv d_h f vocab T rope_base qk_norm tie')
@@ -1716,7 +1691,6 @@ which is how later cells change a learning rate or a seed.
 <a id="reference-model-preset-tables" name="reference-model-preset-tables"></a>
 
 ```python
-%%tab pytorch
 #@save
 R2_ARCHS = {  # L, d, H, H_kv, f, qk_norm, T (head width 64, V = 32,768)
     'r2': (18, 768, 12, 4, 2048, False, 4096),
@@ -1754,7 +1728,6 @@ def r2_config(preset='r2', **overrides):
 <a id="reference-model-presets" name="reference-model-presets"></a>
 
 ```python
-%%tab pytorch
 print(f'{"preset":>10} {"L":>3} {"d":>4} {"heads":>5} {"f":>5} {"T":>5} '
       f'{"batch tokens":>12} {"steps":>5} {"tokens":>13}')
 for preset in R2_ARCHS:
@@ -1803,7 +1776,6 @@ and keep $P$ for the peak throughput of a GPU, as
 <a id="reference-model-param-count" name="reference-model-param-count"></a>
 
 ```python
-%%tab pytorch
 cfg = r2_config('r2')
 L, d, H, H_kv, d_h, f, V = (cfg.arch.L, cfg.arch.d, cfg.arch.H,
                             cfg.arch.H_kv, cfg.arch.d_h, cfg.arch.f,
@@ -1877,7 +1849,6 @@ $F$ counts.
 <a id="reference-model-flops" name="reference-model-flops"></a>
 
 ```python
-%%tab pytorch
 #@save
 def flops_per_token(arch, T=None, causal_half=False):
     """Training FLOPs per token, 6 N_mm + 12 L H d_h T, of an Arch or a
@@ -1909,7 +1880,6 @@ on the `meta` device, where nothing is computed.
 <a id="reference-model-flops-check" name="reference-model-flops-check"></a>
 
 ```python
-%%tab pytorch
 T = cfg.arch.T
 with torch.device('meta'):  # shapes only: no memory, no arithmetic
     model = d2l.PackedGPT.from_arch(cfg.arch)
@@ -1960,7 +1930,6 @@ random logits prefer some wrong tokens.
 <a id="reference-model-init-loss" name="reference-model-init-loss"></a>
 
 ```python
-%%tab pytorch
 sigma = 0.02  # the initialization's standard deviation
 predicted = math.log(V) + d * sigma ** 2 / 2
 torch.manual_seed(0)
@@ -2006,7 +1975,6 @@ the small preset.
 <a id="reference-model-wsd" name="reference-model-wsd"></a>
 
 ```python
-%%tab pytorch
 #@save
 def wsd_lr(step, total, warmup, decay, peak, final=0.0):
     """Warmup-stable-decay: linear warmup, constant peak, linear decay to
@@ -2032,7 +2000,6 @@ def param_groups(model, wd):
 <a id="reference-model-groups-check" name="reference-model-groups-check"></a>
 
 ```python
-%%tab pytorch
 groups = param_groups(model, cfg.wd)
 n_t, n_p = ([len(g['params']) for g in groups],
             [sum(p.numel() for p in g['params']) for g in groups])
@@ -2076,7 +2043,6 @@ a run, which an experiment at the end of the section needs.
 <a id="reference-model-step" name="reference-model-step"></a>
 
 ```python
-%%tab pytorch
 #@save
 def pretrain_step(model, optimizer, micro_batches, cfg, n_valid, step=None):
     """One step on this rank's micro-batches; n_valid is the step's global
@@ -2142,7 +2108,6 @@ several GPUs and of the files is in the library class `_PretrainRun`.
 <a id="reference-model-pretrain" name="reference-model-pretrain"></a>
 
 ```python
-%%tab pytorch
 #@save
 def pretrain(model, stream, cfg, val_fn=None, hooks=(), resume=None):
     """Train model on stream under cfg, then each of cfg.branches from its
@@ -2179,7 +2144,6 @@ same losses.
 <a id="reference-model-loop-checks" name="reference-model-loop-checks"></a>
 
 ```python
-%%tab pytorch
 train = d2l.reference_shards('100m')
 toy = d2l.Arch(L=2, d=32, H=4, H_kv=2, d_h=8, f=64, vocab=V, T=32,
                rope_base=1e4, qk_norm=False, tie=True)
@@ -2211,7 +2175,6 @@ never interrupted.
 <a id="reference-model-loop-resume" name="reference-model-loop-resume"></a>
 
 ```python
-%%tab pytorch
 seen = collections.defaultdict(dict)  # run: {step: its batch}
 def keep(run):
     return lambda step, model, opt, batch, row: seen[run].__setitem__(
@@ -2252,7 +2215,6 @@ seeds, each with its own initialization and its own order of the data.
 <a id="reference-model-t1-runs" name="reference-model-t1-runs"></a>
 
 ```python
-%%tab pytorch
 t1 = d2l.launch_pretrain([r2_config('t1', seed=s) for s in (0, 1, 2)],
                          n_gpus=1)
 t1_cfg = r2_config('t1')
@@ -2304,7 +2266,6 @@ three seeds above, and trains only on request.
 <a id="reference-model-reference-run" name="reference-model-reference-run"></a>
 
 ```python
-%%tab pytorch
 log = d2l.launch_pretrain(r2_config('r2'), n_gpus=4)
 main = log[log['run'] == log['run'].iloc[0]]
 run_cfg = r2_config(main['run'].iloc[0])  # t1 while the run is pending
@@ -2352,7 +2313,6 @@ step. The dashed lines mark the end of warmup and the start of the decay.
 <a id="reference-model-dashboard" name="reference-model-dashboard"></a>
 
 ```python
-%%tab pytorch
 boundaries = (run_cfg.warmup, run_cfg.steps - run_cfg.decay)
 d2l.plot_run_log(log, ['loss', 'grad_norm', 'rms', 'max_logit', 'mfu'],
                  marks=boundaries)
@@ -2400,7 +2360,6 @@ multiplied by the learning rate of the phase.
 <a id="reference-model-update-size-by-module-1" name="reference-model-update-size-by-module-1"></a>
 
 ```python
-%%tab pytorch
 #@save
 def update_rms_by_phase(log, cfg, stable_from):
     """Medians per module kind of the logged update RMS (columns rms_<kind>,
@@ -2422,7 +2381,6 @@ def update_rms_by_phase(log, cfg, stable_from):
 <a id="reference-model-update-rms" name="reference-model-update-rms"></a>
 
 ```python
-%%tab pytorch
 beta1 = run_cfg.betas[0]
 noise_floor = math.sqrt((1 - beta1) / (1 + beta1))
 STABLE_FROM = run_cfg.steps // 6  # r2: step 1,000, past warmup's transient
@@ -2500,7 +2458,6 @@ fixed before the run.
 <a id="reference-model-epsilon-headroom" name="reference-model-epsilon-headroom"></a>
 
 ```python
-%%tab pytorch
 PAIR_LR = 1e-3  # t1's peak rate; the T1 grid's clip cell at it is eps 1e-8
 headroom = d2l.adam_eps_headroom(PAIR_LR)
 if len(headroom.pair):  # the new eps: the t1 matrices' median, 1 digit
@@ -2568,7 +2525,6 @@ the interval at which the logit is logged.)
 <a id="reference-model-lead-lag" name="reference-model-lead-lag"></a>
 
 ```python
-%%tab pytorch
 #@save
 def moved(x, at, before=200, window=20, horizon=200, k=3, grid=10):
     """Steps after `at` until x moves (None within `horizon`): on blocks of
@@ -2598,7 +2554,6 @@ phase at which nothing happens.
 <a id="reference-model-lead-lag-table" name="reference-model-lead-lag-table"></a>
 
 ```python
-%%tab pytorch
 run = main.set_index('step')
 series = {'grad norm': run['grad_norm'],
           'largest logit': run.filter(like='max_logit_').max(axis=1),
@@ -2664,7 +2619,6 @@ the last, and a column of 25% teaches nothing.
 <a id="reference-model-checkpoint-evals" name="reference-model-checkpoint-evals"></a>
 
 ```python
-%%tab pytorch
 STEPS = (500, 1000, 2000, 3000, 4000, 4500, 4800, 5100, 5400, 5700, 6000)
 SUITE = ('hellaswag', 'arc_easy', 'piqa', 'sciq', 'winogrande')
 ev = d2l.reference_evals(STEPS, tasks=SUITE)
@@ -2706,7 +2660,6 @@ difference of the two scores on each resample.
 <a id="reference-model-adjacent" name="reference-model-adjacent"></a>
 
 ```python
-%%tab pytorch
 items = ev.items.sort_values(['task', 'item_id'])
 n_items = items[items['step'] == STEPS[-1]].groupby('task').size()
 
@@ -2745,7 +2698,6 @@ book, the collection that [The Book as a Corpus](03_encoders.md#subsec_lm_book_c
 <a id="reference-model-domains" name="reference-model-domains"></a>
 
 ```python
-%%tab pytorch
 domains = ev.domains.pivot(index='step', columns='domain', values='bpb')
 d2l.plot(domains.index.to_numpy(), domains.to_numpy().T, 'step',
          'bits per byte', legend=list(domains), figsize=(5, 3))
@@ -2777,7 +2729,6 @@ phase ([Weight Averaging (EMA)](01_optimization-03-batch-size.md#subsec_practice
 <a id="reference-model-averaging" name="reference-model-averaging"></a>
 
 ```python
-%%tab pytorch
 AVERAGED, VAL_TOKENS = (4000, 4500, 4800, 5100), 2 ** 20
 models = d2l.load_reference_models(AVERAGED + (6000,), dtype=torch.float32)
 states = [models[t].state_dict() for t in AVERAGED]
@@ -2805,7 +2756,6 @@ times.
 <a id="reference-model-selection-bias" name="reference-model-selection-bias"></a>
 
 ```python
-%%tab pytorch
 scores = items.pivot_table(index=['task', 'item_id'], columns='step',
                            values='score')
 task = scores.index.get_level_values('task')
@@ -2845,7 +2795,6 @@ decays.
 <a id="reference-model-ladder" name="reference-model-ladder"></a>
 
 ```python
-%%tab pytorch
 LADDER = ('ladder-25m', 'ladder-54m', 'ladder-88m')
 ladder = d2l.launch_pretrain([r2_config(p) for p in LADDER], n_gpus=4)
 pts = d2l.ladder_evals(ladder, log, tasks=SUITE)
@@ -2864,7 +2813,6 @@ loss of a finished run.
 <a id="reference-model-ladder-table" name="reference-model-ladder-table"></a>
 
 ```python
-%%tab pytorch
 done = pts.points[pts.points['finished'].astype(bool)]
 print(f'{"size":>11} {"P":>11}   val loss (tokens per parameter)')
 for size, g in done.sort_values(['P', 'tokens']).groupby('size', sort=False):
@@ -2941,7 +2889,6 @@ random inputs for both cases. For QK-norm it also multiplies the inputs by
 <a id="reference-model-logit-bound" name="reference-model-logit-bound"></a>
 
 ```python
-%%tab pytorch
 d_x, d_k, n = 256, 64, 10 ** 5  # width, head dimension, samples
 torch.manual_seed(0)
 
@@ -3025,7 +2972,6 @@ on a small bilinear model, trained by gradient descent for 20,000 steps.
 <a id="reference-model-conservation" name="reference-model-conservation"></a>
 
 ```python
-%%tab pytorch
 m, w, r, eta = 64, 16, 4, 1e-4  # samples, width, rank, step size
 X = torch.randn(m, w, dtype=torch.float64) / math.sqrt(w)
 target = torch.randn(m, m, dtype=torch.float64)
@@ -3085,7 +3031,6 @@ learning rates into one number.
 <a id="reference-model-instability" name="reference-model-instability"></a>
 
 ```python
-%%tab pytorch
 #@save
 LogitStats = collections.namedtuple('LogitStats', ['max_logit', 'entropy'])
 
@@ -3156,7 +3101,6 @@ far beyond the cap.
 <a id="reference-model-softcap-check" name="reference-model-softcap-check"></a>
 
 ```python
-%%tab pytorch
 logit = torch.linspace(-200, 200, 4001, requires_grad=True)
 capped = softcap(logit, 50)
 capped.sum().backward()
@@ -3182,7 +3126,6 @@ well, although its own query weights are left alone.
 <a id="reference-model-qk-clip" name="reference-model-qk-clip"></a>
 
 ```python
-%%tab pytorch
 #@save
 def qk_clip_(model, stats, tau, alpha=0.5):
     """Rescale in place the query and key rows of every head whose largest
@@ -3219,7 +3162,6 @@ of $\tau$, and the query weights of heads below $\tau$ should be untouched.
 <a id="reference-model-qk-clip-check" name="reference-model-qk-clip-check"></a>
 
 ```python
-%%tab pytorch
 torch.manual_seed(0)
 one_block = d2l.PackedGPT.from_arch(toy._replace(L=1), backend='sdpa').eval()
 attn = one_block.blks[0].attention
@@ -3247,7 +3189,6 @@ print(f'heads below τ: {"bit-identical" if below else "changed"}')
 <a id="reference-model-qk-clip-again" name="reference-model-qk-clip-again"></a>
 
 ```python
-%%tab pytorch
 qk_clip_(one_block, attn_logit_stats(one_block, batch), tau)  # again
 rounding = float(((attn.W_q.weight.detach() - W_q1).abs() / W_q1.abs()).max())
 torch.manual_seed(0)
@@ -3301,7 +3242,6 @@ can learn which token tends to follow which and nothing more.
 <a id="reference-model-stable-lr" name="reference-model-stable-lr"></a>
 
 ```python
-%%tab pytorch
 #@save
 def tau_rule(log, lo, hi):
     """QK-clip's threshold, fixed before the run that uses it: ten times the
@@ -3338,7 +3278,6 @@ def departure(x, start, before=200, window=20, k=3):
 <a id="reference-model-stable-lr-arms" name="reference-model-stable-lr-arms"></a>
 
 ```python
-%%tab pytorch
 LRS = (1e-3, 2e-3, 4e-3, 8e-3, 1.6e-2, 3.2e-2)
 VARIANTS = ('none', 'qk_norm', 'qk_clip', 'softcap', 'clip', 'warmup')
 TAU_T1 = tau_rule(t1[t1['seed'] == 0], t1_cfg.warmup, 400)
@@ -3392,7 +3331,6 @@ cell follows the baseline along the grid.
 <a id="reference-model-stable-lr-edge" name="reference-model-stable-lr-edge"></a>
 
 ```python
-%%tab pytorch
 by_seed = arms.pivot_table('loss', 'lr', ['variant', 'seed'])
 gap = by_seed['none'] - by_seed['qk_norm']  # paired: same seed, batches
 spread = (by_seed['none'][0] - by_seed['none'][1]).abs()
@@ -3472,7 +3410,6 @@ should turn QK-norm on.
 <a id="reference-model-stable-lr-plot" name="reference-model-stable-lr-plot"></a>
 
 ```python
-%%tab pytorch
 end = t1_cfg.steps - t1_cfg.decay  # the last step at the peak rate
 end -= end % d2l.INST_STATS_EVERY  # its last statistics step
 d2l.plot_lr_grid(arms, {'loss': ('final val loss', inst.zero_layer),
@@ -3524,7 +3461,6 @@ collapse.
 <a id="reference-model-who-moves-first-at-t1" name="reference-model-who-moves-first-at-t1"></a>
 
 ```python
-%%tab pytorch
 lr_c = first_collapsed_rate(arms, 'none', seed=0)
 if lr_c is None:  # pre-registered: the claim is dropped
     print('no baseline rate collapsed: every entropy stayed above 0.1 nats')
@@ -3616,7 +3552,6 @@ embedding takes no part in attention.
 <a id="reference-model-the-largest-logit-and-model-size-1" name="reference-model-the-largest-logit-and-model-size-1"></a>
 
 ```python
-%%tab pytorch
 #@save
 def logit_fit(runs, at, level=0.95):
     """Per rate: the least-squares line of log largest logit on log N
@@ -3648,7 +3583,6 @@ def logit_fit(runs, at, level=0.95):
 <a id="reference-model-the-largest-logit-and-model-size-2" name="reference-model-the-largest-logit-and-model-size-2"></a>
 
 ```python
-%%tab pytorch
 SHAPES = ('t1', 'ladder-54m', 'ladder-88m', 'r2')  # the last one held out
 xfer = d2l.size_transfer(SHAPES, lrs=(2e-3, 4e-3, 8e-3, 1.6e-2),
                          seeds=(0, 1), steps=300)
@@ -3712,7 +3646,6 @@ baseline. This is the run that the opening of the section looked at.
 <a id="reference-model-ten-x" name="reference-model-ten-x"></a>
 
 ```python
-%%tab pytorch
 TAU = tau_rule(log, 300, 500)
 t2 = d2l.instability_arms(r2_config('r2'), lrs=(6e-3,),
                           variants=('none', 'qk_clip'), steps=500, tau=TAU)
@@ -3723,7 +3656,6 @@ d2l.plot_traces(t2.traces, ['max_logit', 'loss'], by=['lr', 'variant'],
 <a id="reference-model-ten-x-table" name="reference-model-ten-x-table"></a>
 
 ```python
-%%tab pytorch
 names = {'baseline': 'baseline', 'none': 'no cure', 'qk_clip': '+ QK-clip'}
 print(f'τ = {t2.tau}')  # TAU, or the T1 grid's τ while the arms are pending
 print(f'{"arm":>18} {"final loss":>10} {"largest logit":>13} '
@@ -3813,7 +3745,6 @@ directions and round sizes.
 <a id="reference-model-spike" name="reference-model-spike"></a>
 
 ```python
-%%tab pytorch
 ARMS = (  # β2, state (step), bad step, batch, sequences of 64, clip twin
     (0.95, 250, 300, 'random', 64, True),
     (0.95, 250, 300, 'ngram', 1, True),
@@ -3831,7 +3762,6 @@ d2l.plot_spike(spike)
 <a id="reference-model-spike-table" name="reference-model-spike-table"></a>
 
 ```python
-%%tab pytorch
 def show(v, fmt):  # steps: None (NaN) = not back within the window
     if fmt != 'steps':
         return f'{v:{fmt}}'
@@ -3949,7 +3879,6 @@ small preset's training set.
 <a id="reference-model-olmo-2-s-repeated-n-gram-rule" name="reference-model-olmo-2-s-repeated-n-gram-rule"></a>
 
 ```python
-%%tab pytorch
 flags = d2l.repeated_ngram_flags(train, T=1024, min_repeats=32, max_n=13)
 k, n = len(flags.table), flags.windows
 print(f"windows flagged by OLMo 2's rule: {k:,} of {n:,} ({k / n:.3%})")
@@ -4165,7 +4094,6 @@ come out of this equally well.
 <a id="low-precision-imports" name="low-precision-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -4188,7 +4116,6 @@ the rounding divided by the squared size of the tensor.
 <a id="low-precision-opening" name="low-precision-opening"></a>
 
 ```python
-%%tab pytorch
 model = d2l.load_reference_models([6000])[6000]  # the reference run's end
 X = d2l.mlp_input(model, block=len(model.blks) // 2, n_seqs=4, T=1024)
 
@@ -4336,7 +4263,6 @@ in the line before the return rounds to the nearest value.
 <a id="low-precision-fp8-quant" name="low-precision-fp8-quant"></a>
 
 ```python
-%%tab pytorch
 #@save
 def fp8_quant(x, fmt='e4m3', granularity='tensor', scale_mode='current',
               state=None):
@@ -4431,7 +4357,6 @@ slowly.
 <a id="low-precision-block-error" name="low-precision-block-error"></a>
 
 ```python
-%%tab pytorch
 x = torch.randn(2 ** 20, generator=torch.Generator().manual_seed(0))
 BLOCKS = [8, 16, 32, 64, 128, 256, 512, 1024]
 
@@ -4504,7 +4429,6 @@ outlier each. It reports the NMSE of the other 15 entries next to
 <a id="low-precision-outlier" name="low-precision-outlier"></a>
 
 ```python
-%%tab pytorch
 B, N_BLOCKS = 16, 10_000
 gen = torch.Generator().manual_seed(1)
 
@@ -4581,7 +4505,6 @@ two subsections further on.
 <a id="low-precision-fake-quant" name="low-precision-fake-quant"></a>
 
 ```python
-%%tab pytorch
 #@save
 E2M1 = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0)  # the non-negative values
 
@@ -4630,7 +4553,6 @@ compares the three kinds of scale on Gaussian blocks of 16.
 <a id="low-precision-fp4-checks" name="low-precision-fp4-checks"></a>
 
 ```python
-%%tab pytorch
 gen = torch.Generator().manual_seed(2)
 on_grid = torch.tensor(E2M1 + tuple(-v for v in E2M1)) / 4  # 16 values
 exact = all(torch.equal(fake_quant_fp4(on_grid, 16, s), on_grid)
@@ -4698,7 +4620,6 @@ where the spacing of E2M1 is widest.
 <a id="low-precision-hadamard" name="low-precision-hadamard"></a>
 
 ```python
-%%tab pytorch
 gen = torch.Generator().manual_seed(3)
 H = d2l._hadamard(16, generator=gen)  # random column signs
 orth_err = float((H @ H.T - torch.eye(16)).abs().max())
@@ -4771,7 +4692,6 @@ gradient. The exact sum is 2,000 steps.
 <a id="low-precision-sr-sum" name="low-precision-sr-sum"></a>
 
 ```python
-%%tab pytorch
 N_UPDATES, DELTA = 10_000, 0.2  # updates, each 0.2 of a grid step
 u = torch.rand(N_UPDATES, generator=torch.Generator().manual_seed(4))
 w_rtn, w_sr, rtn, sr = 0.0, 0.0, [], []
@@ -4827,7 +4747,6 @@ call. We will need it at the end.
 <a id="low-precision-fp8-linear" name="low-precision-fp8-linear"></a>
 
 ```python
-%%tab pytorch
 #@save
 class _Fp8Matmul(torch.autograd.Function):
     """Y = X W^T and its two backward GEMMs on fp8 operands."""
@@ -4895,7 +4814,6 @@ with `F.linear` and with its gradients in fp32.
 <a id="low-precision-fp8-checks" name="low-precision-fp8-checks"></a>
 
 ```python
-%%tab pytorch
 torch.manual_seed(0)
 lin = Fp8Linear(512, 256)  # simulated, on the CPU
 Xc = torch.randn(1024, 512, requires_grad=True)
@@ -4924,7 +4842,6 @@ tensor.
 <a id="low-precision-fp8-native" name="low-precision-fp8-native"></a>
 
 ```python
-%%tab pytorch
 dev = d2l.try_gpu()
 if d2l.has_fp8_cores(dev):  # Ada or newer
     sim = Fp8Linear(512, 256).to(dev)
@@ -4967,7 +4884,6 @@ Hadamard matrix over groups of 16 tokens.
 <a id="low-precision-fp4-linear" name="low-precision-fp4-linear"></a>
 
 ```python
-%%tab pytorch
 #@save
 class _Fp4Matmul(torch.autograd.Function):
     """Y = X W^T with NVFP4 operands (the NVFP4 recipe): simulated, or
@@ -5024,7 +4940,6 @@ The next cell asks the library which path this machine takes.
 <a id="low-precision-fp8-and-nvfp4-linear-layers-1" name="low-precision-fp8-and-nvfp4-linear-layers-1"></a>
 
 ```python
-%%tab pytorch
 print(d2l.fp4_backend(d2l.try_gpu()))
 ```
 
@@ -5115,7 +5030,6 @@ result.
 <a id="low-precision-gemm-sweep" name="low-precision-gemm-sweep"></a>
 
 ```python
-%%tab pytorch
 cfg = d2l.r2_config('fp8')  # the preset of the arms below
 arch = cfg.arch
 M = cfg.global_batch * arch.T  # tokens in one step of the arms
@@ -5189,7 +5103,6 @@ of the same family as the reference model, at a preset of its own.
 <a id="low-precision-preset" name="low-precision-preset"></a>
 
 ```python
-%%tab pytorch
 a = cfg.arch  # the preset of the sweep cell
 with torch.device('meta'):  # shapes only, no memory
     P = sum(p.numel() for p in d2l.PackedGPT.from_arch(a).parameters())
@@ -5245,7 +5158,6 @@ results.
 <a id="low-precision-arms" name="low-precision-arms"></a>
 
 ```python
-%%tab pytorch
 ARMS = {  # name: (recipe, seeds)
     'bf16': ('bf16', (0, 1, 2, 3)),
     'tensorwise': ('torchao-tensorwise', (0, 1)),
@@ -5283,7 +5195,6 @@ with the range of the four seeds shaded, and the three throughputs.
 <a id="low-precision-amdahl" name="low-precision-amdahl"></a>
 
 ```python
-%%tab pytorch
 ms = runs.profile.pivot_table('ms', 'kernels', 'arm', sort=False)  # per step
 ms.loc['whole step'] = ms.sum()
 s = ms.loc['block GEMMs', 'bf16'] / ms.loc['whole step', 'bf16']
@@ -5356,7 +5267,6 @@ four runs to the spread of a single run.
 <a id="low-precision-seed-noise" name="low-precision-seed-noise"></a>
 
 ```python
-%%tab pytorch
 final = runs.losses.dropna(subset=['val_loss']).groupby(
     ['arm', 'seed'])['val_loss'].last()
 bf16 = final['bf16'].to_numpy()
@@ -5396,7 +5306,6 @@ and the last column divides the delayed underflow by the current one.
 <a id="low-precision-scaling-stats" name="low-precision-scaling-stats"></a>
 
 ```python
-%%tab pytorch
 WINDOW = 50  # steps on either side of a phase change
 phases = {'warmup end': cfg.warmup, 'decay start': cfg.steps - cfg.decay}
 print(f'{"in ppm":>11} {"operand":>7} {"saturated":>9} {"underflow":>9} '
@@ -5438,7 +5347,6 @@ in standard deviations of the seeds, and names the path on which it ran.
 <a id="low-precision-nvfp4-gap" name="low-precision-nvfp4-gap"></a>
 
 ```python
-%%tab pytorch
 gap = final['nvfp4-mlp'].mean() - m
 where = 'inside' if lo <= m + gap <= hi else 'outside'
 path = runs.table.set_index('arm').loc['nvfp4-mlp', 'native']
@@ -5670,7 +5578,6 @@ whole documents throughout.
 <a id="continued-pretraining-imports" name="continued-pretraining-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -5682,7 +5589,6 @@ from d2l import torch as d2l
 <a id="continued-pretraining-imports-extra" name="continued-pretraining-imports-extra"></a>
 
 ```python
-%%tab pytorch
 import pandas as pd
 ```
 
@@ -5703,7 +5609,6 @@ that an experiment compares.
 <a id="continued-pretraining-opening" name="continued-pretraining-opening"></a>
 
 ```python
-%%tab pytorch
 runs = d2l.cpt_qwen_runs()
 look = runs.logs.set_index(['arm', 'step']).reindex([('base', 0), ('A', 15)])
 suite = d2l.suite_mean(runs.items).reindex([('base', 0), ('A', 15)])
@@ -5872,7 +5777,6 @@ of the largest possible, since $\ell\_{\textrm{d}}(\mathbf{0}) = 1$.
 <a id="continued-pretraining-quadratic" name="continued-pretraining-quadratic"></a>
 
 ```python
-%%tab pytorch
 r = np.linspace(0, 1, 1001)  # 1-D: theta_g = 0, theta_d = 1, h_g = 10, h_d = 1
 th = (1 - r) / ((1 - r) + 10 * r)  # the replay solution at share r
 F1, G1 = th ** 2, 1 - (1 - th) ** 2  # normalized forgetting and gain
@@ -5948,7 +5852,6 @@ mixture.
 <a id="continued-pretraining-mixstream" name="continued-pretraining-mixstream"></a>
 
 ```python
-%%tab pytorch
 class MixStream:  #@save
     """Batches of global_batch windows from several streams: step s draws
     each stream's count from a multinomial seeded by (seed, s) and takes
@@ -5988,7 +5891,6 @@ One function builds the stream.
 <a id="continued-pretraining-mix-streams" name="continued-pretraining-mix-streams"></a>
 
 ```python
-%%tab pytorch
 def mix_streams(streams, weights, global_batch, seed=0, rank=0,  #@save
                 world=1):
     """A MixStream: global_batch windows per step from streams in the
@@ -6008,7 +5910,6 @@ steps should produce the same next 100 batches.
 <a id="continued-pretraining-mix-check" name="continued-pretraining-mix-check"></a>
 
 ```python
-%%tab pytorch
 val = d2l.reference_shards('val')
 streams = lambda: [d2l.PackedStream(val, 256, 128, seed=s) for s in (0, 1)]
 mix = d2l.mix_streams(streams(), (0.75, 0.25), 128)
@@ -6053,7 +5954,6 @@ paired one.
 <a id="continued-pretraining-forgetting-gain" name="continued-pretraining-forgetting-gain"></a>
 
 ```python
-%%tab pytorch
 def forgetting_gain(base, docs, n_boot=2000, seed=0):  #@save
     """Per arm: domain gain (base minus arm loss on the domain set) and
     forgetting (arm minus base loss on the general set), in nats per token,
@@ -6092,7 +5992,6 @@ on the general set.
 <a id="continued-pretraining-estimator-check" name="continued-pretraining-estimator-check"></a>
 
 ```python
-%%tab pytorch
 rng = np.random.default_rng(0)
 n_tok = rng.integers(100, 3000, 800)
 per_tok = 2.5 + 0.3 * rng.standard_normal(800)
@@ -6129,7 +6028,6 @@ within the rounding of bf16.
 <a id="continued-pretraining-adopt" name="continued-pretraining-adopt"></a>
 
 ```python
-%%tab pytorch
 qwen = d2l.load_qwen3('Qwen/Qwen3-0.6B-Base', device=d2l.try_gpu())
 packed = d2l.PackedGPT.adopt(qwen)
 X = d2l.qwen3_val_tokens(n=4, T=512).to(d2l.try_gpu())
@@ -6226,7 +6124,6 @@ the Qwen3 tokenizer.
 <a id="continued-pretraining-data" name="continued-pretraining-data"></a>
 
 ```python
-%%tab pytorch
 data = d2l.cpt_data('t2')
 print(data.table.rename(columns=dict(documents='docs')).to_string(
     index=False, formatters={'docs': '{:,}'.format,
@@ -6281,7 +6178,6 @@ states.
 <a id="continued-pretraining-arms" name="continued-pretraining-arms"></a>
 
 ```python
-%%tab pytorch
 ARMS = {'A': dict(peak_lr=1e-4, replay=0.0, data_seed=0),
         'B': dict(peak_lr=1e-4, replay=0.25, data_seed=0),
         'C': dict(peak_lr=1e-5, replay=0.0, data_seed=0),
@@ -6414,7 +6310,6 @@ those problems and on the others.
 <a id="continued-pretraining-gsm8k" name="continued-pretraining-gsm8k"></a>
 
 ```python
-%%tab pytorch
 tables = d2l.gsm8k_tables(runs.gsm8k)
 if tables is None:  # the T1 stand-in
     print('GSM8K: scored for the Qwen arms only')
@@ -6473,7 +6368,6 @@ loss that just keeps rising has no bump. Its rise is forgetting.
 <a id="continued-pretraining-rewarm-bump" name="continued-pretraining-rewarm-bump"></a>
 
 ```python
-%%tab pytorch
 def rewarm_bump(runs, within=40, tol=0.01):  #@save
     """Per arm: the bump, the largest rise of the general loss over the
     arm's own loss at step 0 in the first `within` steps (nats per token);
@@ -6506,7 +6400,6 @@ bump.
 <a id="continued-pretraining-bump-table" name="continued-pretraining-bump-table"></a>
 
 ```python
-%%tab pytorch
 bump = d2l.rewarm_bump(runs).merge(runs.table[['arm', 'peak_lr']], on='arm')
 nats = lambda v, none: none if np.isnan(v) else f'{v:.3f}'
 bump['bump'] = bump['bump'].map(lambda v: nats(v, 'no transient'))
@@ -6561,7 +6454,6 @@ A's. The plot places the arms in the plane of the quadratic model.
 <a id="continued-pretraining-frontier" name="continued-pretraining-frontier"></a>
 
 ```python
-%%tab pytorch
 fg = d2l.forgetting_gain(runs.base_docs, runs.docs)
 ci = lambda r, k: f'{r[k]:.3f} [{r[k + "_lo"]:.3f}, {r[k + "_hi"]:.3f}]'
 w = max([3, *map(len, fg['arm'])])  # the T1 stand-in has longer names
@@ -6610,7 +6502,6 @@ measures the whole distance.
 <a id="continued-pretraining-frontier-chord" name="continued-pretraining-frontier-chord"></a>
 
 ```python
-%%tab pytorch
 ex = d2l.frontier_excess(fg, 'B', chord=('C', 'A'))
 print(ex.note or f'B − no-replay reference ({ex.ref}): {ex.value:+.3f} '
       f'[{ex.lo:+.3f}, {ex.hi:+.3f}] nats/token')
@@ -6648,7 +6539,6 @@ peak.
 <a id="continued-pretraining-equal-tokens" name="continued-pretraining-equal-tokens"></a>
 
 ```python
-%%tab pytorch
 eq = runs.equal.set_index('arm').reindex(['A', 'A′'])
 B = runs.table.set_index('arm').reindex(['B']).iloc[0]
 m = eq['domain_tokens'].iloc[0] / 1e6
@@ -6692,7 +6582,6 @@ weighing the same, with an interval from resampling the items in pairs.
 <a id="continued-pretraining-suite-deltas" name="continued-pretraining-suite-deltas"></a>
 
 ```python
-%%tab pytorch
 last = runs.items.groupby('arm')['step'].transform('max')
 wide = runs.items[runs.items['step'] == last].pivot_table(
     index=['task', 'item_id'], columns='arm', values='score')
@@ -6757,7 +6646,6 @@ gap between any two seeds of arm A.
 <a id="continued-pretraining-t1-arms" name="continued-pretraining-t1-arms"></a>
 
 ```python
-%%tab pytorch
 ARMS_T1 = {'A': dict(peak_lr=3e-4, replay=0.0, data_seed=0),
            'A′': dict(peak_lr=3e-4, replay=0.0, data_seed=1),
            'A″': dict(peak_lr=3e-4, replay=0.0, data_seed=2),
@@ -6909,7 +6797,6 @@ of the output is MATH-500.
 <a id="continued-pretraining-smollm3" name="continued-pretraining-smollm3"></a>
 
 ```python
-%%tab pytorch
 SMOLLM3_STAGES = ('stage1', 'stage2', 'stage3', 'lc32k', 'lc64k', 'mid')
 traj = d2l.smollm3_trajectory(SMOLLM3_STAGES)
 pct = lambda v: f'{100 * v:.0f}'
@@ -6939,7 +6826,6 @@ and a star where the 95% interval excludes zero.
 <a id="continued-pretraining-stage-deltas" name="continued-pretraining-stage-deltas"></a>
 
 ```python
-%%tab pytorch
 deltas = d2l.stage_deltas(traj)
 ci = lambda r, k, d: (f'{r[k]:+.{d}f} [{r[k + "_lo"]:+.{d}f}, '
                      f'{r[k + "_hi"]:+.{d}f}]')
@@ -7080,7 +6966,6 @@ four kinds of text.
 <a id="continued-pretraining-smollm3-calibration" name="continued-pretraining-smollm3-calibration"></a>
 
 ```python
-%%tab pytorch
 calib = d2l.smollm3_calibration(traj)
 show = calib[calib['checkpoint'].isin(['LC 64K', 'mid-training'])
              & calib['domain'].isin(['web', 'book', 'traces'])]
@@ -7142,7 +7027,6 @@ the same 32 problems, and the stored accuracy on all 500.
 <a id="continued-pretraining-smollm3-live" name="continued-pretraining-smollm3-live"></a>
 
 ```python
-%%tab pytorch
 # 32 items in one batch, as the committed run batched them (bf16 decoding
 # depends on the batch); two batches would take over 15 minutes
 live = d2l.smollm3_gsm8k(['lc64k', 'mid'], n=32)
@@ -7380,7 +7264,6 @@ ways and read the outcome with all three.
 <a id="long-context-imports" name="long-context-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -7392,7 +7275,6 @@ from d2l import torch as d2l
 <a id="long-context-imports-extra" name="long-context-imports-extra"></a>
 
 ```python
-%%tab pytorch
 import pandas as pd
 ```
 
@@ -7414,7 +7296,6 @@ and the share of values found 128 to 256 tokens back and 8K to 16K back.
 <a id="long-context-opening" name="long-context-opening"></a>
 
 ```python
-%%tab pytorch
 model = d2l.load_reference_model(device=d2l.try_gpu())  # trained at 4K
 tok, L, s = d2l.lc_tokenizer(), model.max_len, 4
 pct = lambda b: f'{b.rate:.0%} [{b.lo:.0%}, {b.hi:.0%}]'  # Wilson 95%
@@ -7535,7 +7416,6 @@ The function below returns the frequencies under each scheme. Its argument
 <a id="long-context-rope-inv-freq" name="long-context-rope-inv-freq"></a>
 
 ```python
-%%tab pytorch
 #@save
 def rope_inv_freq(d_head, base=10000.0, scheme='none', s=1.0, L=4096,
                   alpha=1.0, beta=32.0):
@@ -7578,7 +7458,6 @@ $\omega\_m'/\omega\_m$ for each pair; the code writes $\theta$ for $\omega$.
 <a id="long-context-scheme-checks" name="long-context-scheme-checks"></a>
 
 ```python
-%%tab pytorch
 d_head, L_r2 = 64, 4096  # the reference model's head width and length
 theta = d2l.rope_inv_freq(d_head)
 same = max((d2l.rope_inv_freq(d_head, scheme=k, s=1) - theta).abs().max()
@@ -7644,7 +7523,6 @@ cell evaluates $F$ and $a$ for the reference model at 4K, 8K and 16K.
 <a id="long-context-attention-share" name="long-context-attention-share"></a>
 
 ```python
-%%tab pytorch
 arch, lengths = d2l.r2_config('r2').arch, (4096, 8192, 16_384)
 F_mm = d2l.flops_per_token(arch)  # the weight matrices, no attention scores
 cost = {T: d2l.flops_per_token(arch, T) for T in lengths}  # dense scores
@@ -7759,7 +7637,6 @@ has shown that it can copy, and no more.
 <a id="long-context-recall-task" name="long-context-recall-task"></a>
 
 ```python
-%%tab pytorch
 #@save
 def needle_windows(tokenizer, L, n, seed=0, n_needles=8):
     """n needle windows of L tokens: test-book text with n_needles lines
@@ -7802,7 +7679,6 @@ must partition the queries.
 <a id="long-context-task-checks" name="long-context-task-checks"></a>
 
 ```python
-%%tab pytorch
 nd = {n: d2l.needle_windows(tok, n, 20) for n in (4096, 16_384)}
 w, (keys, values) = nd[16_384], d2l.needle_pools(tok)
 print(f'window: {w.prefix.shape[1] + 2:,} tokens, {w.keys.shape[1]} '
@@ -7839,7 +7715,6 @@ difference between the formats, paired by item.
 <a id="long-context-format-table" name="long-context-format-table"></a>
 
 ```python
-%%tab pytorch
 probe = d2l.lc_probe_runs(t1_steps=(509, 1017, 1526),
                           r2_steps=(500, 1000, 2000, 3000, 4000, 6000))
 d2l.show_lc_format(probe)
@@ -7872,7 +7747,6 @@ the plot mark them, and the dashed line marks the guessing rate.
 <a id="long-context-reach-train" name="long-context-reach-train"></a>
 
 ```python
-%%tab pytorch
 d2l.show_reach_train(probe)
 ```
 
@@ -7924,7 +7798,6 @@ predicts the repeated word better for having the whole window.
 <a id="long-context-measures" name="long-context-measures"></a>
 
 ```python
-%%tab pytorch
 #@save
 def nll_by_position(model, windows, edges, ctx=None):
     """Mean next-token loss (nats) of windows (n, T + 1) in each position
@@ -7968,7 +7841,6 @@ equally likely ones. A model that ignores its context should gain nothing.
 <a id="long-context-measure-checks" name="long-context-measure-checks"></a>
 
 ```python
-%%tab pytorch
 edges = range(0, s * L + 1, L)
 parts = d2l.nll_by_position(model, books[:4], edges)
 whole = d2l.nll_by_position(model, books[:4], [0, s * L])
@@ -8006,7 +7878,6 @@ model that shares the reference tokenizer.
 <a id="long-context-data" name="long-context-data"></a>
 
 ```python
-%%tab pytorch
 long = d2l.long_data('t2')
 print(long.table.to_string(index=False, formatters={
     'documents': '{:,}'.format, 'tokens': '{:,}'.format,
@@ -8025,7 +7896,6 @@ of 95% intervals.
 <a id="long-context-zeroshot" name="long-context-zeroshot"></a>
 
 ```python
-%%tab pytorch
 SCHEMES = {'none': dict(scheme='none', s=4), 'PI': dict(scheme='pi', s=4),
            'NTK': dict(scheme='ntk', s=4), 'YaRN': dict(scheme='yarn', s=4),
            'YaRN, mscale 1': dict(scheme='yarn', s=4, mscale=1.0)}
@@ -8104,7 +7974,6 @@ seeds of the data order, and the progressive arm with one.
 <a id="long-context-schedule" name="long-context-schedule"></a>
 
 ```python
-%%tab pytorch
 ARMS = {  # stages: (window T, RoPE scale s, share of the tokens)
     'PI': dict(scheme='pi', stages=((16_384, 4, 1.0),), seeds=(0, 1, 2)),
     'YaRN': dict(scheme='yarn', stages=((16_384, 4, 1.0),), seeds=(0, 1, 2)),
@@ -8140,7 +8009,6 @@ tokens of another tokenizer.
 <a id="long-context-arms" name="long-context-arms"></a>
 
 ```python
-%%tab pytorch
 lc = d2l.lc_arms(ARMS, base='r2', tokens=TOKENS, seq_len=16_384,
                  batch_tokens=262_144, peak_lr=1e-4, warmup=20,
                  decay_frac=0.15, long_share=0.5)
@@ -8215,7 +8083,6 @@ the models are best told apart by their level: the trained arms lie near
 <a id="long-context-position" name="long-context-position"></a>
 
 ```python
-%%tab pytorch
 d2l.show_lc_loss(lc)
 ```
 
@@ -8247,7 +8114,6 @@ the reach of each arm at seed 0.
 <a id="long-context-recall-grid" name="long-context-recall-grid"></a>
 
 ```python
-%%tab pytorch
 #@save
 def reach(bins, lo=0.5, strict=False):
     """The upper edge of the largest octave bin of gap up to which every
@@ -8349,7 +8215,6 @@ between a rare word and its previous occurrence.
 <a id="long-context-gain" name="long-context-gain"></a>
 
 ```python
-%%tab pytorch
 d2l.show_lc_gain(lc)
 ```
 
@@ -8395,7 +8260,6 @@ counted.
 <a id="long-context-first-steps" name="long-context-first-steps"></a>
 
 ```python
-%%tab pytorch
 MARGIN = 0.05  # nats above the base's loss on its trained window
 d2l.show_lc_first_steps(lc, margin=MARGIN)
 ```
@@ -8432,7 +8296,6 @@ intervals are paired by window, by item and by query.
 <a id="long-context-short-cost" name="long-context-short-cost"></a>
 
 ```python
-%%tab pytorch
 d2l.show_lc_short(lc)
 ```
 
@@ -8464,7 +8327,6 @@ both exclude zero. The output prints the wider of the two and names it.
 <a id="long-context-t1" name="long-context-t1"></a>
 
 ```python
-%%tab pytorch
 ARMS_T1 = {  # the t1 checkpoint (trained at 1K) to 4K; seeds: data order
     'PI': dict(scheme='pi', stages=((4096, 4, 1.0),), seeds=(0, 1, 2, 3, 4)),
     'YaRN': dict(scheme='yarn', stages=((4096, 4, 1.0),),
@@ -8701,7 +8563,6 @@ knowing how much less is the most useful result of the section.
 <a id="budgets-imports" name="budgets-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -8713,7 +8574,6 @@ from d2l import torch as d2l
 <a id="budgets-imports-extra" name="budgets-imports-extra"></a>
 
 ```python
-%%tab pytorch
 import pandas as pd
 from scipy import optimize, special
 ```
@@ -8752,7 +8612,6 @@ preset, `r2`. The last line of the output is the model that
 <a id="budgets-opening" name="budgets-opening"></a>
 
 ```python
-%%tab pytorch
 FITS = {  # (E, A, B, α, β) of eq_chinchilla_law, as in sec_scaling-laws
     # Hoffmann et al. (2022); d2l.HOFFMANN_FIT (the simulated ladder) too
     'Hoffmann': (1.69, 406.4, 410.7, 0.34, 0.28),
@@ -8916,7 +8775,6 @@ wall and a point far enough to its right.
 <a id="budgets-solve-optimum" name="budgets-solve-optimum"></a>
 
 ```python
-%%tab pytorch
 def lifetime_cost(N, D, D_inf):
     """Training plus inference FLOPs: 6N per training token, 2N per
     generated token."""
@@ -8960,7 +8818,6 @@ from $10^9$ to $10^{15}$ tokens the optimal size must fall.
 <a id="budgets-optimum-checks" name="budgets-optimum-checks"></a>
 
 ```python
-%%tab pytorch
 LOSS, DEMANDS = 2.0, (0, 1e12, 1e13)  # target loss (nats), generated tokens
 print(f'{"fit":>9} {"D_inf":>6} {"N*":>7} {"D*":>7} {"D*/N*":>6} '
       f'{"lifetime FLOPs":>15}')
@@ -9023,7 +8880,6 @@ the wall to about twenty billion parameters.
 <a id="budgets-lifetime-cost" name="budgets-lifetime-cost"></a>
 
 ```python
-%%tab pytorch
 hoff = FITS['Hoffmann']
 N_min = math.exp(log_n_min(LOSS, *hoff))  # the smallest model reaching LOSS
 Ns = N_min * np.logspace(0.25, 1.1, 200)  # 1.8 to 12.6 times N_min
@@ -9088,7 +8944,6 @@ tenfold larger demand would make under either fit.
 <a id="budgets-ratio-band" name="budgets-ratio-band"></a>
 
 ```python
-%%tab pytorch
 demand = np.logspace(9, 14, 41)  # generated tokens, 8 points per decade
 ratio = {k: np.array([D / N for N, D in (solve_optimum(LOSS, x, *fit)
                                          for x in demand)])
@@ -9187,7 +9042,6 @@ released models of the Qwen3 family, of 0.6, 1.7 and 4 billion parameters.
 <a id="budgets-decode-roofline" name="budgets-decode-roofline"></a>
 
 ```python
-%%tab pytorch
 BW = 1008e9  # RTX 4090 memory bandwidth, bytes/s (NVIDIA's specification)
 PEAK = d2l.GPU_PEAK_BF16['NVIDIA GeForce RTX 4090']  # dense bf16 FLOP/s
 MODELS = ('r2', 'Qwen/Qwen3-0.6B', 'Qwen/Qwen3-1.7B', 'Qwen/Qwen3-4B')
@@ -9244,7 +9098,6 @@ place of the datasheet's number.
 <a id="budgets-decode-rates" name="budgets-decode-rates"></a>
 
 ```python
-%%tab pytorch
 NEW_TOKENS = 128  # decode steps per timed repeat
 dec = d2l.decode_rates(MODELS, batches=(1, 8, 32, 128), ctx=CTX,
                        new_tokens=NEW_TOKENS)
@@ -9334,7 +9187,6 @@ ranking of engines.
 <a id="budgets-anatomy-of-a-batch-1-step" name="budgets-anatomy-of-a-batch-1-step"></a>
 
 ```python
-%%tab pytorch
 one = rates[rates['batch'] == 1].set_index('model')
 st = dec.stacks.set_index('model')  # rows by model size
 step_bytes = 2 * one['params'] + (CTX + NEW_TOKENS) * one['kv_bytes']
@@ -9446,7 +9298,6 @@ not on it.
 <a id="budgets-measured-optimum" name="budgets-measured-optimum"></a>
 
 ```python
-%%tab pytorch
 log = d2l.reference_run_log()  # r2's training log, or its labelled stand-in
 train = d2l.training_rate(log)  # GPU-seconds per token at train.N
 big = rates[rates['batch'] == 32].iloc[-1]  # the largest model, batch 32
@@ -9559,7 +9410,6 @@ evaluates the derivative at the 4th, the 16th and the 40th epoch.
 <a id="budgets-repeated-data" name="budgets-repeated-data"></a>
 
 ```python
-%%tab pytorch
 U, R_star = 1.0, 15.4  # unique tokens (one unit); Muennighoff et al.'s R*
 def eff(epochs):  # effective tokens D' of U unique tokens repeated
     return d2l.effective_tokens(U, epochs, r_star=R_star)
@@ -9631,7 +9481,6 @@ rate decayed to zero, and all are evaluated on the same held-out tokens.
 <a id="budgets-ladder-points" name="budgets-ladder-points"></a>
 
 ```python
-%%tab pytorch
 pts = d2l.ladder_points()  # 21.2's ladder: finished and plateau points
 fin = pts[pts['finished']].reset_index(drop=True)
 print(f'{"size":>11} {"N":>6} {"tokens":>7} {"D/N":>5} {"val loss":>8}')
@@ -9666,7 +9515,6 @@ objective with its gradient, and the second the search.
 <a id="budgets-fitting-the-chinchilla-form-1" name="budgets-fitting-the-chinchilla-form-1"></a>
 
 ```python
-%%tab pytorch
 def law(N, D, E, A, B, alpha, beta):  # eq_chinchilla_law
     return E + A / N ** alpha + B / D ** beta
 
@@ -9686,7 +9534,6 @@ def huber_objective(p, logN, logD, logL, delta=1e-3):
 <a id="budgets-fit-law" name="budgets-fit-law"></a>
 
 ```python
-%%tab pytorch
 BOUNDS = [(-2, 3), (-5, 40), (-5, 40), (0, 3), (0, 3)]  # e, a, b, α, β
 HOFFMANN_STARTS = np.stack(np.meshgrid(  # e, a, b, α, β: their grid
     np.arange(-1, 1.5, 0.5), np.arange(0, 30, 5), np.arange(0, 30, 5),
@@ -9732,7 +9579,6 @@ fit is repeated many times.
 <a id="budgets-fitting-the-chinchilla-form-2" name="budgets-fitting-the-chinchilla-form-2"></a>
 
 ```python
-%%tab pytorch
 d2l.show_ladder_label(fin)  # a stand-in ladder's numbers carry its label
 N, D, L = (fin[c].to_numpy(float) for c in ('N', 'tokens', 'val_loss'))
 params = fit_law(N, D, L)
@@ -9783,7 +9629,6 @@ An optimizer that stops early manufactures confidence.
 <a id="budgets-recovery" name="budgets-recovery"></a>
 
 ```python
-%%tab pytorch
 d2l.show_ladder_label(fin)
 rng = np.random.default_rng(0)
 sims = np.array([fit_law(N, D, law(N, D, *params) + rng.normal(
@@ -9825,7 +9670,6 @@ replacement. This is done 1,000 times, with a refit each time, and the
 <a id="budgets-intervals" name="budgets-intervals"></a>
 
 ```python
-%%tab pytorch
 simulated = d2l.show_ladder_label(fin)
 RESAMPLES = 1000  # 500 if cells 12-17 exceed 90 s on the committed ladder
 rng = np.random.default_rng(1)
@@ -9874,7 +9718,6 @@ to the point that it is meant to cover.
 <a id="budgets-withheld" name="budgets-withheld"></a>
 
 ```python
-%%tab pytorch
 d2l.show_ladder_label(fin)
 rng = np.random.default_rng(2)
 w = int(np.lexsort((D, N))[-1])  # the largest model's largest budget
@@ -9935,7 +9778,6 @@ states to the fit.
 <a id="budgets-plateau" name="budgets-plateau"></a>
 
 ```python
-%%tab pytorch
 simulated = d2l.show_ladder_label(pts)
 plateau = (~pts['finished']).sum()
 if simulated:
@@ -9975,7 +9817,6 @@ optimum, and the cell counts the others.
 <a id="budgets-ladder-optimum" name="budgets-ladder-optimum"></a>
 
 ```python
-%%tab pytorch
 d2l.show_ladder_label(fin)
 target = L[w]  # the loss the ladder reaches: its largest finished point
 MAX_LOG = 50  # usable: N_min and D_min between 1 and e^50

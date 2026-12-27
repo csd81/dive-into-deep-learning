@@ -186,7 +186,6 @@ $\log\_2 k / \text{block}$ bits per weight. The cell runs it on one rotated
 `down_proj` of Qwen3-1.7B against the scalar grid at equal bits.
 
 ```python
-%%tab pytorch
 #@save
 def kmeans_vq(W, block=4, k=256, iters=20, seed=0):
     """Vector codebook for blocks of `block` weights; log2(k)/block bits per weight."""
@@ -236,7 +235,6 @@ bit with `d2l.df11_encode` and `d2l.df11_decode` and prints the whole-model
 ratio from exponent histograms.
 
 ```python
-%%tab pytorch
 #@save
 def bf16_fields(x):
     """Sign, 8-bit exponent and 7-bit mantissa of a bfloat16 tensor."""

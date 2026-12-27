@@ -484,7 +484,6 @@ at long context. Splits entirely past a row's `kv_len` write $m = -\infty$,
 $l = 0$, ignored by the merge.
 
 ```python
-%%tab pytorch
 #@save
 @triton.jit
 def _split_kv_kernel(Q, K, V, Out, M, L, kv_len,          # kv_len: [batch] int32
@@ -885,7 +884,6 @@ it, wrapped in one context manager,
   three ways nondeterminism returns beyond the batch; a seed fixes none.
 
 ```python
-%%tab pytorch
 #@save
 @triton.jit
 def _fixed_tile_matmul(A, B, C, M, N, K,                  # C = A @ B, A: [M, K], B: [K, N]

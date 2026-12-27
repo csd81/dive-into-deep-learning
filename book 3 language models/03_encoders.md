@@ -624,7 +624,6 @@ vector can do: give one word two meanings.
 <a id="word-embeddings-imports" name="word-embeddings-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -636,7 +635,6 @@ from d2l import torch as d2l
 <a id="word-embeddings-imports-extras" name="word-embeddings-imports-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import hashlib
 import json
@@ -659,7 +657,6 @@ take long to compute are stored: here the 23 runs of
 <a id="word-embeddings-config" name="word-embeddings-config"></a>
 
 ```python
-%%tab pytorch
 GPU = torch.cuda.is_available()
 # A job given a GPU (CUDA_VISIBLE_DEVICES set) must not fall back to the CPU
 assert GPU or not os.environ.get('CUDA_VISIBLE_DEVICES'), (
@@ -680,7 +677,6 @@ print(f'device {device}, RERUN={",".join(sorted(RERUN)) or False}')
 <a id="word-embeddings-data-hub" name="word-embeddings-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['wikitext-103-raw-train-0'] = (
     'https://huggingface.co/datasets/Salesforce/wikitext/resolve/'
@@ -704,7 +700,6 @@ d2l.DATA_HUB['lm-enc-we-grid-v1'] = (  # D2L_RERUN=we-grid, RTX 4090
 <a id="word-embeddings-glove-hub" name="word-embeddings-glove-hub"></a>
 
 ```python
-%%tab pytorch
 d2l.DATA_HUB['glove.6b.50d'] = (d2l.DATA_URL + 'glove.6B.50d.zip',
                                 '0b8703943ccdb6eb788e6f091b8946e82231bc4d')
 d2l.DATA_HUB['glove.6b.100d'] = (d2l.DATA_URL + 'glove.6B.100d.zip',
@@ -733,7 +728,6 @@ as in word2vec, because their rows would be trained on almost nothing.
 <a id="word-embeddings-slice" name="word-embeddings-slice"></a>
 
 ```python
-%%tab pytorch
 def check_sha1(path, key):  # d2l.download checks only a cached file
     with open(path, 'rb') as f:
         got = hashlib.sha1(f.read()).hexdigest()
@@ -783,7 +777,6 @@ break.
 <a id="word-embeddings-cooccurrence" name="word-embeddings-cooccurrence"></a>
 
 ```python
-%%tab pytorch
 #@save
 def cooccurrence_counts(corpus, vocab_size, window=5, weighting='uniform'):
     """Word-context counts within `window` positions as a symmetric
@@ -813,7 +806,6 @@ guess before reading the output.
 <a id="word-embeddings-counts" name="word-embeddings-counts"></a>
 
 ```python
-%%tab pytorch
 tic = time.time()
 X = d2l.cooccurrence_counts(ids, V, WINDOW)
 print(f'{X.nnz:,} nonzero counts of {V * V:,} ({X.nnz / V**2:.2%}), '
@@ -846,7 +838,6 @@ is positive for pairs that attract and negative for pairs that repel.
 <a id="word-embeddings-pmi" name="word-embeddings-pmi"></a>
 
 ```python
-%%tab pytorch
 row = np.asarray(X.sum(axis=1)).ravel()  # p(w) is row / X.sum()
 for a, b in (('the', 'of'), ('the', 'the'), ('prime', 'minister')):
     i, j = vocab.token_to_idx[a], vocab.token_to_idx[b]
@@ -883,7 +874,6 @@ resampling the pairs 2,000 times.
 <a id="word-embeddings-spearman" name="word-embeddings-spearman"></a>
 
 ```python
-%%tab pytorch
 #@save
 SpearmanResult = collections.namedtuple(
     'SpearmanResult', 'rho ci n_covered n_total cosines')
@@ -925,7 +915,6 @@ shrinks the test set without warning, so we count the pairs that remain.
 <a id="word-embeddings-similarity-data" name="word-embeddings-similarity-data"></a>
 
 ```python
-%%tab pytorch
 SOURCES = {'WordSim353': 'wordsim353', 'SimLex-999': 'simlex999'}
 SETS = {
     'WordSim353': pd.read_csv(d2l.download_keyed('wordsim353'), sep='\t',
@@ -954,7 +943,6 @@ twice these amounts on either side of zero.
 <a id="word-embeddings-floor" name="word-embeddings-floor"></a>
 
 ```python
-%%tab pytorch
 floor = {name: [d2l.spearman_eval(
     torch.randn(V, DIM, generator=torch.Generator().manual_seed(s)), vocab,
     p, n_boot=0).rho for s in range(20)] for name, p in SETS.items()}
@@ -1022,7 +1010,6 @@ zero, a slot costs $\log 2 \approx 0.693$.
 <a id="word-embeddings-sgns-loss" name="word-embeddings-sgns-loss"></a>
 
 ```python
-%%tab pytorch
 #@save
 def sgns_loss(v, u, centers, contexts_negatives, labels, masks):
     """Skip-gram with negative sampling: the binary cross-entropy of the
@@ -1081,7 +1068,6 @@ minibatch.
 <a id="word-embeddings-sgns-data" name="word-embeddings-sgns-data"></a>
 
 ```python
-%%tab pytorch
 def keep_mask(ids, counts, t, rng):
     """Which positions survive subsampling: a word of frequency f is kept
     with probability min(1, sqrt(t / f)), independently per occurrence;
@@ -1178,7 +1164,6 @@ random vectors.
 <a id="word-embeddings-sgns-train" name="word-embeddings-sgns-train"></a>
 
 ```python
-%%tab pytorch
 def train_sgns(ids, counts, alpha=ALPHA, subsample=True, seed=0,
                epochs=EPOCHS, verbose=True):
     """Train SGNS on the id stream; returns the center and the context
@@ -1303,7 +1288,6 @@ Figure: Skip-gram with negative sampling.
 <a id="word-embeddings-toy-pmi" name="word-embeddings-toy-pmi"></a>
 
 ```python
-%%tab pytorch
 TOY = ('ice ice steam gas steam ice solid ice steam gas ice solid steam '
        'solid steam gas gas steam gas steam steam ice gas steam solid gas '
        'steam solid solid ice solid ice ice solid gas steam gas steam gas '
@@ -1395,7 +1379,6 @@ method SVD-PPMI.
 <a id="word-embeddings-ppmi" name="word-embeddings-ppmi"></a>
 
 ```python
-%%tab pytorch
 #@save
 def ppmi(counts, alpha=1.0, shift=0.0):
     """Positive (shifted) PMI of a count matrix as a scipy.sparse.csr_matrix:
@@ -1422,7 +1405,6 @@ where a full SVD is cheap.
 <a id="word-embeddings-svd" name="word-embeddings-svd"></a>
 
 ```python
-%%tab pytorch
 def svd_embed(M, k, seed=0):
     """Word vectors U_k Sigma_k^(1/2) from the top-k singular triplets."""
     U, S, _ = scipy.sparse.linalg.svds(M, k=k, rng=np.random.default_rng(seed))
@@ -1486,7 +1468,6 @@ be tuning on the answers.
 <a id="word-embeddings-glove" name="word-embeddings-glove"></a>
 
 ```python
-%%tab pytorch
 GLOVE = dict(epochs=50, lr=0.05, batch_size=65536, x_max=100)  # the paper's
 
 def train_glove(X, epochs, lr, batch_size, x_max, seed=0, verbose=True):
@@ -1550,7 +1531,6 @@ on the dashed identity line.
 <a id="word-embeddings-scatter" name="word-embeddings-scatter"></a>
 
 ```python
-%%tab pytorch
 # The counts SGNS is shown: windows over the subsampled stream (they reach
 # past the deleted words), and a window size drawn from 1..WINDOW, which
 # averages the fixed-window counts; three subsampling draws
@@ -1603,7 +1583,6 @@ stored default run of SGNS beside the one we trained above.
 <a id="word-embeddings-grid" name="word-embeddings-grid"></a>
 
 ```python
-%%tab pytorch
 def grid_row(method, E, seconds, **settings):
     """One run of the grid: its settings, rho and interval per rating set,
     and the cosines of the covered pairs (for paired comparisons)."""
@@ -1699,7 +1678,6 @@ spans them.
 <a id="word-embeddings-grid-plot" name="word-embeddings-grid-plot"></a>
 
 ```python
-%%tab pytorch
 methods = {'SGNS': runs('SGNS', alpha=ALPHA, subsample=True),
            'SVD-PPMI': runs('SVD-PPMI', alpha=ALPHA), 'GloVe': runs('GloVe')}
 series, seeds = {}, {}
@@ -1752,7 +1730,6 @@ to run.
 <a id="word-embeddings-grid-compare" name="word-embeddings-grid-compare"></a>
 
 ```python
-%%tab pytorch
 def rank_corr(a, b):  # Spearman along the last axis, as in spearman_eval
     from scipy.stats import rankdata
     a, b = rankdata(a, axis=-1), rankdata(b, axis=-1)
@@ -1836,7 +1813,6 @@ of their rarer word and scores the seed-0 tables on each half.
 <a id="word-embeddings-grid-rare" name="word-embeddings-grid-rare"></a>
 
 ```python
-%%tab pytorch
 idx, rows = vocab.token_to_idx, {}
 for name, p in SETS.items():
     p = p[[w1 in idx and w2 in idx for w1, w2 in zip(p.word1, p.word2)]]
@@ -1888,7 +1864,6 @@ learned about one word.
 <a id="word-embeddings-neighbors-def" name="word-embeddings-neighbors-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def nearest_neighbors(E, vocab, word, k=5, exclude_self=True):
     """The k rows of E nearest to word's row in cosine, as a list of
@@ -1915,7 +1890,6 @@ Does *doctor* land next to *physician*, as the opening hoped?
 <a id="word-embeddings-neighbors" name="word-embeddings-neighbors"></a>
 
 ```python
-%%tab pytorch
 tables = {'SGNS': sgns_v, 'SVD-PPMI': svd_vecs, 'GloVe': glove_vecs}
 n_of = lambda w: f'{w} ({counts[vocab.token_to_idx[w]]:,} times)'
 for w in ('doctor', 'chip', 'stock', 'bank'):  # a line per method
@@ -1951,7 +1925,6 @@ and newswire.
 <a id="word-embeddings-token-embedding" name="word-embeddings-token-embedding"></a>
 
 ```python
-%%tab pytorch
 #@save
 class TokenEmbedding:
     """Token Embedding."""
@@ -1998,7 +1971,6 @@ answers. We run five analogies with and without that exclusion.
 <a id="word-embeddings-analogy" name="word-embeddings-analogy"></a>
 
 ```python
-%%tab pytorch
 check_sha1(d2l.download('glove.6b.100d'), 'glove.6b.100d')
 glove6b = d2l.TokenEmbedding('glove.6b.100d')
 Z6b = F.normalize(glove6b.idx_to_vec.float(), dim=1)
@@ -2051,7 +2023,6 @@ own original lean.
 <a id="word-embeddings-bias" name="word-embeddings-bias"></a>
 
 ```python
-%%tab pytorch
 PROFESSIONS = ['nurse', 'receptionist', 'librarian', 'housekeeper',
                'hairdresser', 'nanny', 'secretary', 'homemaker', 'dancer',
                'teacher', 'engineer', 'carpenter', 'mechanic', 'architect',
@@ -2105,7 +2076,6 @@ with the rank of *physician* among the neighbors of *doctor*.
 <a id="word-embeddings-qwen-table" name="word-embeddings-qwen-table"></a>
 
 ```python
-%%tab pytorch
 QWEN = 'Qwen/Qwen3-0.6B'
 model = d2l.load_qwen3(QWEN, device=device)
 tok = transformers.AutoTokenizer.from_pretrained(QWEN,
@@ -2353,7 +2323,6 @@ produce only by writing the tagged sentence out again.
 <a id="bert-imports" name="bert-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -2365,7 +2334,6 @@ from d2l import torch as d2l
 <a id="bert-extras" name="bert-extras"></a>
 
 ```python
-%%tab pytorch
 import copy
 import json
 import pandas as pd
@@ -2390,7 +2358,6 @@ environment variable `D2L_RERUN` names results to recompute in full.
 <a id="bert-config" name="bert-config"></a>
 
 ```python
-%%tab pytorch
 ENC, DEC = 'answerdotai/ModernBERT-base', 'Qwen/Qwen3-1.7B'
 GPU = torch.cuda.is_available()
 SMALL = not GPU  # the CPU path: stored results, shorter live checks
@@ -2462,7 +2429,6 @@ print(f'GPU: {GPU}; regenerating: {", ".join(sorted(RERUN)) or "none"}')
 <a id="bert-revisions" name="bert-revisions"></a>
 
 ```python
-%%tab pytorch
 #@save
 HF_ENCODER_REVISIONS = {
     'answerdotai/ModernBERT-base': '8949b909ec900327062f0ebf497f51aef5e6f0c8'}
@@ -2473,7 +2439,6 @@ The datasets are pinned as well, beside the four stored results.
 <a id="bert-data-hub" name="bert-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 # Several of these files share a name: fetch them with d2l.download_keyed
 d2l.DATA_HUB['glue-mnli-train'] = (
@@ -2534,7 +2499,6 @@ which weights go unused and which start at random.
 <a id="bert-load-encoder" name="bert-load-encoder"></a>
 
 ```python
-%%tab pytorch
 #@save
 def load_encoder(model_id, revision=None, *, head=None, num_labels=None,
                  dtype=torch.bfloat16, device=None, attn_implementation='sdpa',
@@ -2589,7 +2553,6 @@ over three sets of solved examples.
 <a id="bert-opening" name="bert-opening"></a>
 
 ```python
-%%tab pytorch
 if RERUN & {'bert-sweep', 'bert-decoder'}:
     print('regenerating: the table reads the stored results')
 else:
@@ -2630,7 +2593,6 @@ one hypothesis, without any head.
 <a id="bert-raw" name="bert-raw"></a>
 
 ```python
-%%tab pytorch
 encoder, tok = d2l.load_encoder(ENC, dtype=torch.float32)  # fp32: trained
 dev = next(encoder.parameters()).device
 pair = tok('A man plays a guitar on stage.', 'Someone is making music.',
@@ -2720,7 +2682,6 @@ sentences and print the five most probable fills.
 <a id="bert-mlm-fill" name="bert-mlm-fill"></a>
 
 ```python
-%%tab pytorch
 mlm, _ = d2l.load_encoder(ENC, head='mlm', dtype=torch.float32)
 texts = ['The capital of France is [MASK].',
          'He drank a cup of [MASK] before work.',
@@ -2762,7 +2723,6 @@ and never selects a special token.
 <a id="bert-mlm-corrupt" name="bert-mlm-corrupt"></a>
 
 ```python
-%%tab pytorch
 #@save
 def mlm_corrupt(ids, mask_id, vocab_size, special_ids, p=0.15,
                 probs=(0.8, 0.1, 0.1), generator=None):
@@ -2788,7 +2748,6 @@ We send a million token ids through the corruption and count.
 <a id="bert-mlm-stats" name="bert-mlm-stats"></a>
 
 ```python
-%%tab pytorch
 g = torch.Generator().manual_seed(0)
 ids = torch.randint(50_000, (10_000, 100), generator=g)  # ordinary tokens
 ids[:, 0], ids[:, -1] = tok.cls_token_id, tok.sep_token_id
@@ -2873,7 +2832,6 @@ The cell counts the pairs from boolean window masks.
 <a id="bert-attention-cost" name="bert-attention-cost"></a>
 
 ```python
-%%tab pytorch
 glob = [i for i, t in enumerate(c.layer_types) if t == 'full_attention']
 n_g, n_l = len(glob), c.num_hidden_layers - len(glob)
 w, half = c.local_attention, c.local_attention // 2  # |i - j| <= 64
@@ -2935,7 +2893,6 @@ weights into ours is a matter of renaming.
 <a id="bert-pooled-classifier" name="bert-pooled-classifier"></a>
 
 ```python
-%%tab pytorch
 #@save
 class PooledClassifier(nn.Module):
     """A sentence or sentence-pair classifier on an encoder: the final
@@ -3002,7 +2959,6 @@ pairs, in fp32 and in bf16.
 <a id="bert-head-check" name="bert-head-check"></a>
 
 ```python
-%%tab pytorch
 mnli_val = pd.read_parquet(d2l.download_keyed('glue-mnli-validation-matched'))
 torch.manual_seed(0)  # the head is new: any initialization serves
 ref, _ = d2l.load_encoder(ENC, head='seq_cls', num_labels=3,
@@ -3063,7 +3019,6 @@ come on top and grow with the batch and the length (Exercise
 <a id="bert-finetune" name="bert-finetune"></a>
 
 ```python
-%%tab pytorch
 #@save
 def finetune_classifier(model, train, eval, lr, epochs, batch_size, seed,
                         warmup=0.1, device=None):
@@ -3164,7 +3119,6 @@ independent. Our intervals therefore resample whole premises
 <a id="bert-data" name="bert-data"></a>
 
 ```python
-%%tab pytorch
 def read(key):
     return pd.read_parquet(d2l.download_keyed(key))
 
@@ -3237,7 +3191,6 @@ initialized from its seed.
 <a id="bert-run-defs" name="bert-run-defs"></a>
 
 ```python
-%%tab pytorch
 def pad(seqs):
     """Token-id lists padded to the longest, and the mask, on dev."""
     T = max(map(len, seqs))
@@ -3321,7 +3274,6 @@ model with a new random layer learn in 16 steps?
 <a id="bert-sweep" name="bert-sweep"></a>
 
 ```python
-%%tab pytorch
 if 'bert-sweep' in RERUN:
     t0 = time.perf_counter()
     out = {'config': CONFIG['bert-sweep'],
@@ -3445,7 +3397,6 @@ first retrains one entry of the grid, 1,000 MNLI pairs with seed 0.
 <a id="bert-sweep-live" name="bert-sweep-live"></a>
 
 ```python
-%%tab pytorch
 n, k = LIVE['n'], LIVE['items']
 y = np.array(SWEEP['eval']['mnli']['label'][:k])
 model, r = finetune('mnli', DATA['mnli']['train'][:n], DATA['mnli']['eval'][
@@ -3470,7 +3421,6 @@ the stored classifier, saved in bf16, which we keep for the timing below.
 <a id="bert-ckpt-live" name="bert-ckpt-live"></a>
 
 ```python
-%%tab pytorch
 clf16 = load_ckpt(result_path('bert-ckpt'),
                   torch.bfloat16 if GPU else torch.float32)
 k = LIVE['items']
@@ -3504,7 +3454,6 @@ three seeds.
 <a id="bert-hypothesis-only" name="bert-hypothesis-only"></a>
 
 ```python
-%%tab pytorch
 y = np.array(SWEEP['eval']['mnli']['label'])
 majority = np.bincount(y).max() / len(y)
 rows = {}
@@ -3545,7 +3494,6 @@ the prediction for a word is read at its first token.
 <a id="bert-align" name="bert-align"></a>
 
 ```python
-%%tab pytorch
 #@save
 def align_token_labels(word_ids, word_labels, scheme='first'):
     """Token labels from word labels; word_ids gives each token's word
@@ -3571,7 +3519,6 @@ splits at punctuation, so "U.S." would count as four words.
 <a id="bert-conll-data" name="bert-conll-data"></a>
 
 ```python
-%%tab pytorch
 conll = {s: d2l.read_jsonl(d2l.download_keyed(f'conll2003-{s}'))
          for s in ('train', 'valid')}
 with open(d2l.download_keyed('conll2003-labels')) as f:
@@ -3619,7 +3566,6 @@ count it.
 <a id="bert-span-f1" name="bert-span-f1"></a>
 
 ```python
-%%tab pytorch
 #@save
 def span_f1(pred_tags, gold_tags, id2label):
     """Entity-level precision, recall and F1 of IOB2 tag sequences (a list
@@ -3669,7 +3615,6 @@ labels; its neighbours get $-100$ and are read but not scored.
 <a id="bert-conll-context" name="bert-conll-context"></a>
 
 ```python
-%%tab pytorch
 def with_neighbours(df, budget=CONTEXT):
     """Each sentence of df among its neighbours, added alternately before
     and after while the window stays within budget tokens; only the
@@ -3731,7 +3676,6 @@ three stored seeds and with `seqeval`.
 <a id="bert-tagging" name="bert-tagging"></a>
 
 ```python
-%%tab pytorch
 def train_tagger(seed, train, valid, lr):
     torch.manual_seed(seed)  # the new token head
     tagger, _ = d2l.load_encoder(ENC, head='token_cls', num_labels=len(
@@ -3852,7 +3796,6 @@ both questions without training anything new.
 <a id="bert-tagging-ablation" name="bert-tagging-ablation"></a>
 
 ```python
-%%tab pytorch
 tag_runs = pd.DataFrame(TAGGING['runs'])
 by_lr = pd.DataFrame(TAGGING['carve']).groupby('lr')[['carve_f1', 'f1']]
 print(f'with neighbours, trained on {len(conll["train"]) - N_CARVE:,} '
@@ -3941,7 +3884,6 @@ so 8 shots are scored with three disjoint sets of examples.
 <a id="bert-decoder" name="bert-decoder"></a>
 
 ```python
-%%tab pytorch
 TIE = 0.5  # nats per token: margins bf16 moves when the batches differ
 
 def query(task, row):
@@ -4038,7 +3980,6 @@ and hypothesis words kept apart by a prefix.
 <a id="bert-naive-bayes" name="bert-naive-bayes"></a>
 
 ```python
-%%tab pytorch
 words = CountVectorizer().build_analyzer()  # lowercase words
 
 def bag(task, df):
@@ -4092,7 +4033,6 @@ each token passes through and with the number of tokens read.
 <a id="bert-cost" name="bert-cost"></a>
 
 ```python
-%%tab pytorch
 #@save
 def cost_per_example(n_params, n_tokens, n_embed=0):
     """Forward FLOPs per example, 2 (n_params - n_embed) n_tokens: a
@@ -4106,7 +4046,6 @@ measured ratio with the estimate.
 <a id="bert-timing" name="bert-timing"></a>
 
 ```python
-%%tab pytorch
 B = BATCH if GPU else 4  # decoder items timed
 warm, reps = (3, 10) if GPU else (0, 1)
 X = pad([x for x, _ in DATA['mnli']['eval'][:BATCH]])
@@ -4200,7 +4139,6 @@ training set.
 <a id="bert-curve" name="bert-curve"></a>
 
 ```python
-%%tab pytorch
 def correct(pred, task):
     return np.array(pred) == np.array(SWEEP['eval'][task]['label'])
 
@@ -4280,7 +4218,6 @@ passed.
 <a id="bert-crossing" name="bert-crossing"></a>
 
 ```python
-%%tab pytorch
 def crossing(task):
     """Per size: the encoder against 8 shots for every (seed, demonstration
     set) pair; the crossing is the smallest size from which on every size
@@ -4532,7 +4469,6 @@ embedder trained on far more.
 <a id="text-embeddings-imports" name="text-embeddings-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -4544,7 +4480,6 @@ from d2l import torch as d2l
 <a id="text-embeddings-extras" name="text-embeddings-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import json
 import pandas as pd
@@ -4570,7 +4505,6 @@ audit buckets are explained where they are used.
 <a id="text-embeddings-config" name="text-embeddings-config"></a>
 
 ```python
-%%tab pytorch
 ENC = 'answerdotai/ModernBERT-base'  # the raw encoder of the last section
 EMB_QWEN, RERANKER = 'Qwen/Qwen3-Embedding-0.6B', 'Qwen/Qwen3-Reranker-0.6B'
 GPU = torch.cuda.is_available()
@@ -4629,7 +4563,6 @@ print(f'GPU: {GPU}; regenerating: {", ".join(sorted(RERUN)) or "none"}')
 <a id="text-embeddings-revisions" name="text-embeddings-revisions"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.HF_ENCODER_REVISIONS['Qwen/Qwen3-Embedding-0.6B'] = (
     '97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3')
@@ -4640,7 +4573,6 @@ d2l.HF_ENCODER_REVISIONS['Qwen/Qwen3-Reranker-0.6B'] = (
 <a id="text-embeddings-data-hub" name="text-embeddings-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['nq-pairs'] = (
     'https://huggingface.co/datasets/sentence-transformers/'
@@ -4677,7 +4609,6 @@ works whether a batch is padded on the right or on the left.
 <a id="text-embeddings-pool-def" name="text-embeddings-pool-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def pool_hidden(hidden, attention_mask, mode):
     """One vector per sequence from hidden states (B, T, m): the first
@@ -4706,7 +4637,6 @@ be found, and nothing later would notice.
 <a id="text-embeddings-embed-def" name="text-embeddings-embed-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def embed_texts(model, tokenizer, texts, pooling='mean', batch_size=64,
                 max_len=512, normalize=True, prefix='', padding_side=None,
@@ -4776,7 +4706,6 @@ as soon as whoever reads the results stops after the first few.
 <a id="text-embeddings-metrics-def" name="text-embeddings-metrics-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def retrieval_metrics(ranked_ids, gold_ids, ks=(1, 5, 10, 100)):
     """Per-query metrics of ranked lists against gold sets (binary
@@ -4809,7 +4738,6 @@ words up and involves no training.
 <a id="text-embeddings-book" name="text-embeddings-book"></a>
 
 ```python
-%%tab pytorch
 FULL = d2l.book_corpus('sections')
 CORPUS = d2l.BookCorpus(FULL.manifest, FULL.docs.values(), [
     c for c in FULL.chunks if FULL.split_of(c['doc_id']) == 'dev'],
@@ -4857,7 +4785,6 @@ is our `load_array` question.
 <a id="text-embeddings-opening" name="text-embeddings-opening"></a>
 
 ```python
-%%tab pytorch
 encoder, enc_tok = d2l.load_encoder(ENC, dtype=DTYPE)
 
 def top10(S, keep=None):
@@ -4949,7 +4876,6 @@ that we can measure it alongside the others. The next cell also defines
 <a id="text-embeddings-geometry-def" name="text-embeddings-geometry-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def anisotropy(Z, n_pairs=200_000, seed=0):
     """Mean cosine similarity between distinct rows of Z, over n_pairs
@@ -4986,7 +4912,6 @@ float64.
 <a id="text-embeddings-anisotropy" name="text-embeddings-anisotropy"></a>
 
 ```python
-%%tab pytorch
 SAMPLE = np.random.default_rng(0).choice(len(CORPUS), min(2000, len(CORPUS)),
                                          replace=False)
 print(pd.DataFrame([dict(pooling=name, anisotropy=d2l.anisotropy(X[SAMPLE]),
@@ -5067,7 +4992,6 @@ larger batch raises the ceiling.
 <a id="text-embeddings-infonce-def" name="text-embeddings-infonce-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def info_nce_loss(q, d, tau=0.05, hard_neg=None, symmetric=False):
     """InfoNCE with in-batch negatives for unit vectors q, d (B, m), row i
@@ -5108,7 +5032,6 @@ differentiation and prints that ratio.
 <a id="text-embeddings-infonce-grad" name="text-embeddings-infonce-grad"></a>
 
 ```python
-%%tab pytorch
 gen = torch.Generator().manual_seed(0)
 q, d = (F.normalize(torch.randn(32, 16, generator=gen, dtype=torch.float64),
                     dim=-1).requires_grad_() for _ in range(2))
@@ -5199,7 +5122,6 @@ the right side of [Eq. 19.3.4](#eq_lm_align_uniform) with no approximation.
 <a id="text-embeddings-uniformity" name="text-embeddings-uniformity"></a>
 
 ```python
-%%tab pytorch
 rows = []
 for name, deg in {'square': (0, 90, 180, 270),
                   'two coincident pairs': (0, 0, 180, 180),
@@ -5271,7 +5193,6 @@ or a passage already in the batch waits for a later batch.
 <a id="text-embeddings-train-def" name="text-embeddings-train-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def no_duplicate_batches(queries, passages, batch_size, seed=0,
                          negatives=None):
@@ -5386,7 +5307,6 @@ of the question's own passage.
 <a id="text-embeddings-nq" name="text-embeddings-nq"></a>
 
 ```python
-%%tab pytorch
 nq = pd.read_parquet(d2l.download_keyed('nq-pairs'))
 perm = np.random.default_rng(0).permutation(len(nq))
 TRAIN_IDX = perm[:N_PAIRS]
@@ -5414,7 +5334,6 @@ encoding, ranking, scoring, mining and checkpoints.
 <a id="text-embeddings-run-defs" name="text-embeddings-run-defs"></a>
 
 ```python
-%%tab pytorch
 DEV = torch.tensor([CORPUS.split_of(c['doc_id']) == 'dev'
                     for c in CORPUS.chunks])
 FULL_INDEX = {c: i for i, c in enumerate(FULL.ids)}
@@ -5499,7 +5418,6 @@ training noise alone, and saves the seed-0 model.
 <a id="text-embeddings-train" name="text-embeddings-train"></a>
 
 ```python
-%%tab pytorch
 if 'emb-train' in RERUN:
     TIC = time.perf_counter()
     OUT = dict(config=CONFIG, qids=[q['qid'] for q in ITEMS], lr_check={},
@@ -5559,7 +5477,6 @@ model, not from people.
 <a id="text-embeddings-mine" name="text-embeddings-mine"></a>
 
 ```python
-%%tab pytorch
 if 'emb-train' in RERUN:
     texts, ranks = mine(R2)  # with the seed-0 model
     R2 = None
@@ -5588,7 +5505,6 @@ saved.
 <a id="text-embeddings-train-variants" name="text-embeddings-train-variants"></a>
 
 ```python
-%%tab pytorch
 if 'emb-train' in RERUN:
     for name, kw in (('contrastive + hard negatives', dict(hard_negs=HARD)),
                      ('Matryoshka', dict(mrl_dims=MRL_DIMS))):  # (d), (e)
@@ -5610,7 +5526,6 @@ intervals over the held-out and the audited questions.
 <a id="text-embeddings-train-read" name="text-embeddings-train-read"></a>
 
 ```python
-%%tab pytorch
 EMB = read_result('emb-train')
 assert EMB['qids'] == [q['qid'] for q in ITEMS], 'other dev questions'
 best = np.array(EMB['lr_check'][str(EMB['lr'])])
@@ -5712,7 +5627,6 @@ time.
 <a id="text-embeddings-ladder" name="text-embeddings-ladder"></a>
 
 ```python
-%%tab pytorch
 for name, key in (('contrastive seed 0', 'emb-ckpt'),
                   ('Matryoshka', 'emb-ckpt-mrl')):
     model = load_ckpt(result_path(key))
@@ -5780,7 +5694,6 @@ two of order.
 <a id="text-embeddings-ladder-compare" name="text-embeddings-ladder-compare"></a>
 
 ```python
-%%tab pytorch
 def delta(a, b, metric='recall@10'):
     """Paired difference b - a of a per-question metric, with its interval."""
     r = d2l.paired_bootstrap(METRICS[b][metric], METRICS[a][metric],
@@ -5905,7 +5818,6 @@ shared direction stays visible as a long mean vector (the star).
 <a id="text-embeddings-alignment" name="text-embeddings-alignment"></a>
 
 ```python
-%%tab pytorch
 CIDX = {c: j for j, c in enumerate(CORPUS.ids)}
 qi, cj = map(list, zip(*[(i, CIDX[c]) for i, g in enumerate(GOLD)
                          for c in sorted(g)]))
@@ -6011,7 +5923,6 @@ passages stay at one bit per coordinate.
 <a id="text-embeddings-compress-def" name="text-embeddings-compress-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def truncate_embeddings(Z, dim):
     """The first dim coordinates of each row of Z, rescaled to unit length."""
@@ -6043,7 +5954,6 @@ which would favor passages early in the book.
 <a id="text-embeddings-compress" name="text-embeddings-compress"></a>
 
 ```python
-%%tab pytorch
 def recall10(S):
     return d2l.retrieval_metrics(top10(S), GOLD, ks=(10,))['recall@10']
 
@@ -6110,7 +6020,6 @@ as against its interval.
 <a id="text-embeddings-compress-compare" name="text-embeddings-compress-compare"></a>
 
 ```python
-%%tab pytorch
 pairs = [(f'Matryoshka - contrastive, {k}', R10['Matryoshka', k],
            R10['contrastive', k]) for k in (128, 64, 32, 16)]
 pairs += [(f'{l}: binary + rescoring - float', R10[l, 'binary + rescoring'],
@@ -6148,7 +6057,6 @@ training batch contained, at the same widths.
 <a id="text-embeddings-compress-nq" name="text-embeddings-compress-nq"></a>
 
 ```python
-%%tab pytorch
 # In domain: Recall@10 of the 300 held-out NQ questions among the 5,000
 # unseen NQ passages, both checkpoints truncated to the same widths
 NQ_GOLD = [[CANDS.index(d)] for _, d in HELD]
@@ -6197,7 +6105,6 @@ compares the two checkpoints again.
 <a id="text-embeddings-compress-160" name="text-embeddings-compress-160"></a>
 
 ```python
-%%tab pytorch
 R160 = {}  # the book's questions; its passages cut to 160 tokens
 for label, key in (('contrastive', 'emb-ckpt'),
                    ('Matryoshka', 'emb-ckpt-mrl')):
@@ -6253,7 +6160,6 @@ contrastive loss, `MultipleNegativesRankingLoss` at scale $1/\tau$, with
 <a id="text-embeddings-production" name="text-embeddings-production"></a>
 
 ```python
-%%tab pytorch
 st = SentenceTransformer(
     EMB_QWEN, revision=d2l.HF_ENCODER_REVISIONS[EMB_QWEN],
     device='cuda' if GPU else 'cpu', model_kwargs={'dtype': DTYPE},
@@ -6500,7 +6406,6 @@ them.
 <a id="retrieval-imports" name="retrieval-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -6512,7 +6417,6 @@ from d2l import torch as d2l
 <a id="retrieval-extras" name="retrieval-extras"></a>
 
 ```python
-%%tab pytorch
 import bm25s
 import collections
 import faiss
@@ -6531,7 +6435,6 @@ import warnings
 <a id="retrieval-config" name="retrieval-config"></a>
 
 ```python
-%%tab pytorch
 EMB, RERANKER = d2l.DEFAULT_EMBEDDER, 'Qwen/Qwen3-Reranker-0.6B'
 GPU = torch.cuda.is_available()
 SMALL = not GPU  # the CPU path: fewer questions embedded and reranked live
@@ -6665,7 +6568,6 @@ def boot(a, b=None, cluster=None):
 <a id="retrieval-data-hub" name="retrieval-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['lm-book-r3-v1'] = (  # book commit 098bf463, corpus r3.1
     d2l.LM_DATA_URL + 'lm-book-r3-v1.zip',
@@ -6699,7 +6601,6 @@ retrievers come out close. Do they succeed on the same questions?
 <a id="retrieval-opening" name="retrieval-opening"></a>
 
 ```python
-%%tab pytorch
 RET = d2l.BookRetriever()  # BM25 and the embedder over the book corpus
 FULL = RET.corpus
 DEV = d2l.book_qa('dev', answerable=True)
@@ -6781,7 +6682,6 @@ chapter, so no training question was drafted from a dev or test document.
 <a id="retrieval-book-corpus-def" name="retrieval-book-corpus-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def book_corpus(chunking='sections', *, size=256, overlap=0, source='hub',
                 root=os.path.join('..', 'data', 'lm')):
@@ -6826,7 +6726,6 @@ The next cell prints what the corpus's manifest records, and one chunk.
 <a id="retrieval-corpus" name="retrieval-corpus"></a>
 
 ```python
-%%tab pytorch
 FIXED = d2l.book_corpus('fixed', size=256, overlap=64)
 m = FULL.manifest
 print(f'book commit {m["book_commit"][:8]}, corpus {FULL.version}: '
@@ -6870,7 +6769,6 @@ model answers from each. We cut one chapter introduction both ways.
 <a id="retrieval-chunking-demo" name="retrieval-chunking-demo"></a>
 
 ```python
-%%tab pytorch
 tok = transformers.AutoTokenizer.from_pretrained(
     d2l.R3_TOKENIZER, revision=d2l.HF_REVISIONS[d2l.R3_TOKENIZER])
 doc = FULL.docs['chapter_generative-adversarial-networks/index']
@@ -6927,7 +6825,6 @@ on. Question 2's chunk was not retrieved, and every measure is 0.
 <a id="retrieval-metrics-demo" name="retrieval-metrics-demo"></a>
 
 ```python
-%%tab pytorch
 ranked = [list('abcde'), list('fghij'), list('klmno')]
 gold = [{'c'}, {'f', 'i'}, {'z'}]  # the third query's chunk is missed
 ours = d2l.retrieval_metrics(ranked, gold, ks=(1, 5))
@@ -6983,7 +6880,6 @@ of an identifier still matches.
 <a id="retrieval-bm25-tokenize" name="retrieval-bm25-tokenize"></a>
 
 ```python
-%%tab pytorch
 #@save
 def bm25_tokenize(text, split_identifiers=True):
     """Lower-cased words and numbers of text; an identifier such as
@@ -7047,7 +6943,6 @@ usually shares the question's rarest words.
 <a id="retrieval-bm25-def" name="retrieval-bm25-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 class BM25Index:
     """BM25 over tokenized documents: W[t, d] = idf(t) tf / (tf + k1 (1 - b
@@ -7097,7 +6992,6 @@ the scoring is compared, and score 200 training questions both ways.
 <a id="retrieval-bm25-oracle" name="retrieval-bm25-oracle"></a>
 
 ```python
-%%tab pytorch
 TOKENS = {s: [d2l.bm25_tokenize(t, s) for t in FULL.texts('sparse')]
           for s in (True, False)}  # the chunks, with and without splitting
 TRAIN = d2l.book_qa('train', answerable=True)
@@ -7135,7 +7029,6 @@ the highest Recall@10, then nDCG@10, then the setting nearest the defaults.
 <a id="retrieval-bm25-tune" name="retrieval-bm25-tune"></a>
 
 ```python
-%%tab pytorch
 def bm25_scores(index, token_lists):
     """BM25 scores (queries, documents): the queries' term counts times W."""
     from scipy import sparse
@@ -7191,7 +7084,6 @@ times BM25.
 <a id="retrieval-bm25-dev" name="retrieval-bm25-dev"></a>
 
 ```python
-%%tab pytorch
 RANKED, MS = {}, {}  # top-100 chunk ids per dev question; ms per question
 for name, p in (('BM25 (k1 1.2, b 0.75)', dict(
         k1=1.2, b=0.75, split_identifiers=BM25_BEST['split_identifiers'])),
@@ -7251,7 +7143,6 @@ first checks the stored chunk vectors against 64 chunks encoded again.
 <a id="retrieval-dense" name="retrieval-dense"></a>
 
 ```python
-%%tab pytorch
 X = RET.chunk_vectors()  # (N, m) unit vectors, float16, on DEVICE
 X_SHA1 = hashlib.sha1(X.cpu().numpy().tobytes()).hexdigest()
 for name in ('ret-stress-emb', 'ret-rerank'):  # results made from them
@@ -7309,7 +7200,6 @@ unit vectors, 256 MiB, has to come from memory on every scan.
 <a id="retrieval-dense-timing" name="retrieval-dense-timing"></a>
 
 ```python
-%%tab pytorch
 def scan_seconds(Q, X, reps=50):
     """Median seconds of the scores Q X^T and their top 10."""
     times = []
@@ -7386,7 +7276,6 @@ fuses a BM25 score of 9 with a cosine of 0.6 without asking what either means.
 <a id="retrieval-rrf-def" name="retrieval-rrf-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def rrf_fuse(rankings, k=60, weights=None):
     """Reciprocal-rank fusion: each id scores sum_r w_r / (k + rank_r) over
@@ -7412,7 +7301,6 @@ retriever finds a relevant chunk.
 <a id="retrieval-fusion" name="retrieval-fusion"></a>
 
 ```python
-%%tab pytorch
 def zscore(S):
     """Each row of S shifted and scaled to mean 0 and variance 1."""
     sd = S.std(1, keepdims=True)
@@ -7494,7 +7382,6 @@ prompt fits into 1,024 tokens.
 <a id="retrieval-rerank-def" name="retrieval-rerank-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def rerank_yes_no(model, tokenizer, query, docs, instruction=None,
                   batch_size=16, max_len=1024):
@@ -7533,7 +7420,6 @@ something else.
 <a id="retrieval-rerank" name="retrieval-rerank"></a>
 
 ```python
-%%tab pytorch
 reranker = d2l.load_hf(RERANKER, revision=REV[RERANKER], dtype=DTYPE)
 TEXT_OF = dict(zip(FULL.ids, TEXTS))  # the dense view: headings, then text
 D0, D1 = RR_DEPTHS
@@ -7616,7 +7502,6 @@ far from zero as the observed one.
 <a id="retrieval-stack" name="retrieval-stack"></a>
 
 ```python
-%%tab pytorch
 R0, R1 = (f'RRF + rerank@{n}' for n in RR_DEPTHS)
 ORDER = ['BM25 (k1 1.2, b 0.75)', 'BM25', 'dense', 'RRF', 'weighted', R0, R1]
 M = {n: d2l.retrieval_metrics(RANKED[n], GOLD) for n in ORDER}
@@ -7738,7 +7623,6 @@ by cell and scans the probed cells exactly.
 <a id="retrieval-kmeans-ivf-def" name="retrieval-kmeans-ivf-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def kmeans(X, n_clusters, n_iter=20, seed=0):
     """Lloyd's k-means of the rows of X from a seeded k-means++ start:
@@ -7920,7 +7804,6 @@ byte. Its arguments follow Faiss: `m` is the number of blocks, our $M$, and
 <a id="retrieval-pq-def" name="retrieval-pq-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 class ProductQuantizer:
     """Product quantization: a vector of d coordinates is cut into m
@@ -7987,7 +7870,6 @@ blocks' distortions.
 <a id="retrieval-pq-check" name="retrieval-pq-check"></a>
 
 ```python
-%%tab pytorch
 pq = d2l.ProductQuantizer(2, nbits=1)  # m = 4, M = 2, K = 2, set by hand
 pq.codebooks = torch.tensor([[[1., 0.], [0., 1.]], [[1., 1.], [-1., 0.]]])
 x, y = torch.tensor([[0.9, 0.2, -0.8, 0.1]]), torch.tensor([1., 1., 0., 0.])
@@ -8110,7 +7992,6 @@ is.
 <a id="retrieval-stress" name="retrieval-stress"></a>
 
 ```python
-%%tab pytorch
 if 'ret-stress-emb' in RERUN:
     nq = pd.read_parquet(d2l.download_keyed('nq-pairs'))
     rows = np.random.default_rng(0).permutation(len(nq))[20_000:]
@@ -8166,7 +8047,6 @@ for the quantizer of a scan of every code, not of the methods.
 <a id="retrieval-ann" name="retrieval-ann"></a>
 
 ```python
-%%tab pytorch
 d = XS.shape[1]
 exact = faiss.IndexFlatL2(d)
 exact.add(XS)
@@ -8328,7 +8208,6 @@ the nearest one.
 <a id="retrieval-ivfpq-cells" name="retrieval-ivfpq-cells"></a>
 
 ```python
-%%tab pytorch
 cells_rows = []
 for nlist in [1] + [n for n in (16, 64, 256) if n < NLIST] + [NLIST]:
     key = f'PQ{PQ_MS[0]}' if nlist == 1 else f'IVF{nlist},PQ{PQ_MS[0]}'
@@ -8381,7 +8260,6 @@ recall what a user notices.
 <a id="retrieval-tradeoff" name="retrieval-tradeoff"></a>
 
 ```python
-%%tab pytorch
 PLOT = TABLE[(TABLE.seed == 0) & ~TABLE.family.str.contains('batched')]
 families = list(PLOT.family.unique())
 _, axes = d2l.plt.subplots(1, 2, figsize=(8.5, 3.6), layout='constrained')
@@ -8408,7 +8286,6 @@ neighbors, and sets it against the flat scan.
 <a id="retrieval-crossover" name="retrieval-crossover"></a>
 
 ```python
-%%tab pytorch
 cpu = TABLE[~TABLE.family.str.contains('batched') & (TABLE.seed == 0)]
 good = cpu[cpu.recall >= 0.95].sort_values('p50')
 flat = cpu[cpu.family == 'flat'].iloc[0]
@@ -8452,7 +8329,6 @@ chapters.
 <a id="retrieval-default-embedder" name="retrieval-default-embedder"></a>
 
 ```python
-%%tab pytorch
 #@save
 # The embedder that the retriever, this chapter and later chapters use
 DEFAULT_EMBEDDER = 'Qwen/Qwen3-Embedding-0.6B'
@@ -8465,7 +8341,6 @@ chunk was found.
 <a id="retrieval-retriever-def" name="retrieval-retriever-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 Hit = collections.namedtuple('Hit',
                              'chunk_id score rank text heading_path scores')
@@ -8650,7 +8525,6 @@ relevant chunk under BM25 alone, the embedder alone, and fusion.
 <a id="retrieval-retriever" name="retrieval-retriever"></a>
 
 ```python
-%%tab pytorch
 retriever = BookRetriever()
 item = next(q for q in DEV if q['qid'] == 'dev-0001')  # the introduction's
 for h in retriever.search(item['question'], k=5):      # load_array question
@@ -8848,7 +8722,6 @@ them.
 <a id="rag-imports" name="rag-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -8860,7 +8733,6 @@ from d2l import torch as d2l
 <a id="rag-extras" name="rag-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import concurrent.futures
 import json
@@ -8886,7 +8758,6 @@ them and generates a few again as a live check; the environment variable
 <a id="rag-revisions" name="rag-revisions"></a>
 
 ```python
-%%tab pytorch
 # Pinned in this notebook, not in the library: adding it to the saved
 # HF_REVISIONS would change the fingerprint of every chapter-18 notebook
 d2l.HF_REVISIONS['Qwen/Qwen3.5-9B'] = (
@@ -8896,7 +8767,6 @@ d2l.HF_REVISIONS['Qwen/Qwen3.5-9B'] = (
 <a id="rag-config" name="rag-config"></a>
 
 ```python
-%%tab pytorch
 GEN, RERANKER = d2l.RAG_GENERATOR, d2l.RAG_RERANKER
 EMB, JUDGE = d2l.DEFAULT_EMBEDDER, d2l.RAG_JUDGE_LOCAL
 REV = {GEN: d2l.HF_REVISIONS[GEN],
@@ -8944,7 +8814,6 @@ matters.
 <a id="rag-data-hub" name="rag-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['lm-book-qa-v1'] = (  # corpus r3.1; 5,865 train, 240 dev, 240 test
     d2l.LM_DATA_URL + 'lm-book-qa-v1.zip',
@@ -9061,7 +8930,6 @@ spans, and `gold_chunk_ids` computes the chunks for any chunking.
 <a id="rag-qa-def" name="rag-qa-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def book_qa(split='dev', answerable=None, types=None, n=None, seed=0,
             root=os.path.join('..', 'data', 'lm')):
@@ -9121,7 +8989,6 @@ hand labels with the verifier's.
 <a id="rag-qa-stats" name="rag-qa-stats"></a>
 
 ```python
-%%tab pytorch
 QA = {s: d2l.book_qa(s) for s in ('train', 'dev', 'test')}  # test: once
 DEV, TEST = (QA[s].subset(80) if QUICK else QA[s] for s in ('dev', 'test'))
 ITEMS = {q['qid']: q for qa in QA.values() for q in qa}
@@ -9217,7 +9084,6 @@ Here is the first `dev` item of each type with its gold span.
 <a id="rag-qa-examples" name="rag-qa-examples"></a>
 
 ```python
-%%tab pytorch
 CORPUS = d2l.book_corpus()  # structure-aware chunks of at most 512 tokens
 
 def span_text(s, width=240):
@@ -9255,7 +9121,6 @@ anchor chunk serves at most one answerable evaluation item.
 <a id="rag-qa-leakage" name="rag-qa-leakage"></a>
 
 ```python
-%%tab pytorch
 split_of = CORPUS.split_of
 anchor_doc = lambda cid: CORPUS[cid]['doc_id']
 for s, qa in QA.items():
@@ -9298,7 +9163,6 @@ each chunking, and shows how differently two chunkings cut one gold span.
 <a id="rag-qa-gold" name="rag-qa-gold"></a>
 
 ```python
-%%tab pytorch
 CHUNKINGS = {'sec512': CORPUS,
              'fix256o0': d2l.book_corpus('fixed', size=256, overlap=0),
              'fix256o64': d2l.book_corpus('fixed', size=256, overlap=64)}
@@ -9364,7 +9228,6 @@ and the end of a long context better than its middle
 <a id="rag-stage-defs" name="rag-stage-defs"></a>
 
 ```python
-%%tab pytorch
 #@save
 def cov_at_budget(ranked_chunk_ids, item, corpus, budget_tokens):
     """Whether the chunks of corpus taken in rank order until the next one
@@ -9429,7 +9292,6 @@ unanswerable question.
 <a id="rag-prompt-defs" name="rag-prompt-defs"></a>
 
 ```python
-%%tab pytorch
 #@save
 ABSTAIN = 'I cannot answer this from the provided passages.'
 
@@ -9484,7 +9346,6 @@ are never switched on in this chapter and can be skipped;
 <a id="rag-pipeline-def" name="rag-pipeline-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 RAGResult = collections.namedtuple('RAGResult', [
     'qid', 'question', 'query_used', 'ranked_ids', 'context_ids', 'answer',
@@ -9733,7 +9594,6 @@ cites.
 <a id="rag-judge-defs" name="rag-judge-defs"></a>
 
 ```python
-%%tab pytorch
 #@save
 def rag_judge(judge, tokenizer, item, result, context_texts, batch_size=8,
               thinking=None, max_new_tokens=None):
@@ -9851,7 +9711,6 @@ the judge.
 <a id="rag-memory" name="rag-memory"></a>
 
 ```python
-%%tab pytorch
 CFG = {m: transformers.AutoConfig.from_pretrained(m, revision=r)
        for m, r in [(GEN, REV[GEN]), (EMB, REV[EMB]),
                     (RERANKER, REV[RERANKER]),
@@ -9916,7 +9775,6 @@ compares the pipeline's batched generation with the plain decoding loop
 <a id="rag-baseline" name="rag-baseline"></a>
 
 ```python
-%%tab pytorch
 RET = {'sections': d2l.BookRetriever(CORPUS, reranker=RERANKER),
        'fixed': d2l.BookRetriever(FIXED, reranker=RERANKER)}
 CHUNKS = {c['id']: c for R in RET.values() for c in R.corpus.chunks}
@@ -9995,7 +9853,6 @@ generator.
 <a id="rag-judge" name="rag-judge"></a>
 
 ```python
-%%tab pytorch
 LABELS = d2l.api_unpack('lm-rag-judge-labels-v1')  # the judge's selection
 REC_DIR = os.path.join('..', 'data', 'lm-api', 'record',
                        ARTIFACTS['rag-judge-cache'][0])
@@ -10190,7 +10047,6 @@ set are the rule's rather than the judge's, because the answers abstain.
 <a id="rag-judge-validation" name="rag-judge-validation"></a>
 
 ```python
-%%tab pytorch
 CAL_LABELS = d2l.api_unpack('lm-rag-judge-labels-v2')  # this generator's
 V1_VERDICTS = d2l.api_unpack('lm-rag-judge-v1cal-v1')  # this judge on v1
 read = lambda d, f: [json.loads(l) for l in open(os.path.join(d, f))]
@@ -10363,7 +10219,6 @@ verdicts.
 <a id="rag-load-array" name="rag-load-array"></a>
 
 ```python
-%%tab pytorch
 # The question of the chapter's introduction, about load_array (dev-0001),
 # answered without passages and by the baseline, with the judge's verdicts
 item = ITEMS['dev-0001']
@@ -10402,7 +10257,6 @@ its answers will change?
 <a id="rag-baseline-report" name="rag-baseline-report"></a>
 
 ```python
-%%tab pytorch
 CLUSTER = d2l._rag_clusters(ITEMS.values(), CORPUS)  # qid: its document
 boot, paired = d2l._rag_boot, d2l._rag_paired  # 'mean [95% interval]'
 scores = lambda c, split='dev': d2l._rag_scores(  # per-question scores
@@ -10676,7 +10530,6 @@ there, a normal run replays the recorded answers and verdicts, and
 <a id="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-1" name="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-1"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -10688,7 +10541,6 @@ from d2l import torch as d2l
 <a id="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-2" name="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-2"></a>
 
 ```python
-%%tab pytorch
 import json
 import os
 import pandas as pd
@@ -10703,7 +10555,6 @@ import warnings
 <a id="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-3" name="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-3"></a>
 
 ```python
-%%tab pytorch
 # The settings of the previous section: reading its records checks them
 d2l.HF_REVISIONS['Qwen/Qwen3.5-9B'] = (  # pinned in the notebook, as there
     'c202236235762e1c871ad0ccb60c8ee5ba337b9a')
@@ -10727,7 +10578,6 @@ CARD_GIB = 21.5  # estimates; measured peaks add 0.4-1.5 (23.6 GiB usable)
 <a id="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-4" name="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-4"></a>
 
 ```python
-%%tab pytorch
 QA = {s: d2l.book_qa(s) for s in ('train', 'dev', 'test')}  # test: once
 DEV, TEST = (QA[s].subset(80) if QUICK else QA[s] for s in ('dev', 'test'))
 ITEMS = {q['qid']: q for qa in QA.values() for q in qa}
@@ -10750,7 +10600,6 @@ print(f'{len(DEV)} dev and {len(TEST)} test questions; {len(CORPUS):,} '
 <a id="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-6" name="rag-failures-failures-and-fixes-in-retrieval-augmented-generation-6"></a>
 
 ```python
-%%tab pytorch
 GENS = d2l._rag_load_gens(RERUN)  # the answers and their verdicts
 JUD = d2l._rag_load_judgments(d2l._rag_run_path('rag-judge', RERUN))
 boot, ci, paired = d2l._rag_boot, d2l._rag_ci, d2l._rag_paired
@@ -10793,7 +10642,6 @@ taken in rank order up to $T$ tokens, hold at least half of a gold span.
 <a id="rag-coverage" name="rag-coverage"></a>
 
 ```python
-%%tab pytorch
 ANS = [q for q in DEV if q['answerable']]
 mode = 'hybrid' if GPU else 'bm25'  # the CPU path: no dense vectors of
 COV = {}                            # the 9,447 fixed windows
@@ -10854,7 +10702,6 @@ so gets slightly more context than the baseline.
 <a id="rag-stages" name="rag-stages"></a>
 
 ```python
-%%tab pytorch
 def context_tokens(recs):
     """Tokens of the context of each answer record: the budget that
     'fixed' gets for the same question."""
@@ -10974,7 +10821,6 @@ Figure: The five stages of the retrieval-augmented generator, top to bottom… p
 <a id="rag-failures-failures-by-stage-1" name="rag-failures-failures-by-stage-1"></a>
 
 ```python
-%%tab pytorch
 #@save
 def classify_failure(result, item, judge_out, corpus, depth=50):
     """The stage at which an answer failed: 'correct'; an unanswerable item
@@ -11042,7 +10888,6 @@ rule's.
 <a id="rag-failures" name="rag-failures"></a>
 
 ```python
-%%tab pytorch
 CLASSES = ['not_retrieved', 'ranked_low', 'ignored', 'unsupported',
            'false_answer', 'false_abstain']
 
@@ -11182,7 +11027,6 @@ agree, the example is unlikely, though not certain, to be a judge error.
 <a id="rag-opening-item" name="rag-opening-item"></a>
 
 ```python
-%%tab pytorch
 # The rule: the first base dev answer (in qid order) with a relevant chunk
 # in its context that the judge called incorrect, and whose failure card
 # carries the same class from the second labeler as from the rule: a
@@ -11255,7 +11099,6 @@ read, the earlier fix and the reversed order on `test`.
 <a id="rag-fix" name="rag-fix"></a>
 
 ```python
-%%tab pytorch
 def tune_threshold():
     """The reranker score below which the false-answer fix abstains: the
     cut that best separates train unanswerable items from as many train
@@ -11454,7 +11297,6 @@ two splits. Every arm is compared with the baseline, not with the others.
 <a id="rag-failure-plot" name="rag-failure-plot"></a>
 
 ```python
-%%tab pytorch
 if FIX and ready('closed', 'base', FIX):
     d2l.use_svg_display()
     steps = ['closed', 'base'] + [BEST] * bool(BEST) + FIXES
@@ -11607,7 +11449,6 @@ marginalizations for one and three documents, and the case by hand.
 <a id="rag-marginal" name="rag-marginal"></a>
 
 ```python
-%%tab pytorch
 g = torch.Generator().manual_seed(0)
 s = torch.randn(8, dtype=torch.float64, generator=g, requires_grad=True)
 L = torch.rand(8, dtype=torch.float64, generator=g)  # p(y | x, z)
@@ -11664,7 +11505,6 @@ configuration, then times retrieval and reranking one question at a time.
 <a id="rag-cost" name="rag-cost"></a>
 
 ```python
-%%tab pytorch
 print(GENS[GENS.split == 'dev'].groupby('config', sort=False).agg(
     prompt_tokens=('n_prompt_tokens', 'mean'),
     new_tokens=('n_new_tokens', 'mean'),

@@ -200,7 +200,6 @@ beside ours.
 <a id="crawl-imports" name="crawl-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -212,7 +211,6 @@ from d2l import torch as d2l
 <a id="crawl-extras" name="crawl-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import concurrent.futures
 import gzip
@@ -241,7 +239,6 @@ a run write new copies of the named result files instead.
 <a id="crawl-config" name="crawl-config"></a>
 
 ```python
-%%tab pytorch
 CRAWL_MIB = 256  # bytes of the pinned WARC range read (multiple of 16)
 LID_MIN = 0.65   # FineWeb's English threshold on the fastText score
 N_WORKERS = min(8, os.cpu_count())
@@ -267,7 +264,6 @@ whole chapter.
 <a id="crawl-data-hub" name="crawl-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['lm-cc-warc-256m-v1'] = (  # pin only: URLs, sizes, SHA-256s
     d2l.LM_DATA_URL + 'lm-cc-warc-256m-v1.pin.json',
@@ -289,7 +285,6 @@ d2l.DATA_HUB['lm-data-crawl-results-v1'] = (  # the section's measured values
 <a id="crawl-sources" name="crawl-sources"></a>
 
 ```python
-%%tab pytorch
 #@save
 LM_DATA_SOURCES = {  # name: (kind, Hub repository, revision, licence)
     'fineweb': ('dataset', 'HuggingFaceFW/fineweb',
@@ -348,7 +343,6 @@ headers, and counts every record type in `stats`.
 <a id="crawl-warc-def" name="crawl-warc-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 WarcRecord = collections.namedtuple(
     'WarcRecord', 'id type url date status mime offset length headers body')
@@ -384,7 +378,6 @@ stops with instructions for fetching one.
 <a id="crawl-fetch-def" name="crawl-fetch-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def fetch_warc_range(pin='lm-cc-warc-256m-v1', n_bytes=None, cache_dir=None,
                      *, which='warc'):
@@ -436,7 +429,6 @@ only FineWeb's, whose licence lets us show it.
 <a id="crawl-opening" name="crawl-opening"></a>
 
 ```python
-%%tab pytorch
 path = d2l.fetch_warc_range(n_bytes=16 * 2**20)  # block 0, SHA-256 checked
 head_stats = {}
 head = list(d2l.iter_warc(path, n_bytes=4 * 2**20, types=None,
@@ -522,7 +514,6 @@ body hashes.
 <a id="crawl-warcio-oracle" name="crawl-warcio-oracle"></a>
 
 ```python
-%%tab pytorch
 with open(path, 'rb') as f:
     it = ArchiveIterator(io.BytesIO(f.read(4 * 2**20)))
     theirs = []
@@ -556,7 +547,6 @@ Now the whole range, 256 MiB, a little under a quarter of the file.
 <a id="crawl-scan" name="crawl-scan"></a>
 
 ```python
-%%tab pytorch
 path = d2l.fetch_warc_range(n_bytes=CRAWL_MIB * 2**20)
 stats, index = {}, []
 for r in d2l.iter_warc(path, n_bytes=CRAWL_MIB * 2**20, types=None,
@@ -656,7 +646,6 @@ them. We compare four sources of text for every HTML page.
 <a id="crawl-extract-def" name="crawl-extract-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 NAIVE_BLOCK_TAGS = {'p', 'div', 'li', 'td', 'th', 'tr', 'pre', 'h1', 'h2',
                     'h3', 'h4', 'h5', 'h6', 'section', 'article', 'main',
@@ -734,7 +723,6 @@ table.
 <a id="crawl-naive-fixtures" name="crawl-naive-fixtures"></a>
 
 ```python
-%%tab pytorch
 #@save
 NAIVE_FIXTURES = {  # name: (HTML, the naive extractor's expected output)
     'article with sidebar': (
@@ -796,7 +784,6 @@ paragraph text. A page may be in several classes.
 <a id="crawl-extract" name="crawl-extract"></a>
 
 ```python
-%%tab pytorch
 html_rows = index[(index.type == 'response') & (index.status == 200) &
                   (index.mime == 'text/html')]
 jobs = [(str(path), int(o), int(l))
@@ -874,7 +861,6 @@ suggested other thresholds.
 <a id="crawl-metrics-def" name="crawl-metrics-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def structure_recall(html, text):
     """Recall of a page's structural content in an extracted text: the
@@ -917,7 +903,6 @@ and domains is the whole statement of noise.
 <a id="crawl-recall" name="crawl-recall"></a>
 
 ```python
-%%tab pytorch
 ev = [p for p in pages if p['html_lang'][0] == 'en'  # language of the HTML,
       and p['html_lang'][1] >= LID_MIN]             # not of any extractor
 rows = []
@@ -1037,7 +1022,6 @@ fetched again in later crawls, with different content.
 <a id="crawl-fineweb-agree" name="crawl-fineweb-agree"></a>
 
 ```python
-%%tab pytorch
 by_id = {p['id']: p for p in pages}
 in_range = fineweb[fineweb.url.isin(set(resp.url))]  # rows of the scanned part
 ref, how = in_range.text[in_range.index.isin(list(by_id))], 'record id'
@@ -1126,7 +1110,6 @@ single line.
 <a id="crawl-lid-def" name="crawl-lid-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 _LID_MODEL = []  # the fastText model, loaded once per process
 
@@ -1155,7 +1138,6 @@ those FineWeb kept. Three short strings at the end probe what a score is not.
 <a id="crawl-lid" name="crawl-lid"></a>
 
 ```python
-%%tab pytorch
 lid = {p['id']: d2l.detect_lang(p['texts']['trafilatura'])[0]
        for p in pages if p['texts']['trafilatura']}
 assert all(lid[p['id']][0] == p['c0']['row']['lang'] and abs(
@@ -1243,7 +1225,6 @@ range.
 <a id="crawl-unicode" name="crawl-unicode"></a>
 
 ```python
-%%tab pytorch
 en = [p for p in pages if p['c0']['drop'] is None]  # the c0 documents
 docs_en = [p['texts']['trafilatura'] for p in en]
 loss, changed = {}, {}
@@ -1310,7 +1291,6 @@ and it is the easy part.
 <a id="crawl-pii-def" name="crawl-pii-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 PII_PATTERNS = {
     'email': re.compile(r'\b[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+'
@@ -1357,7 +1337,6 @@ by construction.
 <a id="crawl-pii" name="crawl-pii"></a>
 
 ```python
-%%tab pytorch
 #@save
 PII_FIXTURE = [  # (string, kind it holds: 'email', 'ip' or None)
     ('write to anna.berg@example.org for the slides', 'email'),
@@ -1591,7 +1570,6 @@ no time stamp in the gzip header, so equal documents give equal bytes.
 <a id="crawl-doc-def" name="crawl-doc-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 Doc = collections.namedtuple(
     'Doc', 'id url date text lang lang_score src log flags')
@@ -1656,7 +1634,6 @@ documents and changes with any byte of any text.
 <a id="crawl-manifest-def" name="crawl-manifest-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 class CorpusManifest:
     """The provenance of a corpus (schema d2l-corpus/1): its sources, the
@@ -1782,7 +1759,6 @@ of the documents and change when one character of one document changes.
 <a id="crawl-c0" name="crawl-c0"></a>
 
 ```python
-%%tab pytorch
 with open(d2l.download_keyed('lm-cc-warc-256m-v1')) as f:
     pin = json.load(f)
 resp = index[index.type == 'response']
@@ -1885,7 +1861,6 @@ say, goes into `.mismatches` and is reported, never kept.
 <a id="crawl-rebuild-def" name="crawl-rebuild-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def rebuild_c0(manifest='lm-c0-docs-v1', warc_path=None, *, cache_dir=None,
                workers=None):
@@ -1932,7 +1907,6 @@ def rebuild_c0(manifest='lm-c0-docs-v1', warc_path=None, *, cache_dir=None,
 <a id="crawl-rebuild" name="crawl-rebuild"></a>
 
 ```python
-%%tab pytorch
 rebuilt = d2l.rebuild_c0(d2l.lm_artifact(
     C0_KEY, C0_FILE if 'c0' in RERUN else None), path, workers=N_WORKERS)
 print(f'{len(rebuilt):,} documents rebuilt from the rows and the pinned '
@@ -1958,7 +1932,6 @@ Markdown dataset card in the format of the Hugging Face Hub.
 <a id="crawl-card" name="crawl-card"></a>
 
 ```python
-%%tab pytorch
 print(m.to_card())
 ```
 
@@ -1978,7 +1951,6 @@ that changes a single count fails here.
 <a id="crawl-results" name="crawl-results"></a>
 
 ```python
-%%tab pytorch
 def rounded(x):
     """Floats to 4 decimals, numpy scalars to Python, NaN to None."""
     if isinstance(x, dict):
@@ -2182,7 +2154,6 @@ needs.
 <a id="quality-filtering-imports" name="quality-filtering-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -2194,7 +2165,6 @@ from d2l import torch as d2l
 <a id="quality-filtering-extras" name="quality-filtering-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import concurrent.futures
 import gzip
@@ -2229,7 +2199,6 @@ registered results.
 <a id="quality-filtering-config" name="quality-filtering-config"></a>
 
 ```python
-%%tab pytorch
 def say(*args, sep=' '):
     """print, each line wrapped to the page's 100 columns."""
     print('\n'.join(l if len(l) <= 100 else textwrap.fill(
@@ -2288,7 +2257,6 @@ review file holds document ids and the judge's one-sentence rationales.
 <a id="quality-filtering-data-hub" name="quality-filtering-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['lm-data-audit-stream-v1'] = (  # FineWeb text, ODC-By: the
     # audit stream, six FineWeb-2 slices, same-host documents (20.3);
@@ -2338,7 +2306,6 @@ classifier removes and the review at the end of the section would keep.
 <a id="quality-filtering-opening" name="quality-filtering-opening"></a>
 
 ```python
-%%tab pytorch
 ATTRIBUTION = ('Text: FineWeb, HuggingFaceFW/fineweb, CC-MAIN-2025-05 '
                '(ODC-By 1.0)')
 kept, total = 19_287_119, 265_662_695  # the two dataset cards' row counts
@@ -2438,7 +2405,6 @@ fired.
 <a id="quality-filtering-rules-def" name="quality-filtering-rules-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 GOPHER_CFG = {  # reason code: thresholds, in the order FineWeb applies them
     # Gopher repetition (Rae et al., 2021, Table A1)
@@ -2526,7 +2492,6 @@ fails this table at once.
 <a id="quality-filtering-rules-fixtures" name="quality-filtering-rules-fixtures"></a>
 
 ```python
-%%tab pytorch
 #@save
 _FIXTURE_BASE = (  # a plain paragraph that every rule keeps
     'The river rises in the hills to the north and flows south through '
@@ -2640,7 +2605,6 @@ filters and for the whole sequence as FineWeb ran it.
 <a id="quality-filtering-rules-parity" name="quality-filtering-rules-parity"></a>
 
 ```python
-%%tab pytorch
 PARITY_FILE = os.path.join('..', 'data', 'lm', 'datatrove-parity-v1.json')
 if 'quality-results' in RERUN:  # computed once by the sources builder
     assert os.path.exists(PARITY_FILE), (
@@ -2689,7 +2653,6 @@ adapted to it.
 <a id="quality-filtering-rules-run" name="quality-filtering-rules-run"></a>
 
 ```python
-%%tab pytorch
 def run_rules(texts):
     with concurrent.futures.ProcessPoolExecutor(
             min(8, os.cpu_count()),
@@ -2803,7 +2766,6 @@ documents, and prints the ten most and the ten least predictable.
 <a id="quality-filtering-ppl" name="quality-filtering-ppl"></a>
 
 ```python
-%%tab pytorch
 N_PPL = 60 if SMALL else 3000  # stream documents scored
 model, tok = d2l.load_hf(PPL_MODEL, dtype=DTYPE)
 dev = next(model.parameters()).device
@@ -2887,7 +2849,6 @@ for word; the extract it scores is a document's first 1,500 characters.
 <a id="quality-filtering-label-def" name="quality-filtering-label-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 EDU_RUBRIC = (  # the released annotation prompt (HuggingFaceFW/fineweb-edu-
     # llama3-annotations, ODC-By); the extract is the text's first 1,500
@@ -3013,7 +2974,6 @@ labels, checks the provenance stored with them, and prints the pilot's check:
 <a id="quality-filtering-label-live" name="quality-filtering-label-live"></a>
 
 ```python
-%%tab pytorch
 LABEL_KEY = 'lm-edu-annot-22k-v1'
 PROVENANCE = dict(labeller=f'{LABELLER}@{pins[LABELLER]}',
                   server=f'vLLM {d2l.EDU_LABELLER_LOCAL["vllm"]}',
@@ -3048,7 +3008,6 @@ below needs.
 <a id="quality-filtering-label-regen" name="quality-filtering-label-regen"></a>
 
 ```python
-%%tab pytorch
 ANNOT_FILE = os.path.join(RERUN_DIR, 'lm-edu-annot-22k-v1.parquet')
 LABEL_PARTS = {  # name: (splits, positions in the sample's order)
     'edu-label-pilot': ('test', range(20000, 22000)),
@@ -3179,7 +3138,6 @@ the filters that the two labellers produce.
 <a id="quality-filtering-agreement" name="quality-filtering-agreement"></a>
 
 ```python
-%%tab pytorch
 def load_annotations():
     """The labelled rows, sorted by row: this run's merge, else the
     registered file, else (a pilot run) the sample with the pilot's labels
@@ -3308,7 +3266,6 @@ Qwen's scores as the training labels and splits the rows.
 <a id="quality-filtering-labels-choice" name="quality-filtering-labels-choice"></a>
 
 ```python
-%%tab pytorch
 complete = ANNOT.qwen_score.notna().all()
 TRAIN_LABEL = 'qwen_score'  # always: the released labels are compared only
 OTHER_LABEL = 'llama_score'
@@ -3335,7 +3292,6 @@ length and are stored in 16 bits.
 <a id="quality-filtering-embed-def" name="quality-filtering-embed-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def embed_docs(texts, model_id='Qwen/Qwen3-Embedding-0.6B', max_len=512,
                batch=64, pool='last', device=None):
@@ -3368,7 +3324,6 @@ cosine of 0.999.
 <a id="quality-filtering-embed" name="quality-filtering-embed"></a>
 
 ```python
-%%tab pytorch
 EMB_KEY = 'lm-data-emb-qwen3emb-v1'
 if 'quality-emb' in RERUN:
     t0 = time.time()
@@ -3462,7 +3417,6 @@ either.
 <a id="quality-filtering-heads-def" name="quality-filtering-heads-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def fit_quality_head(X, y, kind='regression', epochs=200, lr=1e-3,
                      weight_decay=0.0, seed=0):
@@ -3541,7 +3495,6 @@ rounding), so the comparison is out of sample for the released classifier too.
 <a id="quality-filtering-heads" name="quality-filtering-heads"></a>
 
 ```python
-%%tab pytorch
 def best_threshold(y, s, name=''):
     """The score threshold with the largest F1 (keep s >= t) on (y, s),
     among quantiles of s that keep 0.5% to 99% of the rows."""
@@ -3642,7 +3595,6 @@ interval for the F1 against Qwen's.
 <a id="quality-filtering-clf-table" name="quality-filtering-clf-table"></a>
 
 ```python
-%%tab pytorch
 MAIN = 'regression head'  # "our classifier" from here on
 test, rows, correct = SPLIT['test'], [], {}
 n_params = {'regression head': EMB['annot'].shape[1] + 1,
@@ -3793,7 +3745,6 @@ simulation of a million documents, then estimates $\eta$ and the ceiling.
 <a id="quality-filtering-ceiling" name="quality-filtering-ceiling"></a>
 
 ```python
-%%tab pytorch
 def f1_ceiling(pi, eta):
     """F1 against noisy labels of a perfect classifier of the true label:
     precision 1 - eta, recall pi(1 - eta) / (pi(1 - eta) + (1 - pi) eta)."""
@@ -3912,7 +3863,6 @@ and tokens it keeps, and sweeps the regression head's cut.
 <a id="quality-filtering-threshold" name="quality-filtering-threshold"></a>
 
 ```python
-%%tab pytorch
 fig, axes = d2l.plt.subplots(1, 3, figsize=(10, 3), sharey=True)
 y = test[TRAIN_LABEL].to_numpy() >= THRESH_LABEL
 rho_max = max(np.mean(SCORES[m]['test'] >= T_STAR[m]) for m in SCORES)
@@ -4022,7 +3972,6 @@ report.
 <a id="quality-filtering-audit-def" name="quality-filtering-audit-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def audit_removals(df, keep, by, ref=None, n_boot=2000, cluster=None,
                    seed=0):
@@ -4089,7 +4038,6 @@ from text that was not drawn evenly from the people who write.
 <a id="quality-filtering-audit" name="quality-filtering-audit"></a>
 
 ```python
-%%tab pytorch
 CCTLDS = ('.com', '.uk', '.au', '.ca', '.in', '.ng', '.za', '.ph', '.ie',
           '.nz')
 S['domain'] = S.url.map(d2l.registered_domain)
@@ -4205,7 +4153,6 @@ stronger test. The cell reports the share of each arm labelled "drop", the
 <a id="quality-filtering-review" name="quality-filtering-review"></a>
 
 ```python
-%%tab pytorch
 REMOVAL_RUBRIC = (  # what the review labels mean (two lines)
     'keep: a reader would want this page in a general-purpose training '
     'corpus (informative, coherent prose, code or data, in any register).\n'
@@ -4344,7 +4291,6 @@ the whole stream, each at its own threshold.
 <a id="quality-filtering-agree-stream" name="quality-filtering-agree-stream"></a>
 
 ```python
-%%tab pytorch
 a = SCORES[MAIN]['stream'] >= T_STAR[MAIN]
 b = SCORES['released']['stream'] >= T_STAR['released']
 k, (k_lo, k_hi) = kappa_ci(a, b)
@@ -4374,7 +4320,6 @@ its score, and no text.
 <a id="quality-filtering-c1" name="quality-filtering-c1"></a>
 
 ```python
-%%tab pytorch
 FLAGS_KEY = 'lm-c1-docs-v1'
 HEAD_KEY, HEAD_FILE = 'lm-quality-head-v1', 'lm-quality-head-v1.npz'
 head_arrays = {'weight.npy': reg_head.weight.detach().numpy()[0],
@@ -4456,7 +4401,6 @@ head's weights with their registered copies.
 <a id="quality-filtering-results" name="quality-filtering-results"></a>
 
 ```python
-%%tab pytorch
 def rounded(x):
     """Floats to 4 decimals, numpy values to Python, NaN to None."""
     if isinstance(x, dict):
@@ -4662,7 +4606,6 @@ three stages of the manifest that [Section 20.1](#sec_lm_crawl) began.
 <a id="dedup-imports" name="dedup-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -4674,7 +4617,6 @@ from d2l import torch as d2l
 <a id="dedup-extras" name="dedup-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import difflib
 import gzip
@@ -4710,7 +4652,6 @@ last cell compares whatever this run computed with the registered results.
 <a id="dedup-config" name="dedup-config"></a>
 
 ```python
-%%tab pytorch
 K = 128            # MinHash rows per signature
 TAU = 0.8          # a pair is a near-duplicate when its Jaccard is >= TAU
 R_GRID = (4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16)  # rows; b = K // r
@@ -4767,7 +4708,6 @@ our crawl and the manifest are ids, reason codes, counts and hashes.
 <a id="dedup-data-hub" name="dedup-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['lm-contam-plant-v1'] = (  # 100 GSM8K, ARC-Challenge and
     # MMLU test items each, verbatim, reformatted and paraphrased by
@@ -4817,7 +4757,6 @@ pairs among 1,000 documents.
 <a id="dedup-opening" name="dedup-opening"></a>
 
 ```python
-%%tab pytorch
 STREAM = pd.read_parquet(d2l.lm_artifact('lm-data-audit-stream-v1'))
 SLICE = STREAM[STREAM.role.isin(['stream', 'host_pair'])].reset_index(
     drop=True)
@@ -4908,7 +4847,6 @@ loss partly measures how well the model remembers its training set.
 <a id="dedup-exact" name="dedup-exact"></a>
 
 ```python
-%%tab pytorch
 def nfc_sha256(text):
     return hashlib.sha256(unicodedata.normalize('NFC', text).encode(
         'utf-8')).hexdigest()
@@ -5008,7 +4946,6 @@ run to run, and so would every manifest hash computed from them.
 <a id="dedup-shingle-def" name="dedup-shingle-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def shingles(text, n=5):
     """The word n-grams of text as strings (the MinHash specification):
@@ -5044,7 +4981,6 @@ of pages from one host.
 <a id="dedup-jaccard-hist" name="dedup-jaccard-hist"></a>
 
 ```python
-%%tab pytorch
 t0 = time.perf_counter()
 SH = {i: set(d2l.shingles(t)) for i, t in TEXT.items()}
 TIMES['shingle_slice'] = time.perf_counter() - t0
@@ -5163,7 +5099,6 @@ everything above 64. The library splits the multiplication into 32-bit halves.
 <a id="dedup-minhash-def" name="dedup-minhash-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 MINHASH_PRIME = (1 << 61) - 1  # the Mersenne prime 2^61 - 1
 
@@ -5205,7 +5140,6 @@ Python integers, which never overflow.
 <a id="dedup-minhash-check" name="dedup-minhash-check"></a>
 
 ```python
-%%tab pytorch
 rng = np.random.default_rng(0)
 rows, n_pairs, U = [], 200, 200  # 200 pairs per J, unions of 200 shingles
 for J in np.round(np.arange(0.1, 1.0, 0.1), 1):
@@ -5320,7 +5254,6 @@ similarity in $[0, 1]$ equally, an assumption that will matter.
 <a id="dedup-lsh-def" name="dedup-lsh-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def scurve(s, b, r):
     """The probability that a pair of Jaccard s becomes a candidate under b
@@ -5418,7 +5351,6 @@ def near_dedup(texts, threshold=0.8, ngram=5, num_perm=128, seed=0, *,
 <a id="dedup-scurve-check" name="dedup-scurve-check"></a>
 
 ```python
-%%tab pytorch
 paper = (0.56, 0.77, 0.92, 0.988)  # FineWeb's matched probabilities
 ours = [round(float(d2l.scurve(s, 14, 8)), 2 if p < 0.98 else 3)
         for s, p in zip((0.7, 0.75, 0.8, 0.85), paper)]
@@ -5484,7 +5416,6 @@ so that the copies of one document stay together.
 <a id="dedup-pairs-def" name="dedup-pairs-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 DUP_PAIRS_SPEC = dict(  # the labelled pair set lm-dedup-pairs-v1
     n_base=2000, variants=3, min_words=50,
@@ -5565,7 +5496,6 @@ def make_dup_pairs(docs, spec, seed=0):
 <a id="dedup-pairs" name="dedup-pairs"></a>
 
 ```python
-%%tab pytorch
 PAIRS_KEY, PAIRS_FILE = ARTIFACTS['dedup-pairs']
 VOCAB = d2l._dup_vocab(STREAM_S.text)
 if 'dedup-pairs' in RERUN:
@@ -5621,7 +5551,6 @@ fewer; a flawed one leaves many more.
 <a id="dedup-scurve-measure" name="dedup-scurve-measure"></a>
 
 ```python
-%%tab pytorch
 t0 = time.perf_counter()
 key_a = PAIRS.a.tolist()
 key_b = [r['b'] if r['b'] is not None else r['pair_id'] + '/b'
@@ -5730,7 +5659,6 @@ together.
 <a id="dedup-choose" name="dedup-choose"></a>
 
 ```python
-%%tab pytorch
 y = PAIRS.label.to_numpy()
 cluster = PAIRS.a.to_numpy()  # a base document and its copies, together
 split = {name: (PAIRS.split == name).to_numpy() for name in ('train', 'test')}
@@ -5877,7 +5805,6 @@ yields $m(m - 1)/2$ pairs. `lsh_candidates` therefore cuts any bucket above
 <a id="dedup-cost" name="dedup-cost"></a>
 
 ```python
-%%tab pytorch
 N = 10**6
 for br in (CHOSEN[1], (14, 8)):
     p3, p5 = d2l.scurve(0.3, *br), d2l.scurve(0.5, *br)
@@ -5940,7 +5867,6 @@ only in the last exercise.
 <a id="dedup-dedup-run" name="dedup-dedup-run"></a>
 
 ```python
-%%tab pytorch
 cand, rep = d2l.lsh_candidates(SLICE_SIGS, *BR)
 LABELS = d2l.union_find_clusters(len(SLICE), cand)
 keep = [i for i in range(len(SLICE)) if LABELS[i] == i]
@@ -6030,7 +5956,6 @@ document boundary.
 <a id="dedup-sa-def" name="dedup-sa-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def suffix_array(ids):
     """The suffix array of an integer sequence by prefix doubling: sa[i] is
@@ -6102,7 +6027,6 @@ def repeated_spans(ids, sa, lcp, min_len):
 <a id="dedup-substring" name="dedup-substring"></a>
 
 ```python
-%%tab pytorch
 rng = np.random.default_rng(0)
 for _ in range(20):  # against the definition on short random strings
     x = rng.integers(0, 3, int(rng.integers(1, 400)))
@@ -6185,7 +6109,6 @@ document when an earlier member of its cluster is closer than the threshold.
 <a id="dedup-semantic" name="dedup-semantic"></a>
 
 ```python
-%%tab pytorch
 emb = np.load(d2l.lm_artifact('lm-data-emb-qwen3emb-v1'))
 assert (emb['stream_ids'] == STREAM_S.id.to_numpy().astype(str)).all()
 sub = np.arange(len(STREAM_S))  # the whole stream (vectors registered)
@@ -6275,7 +6198,6 @@ controls. The paraphrases themselves are examined after the two detectors.
 <a id="dedup-index-def" name="dedup-index-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 class NgramIndex:
     """Hashed word n-grams of indexed texts, for decontamination: a key is
@@ -6307,7 +6229,6 @@ class NgramIndex:
 <a id="dedup-decontam-ngram" name="dedup-decontam-ngram"></a>
 
 ```python
-%%tab pytorch
 t0 = time.perf_counter()
 ITEMS = d2l.benchmark_items()
 ITEM_POS = {it['item_id']: i for i, it in enumerate(ITEMS)}
@@ -6420,7 +6341,6 @@ made once on a GPU; the cell checks 16 of them on the CPU.
 <a id="dedup-decontam-emb" name="dedup-decontam-emb"></a>
 
 ```python
-%%tab pytorch
 EMB_KEY, EMB_FILE = ARTIFACTS['dedup-emb']
 LIVE_COS_MIN = 0.999  # CPU fp32 against the registered GPU vectors
 SIZE, STRIDE = 128, 64  # words per window, words between window starts
@@ -6556,7 +6476,6 @@ planted items live in a file of their own with its licence stated.
 <a id="dedup-plants" name="dedup-plants"></a>
 
 ```python
-%%tab pytorch
 # one prompt for pages with lettered options (ARC, MMLU) and one for pages
 # without (GSM8K): a prompt that mentions options at all made Qwen3.5-4B
 # invent four options for 15-33 of the 100 GSM8K questions
@@ -6678,7 +6597,6 @@ stage that dropped it, the reason and the document it copied, without text.
 <a id="dedup-c2" name="dedup-c2"></a>
 
 ```python
-%%tab pytorch
 QRES = json.load(open(d2l.lm_artifact('lm-data-quality-results-v1')))
 C1M = QRES['c1_manifest']
 assert d2l.docs_hash(C1) == C1M['stages'][-1]['out_hash']
@@ -6819,7 +6737,6 @@ extraction produced.
 <a id="dedup-results" name="dedup-results"></a>
 
 ```python
-%%tab pytorch
 def rounded(x):
     """Floats to 4 decimals, numpy values to Python, NaN to None."""
     if isinstance(x, dict):
@@ -7023,7 +6940,6 @@ the way, because each changes how a mixture should be read.
 <a id="data-mixtures-imports" name="data-mixtures-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -7035,7 +6951,6 @@ from d2l import torch as d2l
 <a id="data-mixtures-extras" name="data-mixtures-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import gzip
 import hashlib
@@ -7068,7 +6983,6 @@ four RTX 4090s, and writes the result under a new name.
 <a id="data-mixtures-config" name="data-mixtures-config"></a>
 
 ```python
-%%tab pytorch
 #@save
 MIX_DOMAINS = ('web', 'code', 'math')
 
@@ -7101,7 +7015,6 @@ say(f'configuration {CONFIG}' + ('' if T2 else ' (the T2 campaign logs are '
 <a id="data-mixtures-data-hub" name="data-mixtures-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['lm-mix-web-20m-v1'] = (  # 20M reference-tokenizer tokens of
     # FineWeb-Edu's side buckets 1-7 (20.4); ODC-By
@@ -7202,7 +7115,6 @@ a larger proxy. The full T2 campaign has not been run.
 <a id="data-mixtures-configs" name="data-mixtures-configs"></a>
 
 ```python
-%%tab pytorch
 #@save
 ProxyCfg = collections.namedtuple('ProxyCfg', (
     'num_hiddens num_heads num_blks seq_len batch micro_batch lr '
@@ -7269,7 +7181,6 @@ corpus agrees on which document lies where.
 <a id="data-mixtures-bucket-def" name="data-mixtures-bucket-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def fwedu_bucket(doc_id):
     """The bucket (0-255) of a FineWeb-Edu document: the first 32 bits of
@@ -7305,7 +7216,6 @@ would split after the near-duplicate stage of [Section 20.3](#sec_lm_dedup).
 <a id="data-mixtures-pools" name="data-mixtures-pools"></a>
 
 ```python
-%%tab pytorch
 C = d2l.MIX_CONFIGS[CONFIG]
 POOLS, VALS = d2l.mix_pools(C)
 for c in d2l.MIX_CONFIGS.values():  # a pure-domain run reads all its tokens
@@ -7400,7 +7310,6 @@ formulas and the sampler of random mixtures that the proxy runs will need.
 <a id="data-mixtures-mix-defs" name="data-mixtures-mix-defs"></a>
 
 ```python
-%%tab pytorch
 #@save
 def temperature_weights(sizes, alpha):
     """Sampling probabilities p_i proportional to n_i ** alpha: alpha = 1
@@ -7448,7 +7357,6 @@ of all ten together.
 <a id="data-mixtures-temperature" name="data-mixtures-temperature"></a>
 
 ```python
-%%tab pytorch
 n_toy, D_toy = np.array([1000, 100, 10]), 100_000  # D1 on three toy sources
 p = d2l.temperature_weights(n_toy, 0.3)
 e = p * D_toy / n_toy
@@ -7504,7 +7412,6 @@ tokens overstates their value by 10%.
 <a id="data-mixtures-repetition" name="data-mixtures-repetition"></a>
 
 ```python
-%%tab pytorch
 U = 1e9
 four = float(d2l.effective_tokens(U, 4)) / (4 * U)
 limit = float(d2l.effective_tokens(U, 1001)) / (U * (1 + 15.4))
@@ -7559,7 +7466,6 @@ more than `max_epochs` times instead of silently repeating tokens.
 <a id="data-mixtures-proxy-defs" name="data-mixtures-proxy-defs"></a>
 
 ```python
-%%tab pytorch
 #@save
 def bpb_from_nll(sum_nll_nats, n_bytes):
     """Bits per byte from a summed negative log-likelihood in nats and the
@@ -7654,7 +7560,6 @@ width $d$ and $L$ blocks.
 <a id="data-mixtures-proxy-checks" name="data-mixtures-proxy-checks"></a>
 
 ```python
-%%tab pytorch
 tiny = d2l.ProxyCfg(32, 2, 2, seq_len=64, batch=8, micro_batch=4,
                     dtype='float32')
 two = {d: POOLS[d] for d in ('web', 'math')}
@@ -7726,7 +7631,6 @@ schedules at four times the tokens. No weight exceeds 0.9.
 <a id="data-mixtures-design" name="data-mixtures-design"></a>
 
 ```python
-%%tab pytorch
 TRAIN_W = np.vstack([d2l.sample_mixtures(n, DOMAINS, conc,
                                          C['design_seeds'][0], C['max_weight'])
                      for conc, n in C['train']] + [np.array(C['edges'])])
@@ -7766,7 +7670,6 @@ tokenizer.
 <a id="data-mixtures-regen" name="data-mixtures-regen"></a>
 
 ```python
-%%tab pytorch
 ROOT = pathlib.Path(d2l.__file__).resolve().parents[1]  # the book's repository
 LAUNCHER = ROOT / 'tools' / 'run_mix_campaign.py'
 if 'mix-t1' in RERUN:
@@ -7829,7 +7732,6 @@ losses with the logged ones.
 <a id="data-mixtures-live-check" name="data-mixtures-live-check"></a>
 
 ```python
-%%tab pytorch
 if GPU and not RERUN:  # the regen cell checked the pool against the runs
     cfg = C['proxy']._replace(lr=REC['pure-web']['lr'])
     live = d2l.train_proxy_lm({'web': POOLS['web']}, {'web': 1.0},
@@ -7855,7 +7757,6 @@ parameters and $D$ tokens as in [Section 11.6](03_transformers-02-scaling-laws.m
 <a id="data-mixtures-smoke" name="data-mixtures-smoke"></a>
 
 ```python
-%%tab pytorch
 SMOKE = RUNS.get('smoke')
 two = lambda v: (v if not isinstance(v, float) else f'{v:.1e}' if 0 < abs(
     v) < 1e-3 else f'{float(f"{v:.2g}"):,g}')  # two significant figures
@@ -7896,7 +7797,6 @@ uniform mixture per token and per byte.
 <a id="data-mixtures-opening-plot" name="data-mixtures-opening-plot"></a>
 
 ```python
-%%tab pytorch
 def t_bpb(e, t=T_DEP):  # target-weighted bits per byte of one evaluation
     return float(sum(w * e[d]['bpb'] for w, d in zip(t, DOMAINS)))
 
@@ -8000,7 +7900,6 @@ the optimum inside.
 <a id="data-mixtures-reg-defs" name="data-mixtures-reg-defs"></a>
 
 ```python
-%%tab pytorch
 #@save
 def fit_mixture_regression(W, L, kind='ridge', **kw):
     """A predictor f(w) -> per-domain losses fitted on mixtures W (n, m)
@@ -8136,7 +8035,6 @@ the selected mixture as a star.
 <a id="data-mixtures-regression" name="data-mixtures-regression"></a>
 
 ```python
-%%tab pytorch
 rng = np.random.default_rng(0)  # D4: n = 16 mixtures, linear truth
 Wd, Wn = d2l.sample_mixtures(16, DOMAINS, 1.0, 0), d2l.sample_mixtures(
     200, DOMAINS, 1.0, 1)
@@ -8252,7 +8150,6 @@ firmly the data determine the chosen weights.
 <a id="data-mixtures-choose" name="data-mixtures-choose"></a>
 
 ```python
-%%tab pytorch
 pick = lambda f, t, W=Wt: d2l.choose_mixture(f, t, max_weight=C[
     'max_weight'], within=W)
 choice = {k: pick(f, T_DEP) for k, f in FITS.items()}
@@ -8313,7 +8210,6 @@ runs, and three mixtures at the chosen peak rate and at half of it.
 <a id="data-mixtures-web-weight" name="data-mixtures-web-weight"></a>
 
 ```python
-%%tab pytorch
 cos_runs = [r for r in REC if REC[r]['arm'] in (
     'pure', 'pure-seed', 'train', 'held', 'uniform-cos')]  # the chosen rate
 WEB = pd.DataFrame(dict(web_weight=[REC[r]['weights'][0] for r in cos_runs],
@@ -8409,7 +8305,6 @@ final checkpoint of the first uniform-mixture arm as the reference.
 <a id="data-mixtures-doremi-def" name="data-mixtures-doremi-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def doremi_weights(ref_model, proxy_model, domain_batches, steps, cfg,
                    eta=1.0, smooth=1e-3, *, lr=None):
@@ -8455,7 +8350,6 @@ the weights of the registered run.
 <a id="data-mixtures-doremi" name="data-mixtures-doremi"></a>
 
 ```python
-%%tab pytorch
 a_t, g, eta = np.array([0.5, 0.3, 0.2]), np.array([0.4, 1.0, -0.2]), 0.7
 softmax = lambda z: np.exp(z - z.max()) / np.exp(z - z.max()).sum()
 kl_obj = lambda z: -(softmax(z) @ g - np.sum(softmax(z) * np.log(
@@ -8531,7 +8425,6 @@ each other, never with the regression's predictions.
 <a id="data-mixtures-arms" name="data-mixtures-arms"></a>
 
 ```python
-%%tab pytorch
 ARMS = ('uniform', 'regsel', 'doremi') + (('staged',) if 'staged-s0' in REC
                                          else ())
 SEEDS = C['arm_seeds']
@@ -8608,7 +8501,6 @@ times the steps.
 <a id="data-mixtures-staged" name="data-mixtures-staged"></a>
 
 ```python
-%%tab pytorch
 curve = lambda a, d: np.mean([[e['domains'][d]['bpb'] for e in REC[
     f'{a}-s{s}']['evals']] for s in SEEDS], 0)
 ANNEAL = 'anneal' if 'anneal-s0' in REC else 'staged'
@@ -8758,7 +8650,6 @@ every run, stops itself after a time limit and resumes where it stopped.
 <a id="data-mixtures-t2-package" name="data-mixtures-t2-package"></a>
 
 ```python
-%%tab pytorch
 c2 = d2l.MIX_CONFIGS['t2']
 say('T2 campaign:', f'python tools/run_mix_campaign.py --config t2 '
     '--gpus 0,1,2,3 --out ../data/lm/rerun/mix-t2 (a faster node)')
@@ -8791,7 +8682,6 @@ choice and the arms can be repeated at the larger one.
 <a id="data-mixtures-t2-test" name="data-mixtures-t2-test"></a>
 
 ```python
-%%tab pytorch
 TEST_KEY = 'lm-mix-runs-t2s-v1'  # four RTX 4090s, 2026-11-21
 TEST_TAG = '[small-scale T2 test, 2^26 tokens per run: not the T2 result]'
 with open(d2l.lm_artifact(TEST_KEY)) as f:
@@ -9013,7 +8903,6 @@ generation, and who may train on generated text at all.
 <a id="synthetic-data-imports" name="synthetic-data-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -9025,7 +8914,6 @@ from d2l import torch as d2l
 <a id="synthetic-data-extras" name="synthetic-data-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import gzip
 import hashlib
@@ -9058,7 +8946,6 @@ $2^{24}$ tokens).
 <a id="synthetic-data-config" name="synthetic-data-config"></a>
 
 ```python
-%%tab pytorch
 REPHRASER = 'Qwen/Qwen3.5-2B'  # writes the rephrasings (non-thinking)
 JUDGE = d2l.EDU_LABELLER_LOCAL['model']  # checks them: Qwen3.8-27B (vLLM)
 JUDGE_MAX_TOKENS = 12_000  # the judge reasons first: no thinking budget
@@ -9124,7 +9011,6 @@ rows.
 <a id="synthetic-data-data-hub" name="synthetic-data-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['lm-rephrase-fwedu-5m-v1'] = (  # FineWeb-Edu chunks and their
     # wiki-style rewrites by Qwen3.5-2B, 4.7M tokens (20.5); ODC-By
@@ -9242,7 +9128,6 @@ function asserts that no reply contains a thinking tag.
 <a id="synthetic-data-rephrase-defs" name="synthetic-data-rephrase-defs"></a>
 
 ```python
-%%tab pytorch
 #@save
 REPHRASE_PROMPTS = {  # style -> user prompt; {text} is the source chunk
     'wiki': (
@@ -9417,7 +9302,6 @@ texts say the same thing in the same words.
 <a id="synthetic-data-metric-defs" name="synthetic-data-metric-defs"></a>
 
 ```python
-%%tab pytorch
 #@save
 def synth_metrics(src, out):
     """Fidelity of a rewrite out of src: copy_rate, the Jaccard similarity
@@ -9452,7 +9336,6 @@ in this section.
 <a id="synthetic-data-opening" name="synthetic-data-opening"></a>
 
 ```python
-%%tab pytorch
 ATTRIBUTION = ('Source text: FineWeb-Edu (HuggingFaceFW/fineweb-edu, '
                f'sample-10BT, ODC-By 1.0); rewrites by {REPHRASER} '
                '(Apache-2.0)')
@@ -9557,7 +9440,6 @@ pool.
 <a id="synthetic-data-chunk-check" name="synthetic-data-chunk-check"></a>
 
 ```python
-%%tab pytorch
 rng = np.random.default_rng(0)
 lengths, full = [], 0
 for i in rng.choice(len(DOCS), 20, replace=False):
@@ -9591,7 +9473,6 @@ claim about what makes a good rewrite.
 <a id="synthetic-data-live-120" name="synthetic-data-live-120"></a>
 
 ```python
-%%tab pytorch
 pool = [c for c in S1 if len(c['ids']) <= LIVE_MAX_SRC]
 LIVE = [pool[i] for i in sorted(np.random.default_rng(0).choice(
     len(pool), N_LIVE, replace=False))]
@@ -9708,7 +9589,6 @@ the measure of near-duplication of [Section 20.3](#sec_lm_dedup).
 <a id="synthetic-data-seeds" name="synthetic-data-seeds"></a>
 
 ```python
-%%tab pytorch
 COSMO_FILES = {  # first file of each configuration, at the pinned revision
     'web_samples_v2': 'data/web_samples_v2/train-00000-of-00118.parquet',
     'stanford': 'data/stanford/train-00000-of-00013.parquet',
@@ -9807,7 +9687,6 @@ index of GSM8K, ARC-Challenge and MMLU built in the same section.
 <a id="synthetic-data-corpus-checks" name="synthetic-data-corpus-checks"></a>
 
 ```python
-%%tab pytorch
 GEN_ID = dict(  # how the corpus is generated; every row records it
     model_id=REPHRASER, model_revision=d2l.HF_REVISIONS[REPHRASER],
     style='wiki', prompt_sha256=hashlib.sha256(
@@ -9951,7 +9830,6 @@ dataset card into one archive.
 <a id="synthetic-data-regen-rephrase" name="synthetic-data-regen-rephrase"></a>
 
 ```python
-%%tab pytorch
 PARTS = {'reph-s1': 'S1', 'reph-s2': 'S2', 'reph-val': 'val'}
 for name in (n for n in PARTS if n in RERUN):
     split = PARTS[name]
@@ -10070,7 +9948,6 @@ to `reph-judge` regenerates them, with one judge server per GPU.
 <a id="synthetic-data-judge" name="synthetic-data-judge"></a>
 
 ```python
-%%tab pytorch
 SYNTH_JUDGE_V2 = (
     'Below are a source text and a rewrite of it.\n\nSource:\n{src}\n\n'
     'Rewrite:\n{out}\n\nDoes the rewrite state any claim (a fact, name, '
@@ -10283,7 +10160,6 @@ are a reference line, not a prediction.
 <a id="synthetic-data-bounds" name="synthetic-data-bounds"></a>
 
 ```python
-%%tab pytorch
 lo, hi = float(d2l.effective_tokens(1, 8)), 2 * float(
     d2l.effective_tokens(1, 4))
 assert abs(lo - 6.62) < 0.01 and abs(hi - 7.45) < 0.01
@@ -10324,7 +10200,6 @@ tokens.
 <a id="synthetic-data-arms-build" name="synthetic-data-arms-build"></a>
 
 ```python
-%%tab pytorch
 ARM_DESC = {'A': 'real S1, repeated', 'B': 'S1 + rewrites of S1',
             'C': 'rewrites of S1 only', 'D': 'fresh real text',
             'E': 'S1 + rewrites of S2'}
@@ -10400,7 +10275,6 @@ GPU.
 <a id="synthetic-data-arms-run" name="synthetic-data-arms-run"></a>
 
 ```python
-%%tab pytorch
 with open(d2l.lm_artifact('lm-mix-runs-t1-v1')) as f:
     LR = json.load(f)['lr_choice']['chosen']
 CFG = PROXY_SMALL._replace(lr=LR)
@@ -10481,7 +10355,6 @@ boundaries of A's epochs.
 <a id="synthetic-data-arms-analysis" name="synthetic-data-arms-analysis"></a>
 
 ```python
-%%tab pytorch
 ARMS = list(ARM_POOLS)
 BPB = {v: {a: np.array([REC[f'{a}-s{s}']['final'][v]['bpb'] for s in SEEDS])
            for a in ARMS} for v in EVAL_SETS}
@@ -10650,7 +10523,6 @@ simulator below fits by maximum likelihood exactly as described.
 <a id="synthetic-data-collapse-def" name="synthetic-data-collapse-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def collapse_sim(n, generations, mode='replace', reps=1000, seed=0, mu=0.0,
                  sigma=1.0):
@@ -10696,7 +10568,6 @@ types: how many survive and how much probability they hold.
 <a id="synthetic-data-collapse" name="synthetic-data-collapse"></a>
 
 ```python
-%%tab pytorch
 n, T, reps = 100, 20, 1000
 SIM = {mode: d2l.collapse_sim(n, T, mode, reps, seed=0)
        for mode in ('replace', 'accumulate')}
@@ -10849,7 +10720,6 @@ in one line.
 <a id="synthetic-data-manifest" name="synthetic-data-manifest"></a>
 
 ```python
-%%tab pytorch
 _, meta, rows = CORPUS
 MAN = d2l.CorpusManifest(TAR_KEY)
 read = {c['doc_id'] for v in SPLITS.values() for c in v}  # source documents
@@ -11062,7 +10932,6 @@ so these choices deserve more thought than they usually get.
 <a id="tokenizers-imports" name="tokenizers-imports"></a>
 
 ```python
-%%tab pytorch
 import math
 import numpy as np
 import torch
@@ -11074,7 +10943,6 @@ from d2l import torch as d2l
 <a id="tokenizers-extras" name="tokenizers-extras"></a>
 
 ```python
-%%tab pytorch
 import collections
 import copy
 import gzip
@@ -11107,7 +10975,6 @@ chapter calls T1 scale, and the cell below prints what that means.
 <a id="tokenizers-config" name="tokenizers-config"></a>
 
 ```python
-%%tab pytorch
 LANGS = ('eng_Latn', 'deu_Latn', 'rus_Cyrl', 'arb_Arab', 'hin_Deva',
          'cmn_Hani', 'jpn_Jpan', 'tha_Thai', 'swh_Latn', 'kor_Hang')
 BELEBELE = {l: 'zho_Hans' if l == 'cmn_Hani' else l for l in LANGS}
@@ -11170,7 +11037,6 @@ sit in one registered file, `lm-data-tok-results-v1`.
 <a id="tokenizers-data-hub" name="tokenizers-data-hub"></a>
 
 ```python
-%%tab pytorch
 #@save
 d2l.DATA_HUB['belebele-eng_Latn'] = (  # FLORES passages, CC BY-SA 4.0
     'https://huggingface.co/datasets/facebook/belebele/resolve/'
@@ -11299,7 +11165,6 @@ the tokenizer had no piece for the character at all and spelled it out.
 <a id="tokenizers-fertility-def" name="tokenizers-fertility-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def fertility_table(encoders, parallel, ref='eng_Latn'):
     """Per encoder and language: passages, UTF-8 bytes, tokens, bytes per
@@ -11338,7 +11203,6 @@ FineWeb-2 calls it `cmn_Hani`.)
 <a id="tokenizers-opening" name="tokenizers-opening"></a>
 
 ```python
-%%tab pytorch
 def belebele(lang):
     """The distinct passages of a Belebele language by link (a passage's
     link is the same in every language)."""
@@ -11485,7 +11349,6 @@ name for it.)
 <a id="tokenizers-viterbi-def" name="tokenizers-viterbi-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def _unigram_lattice(s, logp, max_len):
     """Edges (i, j, piece) of the segmentation lattice of s, by start i:
@@ -11655,7 +11518,6 @@ frequencies of sampled segmentations with their probabilities.
 <a id="tokenizers-em-checks" name="tokenizers-em-checks"></a>
 
 ```python
-%%tab pytorch
 def segmentations(s, logp, max_len):
     """Every segmentation of s into pieces of logp (brute force)."""
     if not s:
@@ -11741,7 +11603,6 @@ close and samples five segmentations of one sentence at $\beta = 0.2$.
 <a id="tokenizers-unigram-train" name="tokenizers-unigram-train"></a>
 
 ```python
-%%tab pytorch
 def first_bytes(texts, n_bytes):
     """Documents in order until n_bytes UTF-8 bytes."""
     out, b = [], 0
@@ -11842,7 +11703,6 @@ the training text; byte fallback then spells them in bytes.
 <a id="tokenizers-sp-pitfalls" name="tokenizers-sp-pitfalls"></a>
 
 ```python
-%%tab pytorch
 probe = ['ﬁnance', 'x² + y²', 'ＡＢＣ１２',
          'café', 'Ⅳ ①']
 nfkc = spm.SentencePieceNormalizer(rule_name='nmt_nfkc')
@@ -11912,7 +11772,6 @@ special tokens, which take the first ids.
 <a id="tokenizers-bpe-def" name="tokenizers-bpe-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 R2_SPLIT_REGEX = (r"""(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?\p{L}+"""
                   r"""|\p{N}| ?[^\s\p{L}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)"""
@@ -11951,7 +11810,6 @@ def train_hf_bpe(texts, vocab_size, specials, regex=R2_SPLIT_REGEX,
 <a id="tokenizers-premium" name="tokenizers-premium"></a>
 
 ```python
-%%tab pytorch
 SIZES = {l: SLICE_META['fw2_docs'][l] for l in LANGS if l != 'eng_Latn'}
 SIZES = {'eng_Latn': SIZES['deu_Latn'], **SIZES}  # English: German's count
 SCRIPTS = {'Latin': r'\p{Latin}', 'Cyrillic': r'\p{Cyrillic}',
@@ -12064,7 +11922,6 @@ here holds at T1 scale and no further.
 <a id="tokenizers-small-lms-def" name="tokenizers-small-lms-def"></a>
 
 ```python
-%%tab pytorch
 def fingerprint(tok):
     if hasattr(tok, 'id_to_piece'):
         return d2l._sp_fingerprint(tok)
@@ -12143,7 +12000,6 @@ build checks that its tokenizers are those the registered runs used.
 <a id="tokenizers-small-lms-data" name="tokenizers-small-lms-data"></a>
 
 ```python
-%%tab pytorch
 LM_TEXT = [t for l in LANGS for t in TRAIN[l]]
 tic = time.time()
 LM_TOKS = {'SP unigram': d2l.sp_train(LM_TEXT, 'unigram', V_SMALL),
@@ -12181,7 +12037,6 @@ $2^{19}$ tokens of one run to compare its losses with the registered log.
 <a id="tokenizers-small-lms" name="tokenizers-small-lms"></a>
 
 ```python
-%%tab pytorch
 if 'tok-lm' in RERUN:
     with open(d2l.lm_artifact('lm-mix-runs-t1-v1')) as f:
         LR = json.load(f)['lr_choice']['chosen']
@@ -12247,7 +12102,6 @@ the byte-weighted average of per-document values.
 <a id="tokenizers-bpb-identity" name="tokenizers-bpb-identity"></a>
 
 ```python
-%%tab pytorch
 def run_of(name, seed):
     return next(r for r in TOKLM['runs']
                 if r['tokenizer'] == name and r['seed'] == seed)
@@ -12289,7 +12143,6 @@ passages.
 <a id="tokenizers-bpb-premium" name="tokenizers-bpb-premium"></a>
 
 ```python
-%%tab pytorch
 def lang_bpb(name, seed, split, lang):
     nll = np.sum(run_of(name, seed)['nll'][split][lang])
     return nll / (np.sum(TOKLM['n_bytes'][split][lang]) * LN2)
@@ -12458,7 +12311,6 @@ $\bar b = cV^{0.1}$ checks the code against the formula.
 <a id="tokenizers-vocab" name="tokenizers-vocab"></a>
 
 ```python
-%%tab pytorch
 R2 = d2l.r2_tokenizer()
 R2_RAW = d2l.r2_tokenizer(raw=True)
 SHARDS = d2l.fwedu_shards('100m')
@@ -12546,7 +12398,6 @@ the next chapter's reference model, $d = 768$.
 <a id="tokenizers-vocab-released" name="tokenizers-vocab-released"></a>
 
 ```python
-%%tab pytorch
 def released_params(model_id):
     """(vocabulary rows, width, parameters) from the pinned configuration,
     on the meta device: no weights are loaded."""
@@ -12642,7 +12493,6 @@ of the book's own library, `d2l/torch.py`.
 <a id="tokenizers-digits-code" name="tokenizers-digits-code"></a>
 
 ```python
-%%tab pytorch
 VB = {k: d2l._vocab_bytes(t) for k, t in TOKENIZERS.items()}
 
 def pieces(k, s):
@@ -12717,7 +12567,6 @@ bug that produces no error until the first new id is used.
 <a id="tokenizers-extend-def" name="tokenizers-extend-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def extend_vocab(model, tokenizer, new_pieces, init='random', seed=0):
     """Add new_pieces to a Transformers tokenizer (as added tokens, which
@@ -12773,7 +12622,6 @@ the same ids as before.
 <a id="tokenizers-extend-build" name="tokenizers-extend-build"></a>
 
 ```python
-%%tab pytorch
 HI_REGEX = r"""[\p{L}\p{M}]+|\p{N}|[^\s\p{L}\p{M}\p{N}]+|\s+"""
 HI_TRAIN = HINDI[HINDI.part == 'ext_train'].text.tolist()
 HI_HELD = HINDI[HINDI.part == 'ext_heldout'].text.tolist()
@@ -12839,7 +12687,6 @@ pieces' rows, so its logit is the mean of their logits.
 <a id="tokenizers-extend-step0-def" name="tokenizers-extend-step0-def"></a>
 
 ```python
-%%tab pytorch
 @torch.no_grad()
 def new_mass(model, tok, texts, lo):
     """Mean probability of the ids lo and above (the new tokens) over the
@@ -12902,7 +12749,6 @@ documents, in bf16.
 <a id="tokenizers-extend-step0" name="tokenizers-extend-step0"></a>
 
 ```python
-%%tab pytorch
 BASE, _ = d2l.load_hf(EXT_MODEL, dtype=torch.float32 if SMALL
                       else torch.bfloat16)
 VAL = d2l.fwedu_shards('val')
@@ -12998,7 +12844,6 @@ a run fits in about 14 GB of one GPU.
 <a id="tokenizers-extend-train-def" name="tokenizers-extend-train-def"></a>
 
 ```python
-%%tab pytorch
 def hindi_docs_for(tok, n_tokens):
     """The first Hindi training documents whose tokens under tok reach
     n_tokens."""
@@ -13113,7 +12958,6 @@ English documents before and after training.
 <a id="tokenizers-extend-train" name="tokenizers-extend-train"></a>
 
 ```python
-%%tab pytorch
 if 'tok-extend' in RERUN:
     docs = hindi_docs_for(QWEN, EXT_TRAIN['pool_tokens'])
     runs = []
@@ -13196,7 +13040,6 @@ well a model would learn from such patches.
 <a id="tokenizers-patches" name="tokenizers-patches"></a>
 
 ```python
-%%tab pytorch
 text = ''.join(HI_TRAIN[:2000])
 nxt = collections.defaultdict(collections.Counter)
 for a, b, c in zip(text, text[1:], text[2:]):
@@ -13278,7 +13121,6 @@ size runs without any error and produces nonsense.
 <a id="tokenizers-r2-tok-def" name="tokenizers-r2-tok-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 R2_TOKENIZER_SHA256 = (  # of lm-r2-tokenizer-v1 (tools/build_r2_shards.py)
     'b1b4b45c36aac256ae4f4bd5e5fd595395242fc6949299cb0e2e25d2a5a656e3')
@@ -13305,7 +13147,6 @@ hashes the result, and round-trips text through the tokenizer.
 <a id="tokenizers-r2-retrain" name="tokenizers-r2-retrain"></a>
 
 ```python
-%%tab pytorch
 say(type(R2).__name__, f'| {len(R2):,} ids | eos {R2.eos_token_id} | '
     f'bos {R2.bos_token_id} | pad {R2.pad_token_id} | SHA-256 '
     f'{d2l.R2_TOKENIZER_SHA256[:16]}...')
@@ -13370,7 +13211,6 @@ and checks that EOS ends every document and occurs nowhere else.
 <a id="tokenizers-shards-def" name="tokenizers-shards-def"></a>
 
 ```python
-%%tab pytorch
 #@save
 def write_shards(docs, tokenizer, out_dir, split, shard_tokens=100_000_000,
                  eos_id=None, meta_fn=None, manifest=None, *, batch_docs=1000,
@@ -13598,7 +13438,6 @@ iteration started there continues where an interrupted run stopped.
 <a id="tokenizers-shards-demo" name="tokenizers-shards-demo"></a>
 
 ```python
-%%tab pytorch
 docs = [(r['doc_id'], r['text']) for r in VAL_TEXT[:2000]]
 docs.append(('fixture-special-strings', SPECIAL_TEXT))
 with tempfile.TemporaryDirectory() as tmp:
@@ -13661,7 +13500,6 @@ the ids themselves.
 <a id="tokenizers-leakage" name="tokenizers-leakage"></a>
 
 ```python
-%%tab pytorch
 stage = next(s for s in VAL.manifest['stages'] if s['name'] == 'val_dedup')
 say(f"val_dedup: {stage['n_in']:,} validation documents in, "
     f"{stage['n_out']:,} out; dropped {stage['drops']}")
@@ -13731,7 +13569,6 @@ the four artifacts.
 <a id="tokenizers-chapter-manifest" name="tokenizers-chapter-manifest"></a>
 
 ```python
-%%tab pytorch
 M = d2l.CorpusManifest.load(os.path.join(SHARDS.root, 'manifest.json'))
 say(f'{M.name} ({M.SCHEMA}), SHA-256 {M.sha256()[:16]}...')
 src = M.sources[0]
@@ -13770,7 +13607,6 @@ results.
 <a id="tokenizers-results" name="tokenizers-results"></a>
 
 ```python
-%%tab pytorch
 PARTS = {'tok-lm': TOKLM, 'tok-extend': TOKEXT}
 if RERUN:  # the registered file holds both parts
     merged = dict(schema='d2l-tok-results/1', **PARTS)
