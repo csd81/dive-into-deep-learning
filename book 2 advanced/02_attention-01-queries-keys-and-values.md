@@ -4,7 +4,7 @@ Part 1 of 2 of [Attention](02_attention.md).
 
 ## Queries, Keys, and Values <a id="sec_queries-keys-values" name="sec_queries-keys-values"></a>
 
-A recurrent neural network ([Section 8.4](13_chapter_recurrent-neural-networks.md#sec_rnn)) compresses everything it has
+A recurrent neural network ([Section 8.4](13_recurrent-neural-networks.md#sec_rnn)) compresses everything it has
 read into a fixed-size state vector before knowing which details a later
 prediction will require. For example, a recurrent model with hidden dimension
 768 reading 1,024 tokens must summarize all 1,024 positions in 768 numbers.
@@ -60,7 +60,7 @@ weight vector) and average pooling (uniform weights $1/m$).
 
 To map arbitrary real-valued compatibility scores $a(\mathbf{q},
 \mathbf{k}\_i)$ to convex weights, we apply the softmax function
-([Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax)):
+([Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax)):
 
 $$\alpha(\mathbf{q}, \mathbf{k}\_i) = \frac{\exp(a(\mathbf{q}, \mathbf{k}\_i))}{\sum\_j \exp(a(\mathbf{q}, \mathbf{k}\_j))}.$$
 
@@ -1353,7 +1353,7 @@ standard.
 #### Comparison with Convolution and Recurrence <a id="comparison-with-convolution-and-recurrence" name="comparison-with-convolution-and-recurrence"></a>
 
 Figure: Sequence-layer connectivity for five tokens and Table: Per-layer cost of mapping $n$ tokens of dimension $d$ to $n$ tokens… compare
-1D convolution ([Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn)), recurrence ([Section 8.4](13_chapter_recurrent-neural-networks.md#sec_rnn)), and
+1D convolution ([Chapter 6](11_convolutional-neural-networks.md#chap_cnn)), recurrence ([Section 8.4](13_recurrent-neural-networks.md#sec_rnn)), and
 self-attention as sequence-to-sequence layers over $n$ tokens of width $d$.
 
 ![Sequence-layer connectivity for five tokens. Highlighted edges show how the inputs reach the third output in one layer: a convolution with kernel size $k = 3$ sees its neighbors, a recurrence passes information step by step along the chain, and self-attention connects every position directly. Below each panel are the path length between distant tokens and whether the outputs are computed in parallel.](img/mdl-attention-cnn-rnn-self-attention.svg)
@@ -1372,7 +1372,7 @@ Per-layer cost of mapping $n$ tokens of dimension $d$ to $n$ tokens of dimension
 
 Self-attention combines $O(1)$ sequential steps (full training parallelism)
 with $O(1)$ maximum path length between any pair of tokens, eliminating the
-$O(n)$-step recurrent gradient chain ([Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt)). The price is the
+$O(n)$-step recurrent gradient chain ([Section 8.5](13_recurrent-neural-networks.md#sec_bptt)). The price is the
 quadratic $4n^2 d$ score-and-mix term, which exceeds the $8nd^2$ projection
 cost once $n \gt  2d$ ($n \gt  1{,}536$ for GPT-2 small).
 

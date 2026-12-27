@@ -210,9 +210,9 @@ at a noise floor proportional to the step size, and
 AdamW against heavy-ball momentum. Finally,
 [Section 35.6](03_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality) and
 [Section 35.7](03_mdl-optimization-07-duality.md#sec_mdl-lagrangian-duality) develop KKT conditions, projections,
-proximal steps, and duality behind norm budgets ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)),
+proximal steps, and duality behind norm budgets ([Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)),
 and [Section 35.8](03_mdl-optimization-09-numerical-stability-and-conditioning.md#sec_mdl-numerical-stability-conditioning) analyzes floating-point
-precision, cancellation, and conditioning ([Section 5.5](10_chapter_builders-guide.md#sec_numerics)).
+precision, cancellation, and conditioning ([Section 5.5](10_builders-guide.md#sec_numerics)).
 
 We assume familiarity with gradients and Hessians
 ([Section 34.2](02_mdl-calculus-02-multivariable-calculus.md#sec_mdl-multivariable_calculus)) and eigendecompositions

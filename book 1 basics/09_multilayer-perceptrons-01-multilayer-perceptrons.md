@@ -1,10 +1,10 @@
 # Multilayer Perceptrons — Part 1 of 2
 
-Part 1 of 2 of [Multilayer Perceptrons](09_chapter_multilayer-perceptrons.md).
+Part 1 of 2 of [Multilayer Perceptrons](09_multilayer-perceptrons.md).
 
 ## Multilayer Perceptrons <a id="sec_mlp" name="sec_mlp"></a>
 
-In [Chapter 3](08_chapter_linear-classification.md#chap_classification), softmax regression scored each garment category by taking an affine weighted sum of the input pixels, $o\_j = \sum\_{i=1}^d x\_i w\_{ij} + b\_j$. That linear form bakes in two severe restrictions:
+In [Chapter 3](08_linear-classification.md#chap_classification), softmax regression scored each garment category by taking an affine weighted sum of the input pixels, $o\_j = \sum\_{i=1}^d x\_i w\_{ij} + b\_j$. That linear form bakes in two severe restrictions:
 
 1. **Monotonicity:** Increasing feature $x\_i$ always pushes $o\_j$ in the same direction (up if $w\_{ij} \gt  0$, down if $w\_{ij} \lt  0$). Yet many real relationships are non-monotonic: human health risk rises whenever body temperature strays from $37^\circ\textrm{C}$ in *either* direction.
 2. **No feature interactions:** Increasing $x\_i$ by one unit changes $o\_j$ by $w\_{ij}$ regardless of the values of every other coordinate. In an image, however, a bright pixel at $(13, 17)$ means completely different things depending on whether the neighboring pixels form a collar, a sleeve, or a handbag strap.
@@ -423,7 +423,7 @@ Notice two instructive patterns in the learning curves:
 1. **Slow warmup from `std=0.01`:** On epoch 1, both MLPs actually trail softmax regression. Because both $\mathbf{W}^{(1)}$ and $\mathbf{W}^{(2)}$ start with entries around $0.01$, the hidden activations $\mathbf{H}$ and the backpropagated gradients into $\mathbf{W}^{(1)}$ are suppressed by a factor of $0.01$ until $\mathbf{W}^{(2)}$ grows, a bottleneck we eliminate with He initialization in [Section 4.4](#sec_numerical_stability).
 2. **Cutting a fifth of the classification errors:** By epochs 26–30, softmax regression plateaus around $84\\%$ validation accuracy ($16\\%$ error rate), whereas both MLPs reach $\sim 87\\%$ validation accuracy ($\sim 13\\%$ error rate, and $87$– $90\\%$ training accuracy), eliminating roughly $20\\%$ of softmax regression's mistakes.
 
-Which mistakes are left? In [Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist) we saw that the four upper-body tops (T-shirt, pullover, coat, and shirt) look alike, so they are the natural suspects. For each of the two models we just trained, we count the validation errors and how many of them mistake one top for another:
+Which mistakes are left? In [Section 3.2](08_linear-classification-01-softmax-regression.md#sec_fashion_mnist) we saw that the four upper-body tops (T-shirt, pullover, coat, and shirt) look alike, so they are the natural suspects. For each of the two models we just trained, we count the validation errors and how many of them mistake one top for another:
 
 <a id="mlp-implementation-accuracy-4" name="mlp-implementation-accuracy-4"></a>
 
@@ -443,7 +443,7 @@ For both models, more than half of all errors confuse two tops. The MLP makes fe
 
 #### The Learned Features <a id="the-learned-features" name="the-learned-features"></a>
 
-In [Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch), the 10 columns of softmax regression's weight matrix $\mathbf{W}$ had to act as whole-garment templates. To inspect what our MLP's 256 hidden units learned instead, we extract its trained weight matrices $\mathbf{W}^{(1)}$ and $\mathbf{W}^{(2)}$ as NumPy arrays:
+In [Section 3.3](08_linear-classification-01-softmax-regression.md#sec_softmax_scratch), the 10 columns of softmax regression's weight matrix $\mathbf{W}$ had to act as whole-garment templates. To inspect what our MLP's 256 hidden units learned instead, we extract its trained weight matrices $\mathbf{W}^{(1)}$ and $\mathbf{W}^{(2)}$ as NumPy arrays:
 
 <a id="mlp-implementation-what-the-hidden-units-compute-1" name="mlp-implementation-what-the-hidden-units-compute-1"></a>
 
@@ -548,7 +548,7 @@ Before launching training, a single forward pass on a small batch verifies inter
 
 ## Backpropagation <a id="sec_backprop" name="sec_backprop"></a>
 
-In [Section 4.2](#sec_mlp-implementation), we trained all $203{,}530$ parameters of our Fashion-MNIST MLP without writing a single derivative by hand: automatic differentiation computed every gradient for us. In [Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd), we saw the general principle—reverse-mode automatic differentiation records the forward pass as a computational graph and walks the chain rule backward from the scalar loss.
+In [Section 4.2](#sec_mlp-implementation), we trained all $203{,}530$ parameters of our Fashion-MNIST MLP without writing a single derivative by hand: automatic differentiation computed every gradient for us. In [Section 1.5](06_preliminaries-02-calculus.md#sec_autograd), we saw the general principle—reverse-mode automatic differentiation records the forward pass as a computational graph and walks the chain rule backward from the scalar loss.
 
 In this section, we open that black box for multilayer perceptrons. An entire MLP requires just **three local matrix-calculus rules**: matrix multiplication, broadcasted bias addition, and elementwise activation. Walking through them answers three essential engineering questions:
 
@@ -625,7 +625,7 @@ For any matrix $\mathbf{A}$, we write $\partial J / \partial \mathbf{A}$ for the
 
 #### The Backward Pass <a id="the-backward-pass" name="the-backward-pass"></a>
 
-Starting from $\partial J / \partial \mathbf{O} = \frac{1}{n}(\hat{\mathbf{Y}} - \mathbf{Y})$ ([The Gradient](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives), where $\hat{\mathbf{Y}} = \mathrm{softmax}(\mathbf{O})$ and $\mathbf{Y} \in \\{0, 1\\}^{n \times q}$ is the one-hot label matrix) and $\partial s / \partial \mathbf{W}^{(k)} = \lambda \mathbf{W}^{(k)}$, applying our three rules in reverse topological order from output to input gives the complete MLP backward pass:
+Starting from $\partial J / \partial \mathbf{O} = \frac{1}{n}(\hat{\mathbf{Y}} - \mathbf{Y})$ ([The Gradient](08_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives), where $\hat{\mathbf{Y}} = \mathrm{softmax}(\mathbf{O})$ and $\mathbf{Y} \in \\{0, 1\\}^{n \times q}$ is the one-hot label matrix) and $\partial s / \partial \mathbf{W}^{(k)} = \lambda \mathbf{W}^{(k)}$, applying our three rules in reverse topological order from output to input gives the complete MLP backward pass:
 
 $$
 \begin{aligned}
@@ -1045,7 +1045,7 @@ Look at how closely the 10-epoch training curves follow our variance analysis:
 - Under Xavier, losing a factor of $2$ per ReLU layer shrinks signals by $2^{-10} \approx 10^{-3}$, causing a slower first epoch before training recovers to above $80\\%$ accuracy.
 - Under He initialization, both activations and gradients stay near order $1$ across all 10 layers and training drops smoothly from the very first epoch.
 
-Initialization is not the whole answer to depth, though. The variance argument describes the network at step $0$ only: once SGD has moved the weights, nothing keeps the per-layer factor of [Eq. 4.4.3](#eq_grad-factor) near $1$. Networks with dozens or hundreds of layers therefore rely on mechanisms that act throughout training. Normalization layers ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm)) rescale the activations at every step, residual connections ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) give signals and gradients a path around each layer, and gradient clipping ([Section 8.4](13_chapter_recurrent-neural-networks.md#sec_rnn)) caps the occasional exploding gradient. A good initialization gets training started. These mechanisms keep the signals scaled afterwards.
+Initialization is not the whole answer to depth, though. The variance argument describes the network at step $0$ only: once SGD has moved the weights, nothing keeps the per-layer factor of [Eq. 4.4.3](#eq_grad-factor) near $1$. Networks with dozens or hundreds of layers therefore rely on mechanisms that act throughout training. Normalization layers ([Section 7.3](12_convolutional-modern.md#sec_batch_norm)) rescale the activations at every step, residual connections ([Section 7.4](12_convolutional-modern.md#sec_resnet)) give signals and gradients a path around each layer, and gradient clipping ([Section 8.4](13_recurrent-neural-networks.md#sec_rnn)) caps the occasional exploding gradient. A good initialization gets training started. These mechanisms keep the signals scaled afterwards.
 
 ### Symmetry among Hidden Units <a id="symmetry-among-hidden-units" name="symmetry-among-hidden-units"></a>
 

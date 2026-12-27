@@ -186,7 +186,7 @@ section it goes with. All are freely accessible online except where noted.
 
 ## Modules and Model Construction <a id="sec_model_construction" name="sec_model_construction"></a>
 
-The multilayer perceptron in [Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation) had just four
+The multilayer perceptron in [Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation) had just four
 parameter arrays, small enough to manage by hand. Real-world architectures are
 far more intricate. A modern residual network for computer vision stacks dozens
 or hundreds of layers, and a language model such as Llama 3 8B
@@ -239,11 +239,11 @@ from dataclasses import dataclass
 
 #### Sequential Containers and the Registry <a id="sequential-containers-and-the-registry" name="sequential-containers-and-the-registry"></a>
 
-Every model we have written since [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design) has been a module:
+Every model we have written since [Section 2.4](07_linear-regression-01-linear-regression.md#sec_oo-design) has been a module:
 `d2l.Module` subclasses each framework's base module class. The fastest way to
 assemble a pipeline of layers is a *sequential container*, which chains its
 children together one after another. Below we construct an MLP with one hidden
-layer of 256 ReLU units and 10 outputs, matching [Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), and
+layer of 256 ReLU units and 10 outputs, matching [Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), and
 pass in a minibatch of two examples with 20 features each.
 
 In PyTorch the base class is `nn.Module` and `nn.Sequential` chains layers passed as arguments.
@@ -313,7 +313,7 @@ intercepts assignment via `__setattr__`, notices that the value is a module, and
 registers it under the attribute name (`hidden` and `out`). That automatic
 registration is all it takes for both layers' parameters to reach the optimizer.
 Second, we never have to write a backward method: automatic differentiation
-([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd)) derives the gradients directly from the operations
+([Section 1.5](06_preliminaries-02-calculus.md#sec_autograd)) derives the gradients directly from the operations
 performed during the forward pass.
 
 Always invoke a module as `net(X)`.
@@ -443,7 +443,7 @@ $$\mathbf{y} = \mathbf{x} + f(\mathbf{x}).$$
 Whenever $f(\mathbf{x}) = \mathbf{0}$, the block reduces to the identity map,
 allowing signals to pass cleanly through deep stacks while each block learns
 only a refinement $f(\mathbf{x})$ rather than rebuilding the representation from
-scratch. The ResNet architectures of [Section 7.4](12_chapter_convolutional-modern.md#sec_resnet) rely on this pattern.
+scratch. The ResNet architectures of [Section 7.4](12_convolutional-modern.md#sec_resnet) rely on this pattern.
 No framework needs a special built-in layer for residual connections: in a
 custom module, it is simply one line, `X + self.body(X)`:
 
@@ -522,7 +522,7 @@ Lazy layers free us from manually propagating input dimensions from layer to
 layer, which quickly becomes error-prone in deep models. The trade-off is that
 parameters do not exist until data flows through the network: before that first
 pass, we cannot inspect parameter counts or run shape-dependent initializers
-such as Xavier initialization ([Xavier Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_xavier)). A lazy model therefore needs its initializer either recorded up front or
+such as Xavier initialization ([Xavier Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_xavier)). A lazy model therefore needs its initializer either recorded up front or
 applied after a *dry run* (a single forward pass on a dummy minibatch whose
 output is discarded) that materializes every shape.
 
@@ -833,7 +833,7 @@ and moved onto the GPU alongside the weights, yet the optimizer must *never*
 update them via gradient descent, because they are data statistics rather than
 learned weights. Storing them as plain Python attributes fails, since module
 traversals ignore plain attributes ([Section 5.1](#sec_model_construction)). Batch
-normalization ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm), (Ioffe & Szegedy, 2015)) relies on
+normalization ([Section 7.3](12_convolutional-modern.md#sec_batch_norm), (Ioffe & Szegedy, 2015)) relies on
 the exact same category of state: running means and variances updated during
 training forward passes and applied during inference.
 
@@ -844,7 +844,7 @@ inside a layer: register it as a *parameter* if the optimizer should update it,
 register it as a *buffer* if checkpoints and device transfers need it without
 gradients, and keep it as an ordinary local variable if it lives only for one
 forward/backward pass (such as intermediate activations cached by
-backpropagation in [Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop)). Architectural constants like layer
+backpropagation in [Section 4.3](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop)). Architectural constants like layer
 widths remain plain Python attributes. Table: The four kinds of value in a layer, and what the optimizer, a… collects
 these rules for later reference.
 
@@ -1002,7 +1002,7 @@ allocating a single byte of tensor memory.
 #### Tied Parameters <a id="tied-parameters" name="tied-parameters"></a>
 
 A single parameter tensor can play multiple roles inside a network. The classic
-example comes from language modeling ([Section 8.3](13_chapter_recurrent-neural-networks.md#sec_language-model)), where a
+example comes from language modeling ([Section 8.3](13_recurrent-neural-networks.md#sec_language-model)), where a
 model reads tokens from a vocabulary $V$ and predicts the next token. Its input
 *embedding* is a $|V| \times d$ lookup table whose $v^\textrm{th}$ row is the
 $d$-dimensional representation of token $v$, while its output head projects a
@@ -1140,7 +1140,7 @@ even for layers frozen later: harmless for 18,634 parameters, but costly at
 
 The second pitfall is even easier to overlook: freezing blocks gradients, yet
 some layer state mutates *without* gradients. In particular, batch normalization
-([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm)) updates its running mean and variance during the
+([Section 7.3](12_convolutional-modern.md#sec_batch_norm)) updates its running mean and variance during the
 *forward pass* whenever the layer runs in training mode, completely bypassing
 the optimizer. Whether freezing a BatchNorm layer's trainable weights also locks its running
 statistics therefore depends on the framework. Below we pass a shifted batch
@@ -1182,7 +1182,7 @@ forward-pass updates to BatchNorm running statistics.
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
 1. [code] **Running statistics.** This problem needs only one fact about
-   the batch normalization layer of [Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm), the update
+   the batch normalization layer of [Section 7.3](12_convolutional-modern.md#sec_batch_norm), the update
    below. In training mode the layer normalizes with the minibatch mean
    $\hat{\boldsymbol{\mu}}\_\mathcal{B}$ and variance, and each training
    step updates the running mean $\bar{\boldsymbol{\mu}}$ by
@@ -1244,7 +1244,7 @@ forward-pass updates to BatchNorm running statistics.
 ## Initialization <a id="sec_init_param" name="sec_init_param"></a>
 
 Every neural network we have trained so far started from random weights, usually
-drawn by the framework's default initializer. Yet [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)
+drawn by the framework's default initializer. Yet [Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)
 showed just how unforgiving that starting point can be: if each layer slightly
 amplifies or attenuates activations, a deep stack compounds the factor
 exponentially, stalling training before it even begins.
@@ -1253,7 +1253,7 @@ That section also derived the remedy for a single layer: draw weights with
 standard deviation $g/\sqrt{n\_\textrm{in}}$, where $n\_\textrm{in}$ is the
 layer's input width and the *gain* $g$ compensates for the activation function
 that follows: $g = \sqrt{2}$ before a ReLU (He initialization,
-[He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) and $g = 1$ for a linear output. Under that rule, each
+[He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) and $g = 1$ for a linear output. Under that rule, each
 layer preserves the mean square of its input.
 
 You might expect that applying this rule to every layer settles initialization
@@ -1287,8 +1287,8 @@ from d2l import torch as d2l
 
 ### Applying Initializers <a id="applying-initializers" name="applying-initializers"></a>
 
-As we saw in [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability), default linear-layer
-initializers do not apply He initialization ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)). To
+As we saw in [Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability), default linear-layer
+initializers do not apply He initialization ([He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)). To
 apply He initialization (or the depth-dependent residual scaling we derive
 shortly) across an entire model, we walk the module tree
 ([Section 5.1](#sec_model_construction)). Below we compare default versus He
@@ -1415,7 +1415,7 @@ width $d$ to $4d$, a ReLU, and a linear *output projection* from $4d$ back to
 $d$. All biases start at zero. The first layer uses He initialization
 ($g = \sqrt{2}$) because a ReLU follows it, while the output projection uses
 standard deviation $g/\sqrt{4d}$ for a gain $g$ that we leave free ($g = 1$
-being the standard linear-layer rule from [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
+being the standard linear-layer rule from [Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
 
 ![The mean square of the signal at each point of one residual block. The He layer doubles $m\_k$, the ReLU halves it again, and the output projection multiplies it by $g^2$. The identity path carries $m\_k$ around the body, and the two mean squares add at the sum.](img/bg-res-variance.svg)
 
@@ -1424,7 +1424,7 @@ being the standard linear-layer rule from [Section 4.4](09_chapter_multilayer-pe
 Let $m\_k$ denote the mean square of the entries of $\mathbf{x}\_k$;
 Figure: The mean square of the signal at each point of one residual block follows it through the block. Passing
 through the first linear layer doubles $m\_k$, and the ReLU halves it back to
-$m\_k$ ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)). The output projection then scales the mean
+$m\_k$ ([He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)). The output projection then scales the mean
 square by $4d \cdot g^2/(4d) = g^2$, so the body output $f\_k(\mathbf{x}\_k)$ has
 mean square $g^2 m\_k$. Now comes the crucial step: because the output
 projection's weights are zero-mean and independent of $\mathbf{x}\_k$, the body
@@ -1466,7 +1466,7 @@ for residual networks that have no normalization layers at all.
 
 What if we push this idea to its limit and set $g = 0$? At first glance, zero
 initialization sounds dangerous: zeroing *every* weight traps all hidden units
-in identical symmetry forever ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). Zeroing *only*
+in identical symmetry forever ([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). Zeroing *only*
 the output projection of each residual body is completely different. At step
 zero, every body outputs zero, so every block acts as an exact identity map and
 the entire network starts out cleanly behaved while depth engages gradually
@@ -1569,7 +1569,7 @@ updates.
 
 Finally, remember that initialization controls only step zero. As gradient steps
 update the weights, nothing in initialization alone guarantees that activations
-stay well scaled, which is where normalization layers ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm))
+stay well scaled, which is where normalization layers ([Section 7.3](12_convolutional-modern.md#sec_batch_norm))
 step in.
 
 ### Summary <a id="summary-3" name="summary-3"></a>
@@ -1578,7 +1578,7 @@ Framework default initializers do not use He initialization, so deep networks
 without normalization layers require explicit initialization (applied via
 constructor arguments, tree-wide callbacks, or direct in-place edits), and
 truncated normals prevent rare extreme outliers in large models. Crucially,
-per-layer variance rules ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)) are not enough for
+per-layer variance rules ([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)) are not enough for
 residual architectures: adding each block's body back to its input multiplies
 the activation mean square by $1 + g^2$, causing $g = 1$ to blow up by
 $\sqrt{2}$ per block. Scaling each block's output projection by $1/\sqrt{N}$
@@ -1614,7 +1614,7 @@ symmetry.
        measured plot in [Measuring Variance across Depth](#subsec_variance_across_depth).
 
 3. [code] **Kaiming initialization.** Implement the Kaiming (He)
-   initializers of [He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init), uniform and normal, with an
+   initializers of [He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init), uniform and normal, with an
    explicit `nonlinearity` argument that switches the gain between `'relu'`
    and `'linear'`.
     1. Check both on the weight of a layer with 512 inputs and 256
@@ -1752,11 +1752,11 @@ Y.mean()
 
 ### Layers with Parameters <a id="layers-with-parameters" name="layers-with-parameters"></a>
 
-In [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability), we saw how activation scales can drift
+In [Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability), we saw how activation scales can drift
 across depth depending on layer weights. A *normalization layer* removes that
 sensitivity by rescaling each activation vector to a controlled magnitude and
 giving the network a learned scale parameter to adjust it instead. We explore
-this family in depth starting in [Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm); here, we implement
+this family in depth starting in [Section 7.3](12_convolutional-modern.md#sec_batch_norm); here, we implement
 its cleanest member, *RMSNorm*.
 
 #### RMSNorm <a id="rmsnorm" name="rmsnorm"></a>
@@ -1960,7 +1960,7 @@ state including the buffers recovers the trained fit exactly.
 
 This exact same buffer mechanism stores non-trainable tables and running
 statistics across later chapters, such as the running mean and variance of batch
-normalization ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm)).
+normalization ([Section 7.3](12_convolutional-modern.md#sec_batch_norm)).
 
 ### Functions with Custom Gradients <a id="functions-with-custom-gradients" name="functions-with-custom-gradients"></a>
 
@@ -2378,7 +2378,7 @@ Combining two float tensors promotes to the wider format (and fp16 + bf16 promot
 
 Since parameters are just tensors, we can cast an entire model to 16 bits.
 Throughout this section we use our Fashion-MNIST MLP from
-[Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation): 784 inputs, a 256-unit ReLU hidden layer, and
+[Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation): 784 inputs, a 256-unit ReLU hidden layer, and
 10 outputs, with $\mathcal{N}(0, 0.01^2)$ weights and zero biases (203,530
 parameters occupying 814,120 bytes in fp32).
 
@@ -2457,7 +2457,7 @@ fp32 master copy), and mixed precision. All three runs start from identical
 random weights and consume the exact same minibatches in the same order.
 
 Notice the learning rate: we set $\eta = 0.01$ (one-tenth the rate used in
-[Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation)) and run for 1000 steps (about four epochs). Our
+[Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation)) and run for 1000 steps (about four epochs). Our
 rounding analysis explains why $\eta$ matters so dramatically: an update
 $\eta g$ disappears whenever it falls below half the local bf16 grid spacing, so
 a smaller learning rate loses more updates. A small rate is no artificial
@@ -2704,7 +2704,7 @@ x.exp().sum().log(), torch.logsumexp(x, dim=0)
 
 Although the true answer is a modest 12.4, the intermediate term
 $e^{12} \approx 163{,}000$ easily blows past fp16's 65504 limit. The fix is the
-exact shift we introduced in [A Stable Cross-Entropy Loss](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited):
+exact shift we introduced in [A Stable Cross-Entropy Loss](08_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited):
 subtract the maximum entry $m = \max\_i x\_i$ before exponentiating and add $m$
 back afterward,
 
@@ -3239,7 +3239,7 @@ to new tasks. Adapting it to a 10-class problem is simple: load every layer
 except the final classifier *head*, and swap in a fresh 10-output linear layer.
 Below we demonstrate this with ResNet-50 (~25 million parameters, or 23.5
 million excluding its 1,000-class head). We will study convolutional networks in
-[Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn) and [Chapter 7](12_chapter_convolutional-modern.md#chap_modern_cnn); for weight loading, ResNet-50
+[Chapter 6](11_convolutional-neural-networks.md#chap_cnn) and [Chapter 7](12_convolutional-modern.md#chap_modern_cnn); for weight loading, ResNet-50
 is simply a state dictionary of a few hundred named tensors.
 
 <a id="saving-loading-loading-weights-you-did-not-train-1" name="saving-loading-loading-weights-you-did-not-train-1"></a>
@@ -3371,7 +3371,7 @@ mismatches silently.
 
 ## GPUs, Devices, and Memory <a id="sec_use_gpu" name="sec_use_gpu"></a>
 
-Since [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design), our `Trainer` has accepted a `num_gpus` argument
+Since [Section 2.4](07_linear-regression-01-linear-regression.md#sec_oo-design), our `Trainer` has accepted a `num_gpus` argument
 and politely ignored it. For the tiny models of earlier chapters that hardly
 mattered, since CPU training finished in seconds. Once models scale up,
 however, device placement makes the difference between seconds and hours: a
@@ -3590,7 +3590,7 @@ up to that value, leaving the GPU idle while Python catches up
 (Figure: Python queues operations op1 through op4 and continues while the GPU…). Logging the loss as a Python number after every minibatch
 inserts a synchronization bubble on every step, which is why our `Trainer` keeps
 losses on-device inside a `d2l.Averager` and converts them to Python floats only
-once per epoch ([Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design)).
+once per epoch ([Section 2.4](07_linear-regression-01-linear-regression.md#sec_oo-design)).
 
 ![Python queues operations op1 through op4 and continues while the GPU runs them in order. Reading the loss as a Python number is a synchronization point: the CPU blocks until the GPU has drained its queue; Python then resumes, and the GPU idles until it receives more work.](img/bg-async-queue.svg)
 
@@ -4247,7 +4247,7 @@ needed.
 #### The Spread across Seeds <a id="subsec_seed_spread" name="subsec_seed_spread"></a>
 
 Now we measure the seed-to-seed variance mentioned at the start of the
-section. Below we train softmax regression ([Concise Implementation](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_concise)) on
+section. Below we train softmax regression ([Concise Implementation](08_linear-classification-01-softmax-regression.md#sec_softmax_concise)) on
 Fashion-MNIST for three epochs on a GPU across five seeds (0 through 4), seeding
 every generator involved and returning each run's final validation accuracy and
 weights.
@@ -4377,7 +4377,7 @@ layer executes.
 For our inspection examples, we build an eight-block residual stack of width 64
 between a 20-input layer and a 10-output head ([Section 5.1](#sec_model_construction)),
 each block computing $\mathbf{h} = \mathbf{x} + \textrm{body}(\mathbf{x})$ with
-Xavier-initialized weights ([Xavier Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_xavier)) and zero biases. We
+Xavier-initialized weights ([Xavier Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_xavier)) and zero biases. We
 deliberately leave this network unseeded so each run draws fresh random weights,
 which is why the diagnostic measurements below are cited as typical ranges.
 
@@ -4541,7 +4541,7 @@ in mixed precision, saving crash-safe checkpoints, managing GPU memory, and
 inspecting live runs all operate over the exact same tree of modules. Equipped
 with this engineering toolkit, we are ready to move on to architectures built
 around the structure of real-world data, starting with convolutional neural
-networks in [Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn).
+networks in [Chapter 6](11_convolutional-neural-networks.md#chap_cnn).
 
 ### Summary <a id="summary-8" name="summary-8"></a>
 

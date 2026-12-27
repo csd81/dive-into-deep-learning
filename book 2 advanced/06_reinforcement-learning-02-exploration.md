@@ -137,7 +137,7 @@ values, one per move of the lake.
 Greedy puts all probability on the largest estimate, and $\epsilon$-greedy
 spreads a fraction $\epsilon$ of it uniformly over all actions. A third rule,
 *Boltzmann exploration*, makes the probability of each action proportional to
-$\exp(\hat Q(s, a)/\beta)$. This is the softmax of [Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax) with
+$\exp(\hat Q(s, a)/\beta)$. This is the softmax of [Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax) with
 temperature $\beta$: a large $\beta$ approaches the uniform distribution, a
 small one the greedy rule. Unlike $\epsilon$-greedy, it tries an action that
 is nearly the best more often than one that is clearly bad.
@@ -900,7 +900,7 @@ print(f'{demo_s.size} state-action pairs from 3 expert episodes, '
 
 Three episodes give 18 labeled pairs, the same six pairs three times, because on calm ice every expert episode is the same: *down*, *down*, *right*, *down*, *right*, *right*. At states 0 and 9, *down* and *right* are equally short, and the tie goes to *down*. The expert never visits the frozen cells 1, 2, 3, 6 and 10.
 
-Behavior cloning treats these pairs as [Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax) treated images and labels: the state is the input, the expert's action is the class, and we fit a conditional distribution $\pi\_\theta(a \mid s)$ with parameters $\theta$ by maximizing the log-likelihood $\sum\_i \log \pi\_\theta(a\_i \mid s\_i)$, that is, by minimizing the cross-entropy. All we need is a policy with parameters and a way to take gradient steps on it.
+Behavior cloning treats these pairs as [Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax) treated images and labels: the state is the input, the expert's action is the class, and we fit a conditional distribution $\pi\_\theta(a \mid s)$ with parameters $\theta$ by maximizing the log-likelihood $\sum\_i \log \pi\_\theta(a\_i \mid s\_i)$, that is, by minimizing the cross-entropy. All we need is a policy with parameters and a way to take gradient steps on it.
 
 #### The Policy Container <a id="the-policy-container" name="the-policy-container"></a>
 

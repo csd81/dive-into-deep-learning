@@ -83,7 +83,7 @@ Out of this basic need of the human condition, a vast amount of written text has
 Given rich text in social media, chat apps, emails, product reviews, news articles,  research papers, and books, it becomes vital to enable computers to understand them to offer assistance or make decisions based on human languages.
 
 *Natural language processing* studies interactions between computers and humans using natural languages.
-In practice, it is very common to use natural language processing techniques to process and analyze text (human natural language) data, such as language models in [Section 8.3](13_chapter_recurrent-neural-networks.md#sec_language-model) and machine translation models in [Section 12.2](04_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq).
+In practice, it is very common to use natural language processing techniques to process and analyze text (human natural language) data, such as language models in [Section 8.3](13_recurrent-neural-networks.md#sec_language-model) and machine translation models in [Section 12.2](04_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq).
 
 To understand text, we can begin by learning
 its representations.
@@ -142,7 +142,7 @@ the basic knowledge of natural language processing.
 
 ### One-Hot Vectors Are a Bad Choice <a id="one-hot-vectors-are-a-bad-choice" name="one-hot-vectors-are-a-bad-choice"></a>
 
-We used one-hot vectors to represent words in [An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch).
+We used one-hot vectors to represent words in [An RNN Language Model from Scratch](13_recurrent-neural-networks.md#sec_rnn-scratch).
 Suppose that the number of different words in the dictionary (the dictionary size) is $N$,
 and each word corresponds to
 a different integer (index) from $0$ to $N-1$.
@@ -2721,7 +2721,7 @@ masked language modeling and next sentence prediction.
 
 #### Masked Language Modeling <a id="subsec_mlm" name="subsec_mlm"></a>
 
-As illustrated in [Section 8.3](13_chapter_recurrent-neural-networks.md#sec_language-model),
+As illustrated in [Section 8.3](13_recurrent-neural-networks.md#sec_language-model),
 a language model predicts a token using the context on its left.
 To encode context bidirectionally for representing each token,
 BERT randomly masks tokens and uses tokens from the bidirectional context to

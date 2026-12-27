@@ -28,7 +28,7 @@ eigenvalues decide how large a step can follow that motion.
 
 Deep learning meets this gap between an equation and its steps wherever it
 takes steps: in gradient descent ([Section 9.1](01_optimization-01-landscapes-and-gradient-descent.md#sec_gd)), in the layers of a
-residual network ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)), and in the samplers of diffusion
+residual network ([Section 7.4](12_convolutional-modern.md#sec_resnet)), and in the samplers of diffusion
 and flow-matching models ([Section 17.5](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)). A sampler evaluates a network once or
 twice in every step, so the number of steps sets the cost of an image.
 

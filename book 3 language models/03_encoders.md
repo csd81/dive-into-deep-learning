@@ -768,7 +768,7 @@ Three million tokens use about 86,000 different words. Only 17,997
 vocabulary entries remain at ten occurrences or more, and yet the words
 left out make up just 5% of the tokens. A frequency cutoff loses most
 word types and few tokens. This is Zipf's law at work
-([Word Frequency and Zipf's Law](13_chapter_recurrent-neural-networks.md#subsec_natural-lang-stat)): the frequency of a word falls
+([Word Frequency and Zipf's Law](13_recurrent-neural-networks.md#subsec_natural-lang-stat)): the frequency of a word falls
 roughly as a power of its rank, so a few words make up most of a text.
 
 #### The Count Matrix <a id="the-count-matrix" name="the-count-matrix"></a>
@@ -2299,12 +2299,12 @@ cannot have two meanings; vectors computed from context come next.
        compare the loss and $\rho$ with those of the 50 passes.
 
 1. [extended] **An embedding for a categorical column.** ●● Take the house
-   prices of [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) and one categorical column with
+   prices of [Section 4.7](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) and one categorical column with
    many values, such as the neighborhood.
     1. Show that a table of width $d$ followed by a linear layer is a
        linear function of the one-hot vector of rank at most $d$. Under a
        linear model, when can it differ from one-hot features at all?
-    1. Fit the linear model of [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) with one-hot
+    1. Fit the linear model of [Section 4.7](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) with one-hot
        features and with tables of width $d \in \\{2, 4, 32\\}$, and then
        with a small MLP on top of each. Compare the $k$-fold validation
        errors of that section over three seeds.

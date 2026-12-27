@@ -27,7 +27,7 @@ Notation used in this chapter.
 
 ## Generative Adversarial Networks <a id="sec_basic_gan" name="sec_basic_gan"></a>
 
-Goodfellow et al. (2014) introduced *generative adversarial networks* (GANs) by pairing a generator network with a binary classifier, called the *discriminator* or *critic*, that learns to distinguish real data from generated samples, much like the domain classifier used for covariate-shift correction in [Covariate Shift Correction](08_chapter_linear-classification-02-environment-and-distribution-shift.md#subsec_covariate-shift-correction).
+Goodfellow et al. (2014) introduced *generative adversarial networks* (GANs) by pairing a generator network with a binary classifier, called the *discriminator* or *critic*, that learns to distinguish real data from generated samples, much like the domain classifier used for covariate-shift correction in [Covariate Shift Correction](08_linear-classification-02-environment-and-distribution-shift.md#subsec_covariate-shift-correction).
 
 Two fundamental questions arise immediately:
 
@@ -570,7 +570,7 @@ In the first two epochs, both discriminators easily separate the distant generat
 
 ### Training an MLP GAN on Fashion-MNIST <a id="subsec_gan_fashion_mnist" name="subsec_gan_fashion_mnist"></a>
 
-On images, neither $p(x)$ nor $q(x)$ is known in closed form, so we must monitor sample quality and the training losses. As a first image experiment, we train two leaky-ReLU MLPs on the 60,000 $28 \times 28$ grayscale images of Fashion-MNIST ([Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist)), scaled to $[-1, 1]$. The generator maps a 100-dimensional latent vector through hidden layers of 256 and 512 units to 784 pixels with a $\tanh$ output activation; the discriminator maps 784 pixels through 512 and 256 units to a single logit. We save the helper `make_mlp` for building simple MLPs in later sections.
+On images, neither $p(x)$ nor $q(x)$ is known in closed form, so we must monitor sample quality and the training losses. As a first image experiment, we train two leaky-ReLU MLPs on the 60,000 $28 \times 28$ grayscale images of Fashion-MNIST ([Section 3.2](08_linear-classification-01-softmax-regression.md#sec_fashion_mnist)), scaled to $[-1, 1]$. The generator maps a 100-dimensional latent vector through hidden layers of 256 and 512 units to 784 pixels with a $\tanh$ output activation; the discriminator maps 784 pixels through 512 and 256 units to a single logit. We save the helper `make_mlp` for building simple MLPs in later sections.
 
 <a id="gan-garments-from-noise-5" name="gan-garments-from-noise-5"></a>
 
@@ -672,7 +672,7 @@ A generative adversarial network trains an implicit generator $x' = G(z)$ withou
     1. Both a converged generator ($q = p$) and a constant critic ($D(x) = 0$) yield a critic loss of $2\log 2$. Which diagnostic in this section distinguishes the two?
 
 1. <a id="ex_gan-class-coverage" name="ex_gan-class-coverage"></a>[code] **Class coverage of the Fashion-MNIST generator.** ●
-    1. Train LeNet ([Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet)) on Fashion-MNIST, classify 1,000 samples from `net_G_img`, and compare the predicted class histogram against the uniform data distribution.
+    1. Train LeNet ([Section 6.6](11_convolutional-neural-networks.md#sec_lenet)) on Fashion-MNIST, classify 1,000 samples from `net_G_img`, and compare the predicted class histogram against the uniform data distribution.
     1. Repeat for generators trained for 5 and 40 epochs. Does longer training make the class distribution more uniform?
     1. How does forced classification into 10 classes bias the histogram when some generated images are blurry or ambiguous? Relate your findings to mode dropping ([Mode Dropping](#subsec_gan_mode_dropping)).
 

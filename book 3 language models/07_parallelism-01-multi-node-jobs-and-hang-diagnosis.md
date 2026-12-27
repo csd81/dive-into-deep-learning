@@ -626,7 +626,7 @@ The collectives of the column-row pair are not two all-reduces of the same kind;
 
 <!-- Figure slot: fig_lm_par_tp_fg: the conjugate operators f and g around a column-row pair: forward arrows run through f (identity), the column-parallel block, the elementwise nonlinearity and the row-parallel block out of g (all-reduce); backward arrows reverse through g's identity, the blocks and f's all-reduce. -->
 
-`torch.autograd.Function`, the tool of [Section 5.4](10_chapter_builders-guide.md#sec_custom_layer), holds each of the two operators in a dozen lines. The process group is an argument because a tensor-parallel group is a submesh, and the check of the two adjoints is `torch.autograd.gradcheck` on a small matrix together with the comparison of the block against an unsharded copy.
+`torch.autograd.Function`, the tool of [Section 5.4](10_builders-guide.md#sec_custom_layer), holds each of the two operators in a dozen lines. The process group is an argument because a tensor-parallel group is a submesh, and the check of the two adjoints is `torch.autograd.gradcheck` on a small matrix together with the comparison of the block against an unsharded copy.
 
 ```python
 class _Replicated(torch.autograd.Function):   # f

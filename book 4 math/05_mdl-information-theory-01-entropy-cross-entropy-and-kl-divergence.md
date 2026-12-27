@@ -9,7 +9,7 @@ quickly learn to read its shape: a falling curve is good news, while a flat one
 is suspicious. The numbers on its vertical axis are harder to interpret. So far
 we can explain only one of them. A freshly initialized classifier with ten
 classes reports a loss of about $2.30$, a value that
-[Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation) used as a sanity check on an untrained network.
+[Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation) used as a sanity check on an untrained network.
 That number is $\ln 10$, the cost of naming one of ten labels when the model
 still considers all ten equally likely. The other end of the curve raises deeper
 questions. Is a final loss of $0.6$ good? When a curve levels off, is the
@@ -99,7 +99,7 @@ I(x) = -\log p(x).
 $$
 
 This quantity is also called the *surprisal* of the outcome, the term used in
-[Entropy and Cross-Entropy](08_chapter_linear-classification-01-softmax-regression.md#subsec_info_theory_basics): the less we expected an outcome, the more
+[Entropy and Cross-Entropy](08_linear-classification-01-softmax-regression.md#subsec_info_theory_basics): the less we expected an outcome, the more
 it surprises us. Importantly, the surprise belongs to whoever assigned the
 probability, so a confidently wrong model finds ordinary events deeply
 surprising. A certain event carries zero information, and halving an outcome's
@@ -585,7 +585,7 @@ measured in nats. Deep learning frameworks compute this loss directly from the
 *logits* $\mathbf{z}$, the unnormalized scores whose softmax is $\mathbf{q}$.
 They apply a numerically stable log-softmax internally, because forming the
 probabilities first can overflow for large logits and underflow to $\log 0$ for
-very negative ones ([A Stable Cross-Entropy Loss](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited);
+very negative ones ([A Stable Cross-Entropy Loss](08_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited);
 [Stable Softmax and Cross-Entropy](03_mdl-optimization-09-numerical-stability-and-conditioning.md#subsec_mdl-stable-softmax) derives the stable form). In the
 subsections that follow, we unpack what this loss tells us about noise in the
 data, probability calibration, and softened targets.
@@ -755,7 +755,7 @@ Under this target, the true class receives probability $1 - \epsilon +
 \epsilon/k$ and every other class receives $\epsilon/k$. The training objective
 is the ordinary cross-entropy $\textrm{CE}(\mathbf{p}^\epsilon, \mathbf{q})$
 against this smoothed target (the same loss used in
-[Section 7.6](12_chapter_convolutional-modern.md#sec_training_recipes)). It is minimized at
+[Section 7.6](12_convolutional-modern.md#sec_training_recipes)). It is minimized at
 $\mathbf{q} = \mathbf{p}^\epsilon$, which a softmax achieves with a finite gap
 between the logit of the true class and each competing logit:
 
@@ -818,7 +818,7 @@ loss plateaus at $H(\mathbf{p}^\epsilon)$ rather than zero. Moreover, its
 outputs are no longer the true conditional probabilities: no class can receive
 probability greater than $1 - \epsilon + \epsilon/k$ (here $0.91$). In practice,
 $\epsilon = 0.1$ is the standard choice, and the training recipe of
-[Section 7.6](12_chapter_convolutional-modern.md#sec_training_recipes) adopts it. Exercise
+[Section 7.6](12_convolutional-modern.md#sec_training_recipes) adopts it. Exercise
 [Label smoothing on ambiguous inputs](#ex_mdl-information-theory-label-smoothing) explores what label smoothing
 does to the logits of the incorrect classes.
 
@@ -1266,7 +1266,7 @@ cross-entropy remain invariant.
        data set known to have $10\\%$ such noise in every split. List
        possible explanations, and say which of them the floor rules out and
        which it does not.
-    1. Train the softmax regression of [Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch) on
+    1. Train the softmax regression of [Section 3.3](08_linear-classification-01-softmax-regression.md#sec_softmax_scratch) on
        Fashion-MNIST with $10\\%$ of the training and test labels flipped in
        this way. Compare the test loss with $0.545$ and the test accuracy with
        $90\\%$. The gap is large. Which assumption of (a) does Fashion-MNIST

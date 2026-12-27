@@ -66,7 +66,7 @@
 
 Every image classifier we have built so far has ignored the spatial geometry of
 images, flattening a two-dimensional pixel grid into a one-dimensional vector.
-The MLP in [Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons) treats a $28 \times 28$ Fashion-MNIST
+The MLP in [Chapter 4](09_multilayer-perceptrons.md#chap_perceptrons) treats a $28 \times 28$ Fashion-MNIST
 photo as an unordered list of 784 numbers: if we applied the same fixed random
 permutation to the pixels of every image and retrained, the MLP would reach the
 exact same accuracy—even though the scrambled images would look like pure static
@@ -120,7 +120,7 @@ LeNet ([Section 6.6](#sec_lenet)), compare it against our MLP on Fashion-MNIST,
 inspect its learned first-layer filters, and retrain LeNet on pixel-shuffled
 images, which by symmetry leave the MLP's accuracy unchanged, to isolate the
 contribution of spatial inductive bias. Modern deep
-convolutional architectures follow in [Chapter 7](12_chapter_convolutional-modern.md#chap_modern_cnn).
+convolutional architectures follow in [Chapter 7](12_convolutional-modern.md#chap_modern_cnn).
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 
@@ -156,7 +156,7 @@ section it goes with. All are freely accessible online except where noted.
 
 ## From Fully Connected Layers to Convolutions <a id="sec_why-conv" name="sec_why-conv"></a>
 
-The multilayer perceptrons of [Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons) flatten every image
+The multilayer perceptrons of [Chapter 4](09_multilayer-perceptrons.md#chap_perceptrons) flatten every image
 into an unordered vector of numbers: appropriate for tabular data, but wasteful
 for images because flattening discards which pixels sit next to one another.
 On a one-megapixel ($1000 \times 1000$) grayscale photograph, even a modest
@@ -367,7 +367,7 @@ networks of Zhang (1988).
 
 Crucially, the parameter count shrank from $10^{12}$ to $(2\Delta + 1)^2$ by
 restricting the hypothesis class to local, translation-equivariant mappings.
-This built-in *inductive bias* ([Section 4.5](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep)) dramatically
+This built-in *inductive bias* ([Section 4.5](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep)) dramatically
 improves sample efficiency whenever features are local and position-independent
 (such as edges and textures), though a single layer cannot distinguish identical
 patches by absolute position alone (e.g., an eye near the top of a passport
@@ -665,7 +665,7 @@ deep learning terminology and call cross-correlation "convolution").
 
 A two-dimensional convolutional layer cross-correlates its input with a learned
 kernel and adds a scalar bias. Just like our MLP weights in
-[Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons), we initialize the kernel from
+[Chapter 4](09_multilayer-perceptrons.md#chap_perceptrons), we initialize the kernel from
 $\mathcal{N}(0, 0.01^2)$ and the bias to zero. Below, `Conv2D` registers both
 parameters and invokes `corr2d` in its forward pass; a layer with a kernel of
 height $h$ and width $w$ is called an $h \times w$ convolutional layer.
@@ -1011,7 +1011,7 @@ layers widens each unit's receptive field linearly by $k\_i - 1$ per layer.
     1. Derive $\partial \ell/\partial \mathbf{K}$ and
        $\partial \ell/\partial \mathbf{X}$ in terms of
        $\partial \ell/\partial \mathbf{Y}$, in the style of the
-       backpropagation equations of [Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop).
+       backpropagation equations of [Section 4.3](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop).
     1. Implement your expression for $\partial \ell/\partial \mathbf{K}$
        without automatic differentiation for the loss
        $\ell = \sum\_{i,j} G\_{ij} Y\_{ij}$, where $\mathbf{G}$ is a fixed
@@ -1230,7 +1230,7 @@ $\lfloor (n\_\textrm{h}-1)/s\_\textrm{h}\rfloor+1=\lceil n\_\textrm{h}/s\_\textr
 a stride of $s$ divides the spatial resolution by $s$, rounding up.
 
 A very common downsampling layer, used throughout the ResNet family
-([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)), is a $3\times 3$ convolution with padding 1 and
+([Section 7.4](12_convolutional-modern.md#sec_resnet)), is a $3\times 3$ convolution with padding 1 and
 stride 2. Applied to our $8\times 8$ input, it halves both spatial dimensions
 to $4\times 4$.
 
@@ -1638,7 +1638,7 @@ A third resource cost is just as important during training yet easily
 overlooked: *activation memory*. To compute gradients in the backward pass,
 the framework must retain each layer's output activations, storing
 $h\_\textrm{o} w\_\textrm{o} c\_\textrm{o}$ numbers per training example
-([Memory During Training](10_chapter_builders-guide.md#subsec_memory_during_training)). Unlike parameter memory, activation
+([Memory During Training](10_builders-guide.md#subsec_memory_during_training)). Unlike parameter memory, activation
 memory is largest in the *earliest* layers, where spatial resolution is
 highest even though parameter counts are tiny. For example, a 3-to-64 layer
 producing a $224\times 224$ output must cache
@@ -1708,7 +1708,7 @@ Together, the three layers use only
 $16{,}384 + 36{,}864 + 16{,}384 = 69{,}632$ weights instead of $589{,}824$, a
 reduction of roughly $8.5\times$ in both parameters and multiply-adds. Such a
 *bottleneck* restricts intermediate spatial mixing to a 64-channel subspace, a
-tradeoff that architectures such as ResNet ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) happily make
+tradeoff that architectures such as ResNet ([Section 7.4](12_convolutional-modern.md#sec_resnet)) happily make
 in exchange for much greater depth. Placing an activation function after a
 $1\times 1$ convolution turns it into a tiny nonlinear MLP evaluated at every
 pixel (Lin et al., 2013); without a nonlinearity, consecutive linear
@@ -1716,9 +1716,9 @@ convolutions would simply collapse into a single linear map.
 
 Two other architectural mechanisms reduce the $c\_\textrm{i} c\_\textrm{o}$
 factor by restricting which input channels feed into each output channel:
-*grouped convolutions*, popularized by ResNeXt ([ResNeXt](12_chapter_convolutional-modern.md#subsec_resnext)), and
+*grouped convolutions*, popularized by ResNeXt ([ResNeXt](12_convolutional-modern.md#subsec_resnext)), and
 *depthwise-separable convolutions*, which underpin lightweight mobile models
-([Depthwise-Separable Convolutions](12_chapter_convolutional-modern.md#sec_depthwise_separable)). We will introduce each in the next
+([Depthwise-Separable Convolutions](12_convolutional-modern.md#sec_depthwise_separable)). We will introduce each in the next
 chapter as we build the architectures that rely on them.
 
 Notice that channels alone leave one basic property unchanged: convolutional
@@ -1979,7 +1979,7 @@ invariant otherwise. Strided layers weaken this guarantee: because of the
 aliasing we met above, the invariance is then exact only for shifts by a
 multiple of the product of the strides.
 
-In the modern architectures of [Chapter 7](12_chapter_convolutional-modern.md#chap_modern_cnn), the two roles of
+In the modern architectures of [Chapter 7](12_convolutional-modern.md#chap_modern_cnn), the two roles of
 pooling are frequently separated. Intermediate spatial downsampling is often
 handled by stride-2 convolutions, which learn how to weight each window rather
 than committing to a fixed maximum or average, while the network terminates in
@@ -2171,7 +2171,7 @@ pooling ([Section 6.5](#sec_pooling)). It is time to assemble them into a comple
 image classifier and put our earlier arguments to the test: does respecting
 two-dimensional spatial structure actually outperform a standard MLP?
 
-Our baseline is the MLP from [Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), which reaches
+Our baseline is the MLP from [Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), which reaches
 roughly 87% validation accuracy on Fashion-MNIST after 30 epochs. Whereas the
 MLP flattens each image into 784 unordered numbers ([Section 6.1](#sec_why-conv)),
 a CNN preserves the pixel grid and applies shared local kernels across every
@@ -2243,7 +2243,7 @@ output.
 
 Before defining the network, we write `init_cnn` to initialize all
 convolutional and linear weights with Xavier uniform initialization
-([Xavier Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_xavier)).
+([Xavier Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_xavier)).
 
 <a id="lenet-1" name="lenet-1"></a>
 
@@ -2365,14 +2365,14 @@ Just as with the MLP, we train LeNet by minimizing cross-entropy loss with
 minibatch SGD for 30 epochs, using a minibatch size of 128 (half the MLP's
 256). One hyperparameter, however, must change substantially: the learning
 rate. Because the derivative of the sigmoid activation never exceeds $1/4$
-([Activation Functions](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_activation-functions)), gradients flowing back to the first
+([Activation Functions](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_activation-functions)), gradients flowing back to the first
 convolutional layer are attenuated by four successive sigmoids. At the MLP's
 learning rate of 0.1, training crawls: validation accuracy lingers near chance
 for the first two to four epochs and climbs only to about 73% after 10 epochs.
 We therefore raise the learning rate to 2.0 (an empirically tuned factor of
 twenty, reflecting the smaller gradient scale).
 
-As in [Device-Aware Trainer](10_chapter_builders-guide.md#subsec_device_aware_trainer), `d2l.Trainer` automatically
+As in [Device-Aware Trainer](10_builders-guide.md#subsec_device_aware_trainer), `d2l.Trainer` automatically
 dispatches training to a GPU when one is available.
 
 <a id="lenet-training" name="lenet-training"></a>
@@ -2401,9 +2401,9 @@ the same plateau resurface in our pixel-shuffling experiment.
 #### The Learned Features <a id="the-learned-features" name="the-learned-features"></a>
 
 For softmax regression, we could visualize each class's weights directly as a
-$28\times28$ template image ([Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch)), and similarly
+$28\times28$ template image ([Section 3.3](08_linear-classification-01-softmax-regression.md#sec_softmax_scratch)), and similarly
 each hidden unit of an MLP weighted fixed pixel locations
-([Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation)). A convolutional kernel, by contrast, is
+([Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation)). A convolutional kernel, by contrast, is
 not tied to any particular pixel: it is just a $5\times5$ patch of weights that
 is hard to interpret in isolation. To understand what the first convolutional
 layer has discovered, we first pull one sneaker (class 7) and one shirt
@@ -2463,7 +2463,7 @@ from run to run.)
 How much weight should we put on a 1--3 percentage point gain over the MLP?
 Taken alone, that margin could be noisy: the MLP's validation accuracy
 fluctuates by roughly a point from epoch to epoch
-([Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation)), and LeNet also differs in depth,
+([Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation)), and LeNet also differs in depth,
 activation function, and learning rate. A cleaner controlled experiment
 strips away the single piece of information that only convolutions exploit:
 spatial adjacency. Returning to the thought experiment from the chapter
@@ -2565,7 +2565,7 @@ resolution for deeper channel representations) with a three-layer fully
 connected classifier head. Its convolutional layers hold just 4% of the
 parameters yet perform 86% of the multiply-adds, whereas the first dense layer
 alone accounts for 78% of the parameters. Trained under the same 30-epoch SGD
-setup as the MLP of [Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), LeNet reaches ~88--90%
+setup as the MLP of [Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), LeNet reaches ~88--90%
 validation accuracy on Fashion-MNIST (versus ~87% for the MLP) with fewer than
 a third of the parameters, automatically learning silhouette and vertical-edge
 filters from class labels alone. Shuffling pixel positions erases that gain,
@@ -2578,7 +2578,7 @@ every individual component of LeNet has since been modernized: ReLUs replaced
 sigmoids, max-pooling and strided convolutions replaced average pooling,
 global average pooling followed by a single linear layer replaced heavy dense
 heads, and normalization layers stabilized deep training. In the next chapter,
-beginning with AlexNet ([Section 7.1](12_chapter_convolutional-modern.md#sec_alexnet)), we trace these architectural
+beginning with AlexNet ([Section 7.1](12_convolutional-modern.md#sec_alexnet)), we trace these architectural
 advances one by one as networks scale up in depth, width, and resolution.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
@@ -2598,7 +2598,7 @@ advances one by one as networks scale up in depth, width, and resolution.
        for `LeNet` and for the modernized LeNet the norm of the gradient of
        the loss with respect to the first convolutional kernel, and the
        standard deviation of the logits across a minibatch. The derivation
-       of Xavier initialization in [Xavier Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_xavier) assumes inputs
+       of Xavier initialization in [Xavier Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_xavier) assumes inputs
        with zero mean and no nonlinearity. Use the mean of the sigmoid's
        output and its slope
        $\sigma'(0) = 1/4$ to explain your measurements, the learning
@@ -2607,14 +2607,14 @@ advances one by one as networks scale up in depth, width, and resolution.
 
 2. [code] **Original MNIST.** Write an `MNIST` data class by adapting
    `d2l.FashionMNIST`, and train both `LeNet` and the MLP of
-   [Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation) on it, with the settings that each
+   [Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation) on it, with the settings that each
    uses for Fashion-MNIST. LeCun et al. (1998) report a
    test error rate below 1% for LeNet-5 on MNIST.
     1. Compare the validation error rate of `LeNet` with this figure. The
        two are measured on the same images: as for Fashion-MNIST, our
        validation set is the dataset's official test set.
     1. For each dataset, compute the difference and the ratio of the
-       validation error rates of the two networks. [Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist) states
+       validation error rates of the two networks. [Section 3.2](08_linear-classification-01-softmax-regression.md#sec_fashion_mnist) states
        that MNIST makes differences among model classes less visible. Does
        each of the two measures support this statement?
 

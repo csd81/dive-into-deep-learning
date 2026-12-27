@@ -4,7 +4,7 @@ Part 1 of 9 of [Probability and Statistical Learning](04_mdl-probability-statist
 
 ## Random Variables <a id="sec_mdl-random_variables" name="sec_mdl-random_variables"></a>
 
-In [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob), we built probability by counting. A die has six faces, a
+In [Section 1.6](06_preliminaries-02-calculus.md#sec_prob), we built probability by counting. A die has six faces, a
 label belongs to one of ten classes, and the probability of an event is simply
 the sum of the probabilities of its outcomes. Most of the numbers a neural
 network works with are not like that. A pixel intensity, a weight drawn at
@@ -28,7 +28,7 @@ to width stays constant. This probability per unit length is the *density*.
 With it, every tool of discrete probability carries over to quantities that
 vary continuously, with sums replaced by integrals.
 
-Some of what follows revisits [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob), now extended to continuous
+Some of what follows revisits [Section 1.6](06_preliminaries-02-calculus.md#sec_prob), now extended to continuous
 variables and backed by proofs: we already motivated the mean and variance
 there, so we move straight to their continuous forms and algebra. Alongside
 them, we introduce the density itself, a general method for drawing samples
@@ -390,7 +390,7 @@ that the board has far more area near the rim than near the center.
 
 A density specifies an entire distribution, yet two summary numbers often tell
 us most of what we need to know: where the distribution is centered, and how
-widely it spreads. [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob) introduced both for discrete variables
+widely it spreads. [Section 1.6](06_preliminaries-02-calculus.md#sec_prob) introduced both for discrete variables
 and motivated their use; here we extend them to densities and prove the
 algebraic rules we rely on.
 
@@ -446,7 +446,7 @@ below the median $0.707$: the relatively few darts that land near the center
 pull the average downward more than they shift the middle value.
 
 The property of expectation we use most often is linearity. We relied on it in
-[Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob); here we prove it.
+[Section 1.6](06_preliminaries-02-calculus.md#sec_prob); here we prove it.
 
 **Proposition (linearity of expectation).** For random variables $X,Y$ whose
 means exist and constants $c,d$,
@@ -466,7 +466,7 @@ that defines the mean. For the first,
 $\mathbb{E}[cX+d]=\sum\_i(cx\_i+d)p\_i = c\sum\_i x\_i p\_i + d\sum\_i p\_i =
 c\\,\mathbb{E}[X]+d$, using $\sum\_i p\_i=1$. For the second, let $p\_{ij}$ be
 the probability that $(X,Y)=(x\_i,y\_j)$, the joint distribution of the pair as
-in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob). Splitting the sum and recognizing the marginals
+in [Section 1.6](06_preliminaries-02-calculus.md#sec_prob). Splitting the sum and recognizing the marginals
 $\sum\_j p\_{ij}=P(X=x\_i)$ and $\sum\_i p\_{ij}=P(Y=y\_j)$ gives
 
 $$
@@ -486,7 +486,7 @@ we are relying on this fact.
 #### Variance and Standard Deviation <a id="variance-and-standard-deviation" name="variance-and-standard-deviation"></a>
 
 The mean tells us where a distribution sits, but nothing about how tightly it
-clusters there. As in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob), we measure spread by the average
+clusters there. As in [Section 1.6](06_preliminaries-02-calculus.md#sec_prob), we measure spread by the average
 squared distance from the mean, called the *variance*,
 
 $$\sigma\_X^2 = \textrm{Var}(X) = \mathbb{E}\bigl[(X-\mu\_X)^2\bigr],$$
@@ -547,7 +547,7 @@ Two further properties are worth keeping in mind. First, variance is never
 negative, and it equals zero if and only if $X$ is constant with probability
 one, since the expectation of the non-negative quantity $(X-\mu\_X)^2$ can
 vanish only when that quantity is zero with probability one. Second, variances
-of independent random variables add ([Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)); we will prove this
+of independent random variables add ([Section 1.6](06_preliminaries-02-calculus.md#sec_prob)); we will prove this
 in [Covariance](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-covariance), along with the covariance term that
 replaces independence when variables interact.
 
@@ -850,7 +850,7 @@ descends from it.
     1. Show that $\mathbb{E}[Y^2] = \tfrac12$ and
        $\mathbb{E}[Y] = 1/\sqrt{2\pi}$. Hint: write
        $X^2 = Y^2 + \min(0, X)^2$ and use the symmetry of $X$. The
-       He initialization of [He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init) multiplies the weight
+       He initialization of [He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init) multiplies the weight
        variance by $2$; which of these two moments does the factor
        compensate for?
 
@@ -933,7 +933,7 @@ descends from it.
 
        Check it on $10^5$ Pareto draws for $\alpha \in \\{1.5, 3\\}$ and
        $k \in \\{10^2, 10^3, 10^4\\}$. Then train the softmax regression
-       of [Concise Implementation](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_concise). At the trained parameters, collect
+       of [Concise Implementation](08_linear-classification-01-softmax-regression.md#sec_softmax_concise). At the trained parameters, collect
        the coordinates of the difference between the minibatch gradient and
        the full-batch gradient over $1000$ minibatches, for batch sizes $32$
        and $256$. Plot $\hat\alpha\_k$ of their absolute values against $k$

@@ -6,7 +6,7 @@ Part 4 of 4 of [Calculus and Automatic Differentiation](02_mdl-calculus.md).
 
 Earlier chapters used continuous random variables without asking how their
 probabilities are computed. We described a normal distribution by its density
-([Squared Loss and Gaussian Noise](07_chapter_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss)), wrote an expected loss
+([Squared Loss and Gaussian Noise](07_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss)), wrote an expected loss
 as an average over that density, and treated both as given. In this section we
 ask how to add up a quantity that is spread continuously over an interval.
 
@@ -884,7 +884,7 @@ and the standard normal normalizing constant $\sqrt{2\pi}$.
     1. Write $\Phi(x)=\Phi(0)+\int\_0^x \phi(t)\\,dt$ to conclude that
        $\Phi'=\phi$. Then substitute $t=\sqrt2\\,s$ to show that
        $\Phi(x)=\tfrac12\bigl(1+\mathrm{erf}(x/\sqrt2)\bigr)$.
-    1. The GELU activation of [Section 4.1](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp) is $x\Phi(x)$. Derive its
+    1. The GELU activation of [Section 4.1](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp) is $x\Phi(x)$. Derive its
        derivative, find the points where the derivative is largest and
        smallest, and evaluate it there with `math.erf`. In which interval
        does the slope of GELU lie, and how does that interval compare with

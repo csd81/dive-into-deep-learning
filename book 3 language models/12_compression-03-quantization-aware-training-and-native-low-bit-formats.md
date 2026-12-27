@@ -100,7 +100,7 @@ training would stop before the first step. The **straight-through estimator**
 (STE) of Bengio, Léonard and Courville replaces the derivative by a chosen
 surrogate in the backward pass while leaving the forward pass exactly the
 staircase. The book already uses its unclipped form in
-[Section 5.4](10_chapter_builders-guide.md#sec_custom_layer): the `RoundSTE`
+[Section 5.4](10_builders-guide.md#sec_custom_layer): the `RoundSTE`
 cell lets the gradient pass through a plain rounding as the identity, and the
 cell that trains through it shows the loss drop where the true derivative
 would freeze the weight. This section defines only the three-line clipped
@@ -148,7 +148,7 @@ easily confused.
    With a detached absmax scale, then, quantization-aware training differs
    from BF16 training only by the forward-pass staircase, and the backward
    pass is the plain straight-through rule of
-   [Section 5.4](10_chapter_builders-guide.md#sec_custom_layer). This is the
+   [Section 5.4](10_builders-guide.md#sec_custom_layer). This is the
    estimator behind the label "detached absmax STE": simple to implement,
    and blind to entries a fixed range would clip.
 
@@ -216,7 +216,7 @@ easily confused.
    scale toward the code boundary. `d2l.FakeQuantSTE` returns the quantized
    forward and implements these two backward rules; its implementation is
    three lines in the custom autograd function of
-   [Section 5.4](10_chapter_builders-guide.md#sec_custom_layer), and the
+   [Section 5.4](10_builders-guide.md#sec_custom_layer), and the
    check cell compares it with `RoundSTE` on the unclipped case.
 
 ### Learnable Scales and the One-Difference Refinement <a id="qat-scales" name="qat-scales"></a>

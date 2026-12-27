@@ -5208,7 +5208,7 @@ frontier is accuracy against generated tokens with wall-clock beside it; N
 here is the number of test-time samples, distinct from the training group
 K.
 
-The sampling parameters are those of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding): the non-thinking pools use
+The sampling parameters are those of [Section 8.6](13_recurrent-neural-networks.md#sec_decoding): the non-thinking pools use
 temperature 0.7, top-p 0.8 and top-k 20, and the thinking pool uses the
 model card's temperature 0.6, top-p 0.95, top-k 20 and min-p 0. Tokens
 convert to FLOPs at $2 N\_{\text{ne}}$ per generated token ([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)), but decode time is not
@@ -6251,7 +6251,7 @@ pass@k, with intervals per n from a clustered bootstrap over problems
 (`cluster=problem_id`, the bootstrap of [Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)); 200 trials are chosen so that subset noise is
 below problem noise, verified with 1,000 trials on one panel, and there is no
 ranking claim on AIME's 60 problems. The reused pieces are `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.verify_math` and
-`d2l.canonical_answer` for equivalence classes, `d2l.select_by_score`, `d2l.ece`, `d2l.auroc`, `d2l.paired_bootstrap` and `sample_next` from [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding).
+`d2l.canonical_answer` for equivalence classes, `d2l.select_by_score`, `d2l.ece`, `d2l.auroc`, `d2l.paired_bootstrap` and `sample_next` from [Section 8.6](13_recurrent-neural-networks.md#sec_decoding).
 
 T1 is the full configuration: CPU analysis of the committed pools plus a live
 mini-run of Qwen3-0.6B at N = 16 on 100 MATH-500 problems (at most 768 new

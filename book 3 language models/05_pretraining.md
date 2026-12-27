@@ -391,12 +391,12 @@ Three levels of exactness for a training run.
 |---|---|---|
 | Same data | the same tokens in the same order on disk | token files with a hash per file ([The Reference Tokenizer and Its Shards](04_data.md#subsec_lm_tok_reference)) |
 | Same batches | the batch at step $t$ depends on the files, the seed and $t$ only, and its loss does not depend on how the batch is packed or divided | this section |
-| Same arithmetic | the same bits in every weight after every step | deterministic kernels ([Deterministic Arithmetic](10_chapter_builders-guide.md#subsec_deterministic_arithmetic)), at a cost in speed |
+| Same arithmetic | the same bits in every weight after every step | deterministic kernels ([Deterministic Arithmetic](10_builders-guide.md#subsec_deterministic_arithmetic)), at a cost in speed |
 
 The first level was reached in [Chapter 20](04_data.md#chap_lm_data), and the second is the
 work of this section. The third is more than a data path can give. Seeds fix
 which numbers a run draws, not the order in which a GPU kernel adds them
-([Section 5.8](10_chapter_builders-guide.md#sec_repro)), so two runs on identical batches can still differ in
+([Section 5.8](10_builders-guide.md#sec_repro)), so two runs on identical batches can still differ in
 their last bits. A reproducible dataset does not make a reproducible run.
 
 ### Packing with Document Masks <a id="packing-with-document-masks" name="packing-with-document-masks"></a>
@@ -1035,7 +1035,7 @@ another window the same step number would name other tokens, and
 The `d2l.DataModule` classes of earlier chapters wrap PyTorch's `DataLoader`,
 which was built for worker processes that decode and augment examples in
 parallel. Its position sits in iterators and generators, one per worker, and
-[Section 5.8](10_chapter_builders-guide.md#sec_repro) showed how easily workers end up with copies of one
+[Section 5.8](10_builders-guide.md#sec_repro) showed how easily workers end up with copies of one
 generator. Token files need no decoding, so `PackedStream` does without
 workers and takes the place of the `DataModule` for pretraining.
 
@@ -4127,7 +4127,7 @@ memory for the squared gradient, clipping and clean data help.
 
 Every run of [Section 21.2](#sec_lm_reference_model) computed its matrix products
 in sixteen bits, and we did not give the matter a thought. The recipe was
-that of [Section 5.5](10_chapter_builders-guide.md#sec_numerics): the weights are kept in fp32 and the
+that of [Section 5.5](10_builders-guide.md#sec_numerics): the weights are kept in fp32 and the
 products run in bf16, where an operand takes half the bytes and the tensor
 cores multiply at twice the rate ([Section 13.4](05_computational-performance.md#sec_memory_precision)).
 
@@ -4148,7 +4148,7 @@ to the loss? And if they can, how much of the factor arrives at the end of
 a training step, in which the matrix products are one item among several?
 
 Each answer rests on an idea that we have met before. The first is loss
-scaling ([Loss Scaling for fp16](10_chapter_builders-guide.md#subsec_loss_scaling)), which multiplied small gradients
+scaling ([Loss Scaling for fp16](10_builders-guide.md#subsec_loss_scaling)), which multiplied small gradients
 by a constant so that they landed where fp16 has values. A format with
 sixteen values needs such a constant for every tensor that it holds. We
 call it the *scale* of the tensor, and the format is as good as its scale:
@@ -4747,7 +4747,7 @@ includes the rotation because the recipe does.
 
 #### Stochastic Rounding for Gradients <a id="stochastic-rounding-for-gradients" name="stochastic-rounding-for-gradients"></a>
 
-Rounding to nearest has a blind spot. We met it in [Section 5.5](10_chapter_builders-guide.md#sec_numerics)
+Rounding to nearest has a blind spot. We met it in [Section 5.5](10_builders-guide.md#sec_numerics)
 as the reason for fp32 master weights: an update smaller than half a grid
 step leaves a value where it was, every time. The master weights are safe
 in fp32, but in four-bit training the blind spot returns one stage
@@ -4809,7 +4809,7 @@ We have casts, and we need layers that use them. `Fp8Linear` is an
 `nn.Linear` whose three GEMMs run on fp8 operands. Automatic
 differentiation knows nothing about our casts, so the layer brings its own
 backward pass in a `torch.autograd.Function`, the tool of
-[Section 5.4](10_chapter_builders-guide.md#sec_custom_layer). The forward pass casts $\mathbf{X}$ and
+[Section 5.4](10_builders-guide.md#sec_custom_layer). The forward pass casts $\mathbf{X}$ and
 $\mathbf{W}$ to E4M3, multiplies them and keeps the cast operands. The
 backward pass casts $\textrm{d}\mathbf{Y}$ to E5M2 and computes the two
 gradient products. The rounding itself is treated as the identity, which is
@@ -6342,7 +6342,7 @@ traces: one user turn with the question and nothing else, after which the
 model may think. Here a reply may take 16,384 new tokens, and it is
 sampled, because greedy decoding of long reasoning falls into loops that
 repeat a passage until the budget is spent. The sampler
-([Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding)) runs at a temperature of 0.6 with top-p 0.95 and
+([Section 8.6](13_recurrent-neural-networks.md#sec_decoding)) runs at a temperature of 0.6 with top-p 0.95 and
 top-k 20, the settings that the model card of Qwen3 recommends for
 thinking, and with a seed per problem. The answer of a chat reply is the
 boxed number after its `</think>`. A reply that reaches the budget, or

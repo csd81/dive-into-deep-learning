@@ -134,7 +134,7 @@ a transformative force in advancing the performance of computer vision systems.
 It can be said that the most advanced computer vision applications are almost inseparable from deep learning.
 In view of this, this chapter will focus on the field of computer vision, and investigate methods and applications that have recently been influential in academia and industry.
 
-In [Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn) and [Chapter 7](12_chapter_convolutional-modern.md#chap_modern_cnn), we studied various convolutional neural networks that are
+In [Chapter 6](11_convolutional-neural-networks.md#chap_cnn) and [Chapter 7](12_convolutional-modern.md#chap_modern_cnn), we studied various convolutional neural networks that are
 commonly used in computer vision, and applied them
 to simple image classification tasks. 
 At the beginning of this chapter, we will describe
@@ -151,7 +151,7 @@ by applying the materials of this chapter and several previous chapters on two p
 
 ## Image Augmentation <a id="sec_image_augmentation" name="sec_image_augmentation"></a>
 
-In [Section 7.1](12_chapter_convolutional-modern.md#sec_alexnet), 
+In [Section 7.1](12_convolutional-modern.md#sec_alexnet), 
 we mentioned that large datasets 
 are a prerequisite
 for the success of
@@ -244,7 +244,7 @@ apply(img, torchvision.transforms.RandomVerticalFlip())
 ```
 
 In the example image we used, the cat is in the middle of the image, but this may not be the case in general. 
-In [Section 6.5](11_chapter_convolutional-neural-networks.md#sec_pooling), we explained that the pooling layer can reduce the sensitivity of a convolutional layer to the target position.
+In [Section 6.5](11_convolutional-neural-networks.md#sec_pooling), we explained that the pooling layer can reduce the sensitivity of a convolutional layer to the target position.
 In addition, we can also randomly crop the image to make objects appear in different positions in the image at different scales, which can also reduce the sensitivity of a model to the target position.
 
 In the code below, we randomly crop an area with an area of $10\\% \sim 100\\%$ of the original area each time, and the ratio of width to height of this area is randomly selected from $0.5 \sim 2$. Then, the width and height of the region are both scaled to 200 pixels.
@@ -341,7 +341,7 @@ applying image augmentation.
 The `transform` argument provided by PyTorch's
 dataset applies augmentation to transform the images.
 For
-a detailed introduction to `DataLoader`, please refer to [Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist).
+a detailed introduction to `DataLoader`, please refer to [Section 3.2](08_linear-classification-01-softmax-regression.md#sec_fashion_mnist).
 
 <a id="image-augmentation-training-with-image-augmentation-3" name="image-augmentation-training-with-image-augmentation-3"></a>
 
@@ -357,7 +357,7 @@ def load_cifar10(is_train, augs, batch_size):
 #### Training on the Available Devices <a id="training-on-the-available-devices" name="training-on-the-available-devices"></a>
 
 We train the ResNet-18 model from
-[Section 7.4](12_chapter_convolutional-modern.md#sec_resnet) on the
+[Section 7.4](12_convolutional-modern.md#sec_resnet) on the
 CIFAR-10 dataset.
 Recall the introduction to
 multi-GPU training in [Section 13.6](05_computational-performance.md#sec_multi_gpu_concise).
@@ -462,7 +462,7 @@ train_with_data_aug(train_augs, test_augs, net)
 1. Combine multiple different image augmentation methods in model training on the CIFAR-10 dataset. Does it improve test accuracy? 
 1. Refer to the online documentation of the deep learning framework. What other image augmentation methods does it also provide?
 1. Augmentation changes the objective that training minimizes. Consider a linear model $f(\mathbf{x}) = \mathbf{w}^\top \mathbf{x} + b$ trained on augmented inputs.
-    1. For additive noise $\mathbf{x}' = \mathbf{x} + \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$ and squared loss, show that $\mathbb{E}\_{\boldsymbol{\epsilon}}[(f(\mathbf{x}') - y)^2] = (f(\mathbf{x}) - y)^2 + \sigma^2 \\|\mathbf{w}\\|^2$. Training with noise is therefore weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) with coefficient $\sigma^2$ (Bishop, 1995).
+    1. For additive noise $\mathbf{x}' = \mathbf{x} + \boldsymbol{\epsilon}$ with $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{I})$ and squared loss, show that $\mathbb{E}\_{\boldsymbol{\epsilon}}[(f(\mathbf{x}') - y)^2] = (f(\mathbf{x}) - y)^2 + \sigma^2 \\|\mathbf{w}\\|^2$. Training with noise is therefore weight decay ([Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)) with coefficient $\sigma^2$ (Bishop, 1995).
     1. Let $\mathbf{P}$ be the permutation matrix that flips an image left to right, and let $L(\mathbf{w})$, the loss averaged over every training image and its mirror image, be convex in $\mathbf{w}$. Show that if $\mathbf{w}^\ast$ minimizes $L$, then so do $\mathbf{P}\mathbf{w}^\ast$ and $(\mathbf{w}^\ast + \mathbf{P}\mathbf{w}^\ast)/2$. What does the last minimizer predict for an image and its mirror image?
 1. Augmentation teaches a network only the invariances that it is shown. Use the network trained above with random left-right flips and the network trained without augmentation in problem 1.
     1. Evaluate both networks on the CIFAR-10 test set with every image flipped left to right, with every image flipped upside down, with random brightness changes (`brightness=0.5`), and with random hue changes (`hue=0.5`). Report a table of the five test accuracies of each network, including the unmodified test set. Which accuracy drops does flip augmentation reduce, and which does it leave unchanged?
@@ -756,7 +756,7 @@ hotdog_w.shape
 
 ## Object Detection and Bounding Boxes <a id="sec_bbox" name="sec_bbox"></a>
 
-In earlier sections (e.g., [Section 7.1](12_chapter_convolutional-modern.md#sec_alexnet)--[GoogLeNet: Multi-Branch Blocks](12_chapter_convolutional-modern.md#sec_googlenet)),
+In earlier sections (e.g., [Section 7.1](12_convolutional-modern.md#sec_alexnet)--[GoogLeNet: Multi-Branch Blocks](12_convolutional-modern.md#sec_googlenet)),
 we introduced various models for image classification.
 In image classification tasks,
 we assume that there is only *one*
@@ -1701,7 +1701,7 @@ h, w = img.shape[:2]
 h, w
 ```
 
-Recall that in [Section 6.2](11_chapter_convolutional-neural-networks.md#sec_conv_layer)
+Recall that in [Section 6.2](11_convolutional-neural-networks.md#sec_conv_layer)
 we call a two-dimensional array output of 
 a convolutional layer a feature map.
 By defining the feature map shape,
@@ -1801,7 +1801,7 @@ by the CNN forward propagation based on the input image. Since there are $hw$ di
 the same spatial position can be 
 thought of as having $c$ units.
 According to the
-definition of receptive field in [Section 6.2](11_chapter_convolutional-neural-networks.md#sec_conv_layer),
+definition of receptive field in [Section 6.2](11_convolutional-neural-networks.md#sec_conv_layer),
 these $c$ units at the same spatial position
 of the feature maps
 have the same receptive field on the input image:
@@ -1842,7 +1842,7 @@ in [Single Shot Multibox Detection](#sec_ssd).
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
-1. According to our discussions in [Section 7.1](12_chapter_convolutional-modern.md#sec_alexnet), deep neural networks learn hierarchical features with increasing levels of abstraction for images. In multiscale object detection, do feature maps at different scales correspond to different levels of abstraction? Why or why not?
+1. According to our discussions in [Section 7.1](12_convolutional-modern.md#sec_alexnet), deep neural networks learn hierarchical features with increasing levels of abstraction for images. In multiscale object detection, do feature maps at different scales correspond to different levels of abstraction? Why or why not?
 1. At the first scale (`fmap_w=4, fmap_h=4`) in the experiments in [Multiscale Anchor Boxes](#subsec_multiscale-anchor-boxes), generate uniformly distributed anchor boxes that may overlap.
 1. Given a feature map variable with shape $1 \times c \times h \times w$, where $c$, $h$, and $w$ are the number of channels, height, and width of the feature maps, respectively. How can you transform this variable into the classes and offsets of anchor boxes? What is the shape of the output?
 1. Anchors on a coarse grid can miss an object even when their size matches it. Consider square anchors of side $s$ in normalized coordinates, centered on an $f \times f$ grid as `display_anchors` generates them for ratio 1, and a square object of the same side whose center may lie anywhere.
@@ -2552,7 +2552,7 @@ this is a regression problem.
 For this regression problem,
 however,
 here we do not use the squared loss
-described in [Squared Loss and Gaussian Noise](07_chapter_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss).
+described in [Squared Loss and Gaussian Noise](07_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss).
 Instead,
 we use the $\ell\_1$ norm loss,
 the absolute value of the difference between
@@ -2874,7 +2874,7 @@ Figure: The fast R-CNN model describes the fast R-CNN model. Its major computati
 1. Using a fully connected layer, transform the concatenated features into an output of shape $n \times d$, where $d$ depends on the model design.
 1. Predict the class and bounding box for each of the $n$ region proposals. More concretely, in class and bounding box prediction, transform the fully connected layer output into an output of shape $n \times q$ ($q$ is the number of classes) and an output of shape $n \times 4$, respectively. The class prediction uses softmax regression.
 
-The region of interest pooling layer proposed in the fast R-CNN is different from the pooling layer introduced in [Section 6.5](11_chapter_convolutional-neural-networks.md#sec_pooling).
+The region of interest pooling layer proposed in the fast R-CNN is different from the pooling layer introduced in [Section 6.5](11_convolutional-neural-networks.md#sec_pooling).
 In the pooling layer,
 we indirectly control the output shape
 by specifying sizes of
@@ -3048,7 +3048,7 @@ in subsequent sections of this chapter.
 1. Work through region of interest pooling by hand for the two regions `X[:, :, 0:3, 0:3]` and `X[:, :, 1:4, 0:4]` named in the text.
     1. Using the rule that subwindow heights and widths are rounded up, list the elements of the four subwindows of each region and write down the two $2\times 2$ outputs. Compare them with the output of the section's code.
     1. Let $L$ be the sum of the eight pooled values. List the entries of `X` whose partial derivative $\partial L/\partial x\_{ij}$ is nonzero, together with the values of these derivatives. Explain why one entry receives a derivative of 2, and check your answer with automatic differentiation.
-1. Estimate the cost of the R-CNN family on one $600\times 1000$ image with 2000 region proposals. Assume that the backbone CNN costs about 300 multiply-adds per input pixel, regardless of the image size (roughly the cost of VGG-16), that the R-CNN resizes every proposal to $224\times 224$ before running the backbone on it, and that the fast R-CNN pools each region to a $512\times 7\times 7$ feature and then applies two fully connected layers with 4096 outputs each, as in the VGG networks of [VGG: Blocks as the Unit of Design](12_chapter_convolutional-modern.md#sec_vgg).
+1. Estimate the cost of the R-CNN family on one $600\times 1000$ image with 2000 region proposals. Assume that the backbone CNN costs about 300 multiply-adds per input pixel, regardless of the image size (roughly the cost of VGG-16), that the R-CNN resizes every proposal to $224\times 224$ before running the backbone on it, and that the fast R-CNN pools each region to a $512\times 7\times 7$ feature and then applies two fully connected layers with 4096 outputs each, as in the VGG networks of [VGG: Blocks as the Unit of Design](12_convolutional-modern.md#sec_vgg).
     1. Compute the ratio of the backbone cost of the R-CNN to that of the fast R-CNN.
     1. Count the multiply-adds of the two fully connected layers for one region and for all 2000 regions, and compare the total with the backbone cost of the fast R-CNN.
     1. The faster R-CNN keeps about 300 proposals from its region proposal network. Compute its total cost under the same assumptions and state which part of the computation the smaller number of proposals reduces.
@@ -3247,7 +3247,7 @@ y[105:115, 130:140], VOC_CLASSES[1]
 #### Data Preprocessing <a id="data-preprocessing" name="data-preprocessing"></a>
 
 In previous experiments
-such as in [Section 7.1](12_chapter_convolutional-modern.md#sec_alexnet)--[GoogLeNet: Multi-Branch Blocks](12_chapter_convolutional-modern.md#sec_googlenet),
+such as in [Section 7.1](12_convolutional-modern.md#sec_alexnet)--[GoogLeNet: Multi-Branch Blocks](12_convolutional-modern.md#sec_googlenet),
 images are rescaled
 to fit the model's required input shape.
 However, in semantic segmentation,
@@ -3415,7 +3415,7 @@ def load_data_voc(batch_size, crop_size):
 ## Transposed Convolution <a id="sec_transposed_conv" name="sec_transposed_conv"></a>
 
 The CNN layers we have seen so far,
-such as convolutional layers ([Section 6.2](11_chapter_convolutional-neural-networks.md#sec_conv_layer)) and pooling layers ([Section 6.5](11_chapter_convolutional-neural-networks.md#sec_pooling)),
+such as convolutional layers ([Section 6.2](11_convolutional-neural-networks.md#sec_conv_layer)) and pooling layers ([Section 6.5](11_convolutional-neural-networks.md#sec_pooling)),
 typically reduce (downsample) the spatial dimensions (height and width) of the input,
 or keep them unchanged.
 In semantic segmentation
@@ -3504,7 +3504,7 @@ def trans_conv(X, K):
     return Y
 ```
 
-In contrast to the regular convolution (in [Section 6.2](11_chapter_convolutional-neural-networks.md#sec_conv_layer)) that *reduces* input elements
+In contrast to the regular convolution (in [Section 6.2](11_convolutional-neural-networks.md#sec_conv_layer)) that *reduces* input elements
 via the kernel,
 the transposed convolution
 *broadcasts* input elements 
@@ -3825,7 +3825,7 @@ net(X).shape
 Next, we use a $1\times 1$ convolutional layer to transform the number of output channels into the number of classes (21) of the Pascal VOC2012 dataset.
 Finally, we need to increase the height and width of the feature maps by 32 times to change them back to the height and width of the input image. 
 Recall how to calculate 
-the output shape of a convolutional layer in [Section 6.3](11_chapter_convolutional-neural-networks.md#sec_padding). 
+the output shape of a convolutional layer in [Section 6.3](11_convolutional-neural-networks.md#sec_padding). 
 Since $(320-64+16\times2+32)/32=10$ and $(480-64+16\times2+32)/32=15$, we construct a transposed convolutional layer with stride of $32$, 
 setting
 the height and width of the kernel
@@ -4236,7 +4236,7 @@ retaining the details of the content image in the synthesized image,
 we choose a VGG layer that is closer to the output as the *content layer* to output the content features of the image.
 We also select the output of different VGG layers for extracting local and global style features.
 These layers are also called *style layers*.
-As mentioned in [VGG: Blocks as the Unit of Design](12_chapter_convolutional-modern.md#sec_vgg),
+As mentioned in [VGG: Blocks as the Unit of Design](12_convolutional-modern.md#sec_vgg),
 the VGG network uses 5 convolutional blocks.
 In the experiment, we choose the last convolutional layer of the fourth convolutional block as the content layer, and the first convolutional layer of each convolutional block as the style layer.
 The indices of these layers can be obtained by printing the `pretrained_net` instance.
@@ -4829,7 +4829,7 @@ test_iter = torch.utils.data.DataLoader(test_ds, batch_size, shuffle=False)
 ### Defining the Model <a id="defining-the-model" name="defining-the-model"></a>
 
 We use the ResNet-18 model `d2l.resnet18` with a three-channel input. Its
-weights start from He initialization ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)), which
+weights start from He initialization ([He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)), which
 suits networks with ReLU activations.
 
 <a id="kaggle-cifar10-defining-the-model-3" name="kaggle-cifar10-defining-the-model-3"></a>
@@ -4938,7 +4938,7 @@ whose format
 meets the requirement of the Kaggle competition.
 The method
 for submitting results to Kaggle
-is similar to that in [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house).
+is similar to that in [Section 4.7](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house).
 
 ### Summary <a id="summary-13" name="summary-13"></a>
 
@@ -4952,7 +4952,7 @@ is similar to that in [Section 4.7](09_chapter_multilayer-perceptrons-02-general
 1. Before writing `submission.csv`, the code sorts the test ids as strings. Explain why by determining the order in which the test images are read from `train_valid_test/test/unknown`, and write down the first eight ids of the full test set of 300000 images in that order. If the ids were left in numeric order, what score would a classifier with perfect predictions receive, approximately, and why?
 1. Use the complete CIFAR-10 dataset for this Kaggle competition. Set hyperparameters as `batch_size = 128`, `num_epochs = 100`, `lr = 0.1`, `lr_period = 50`, and `lr_decay = 0.1`.  See what accuracy and ranking you can achieve in this competition. Can you further improve them?
 1. What accuracy can you get when not using image augmentation?
-1. The ResNet-18 of this section starts with a $3\times 3$ convolution of stride 1 and has no max-pooling layer, whereas the ResNet-18 for ImageNet in [Section 7.4](12_chapter_convolutional-modern.md#sec_resnet) starts with a $7\times 7$ convolution of stride 2 followed by $3\times 3$ max-pooling of stride 2. For $32\times 32$ inputs, compute the height and width of the feature maps after each of the four residual stages in both networks. Then replace the stem of the section's network by the ImageNet stem, train both networks on the full dataset with the same schedule, and compare their validation accuracies. Explain the result from the feature-map sizes.
+1. The ResNet-18 of this section starts with a $3\times 3$ convolution of stride 1 and has no max-pooling layer, whereas the ResNet-18 for ImageNet in [Section 7.4](12_convolutional-modern.md#sec_resnet) starts with a $7\times 7$ convolution of stride 2 followed by $3\times 3$ max-pooling of stride 2. For $32\times 32$ inputs, compute the height and width of the feature maps after each of the four residual stages in both networks. Then replace the stem of the section's network by the ImageNet stem, train both networks on the full dataset with the same schedule, and compare their validation accuracies. Explain the result from the feature-map sizes.
 1. Test-time augmentation averages the predictions for several transformed copies of each test image. For a network trained on the full dataset, average the softmax outputs for each validation image and its horizontal flip, and compare the resulting validation accuracy with that of the unflipped images alone. Using the standard error of the validation accuracy, state whether the difference exceeds the noise of the validation set, and explain why horizontal flips are a suitable transformation for this purpose while vertical flips are not.
 
 [Discussions](https://d2l.discourse.group/t/1479)
@@ -5314,7 +5314,7 @@ with open('submission.csv', 'w') as f:
 The above code
 will generate a `submission.csv` file
 to be submitted
-to Kaggle in the same way described in [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house).
+to Kaggle in the same way described in [Section 4.7](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house).
 
 ### Summary <a id="summary-14" name="summary-14"></a>
 

@@ -490,7 +490,7 @@ For linear dynamics $\mathbf{x}\_{t+1} = \mathbf{A}\mathbf{x}\_t + \mathbf{B}\ma
        $\displaystyle \boldsymbol{\lambda}\_H = \nabla\_{\mathbf{x}} c\_H(\mathbf{x}\_H), \qquad \boldsymbol{\lambda}\_t = \nabla\_{\mathbf{x}} c(\mathbf{x}\_t, \mathbf{u}\_t) + \mathbf{A}\_t^\top \boldsymbol{\lambda}\_{t+1},$
 
        and the gradient $\nabla\_{\mathbf{u}\_t} J = \nabla\_{\mathbf{u}} c(\mathbf{x}\_t, \mathbf{u}\_t) + \mathbf{B}\_t^\top \boldsymbol{\lambda}\_{t+1}$ (Pontryagin et al., 1962).
-    1. Compare the backward adjoint recursion with the first-order vectors $\mathbf{v}\_{\mathbf{x},t}$ and $q\_{v,t}$ in the backward pass of `ilqr_swingup` (and with backpropagation through time in [Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt)). What does iLQR's second-order Hessian recursion $\mathbf{V}\_{\mathbf{x}\mathbf{x},t}$ add beyond first-order backpropagation through time?
+    1. Compare the backward adjoint recursion with the first-order vectors $\mathbf{v}\_{\mathbf{x},t}$ and $q\_{v,t}$ in the backward pass of `ilqr_swingup` (and with backpropagation through time in [Section 8.5](13_recurrent-neural-networks.md#sec_bptt)). What does iLQR's second-order Hessian recursion $\mathbf{V}\_{\mathbf{x}\mathbf{x},t}$ add beyond first-order backpropagation through time?
 
 [Discussions](https://d2l.discourse.group/t/36887)
 
@@ -533,7 +533,7 @@ $$\pi\_\theta(a \mid s) = \frac{e^{\theta\_{s,a}}}{\sum\_{a'} e^{\theta\_{s,a'}}
 
 <a id="eq_softmax_policy" name="eq_softmax_policy"></a>
 
-This is the softmax regression of [Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax) with a state index as its input, the same policy that behavior cloning fitted. The zero table gives the uniform policy. Unlike $Q(s,a)$, a preference is not an estimate of return; adding the same constant to every preference at a state leaves the policy unchanged.
+This is the softmax regression of [Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax) with a state index as its input, the same policy that behavior cloning fitted. The zero table gives the uniform policy. Unlike $Q(s,a)$, a preference is not an estimate of return; adding the same constant to every preference at a state leaves the policy unchanged.
 
 #### The Score Function <a id="the-score-function" name="the-score-function"></a>
 

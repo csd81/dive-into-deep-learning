@@ -132,7 +132,7 @@ $$
 
 Nothing else is required. A **metric**, like the Euclidean distance
 $\\|\mathbf{x} - \mathbf{y}\\|$ between two vectors
-([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)), must additionally be symmetric,
+([Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra)), must additionally be symmetric,
 $D(P, Q) = D(Q, P)$, and obey the triangle inequality,
 $D(P, R) \leq D(P, Q) + D(Q, R)$. KL divergence is a divergence: Gibbs'
 inequality ([Section 37.1](05_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)) guarantees that

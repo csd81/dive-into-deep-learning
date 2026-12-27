@@ -1,6 +1,6 @@
 # Linear Regression — Part 2 of 2
 
-Part 2 of 2 of [Linear Regression](07_chapter_linear-regression.md).
+Part 2 of 2 of [Linear Regression](07_linear-regression.md).
 
 ## Generalization <a id="sec_generalization_basics" name="sec_generalization_basics"></a>
 
@@ -62,7 +62,7 @@ To fit a curved function using linear regression, we map the scalar input $x$ to
 
 $$\hat{y} = \sum\_{j=0}^k w\_j x^j$$
 
-is nonlinear in $x$, yet **linear in the weights $\mathbf{w} = (w\_0, \ldots, w\_k)^\top$**. Thus we can fit any degree- $k$ polynomial on $n$ training points by constructing the Vandermonde design matrix $\mathbf{X} \in \mathbb{R}^{n \times (k+1)}$ with entries $X\_{ij} = (x^{(i)})^j$ and calling `lstsq` (just as we did in [The Normal Equations](07_chapter_linear-regression-01-linear-regression.md#subsec_linear-regression-analytic-solution)). Let us generate $n = 20$ training points and $1{,}000$ test points (enough to estimate test error accurately), and then compare three degrees: $k = 1$ (a straight line), $k = 3$ (a cubic), and $k = 19$ (a degree-19 polynomial with $20$ parameters for $20$ points):
+is nonlinear in $x$, yet **linear in the weights $\mathbf{w} = (w\_0, \ldots, w\_k)^\top$**. Thus we can fit any degree- $k$ polynomial on $n$ training points by constructing the Vandermonde design matrix $\mathbf{X} \in \mathbb{R}^{n \times (k+1)}$ with entries $X\_{ij} = (x^{(i)})^j$ and calling `lstsq` (just as we did in [The Normal Equations](07_linear-regression-01-linear-regression.md#subsec_linear-regression-analytic-solution)). Let us generate $n = 20$ training points and $1{,}000$ test points (enough to estimate test error accurately), and then compare three degrees: $k = 1$ (a straight line), $k = 3$ (a cubic), and $k = 19$ (a degree-19 polynomial with $20$ parameters for $20$ points):
 
 <a id="generalization-polynomial-curve-fitting-2" name="generalization-polynomial-curve-fitting-2"></a>
 
@@ -225,7 +225,7 @@ complexity, while test error reaches its minimum at an intermediate sweet spot
 
 #### Model Complexity <a id="model-complexity" name="model-complexity"></a>
 
-As Figure: Training and test error against model complexity summarizes schematically, increasing model complexity (capacity) reduces bias while increasing variance. The optimal generalization performance sits at the sweet spot where the sum of squared bias and variance reaches its minimum. In classical parametric models, complexity is governed by the number of parameters $p$ and the magnitude of the weights $\\|\mathbf{w}\\|$; in deep learning ([Section 4.5](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep)), we will see how regularization, architecture design, and dataset scale reshape this curve.
+As Figure: Training and test error against model complexity summarizes schematically, increasing model complexity (capacity) reduces bias while increasing variance. The optimal generalization performance sits at the sweet spot where the sum of squared bias and variance reaches its minimum. In classical parametric models, complexity is governed by the number of parameters $p$ and the magnitude of the weights $\\|\mathbf{w}\\|$; in deep learning ([Section 4.5](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep)), we will see how regularization, architecture design, and dataset scale reshape this curve.
 
 #### Dataset Size <a id="dataset-size" name="dataset-size"></a>
 
@@ -246,7 +246,7 @@ polynomial dramatically: its test error plunges by orders of magnitude by
 $n = 100$, and by $n = 1{,}000$ it matches the true cubic. Meanwhile, the
 underfitting straight line barely budges (its test error remains stuck around
 $2$): collecting more data shrinks *variance*, but it can never cure
-*bias*. A model is never "too complex" in isolation; it is only too complex *relative to the signal and data available to constrain it*. That scaling principle is one major reason deep learning surged once massive digital datasets became commonplace, though deep networks will add important twists to the classical curve in [Section 4.5](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep).
+*bias*. A model is never "too complex" in isolation; it is only too complex *relative to the signal and data available to constrain it*. That scaling principle is one major reason deep learning surged once massive digital datasets became commonplace, though deep networks will add important twists to the classical curve in [Section 4.5](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep).
 
 ### Model Selection <a id="subsec_generalization-model-selection" name="subsec_generalization-model-selection"></a>
 
@@ -254,7 +254,7 @@ $2$): collecting more data shrinks *variance*, but it can never cure
 
 In our synthetic experiment we knew $f^\ast(x)$ and generated 1,000 test points at will. In a real problem, how should we choose hyperparameters, such as the polynomial degree $k$, the learning rate $\eta$, or the weight decay strength $\lambda$?
 
-We can never choose hyperparameters by minimizing training error, because training error always favors the most complex, memorization-prone model ($k = 19$). Nor should we tune hyperparameters by repeatedly consulting the final *test set*, which would leak test-set noise into our design choices ([Section 3.5](08_chapter_linear-classification-01-softmax-regression.md#chap_classification_generalization)). Instead, we partition our available data into three disjoint splits:
+We can never choose hyperparameters by minimizing training error, because training error always favors the most complex, memorization-prone model ($k = 19$). Nor should we tune hyperparameters by repeatedly consulting the final *test set*, which would leak test-set noise into our design choices ([Section 3.5](08_linear-classification-01-softmax-regression.md#chap_classification_generalization)). Instead, we partition our available data into three disjoint splits:
 
 1. **Training set:** Used to fit the model parameters $(\mathbf{w}, b)$ for each candidate hyperparameter setting.
 2. **Validation set:** Used to compare candidate hyperparameter settings and select the winner (*model selection*).
@@ -534,7 +534,7 @@ What if we replaced the squared $\ell\_2$ norm $\\|\mathbf{w}\\|\_2^2 = \sum\_j 
 
 #### A Gaussian Prior on the Weights <a id="a-gaussian-prior-on-the-weights" name="a-gaussian-prior-on-the-weights"></a>
 
-Just as maximum likelihood under Gaussian observation noise gave us the squared data loss in [Squared Loss and Gaussian Noise](07_chapter_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss), Bayesian statistics gives weight decay an equally clean probabilistic interpretation. Suppose that before observing any data, we place an isotropic zero-mean Gaussian *prior distribution* on the weights, $w\_j \sim \mathcal{N}(0, \tau^2)$ independently, so $p(\mathbf{w}) \propto \exp(-\\|\mathbf{w}\\|\_2^2 / (2\tau^2))$, while the labels follow $y \mid \mathbf{x}, \mathbf{w}, b \sim \mathcal{N}(\mathbf{w}^\top\mathbf{x} + b, \sigma^2)$.
+Just as maximum likelihood under Gaussian observation noise gave us the squared data loss in [Squared Loss and Gaussian Noise](07_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss), Bayesian statistics gives weight decay an equally clean probabilistic interpretation. Suppose that before observing any data, we place an isotropic zero-mean Gaussian *prior distribution* on the weights, $w\_j \sim \mathcal{N}(0, \tau^2)$ independently, so $p(\mathbf{w}) \propto \exp(-\\|\mathbf{w}\\|\_2^2 / (2\tau^2))$, while the labels follow $y \mid \mathbf{x}, \mathbf{w}, b \sim \mathcal{N}(\mathbf{w}^\top\mathbf{x} + b, \sigma^2)$.
 
 By Bayes' theorem, the *posterior density* $p(\mathbf{w} \mid \mathbf{X}, \mathbf{y}) \propto p(\mathbf{y} \mid \mathbf{X}, \mathbf{w}, b)\\,p(\mathbf{w})$ is maximized by minimizing its negative logarithm (*maximum a posteriori* or MAP estimation):
 
@@ -548,7 +548,7 @@ To see weight decay rescue a model with nearly as many weights as training examp
 
 $$y = 0.05 + \sum\_{j=1}^{200} 0.1\\, x\_j + \epsilon, \qquad \epsilon \sim \mathcal{N}(0, 1),$$
 
-with $300$ training examples (in minibatches of 20) and $1{,}000$ validation examples, using `SyntheticRegressionData` from [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design). The true weights $\mathbf{w}^\ast = (0.1, \ldots, 0.1)^\top$ have coordinate scale $\tau = 0.1$, and the noise is substantial: its standard deviation $\sigma = 1$ is comparable to that of the noise-free signal, $\\|\mathbf{w}^\ast\\| = \sqrt{2} \approx 1.4$. While 300 examples are technically enough to identify all 200 weights, we will soon see that many linear combinations of them are pinned down only weakly.
+with $300$ training examples (in minibatches of 20) and $1{,}000$ validation examples, using `SyntheticRegressionData` from [Section 2.4](07_linear-regression-01-linear-regression.md#sec_oo-design). The true weights $\mathbf{w}^\ast = (0.1, \ldots, 0.1)^\top$ have coordinate scale $\tau = 0.1$, and the noise is substantial: its standard deviation $\sigma = 1$ is comparable to that of the noise-free signal, $\\|\mathbf{w}^\ast\\| = \sqrt{2} \approx 1.4$. While 300 examples are technically enough to identify all 200 weights, we will soon see that many linear combinations of them are pinned down only weakly.
 
 <a id="weight-decay-high-dimensional-linear-regression" name="weight-decay-high-dimensional-linear-regression"></a>
 
@@ -560,7 +560,7 @@ data = d2l.SyntheticRegressionData(w=d2l.ones(200) * tau, b=0.05,
 ```
 
 Before training anything, let us set two benchmarks for the validation loss.
-For independent standard normal inputs $\mathbf{x} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}\_d)$ and noise $\epsilon \sim \mathcal{N}(0, \sigma^2)$, the expected loss at $(\mathbf{w}, b^\ast)$ equals $\frac{1}{2}\\|\mathbf{w} - \mathbf{w}^\ast\\|\_2^2 + \frac{1}{2}\sigma^2$ ([Section 2.3](07_chapter_linear-regression-01-linear-regression.md#sec_linear_scratch)). A trivial constant model that ignores all 200 inputs and
+For independent standard normal inputs $\mathbf{x} \sim \mathcal{N}(\mathbf{0}, \mathbf{I}\_d)$ and noise $\epsilon \sim \mathcal{N}(0, \sigma^2)$, the expected loss at $(\mathbf{w}, b^\ast)$ equals $\frac{1}{2}\\|\mathbf{w} - \mathbf{w}^\ast\\|\_2^2 + \frac{1}{2}\sigma^2$ ([Section 2.3](07_linear-regression-01-linear-regression.md#sec_linear_scratch)). A trivial constant model that ignores all 200 inputs and
 predicts $b^\ast$ everywhere therefore incurs an expected loss of
 $\frac{1}{2}(\\|\mathbf{w}^\ast\\|^2 + \sigma^2) = \frac{1}{2}(2 + 1) = 1.5$,
 while the oracle parameters $(\mathbf{w}^\ast, b^\ast)$ achieve
@@ -578,9 +578,9 @@ def l2_penalty(w):
     return d2l.reduce_sum(w**2) / 2
 ```
 
-We subclass `LinearRegressionScratch` from [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design) (our
+We subclass `LinearRegressionScratch` from [Section 2.4](07_linear-regression-01-linear-regression.md#sec_oo-design) (our
 object-oriented version of the scratch model in
-[Section 2.3](07_chapter_linear-regression-01-linear-regression.md#sec_linear_scratch)). Only `training_step` needs to change so that
+[Section 2.3](07_linear-regression-01-linear-regression.md#sec_linear_scratch)). Only `training_step` needs to change so that
 it returns the penalized objective [Eq. 2.7.1](#eq_wd-objective) for
 differentiation and optimization. Crucially, `validation_step` continues to
 report the unpenalized squared loss, ensuring that validation losses across
@@ -706,7 +706,7 @@ Notice the immediate algebraic consequence: even when $\mathbf{X}^\top\mathbf{X}
 
 #### Shrinkage Factors <a id="shrinkage-factors" name="shrinkage-factors"></a>
 
-To see how [Eq. 2.7.3](#eq_wd-ridge-normal) acts along each direction in feature space, let $\mathbf{S} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$ be the $d \times d$ sample second-moment (covariance) matrix of the features. Since $\mathbf{S}$ is symmetric and positive semidefinite ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)), it admits an orthonormal eigendecomposition $\mathbf{S} = \sum\_{j=1}^d \mu\_j \mathbf{v}\_j \mathbf{v}\_j^\top$ with eigenvalues $\mu\_1 \geq \mu\_2 \geq \cdots \geq \mu\_d \geq 0$ and orthonormal eigenvectors $\mathbf{v}\_1, \ldots, \mathbf{v}\_d$. Here $\mu\_j = \frac{1}{n}\\|\mathbf{X}\mathbf{v}\_j\\|\_2^2$ measures the empirical variance (spread) of the training inputs along direction $\mathbf{v}\_j$.
+To see how [Eq. 2.7.3](#eq_wd-ridge-normal) acts along each direction in feature space, let $\mathbf{S} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$ be the $d \times d$ sample second-moment (covariance) matrix of the features. Since $\mathbf{S}$ is symmetric and positive semidefinite ([Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra)), it admits an orthonormal eigendecomposition $\mathbf{S} = \sum\_{j=1}^d \mu\_j \mathbf{v}\_j \mathbf{v}\_j^\top$ with eigenvalues $\mu\_1 \geq \mu\_2 \geq \cdots \geq \mu\_d \geq 0$ and orthonormal eigenvectors $\mathbf{v}\_1, \ldots, \mathbf{v}\_d$. Here $\mu\_j = \frac{1}{n}\\|\mathbf{X}\mathbf{v}\_j\\|\_2^2$ measures the empirical variance (spread) of the training inputs along direction $\mathbf{v}\_j$.
 
 In this eigenbasis, $\mathbf{S}$ acts on $\mathbf{v}\_j$ by multiplying it by $\mu\_j$, while $(\mathbf{S} + \lambda\mathbf{I})^{-1}$ acts on $\mathbf{v}\_j$ by dividing by $\mu\_j + \lambda$. Whenever $\mu\_j \gt  0$, comparing the ridge component $\mathbf{v}\_j^\top \hat{\mathbf{w}}\_{\lambda}$ against the unregularized least-squares component $\mathbf{v}\_j^\top \hat{\mathbf{w}}\_0$ yields
 
@@ -733,7 +733,7 @@ Here lies the secret of ridge regression: **weight decay is not uniform shrinkag
 
 #### The Directions Our Data Determine <a id="the-directions-our-data-determine" name="the-directions-our-data-determine"></a>
 
-Let us verify this spectral picture on our $d = 200$ dataset `data`. First, we compute the eigenvalues $\mu\_j$ of $\mathbf{S} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$ for the 300 training inputs (uncentered, which scarcely alters the spectrum) along with the shrinkage factors at $\lambda = \frac{1}{3}$. As in [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra), `eigh` returns the eigenvalues in ascending order with the eigenvectors as the columns of its second output. We also count how many eigenvalues fall below $\lambda$, marking the poorly determined directions where ridge removes more than half of the least-squares coordinate:
+Let us verify this spectral picture on our $d = 200$ dataset `data`. First, we compute the eigenvalues $\mu\_j$ of $\mathbf{S} = \frac{1}{n}\mathbf{X}^\top\mathbf{X}$ for the 300 training inputs (uncentered, which scarcely alters the spectrum) along with the shrinkage factors at $\lambda = \frac{1}{3}$. As in [Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra), `eigh` returns the eigenvalues in ascending order with the eigenvectors as the columns of its second output. We also count how many eigenvalues fall below $\lambda$, marking the poorly determined directions where ridge removes more than half of the least-squares coordinate:
 
 <a id="weight-decay-why-shrinkage-helps-the-spectral-view" name="weight-decay-why-shrinkage-helps-the-spectral-view"></a>
 
@@ -846,7 +846,7 @@ We simply subclass `d2l.LinearRegression` into `WeightDecay` and pass the weight
 PyTorch optimizers accept a `weight_decay` argument. By splitting the
 parameters into two parameter groups, we apply `weight_decay` only to
 `net.weight` while leaving `net.bias` unregularized. Just as in
-[Section 2.5](07_chapter_linear-regression-01-linear-regression.md#sec_linear_concise), we initialize the weights from
+[Section 2.5](07_linear-regression-01-linear-regression.md#sec_linear_concise), we initialize the weights from
 $\mathcal{N}(0, 0.01^2)$ and the bias to zero by applying `weight_init`
 after the first forward pass materializes the lazy layer's parameters.
 
@@ -867,7 +867,7 @@ class WeightDecay(d2l.LinearRegression):
 To match `train_scratch(lambd, data)` exactly, we must rescale both
 hyperparameters. Because the built-in squared-error loss omits our factor
 of $\frac{1}{2}$, we halve the learning rate to 0.025 just as in
-[Section 2.5](07_chapter_linear-regression-01-linear-regression.md#sec_linear_concise). However, the decay term $\lambda\mathbf{w}$
+[Section 2.5](07_linear-regression-01-linear-regression.md#sec_linear_concise). However, the decay term $\lambda\mathbf{w}$
 is injected inside the optimizer rather than multiplied by the loss
 gradient. With the learning rate cut in half, the optimizer's weight decay
 must therefore be doubled to $2\lambda = \frac{2}{3}$ so that every step
@@ -922,7 +922,7 @@ Adding a squared $\ell\_2$ penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2$ to t
    $\frac{\lambda}{2}\\|\mathbf{w}\\|^2$ by $\lambda \sum\_j |w\_j|$.
     1. Derive the minibatch SGD update for $\mathbf{w}$, using the
        subgradient $\mathrm{sign}(w\_j)$ of exercise
-       [Laplace noise](07_chapter_linear-regression-01-linear-regression.md#ex_linear-regression-laplace-noise) in place of the
+       [Laplace noise](07_linear-regression-01-linear-regression.md#ex_linear-regression-laplace-noise) in place of the
        derivative of $|w\_j|$.
     1. Compare the change that the penalty alone makes to $w\_j$ in one step
        of this update with the change it makes in the update

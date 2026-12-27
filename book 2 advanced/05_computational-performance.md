@@ -158,7 +158,7 @@ arithmetic units allow, and no faster than memory can deliver the bytes it
 needs. A GPU driven from Python adds a third limit, the host cost of issuing
 each operation. Which of the three holds a step back decides which change
 speeds it up. This view explains choices made in earlier chapters, such as
-large minibatches and 16-bit numbers ([Section 5.5](10_chapter_builders-guide.md#sec_numerics)), and gives a
+large minibatches and 16-bit numbers ([Section 5.5](10_builders-guide.md#sec_numerics)), and gives a
 method: count the arithmetic and the bytes of a step, predict its time,
 measure it, and explain the difference.
 
@@ -176,7 +176,7 @@ models larger than any single GPU can train. Finally, the case study
 GPUs and accounts for its step in milliseconds.
 
 We assume you can time GPU code and read its peak memory
-([Section 5.7](10_chapter_builders-guide.md#sec_use_gpu)), know bf16 and tf32 ([Section 5.5](10_chapter_builders-guide.md#sec_numerics)), and
+([Section 5.7](10_builders-guide.md#sec_use_gpu)), know bf16 and tf32 ([Section 5.5](10_builders-guide.md#sec_numerics)), and
 have met the GPT and its key–value cache ([Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt),
 [Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)). Every measurement comes from one host with four
 RTX 4090 cards, PyTorch 2.11, and JAX 0.12. On your machine the times will
@@ -344,7 +344,7 @@ Testing that prediction requires accurate GPU timing.
 
 ### Timing GPU Code <a id="subsec_perf-measuring" name="subsec_perf-measuring"></a>
 
-Because GPU dispatch is asynchronous ([The Execution Queue](10_chapter_builders-guide.md#subsec_async_dispatch)), Python
+Because GPU dispatch is asynchronous ([The Execution Queue](10_builders-guide.md#subsec_async_dispatch)), Python
 queues kernels and moves on immediately. Reading a wall clock around a kernel
 call without synchronization measures how long Python took to enqueue the
 work, not how long the GPU took to execute it. Accurate timing warms up the
@@ -1356,7 +1356,7 @@ os.environ['TEARDOWN_CUPTI'] = '1'
 
 The operations of a neural network form a directed *computation graph* whose
 nodes are primitive operations and whose edges carry tensors
-(Figure: The computation graph of a two-layer network with a loss). While eager autograd ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd))
+(Figure: The computation graph of a two-layer network with a loss). While eager autograd ([Section 1.5](06_preliminaries-02-calculus.md#sec_autograd))
 records a backward tape during the forward pass, that record arrives too late
 to optimize the forward pass itself: by the time the tape exists, every
 operation has already paid host dispatch time $h$ and made its own round trip
@@ -1840,7 +1840,7 @@ os.environ['TEARDOWN_CUPTI'] = '1'
 Parameter memory depends on the optimizer: plain fp32 SGD stores a weight and
 gradient (8 bytes/parameter), SGD with momentum adds a velocity (12 bytes),
 and Adam stores two moment estimates (**16 bytes/parameter**,
-[Memory During Training](10_chapter_builders-guide.md#subsec_memory_during_training)). Mixed-precision training keeps all
+[Memory During Training](10_builders-guide.md#subsec_memory_during_training)). Mixed-precision training keeps all
 four in fp32 and holds a 16-bit weight copy during the step (**18
 bytes/parameter**).
 
@@ -1849,7 +1849,7 @@ heads, $L = 18$ pre-norm SwiGLU blocks, vocabulary $V = 50{,}257$, and learned
 positional embeddings. Each block holds ~ $12d^2 \approx 50$​M parameters
 (~0.9B across 18 blocks, plus ~0.1B in the tied token embedding). Inspecting
 the model on a meta/shape-only device confirms $N$ without allocating 4 GB of
-weights ([Counting Without Allocating](10_chapter_builders-guide.md#subsec_count_without_alloc)):
+weights ([Counting Without Allocating](10_builders-guide.md#subsec_count_without_alloc)):
 
 <a id="memory-precision-memory-per-parameter" name="memory-precision-memory-per-parameter"></a>
 
@@ -2070,11 +2070,11 @@ are allocated.
 
 ### Mixed Precision <a id="subsec_mp-mixed" name="subsec_mp-mixed"></a>
 
-Mixed-precision training ([Section 5.5](10_chapter_builders-guide.md#sec_numerics)) keeps master weights,
+Mixed-precision training ([Section 5.5](10_builders-guide.md#sec_numerics)) keeps master weights,
 gradients, optimizer moments, normalizations, the residual stream, and the
 loss in fp32 while running matrix multiplications and intermediate activations
 in 16-bit floating point (bf16, which shares fp32's 8-bit exponent range and
-needs no loss scaling, or fp16 with loss scaling, [Loss Scaling for fp16](10_chapter_builders-guide.md#subsec_loss_scaling)).
+needs no loss scaling, or fp16 with loss scaling, [Loss Scaling for fp16](10_builders-guide.md#subsec_loss_scaling)).
 
 Because the two residual-stream inputs to a block's normalizations stay in
 fp32 (4 bytes) while the remaining 18 of the ~ $20d$ saved values per block
@@ -2168,7 +2168,7 @@ floor plus update, since the fp32 SGD update and weight casts do not shrink).
 ### Activation Checkpointing <a id="subsec_mp-checkpointing" name="subsec_mp-checkpointing"></a>
 
 To multiply the number of tokens that fit on a card, a step must store fewer
-activations. *Activation checkpointing* ([Activation Checkpointing](10_chapter_builders-guide.md#subsec_activation_checkpointing),
+activations. *Activation checkpointing* ([Activation Checkpointing](10_builders-guide.md#subsec_activation_checkpointing),
 (Chen et al., 2016)) saves only the input of each Transformer block
 ($d$ fp32 values, or $4d$ bytes per token) during the forward pass and
 recomputes the block's internal activations one block at a time during the
@@ -2531,7 +2531,7 @@ everywhere.](img/mdl-perf-data-parallel.svg)
 
 #### The Model and the Data <a id="the-model-and-the-data" name="the-model-and-the-data"></a>
 
-We write LeNet ([Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet), with ReLU activations and He
+We write LeNet ([Section 6.6](11_convolutional-neural-networks.md#sec_lenet), with ReLU activations and He
 initialization) as a function of an explicit list of parameter tensors so
 every cross-device copy is visible. Its 61,706 fp32 parameters occupy 247 KB,
 and the 60,000 Fashion-MNIST training images occupy 188 MB—small enough to
@@ -3221,7 +3221,7 @@ last).
 
 #### The Training Step <a id="the-training-step" name="the-training-step"></a>
 
-We define the small-image ResNet-18 of [Section 7.4](12_chapter_convolutional-modern.md#sec_resnet) (`#@save`d for
+We define the small-image ResNet-18 of [Section 7.4](12_convolutional-modern.md#sec_resnet) (`#@save`d for
 [Computer Vision](11_computer-vision.md#chap_cv)) and count its gradient bytes $S$ (45 MB in fp32):
 
 <a id="multi-gpu-practice-ddp-really-run-1" name="multi-gpu-practice-ddp-really-run-1"></a>
@@ -3336,7 +3336,7 @@ dist.destroy_process_group()
 
 #### A One-Step Check <a id="a-one-step-check-2" name="a-one-step-check-2"></a>
 
-Unlike LeNet, ResNet-18 contains batch normalization ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm)),
+Unlike LeNet, ResNet-18 contains batch normalization ([Section 7.3](12_convolutional-modern.md#sec_batch_norm)),
 which normalizes each channel by its minibatch mean and variance. When a
 minibatch of 256 examples is split across two GPUs, does each GPU normalize by
 its own 128-example shard statistics (matching gradient accumulation over two
@@ -4221,7 +4221,7 @@ With the GPU busy and matrix products dominating device time, the next step is t
 
 We apply the mixed-precision recipe of [Mixed Precision](#subsec_mp-mixed): matrix products (including attention) and intermediate elementwise operations run in bf16, while master weights, gradients, Adam moments, normalizations, the loss, and the residual stream remain in fp32 (keeping the residual stream in fp32 prevents small block updates from rounding away in bf16's 8-bit significand). Because bf16 matches fp32's exponent range, no loss scaling is needed. Before timing, we verify that the bf16 forward pass matches fp32 logits to within bf16 precision (~1%).
 
-`torch.autocast` applies mixed precision per operation ([Section 5.5](10_chapter_builders-guide.md#sec_numerics)), casting matrix products and attention inputs to bf16 while keeping embeddings, normalizations, the residual stream, and the loss softmax in fp32.
+`torch.autocast` applies mixed precision per operation ([Section 5.5](10_builders-guide.md#sec_numerics)), casting matrix products and attention inputs to bf16 while keeping embeddings, normalizations, the residual stream, and the loss softmax in fp32.
 
 <a id="fast-transformer-rungs-each-one-measured-2" name="fast-transformer-rungs-each-one-measured-2"></a>
 

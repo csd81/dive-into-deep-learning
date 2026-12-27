@@ -35,7 +35,7 @@ $\mathrm{ReLU}$, where no tangent line exists yet backpropagation must still
 return a number. Here we study all of these ideas in one variable; their
 multivariable optimization theory belongs to [Chapter 35](03_mdl-optimization.md#chap_mdl-optimization).
 
-Earlier, [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) introduced the derivative, listed the rules of
+Earlier, [Section 1.4](06_preliminaries-02-calculus.md#sec_calculus) introduced the derivative, listed the rules of
 differentiation, and used automatic differentiation as a practical tool. Here
 we review those rules briefly and focus on the proofs, geometric intuition, and
 error bounds. If you are already comfortable with the differentiation rules,
@@ -72,7 +72,7 @@ the curve becomes indistinguishable from a straight line
 
 <a id="fig_mdl-zoom-sequence" name="fig_mdl-zoom-sequence"></a>
 
-To capture that slope algebraically, we follow [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) and start
+To capture that slope algebraically, we follow [Section 1.4](06_preliminaries-02-calculus.md#sec_calculus) and start
 with the *secant* line through $(x, f(x))$ and $(x+\epsilon, f(x+\epsilon))$.
 Its slope is the *difference quotient* $\bigl(f(x+\epsilon)-f(x)\bigr)/\epsilon$.
 As $\epsilon$ shrinks toward zero, the secant rotates toward the tangent line
@@ -162,7 +162,7 @@ twice differentiable function.
 ### Computing Derivatives <a id="sec_mdl-derivative_table" name="sec_mdl-derivative_table"></a>
 
 In practice, nobody computes derivatives by taking limits. Instead, as in
-[Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus), we combine a short table of elementary derivatives with
+[Section 1.4](06_preliminaries-02-calculus.md#sec_calculus), we combine a short table of elementary derivatives with
 rules for sums, products, and compositions. Here we prove each rule directly
 from the linear approximation. Among the table entries, we derive the
 exponential, the logarithm, and the power rule; we take the sine and cosine

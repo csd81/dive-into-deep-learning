@@ -39,7 +39,7 @@ function—that separates a bad algorithm from an inherently hard problem.
 Finally, we see how the condition number of a linear system governs both the
 digits a least-squares solve can keep and, as in
 [Section 35.1](03_mdl-optimization-01-notation.md#sec_mdl-gradient-based-optimization), the number of steps gradient
-descent requires. While [Section 5.5](10_chapter_builders-guide.md#sec_numerics) shows how modern training uses
+descent requires. While [Section 5.5](10_builders-guide.md#sec_numerics) shows how modern training uses
 low-precision formats in practice, here we derive why computations in them
 succeed or fail.
 
@@ -290,7 +290,7 @@ absolute cutoff.
 
 A weight sitting right on a power of two, such as $w=1$, falls into the
 exceptional case of the proposition: because the spacing halves below $1$, an
-increase vanishes below $u$ (as [Section 5.5](10_chapter_builders-guide.md#sec_numerics) tests), whereas a
+increase vanishes below $u$ (as [Section 5.5](10_builders-guide.md#sec_numerics) tests), whereas a
 decrease already vanishes below $u/2$. In bf16, a weight equal to $1$ therefore
 ignores any decrease smaller than $2^{-9}\approx0.002$, so a learning rate of
 $10^{-3}$ with an order- $1$ gradient leaves the weight completely frozen. The
@@ -321,7 +321,7 @@ $6.1\times10^{-5}$ lose precision and those below $3\times10^{-8}$ vanish to
 zero. Multiplying the loss by a constant factor $S$ before the backward pass
 scales every gradient up by $S$ and lifts them back into the normal range;
 dividing by $S$ afterward in fp32 restores the true scale
-([Loss Scaling for fp16](10_chapter_builders-guide.md#subsec_loss_scaling) covers the practical workflow, and Exercise
+([Loss Scaling for fp16](10_builders-guide.md#subsec_loss_scaling) covers the practical workflow, and Exercise
 [Loss-scale window](#ex_mdl-numerical-stability-conditioning-loss-scale-window) determines
 the admissible window for $S$).
 
@@ -575,7 +575,7 @@ the loss becomes `inf`.
 
 The practical takeaway is simple: keep losses, likelihoods, and posteriors
 in log space until you actually need a probability. The fused loss in
-[A Stable Cross-Entropy Loss](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited) implements
+[A Stable Cross-Entropy Loss](08_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited) implements
 [Eq. 35.8.7](#eq_mdl-opt-ce-from-logits) for this reason,
 [Section 37.1](05_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory) interprets what cross-entropy measures,
 and [Section 36.11](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-naive_bayes) sums hundreds of per-pixel
@@ -900,7 +900,7 @@ nine, because rounding errors of opposite signs partly cancel across the sum.
 The same caution applies whenever a variance is accumulated in one pass, such
 as computing streaming statistics over a dataset. (The running moments that
 batch normalization maintains for inference are exponential moving averages,
-[Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm), which do not subtract large running sums.)
+[Section 7.3](12_convolutional-modern.md#sec_batch_norm), which do not subtract large running sums.)
 
 #### Summation Order <a id="summation-order" name="summation-order"></a>
 
@@ -1410,7 +1410,7 @@ conditioning of the computation.
 
 None of these tools covers error that grows over many steps of an iteration,
 such as a gradient through a hundred layers;
-[Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability) takes that up.
+[Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability) takes that up.
 
 ### Summary <a id="summary-8" name="summary-8"></a>
 
@@ -1449,7 +1449,7 @@ filter factors $\sigma\_i^2/(\sigma\_i^2+\lambda)$.
        normal. Take the largest power of two $S$ that avoids overflow. How
        many significant bits does a scaled gradient of magnitude $10^{-12}$
        keep, and what is its relative rounding error?
-    1. Dynamic loss scaling ([Loss Scaling for fp16](10_chapter_builders-guide.md#subsec_loss_scaling)) picks the
+    1. Dynamic loss scaling ([Loss Scaling for fp16](10_builders-guide.md#subsec_loss_scaling)) picks the
        largest scale that avoids overflow and thereby sacrifices the
        smallest gradients. Why is that the better end to sacrifice?
     1. How do the answers to the first two sub-items change when the

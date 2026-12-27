@@ -661,7 +661,7 @@ every logit leaves all probabilities unchanged. As a result, its negative
 log-likelihood is flat along the direction $\mathbf 1$, and its minimizers
 form a line rather than a point. Deep learning libraries keep all $K$ logits
 anyway and exploit this shift invariance to subtract the largest logit before
-exponentiating for numerical stability ([Concise Implementation](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_concise)).
+exponentiating for numerical stability ([Concise Implementation](08_linear-classification-01-softmax-regression.md#sec_softmax_concise)).
 
 #### Generalized Linear Models <a id="subsec_mdl-glm" name="subsec_mdl-glm"></a>
 
@@ -717,7 +717,7 @@ predicted mean upward toward $5$.
 
 In the first row, fixing the Gaussian variance at $1$ puts the quadratic term
 $e^{-y^2/2}$ into the base measure $h(y)$, so the negative log-likelihood
-reduces to the squared loss of [Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression) up to an
+reduces to the squared loss of [Section 2.1](07_linear-regression-01-linear-regression.md#sec_linear_regression) up to an
 additive constant. A deep neural network keeps this final layer intact (a
 linear map into natural parameters followed by the family's negative
 log-likelihood), while replacing the raw input $\mathbf x$ with learned

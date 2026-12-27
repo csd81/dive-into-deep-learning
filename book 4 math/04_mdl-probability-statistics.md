@@ -220,9 +220,9 @@
   - [General Probability and Statistics Resources](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#general-probability-and-statistics-resources)
 
 Throughout the main text, we train regression models with squared error and
-classifiers with cross-entropy ([Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression),
-[Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax)), report accuracies on finite test sets, and pick models
-by comparing validation scores ([Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics)). Every
+classifiers with cross-entropy ([Section 2.1](07_linear-regression-01-linear-regression.md#sec_linear_regression),
+[Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax)), report accuracies on finite test sets, and pick models
+by comparing validation scores ([Section 2.6](07_linear-regression-02-generalization.md#sec_generalization_basics)). Every
 one of those steps draws an inference from a finite sample. Consider a coin
 that lands heads $9$ times in $13$ flips: its empirical bias is
 $9/13 \approx 0.69$, yet a fair coin produces at least nine heads more than
@@ -254,11 +254,11 @@ forms ([Section 36.8](04_mdl-probability-statistics-07-bayesian-computation.md#s
 [Section 36.9](04_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization) proves finite-sample tail
 bounds and high-dimensional shell concentration,
 [Section 36.10](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-generalization-bounds) extends them to post-selection uniform
-convergence ([Section 3.5](08_chapter_linear-classification-01-softmax-regression.md#chap_classification_generalization)), and
+convergence ([Section 3.5](08_linear-classification-01-softmax-regression.md#chap_classification_generalization)), and
 [Section 36.11](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-naive_bayes) puts distributions, smoothing, and calibration to
 work on image classification.
 
-Readers familiar with [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob) can skim the opening moment algebra,
+Readers familiar with [Section 1.6](06_preliminaries-02-calculus.md#sec_prob) can skim the opening moment algebra,
 and [Section 36.8](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation) and [Section 36.11](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-naive_bayes)
 can be skipped on a first pass without breaking later dependencies. Full
 entropy and divergence theory continues in

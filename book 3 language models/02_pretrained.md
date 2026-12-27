@@ -552,7 +552,7 @@ and little else. Which tensors do they form? The answer does not need the
 file, which is welcome for a model that we have not downloaded yet. A
 safetensors file starts with an 8-byte integer, the length of a JSON header
 that lists the name, dtype, shape and byte range of every tensor
-([Section 5.6](10_chapter_builders-guide.md#sec_read_write)). An HTTP *range request* asks a server for a span
+([Section 5.6](10_builders-guide.md#sec_read_write)). An HTTP *range request* asks a server for a span
 of bytes of a file, so two of them per shard return every shape and no
 tensor data. `safetensors_header` does this for a pinned repository. The
 format is all in its last loop: eight bytes give the length of the header,
@@ -827,7 +827,7 @@ The same text costs a different number of tokens in every vocabulary. We
 compare four tokenizers: that of GPT-2, those of our two models, and that of
 Qwen3-0.6B, from the family before Qwen3.5, which later sections use. All
 four split text into subword tokens, like the byte-pair encoding of
-[Section 8.2](13_chapter_recurrent-neural-networks.md#sec_text-sequence). For each we count the vocabulary and the tokens
+[Section 8.2](13_recurrent-neural-networks.md#sec_text-sequence). For each we count the vocabulary and the tokens
 it spends per character on the opening of *The Time Machine*, on the first
 20,000 characters of this book's library, and on a Chinese paragraph about
 the key-value cache.
@@ -919,13 +919,13 @@ post-trained checkpoints are the subject of [Section 18.3](#sec_lm_prompting).
 
 #### Generation Arguments and Defaults <a id="generation-arguments-and-defaults" name="generation-arguments-and-defaults"></a>
 
-`generate` is the loop of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding): compute the logits of the
+`generate` is the loop of [Section 8.6](13_recurrent-neural-networks.md#sec_decoding): compute the logits of the
 next token, choose a token, append it, and stop at a *stop token*, which is
 any token on a list that comes with the model. Its arguments are the
 settings of our `sample_next` under other names
 (Table: The sampling arguments of `generate` in Transformers and their…).
 
-The sampling arguments of `generate` in Transformers and their counterparts in the sampler of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding).
+The sampling arguments of `generate` in Transformers and their counterparts in the sampler of [Section 8.6](13_recurrent-neural-networks.md#sec_decoding).
 
 <a id="tab_lm_hf_sampling_map" name="tab_lm_hf_sampling_map"></a>
 
@@ -2446,7 +2446,7 @@ thousands of kernel launches.
 
 1. [code] **Two rules for combined truncation.** Transformers applies
    top- $k$ and then applies top- $p$ to the renormalized distribution. The
-   `sample_next` function of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding) computes both cutoffs on
+   `sample_next` function of [Section 8.6](13_recurrent-neural-networks.md#sec_decoding) computes both cutoffs on
    the full distribution and keeps the smaller count.
     1. For the probabilities $(0.4, 0.3, 0.2, 0.1)$, a top- $k$ of 3 and a
        top- $p$ of 0.75, how many tokens does each rule keep? Show that the
@@ -2691,7 +2691,7 @@ We build the book's `GPT` with the widths of Qwen3-0.6B (28 blocks of width
 1,024 with 16 query heads and 8 key--value heads) and set its tensors next
 to those of the released file. No weights are downloaded and no memory is
 allocated for this. The model is built on PyTorch's meta device, which
-records shapes and holds no data ([Counting Without Allocating](10_chapter_builders-guide.md#subsec_count_without_alloc)), and
+records shapes and holds no data ([Counting Without Allocating](10_builders-guide.md#subsec_count_without_alloc)), and
 `d2l.safetensors_header` of [Section 18.1](#sec_lm_hf_models) reads names and
 shapes from the header of the file.
 
@@ -3783,7 +3783,7 @@ decide separately whether its arithmetic is the one you want.
 Released weights are stored in bf16 and usually run in bf16, so this is the
 precision in which a port must hold up. The rule is the same, with $b = 16$,
 and we should expect much larger errors, since bf16 keeps 8 significant bits
-and fp32 keeps 24 ([Section 5.5](10_chapter_builders-guide.md#sec_numerics)). The cell answers three side
+and fp32 keeps 24 ([Section 5.5](10_builders-guide.md#sec_numerics)). The cell answers three side
 questions as well. Could Transformers' fp32 logits serve in the place of the
 fp64 reference, which would spare us the fp64 run of a larger model? How far
 does batching move the ratio now? And what changes when Transformers uses
@@ -3868,7 +3868,7 @@ comparison of the next subsection and come back when a later section calls
 `d2l.generate`.
 
 The sampler comes first. `truncated_probs` and `sample_logits` apply the
-temperature, top- $k$, top- $p$ and min- $p$ rules of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding) to
+temperature, top- $k$, top- $p$ and min- $p$ rules of [Section 8.6](13_recurrent-neural-networks.md#sec_decoding) to
 a batch of logit rows. In one respect they follow Transformers and not our
 `sample_next`. Where top- $k$ and top- $p$ are combined, top- $p$ counts
 probability mass within the top $k$ ([Tokenizers and Generation](#subsec_lm_hf_generate)),
@@ -5191,7 +5191,7 @@ $$
 <a id="eq_lm_label_reader" name="eq_lm_label_reader"></a>
 
 where the sum runs over the labels only. This is the softmax of
-[Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax), restricted to as many tokens as there are labels, and
+[Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax), restricted to as many tokens as there are labels, and
 the predicted label is its largest entry. We call $p(\cdot \mid x)$ the
 *read-out* of the prompt. The language model has become a classifier whose
 output layer consists of four rows of its own.
@@ -6690,9 +6690,9 @@ first label so strongly that a probability of 0.6 for it is evidence for the
 second, and the prediction flips.
 
 Dividing by the prior is the correction for label shift of
-[Label Shift Correction](08_chapter_linear-classification-02-environment-and-distribution-shift.md#subsec_label-shift-correction), applied here to a prediction, with
+[Label Shift Correction](08_linear-classification-02-environment-and-distribution-shift.md#subsec_label-shift-correction), applied here to a prediction, with
 the prior of the prompt as the source and a uniform target. The name should
-not be confused with the calibration of [Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification), which
+not be confused with the calibration of [Section 3.4](08_linear-classification-01-softmax-regression.md#sec_classification), which
 asks whether the confidence of a classifier matches its accuracy.
 `d2l.calibrate_labels` implements [Eq. 18.3.2](#eq_lm_ctx_calibration). It averages
 the log-probabilities of several content-free inputs, and we call the
@@ -8069,7 +8069,7 @@ predict ordinary writing?
 
 #### Bits per Byte across Tokenizers <a id="bits-per-byte-across-tokenizers" name="bits-per-byte-across-tokenizers"></a>
 
-In [Bits per Byte](13_chapter_recurrent-neural-networks.md#subsec_bits-per-byte) we measured this by the perplexity per
+In [Bits per Byte](13_recurrent-neural-networks.md#subsec_bits-per-byte) we measured this by the perplexity per
 token, saw that it depends on what a token is, and repaired it by dividing
 the total surprisal by the number of bytes of the text. For a text of $B$
 bytes that a tokenizer splits into $T$ tokens,
@@ -9348,7 +9348,7 @@ size.
 #### Batch Size as Part of the Convention <a id="subsec_lm_nondeterminism" name="subsec_lm_nondeterminism"></a>
 
 Floating-point addition is not associative, so a sum depends on the order of
-its terms ([Deterministic Arithmetic](10_chapter_builders-guide.md#subsec_deterministic_arithmetic)), and a GPU kernel
+its terms ([Deterministic Arithmetic](10_builders-guide.md#subsec_deterministic_arithmetic)), and a GPU kernel
 chooses that order by the shape of its input
 ([End-to-End Agreement](#subsec_lm_port_end_to_end)). The shape of a batch is such an input.
 In bf16, where every product is rounded to eight significant bits, the hidden
@@ -9987,7 +9987,7 @@ full.
     1. For the cloze sum, the rate per character, PMI and letter-0, turn the
        scores of each item into probabilities with a softmax, and compute
        the expected calibration error and a reliability diagram for
-       Qwen3-1.7B ([Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification)). Do calibration and
+       Qwen3-1.7B ([Section 3.4](08_linear-classification-01-softmax-regression.md#sec_classification)). Do calibration and
        accuracy rank the four conventions alike?
     1. A softmax of scores per character is a softmax of summed scores at a
        temperature that differs from choice to choice. Write the temperature
@@ -16371,7 +16371,7 @@ The field `messages` holds the conversation as a list of roles and contents,
 the structure that we passed to a chat template in
 [Section 18.3](#sec_lm_prompting). Here the server applies the template, so the
 client never sees the tokens that the model reads. Most other fields set the
-sampler of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding). The fields `temperature` and `top_p`
+sampler of [Section 8.6](13_recurrent-neural-networks.md#sec_decoding). The fields `temperature` and `top_p`
 shape the distribution from which a token is drawn, `max_tokens` bounds the
 length of the reply, `stop` lists strings at which the reply ends, and
 `seed` asks for a draw that can be repeated. Newer servers also accept the

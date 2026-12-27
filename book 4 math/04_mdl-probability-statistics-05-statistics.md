@@ -93,7 +93,7 @@ drawn independently from a large pool on which the classifier's true accuracy
 is $\theta$, the indicators $x\_i$ are i.i.d. Bernoulli random variables with
 mean $\theta$. Our estimate is the sample proportion $\hat\theta$ of correct
 answers among the $n$ questions. By linearity of expectation,
-$\mathbb{E}[\hat\theta]=\theta$, and as in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob), its variance
+$\mathbb{E}[\hat\theta]=\theta$, and as in [Section 1.6](06_preliminaries-02-calculus.md#sec_prob), its variance
 is $\textrm{Var}(\hat\theta)=\theta(1-\theta)/n$. In other words, the sample
 proportion is centered right on the true accuracy, and its typical error
 shrinks at the rate $1/\sqrt n$. Plugging in $\theta=0.912$ and $n=1{,}000$
@@ -426,7 +426,7 @@ This same bias–variance trade-off governs supervised prediction. At any fixed
 input $x$, the prediction $\hat f(x)$ of a model trained on a random data set
 is an estimator of the true regression function $f^\ast(x)$. Its expected squared
 error on a fresh label equals the MSE of that estimator plus the irreducible
-variance of the label noise ([Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics)). Across many model families, adding
+variance of the label noise ([Section 2.6](07_linear-regression-02-generalization.md#sec_generalization_basics)). Across many model families, adding
 flexibility reduces bias while increasing variance, and regularization acts
 much like the shrinkage factor $c$ (Geman et al., 1992). Keep
 in mind, though, that test error in modern overparameterized models does not

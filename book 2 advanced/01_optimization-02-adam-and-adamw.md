@@ -324,7 +324,7 @@ In [Eq. 9.5.4](#eq_adam-update), $\epsilon$ caps the maximum effective coordinat
 
 #### Coupled $\ell\_2$ Regularization vs. Decoupled Weight Decay <a id="coupled-2-regularization-vs-decoupled-weight-decay" name="coupled-2-regularization-vs-decoupled-weight-decay"></a>
 
-Under plain SGD ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)), adding an $\ell\_2$ penalty $\frac{\lambda}{2}\\|\mathbf{x}\\|^2$ to the objective adds $\lambda\mathbf{x}\_t$ to the gradient, which is mathematically identical to shrinking the weights by $(1 - \eta\lambda)$ before each step:
+Under plain SGD ([Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)), adding an $\ell\_2$ penalty $\frac{\lambda}{2}\\|\mathbf{x}\\|^2$ to the objective adds $\lambda\mathbf{x}\_t$ to the gradient, which is mathematically identical to shrinking the weights by $(1 - \eta\lambda)$ before each step:
 
 $$
 \mathbf{x}\_{t+1} = \mathbf{x}\_t - \eta\\,(\mathbf{g}\_t + \lambda \mathbf{x}\_t)
@@ -567,7 +567,7 @@ Different norm geometries yield fundamentally different update directions (Berns
 
 #### Matrices and the Spectral Norm <a id="matrices-and-the-spectral-norm" name="matrices-and-the-spectral-norm"></a>
 
-For a hidden weight matrix $\mathbf{W} \in \mathbb{R}^{m \times n}$ mapping $\mathbf{x} \mapsto \mathbf{W}\mathbf{x}$, a perturbation $\Delta\mathbf{W}$ shifts the output by $\\|\Delta\mathbf{W}\mathbf{x}\\|\_2 \le \\|\Delta\mathbf{W}\\|\_2 \\|\mathbf{x}\\|\_2$, where $\\|\Delta\mathbf{W}\\|\_2 = \sigma\_1(\Delta\mathbf{W})$ is the **spectral norm** (operator norm, [Eigenvectors and Eigenvalues](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-alg-eigenvalues)). Let the gradient matrix $\mathbf{G} \in \mathbb{R}^{m \times n}$ have reduced Singular Value Decomposition ([Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
+For a hidden weight matrix $\mathbf{W} \in \mathbb{R}^{m \times n}$ mapping $\mathbf{x} \mapsto \mathbf{W}\mathbf{x}$, a perturbation $\Delta\mathbf{W}$ shifts the output by $\\|\Delta\mathbf{W}\mathbf{x}\\|\_2 \le \\|\Delta\mathbf{W}\\|\_2 \\|\mathbf{x}\\|\_2$, where $\\|\Delta\mathbf{W}\\|\_2 = \sigma\_1(\Delta\mathbf{W})$ is the **spectral norm** (operator norm, [Eigenvectors and Eigenvalues](06_preliminaries-01-data-manipulation.md#subsec_lin-alg-eigenvalues)). Let the gradient matrix $\mathbf{G} \in \mathbb{R}^{m \times n}$ have reduced Singular Value Decomposition ([Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
 
 $$
 \mathbf{G} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top = \sum\_{i=1}^r \sigma\_i\\, \mathbf{u}\_i \mathbf{v}\_i^\top,

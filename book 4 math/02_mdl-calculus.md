@@ -157,14 +157,14 @@ differentiate that integral with respect to the very distribution they sample
 from.
 
 Earlier in the book, we stated the basic rules of differentiation
-([Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus)) and treated automatic differentiation as a ready-made
-tool ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd)). The main chapters require nothing more, so this
+([Section 1.4](06_preliminaries-02-calculus.md#sec_calculus)) and treated automatic differentiation as a ready-made
+tool ([Section 1.5](06_preliminaries-02-calculus.md#sec_autograd)). The main chapters require nothing more, so this
 appendix chapter is optional reading for readers who want to see why the
 machinery works and where its guarantees come from. Three results do most of
 the heavy lifting: the descent lemma, which converts a bound on curvature into
 the safe step-size rule quoted in [Section 9.1](01_optimization-01-landscapes-and-gradient-descent.md#sec_gd); the chain rule written as
 a product of Jacobians, which becomes far cheaper when multiplied from the
-loss backward to give backpropagation ([Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop)); and the two
+loss backward to give backpropagation ([Section 4.3](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop)); and the two
 complementary estimators for the gradient of an expectation, which trade
 generality against variance.
 

@@ -750,7 +750,7 @@ In our small experiments so far, training took a few seconds per run, allowing u
 
 Even at extreme scale (such as the $540$-billion-parameter PaLM model trained across $6{,}144$ TPU chips, which experienced roughly $20$ sudden loss spikes despite active gradient clipping (Chowdhery, 2022)), reliable training rests on three operational pillars:
 
-1. **Guards against transient instabilities:** Global-norm **gradient clipping** ([An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch)) caps anomalous steps under SGD and protects AdamW's second-moment accumulator $\mathbf{v}\_t$ from transient gradient spikes, paired with checkpoint-and-rewind recovery.
+1. **Guards against transient instabilities:** Global-norm **gradient clipping** ([An RNN Language Model from Scratch](13_recurrent-neural-networks.md#sec_rnn-scratch)) caps anomalous steps under SGD and protects AdamW's second-moment accumulator $\mathbf{v}\_t$ from transient gradient spikes, paired with checkpoint-and-rewind recovery.
 2. **Iterate smoothing:** Maintaining an **exponential moving average (EMA)** of model weights eliminates high-frequency noise-ball fluctuations without requiring a full learning-rate decay to zero.
 3. **Systematic calibration from short proxy runs:** Selecting the batch size from device throughput and $b\_{\text{noise}}$ ([Section 9.8](#sec_batch_size)), adopting battle-tested optimizer defaults, and calibrating the peak learning rate on a short run ($10\\%$ of the horizon) before executing the full warmup-and-decay schedule ([Section 9.7](01_optimization-02-adam-and-adamw.md#sec_scheduler)).
 
@@ -775,7 +775,7 @@ import random
 
 ### Gradient Clipping and Spike Recovery <a id="gradient-clipping-and-spike-recovery" name="gradient-clipping-and-spike-recovery"></a>
 
-As introduced for recurrent networks in [An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch), global-norm **gradient clipping** treats the concatenated gradient across all parameters as a single vector $\mathbf{g}$ and rescales it whenever its Euclidean norm $\\|\mathbf{g}\\|\_2$ exceeds a threshold $\theta$:
+As introduced for recurrent networks in [An RNN Language Model from Scratch](13_recurrent-neural-networks.md#sec_rnn-scratch), global-norm **gradient clipping** treats the concatenated gradient across all parameters as a single vector $\mathbf{g}$ and rescales it whenever its Euclidean norm $\\|\mathbf{g}\\|\_2$ exceeds a threshold $\theta$:
 
 $$
 \mathbf{g} \leftarrow \min\left(1,\\; \frac{\theta}{\\|\mathbf{g}\\|\_2}\right) \mathbf{g}.
@@ -1111,7 +1111,7 @@ This section collects foundational textbooks, survey papers, and recent research
 
 #### Visualizing High-Dimensional Loss Landscapes and Mode Connectivity <a id="subsec_optimization-fr-connected-minima" name="subsec_optimization-fr-connected-minima"></a>
 
-Low-dimensional cross-sections of neural network loss surfaces can be misleading unless perturbation directions are normalized filter-by-filter to remove positive-homogeneity scale invariances ($c\\,\mathbf{W}\_1$ and $c^{-1}\mathbf{W}\_2$ compute the same ReLU network). Using filter-normalized slices, Li et al. (2018) showed that residual connections ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) transform jagged, non-convex surfaces into smooth basins.
+Low-dimensional cross-sections of neural network loss surfaces can be misleading unless perturbation directions are normalized filter-by-filter to remove positive-homogeneity scale invariances ($c\\,\mathbf{W}\_1$ and $c^{-1}\mathbf{W}\_2$ compute the same ReLU network). Using filter-normalized slices, Li et al. (2018) showed that residual connections ([Section 7.4](12_convolutional-modern.md#sec_resnet)) transform jagged, non-convex surfaces into smooth basins.
 
 While linear interpolation between two independently trained networks crosses a high-loss barrier, Garipov et al. (2018) and Draxler et al. (2018) discovered **mode connectivity**: simple piecewise-linear curves with a single bend connect independent minima along paths of uniformly low training and test loss. Entezari et al. (2022) and Ainsworth et al. (2023) demonstrated that after aligning hidden units via permutation symmetry ([Section 9.1](01_optimization-01-landscapes-and-gradient-descent.md#sec_gd)), the linear barrier between wide networks nearly vanishes.
 

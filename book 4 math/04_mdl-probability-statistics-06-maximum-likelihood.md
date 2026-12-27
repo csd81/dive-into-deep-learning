@@ -314,7 +314,7 @@ each distinct input, with the empirical label frequencies at that input
 playing the role of $\hat p\_{\textrm{data}}$ (Exercise
 [The cross-entropy floor](#ex_mdl-maximum-likelihood-cross-entropy-floor)). For one-hot labels
 and a softmax output, this average NLL is precisely the softmax cross-entropy
-loss of [Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax). In a typical data set, every training input
+loss of [Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax). In a typical data set, every training input
 appears only once, so the empirical label distribution at each input is
 one-hot and the training-loss floor is zero regardless of how noisy the labels
 are. The irreducible floor that practitioners encounter appears on held-out
@@ -324,7 +324,7 @@ labels given the inputs ([The Irreducible Loss](05_mdl-information-theory-01-ent
 A language model is the same classifier with a very large set of labels: the
 input is the text so far, the label is the next token, and training minimizes
 the average NLL per token. It is usually reported through its exponential, the
-*perplexity* ([Perplexity and Smoothing](13_chapter_recurrent-neural-networks.md#subsec_perplexity)), which is the number of equally
+*perplexity* ([Perplexity and Smoothing](13_recurrent-neural-networks.md#subsec_perplexity)), which is the number of equally
 likely tokens that would cause the same average surprise. Here the held-out
 floor is far from zero. Most sentences can continue in many reasonable ways,
 so the conditional entropy of the next token is large, and no model, however
@@ -388,7 +388,7 @@ real numbers is not a density.
 
 The standard regression loss emerges from the same principle as soon as we
 specify a model for noise in the targets.
-[Squared Loss and Gaussian Noise](07_chapter_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss) derived this connection
+[Squared Loss and Gaussian Noise](07_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss) derived this connection
 for linear regression, and nothing in that derivation relies on the model
 being linear. Suppose each target equals the model's prediction plus Gaussian
 noise of *fixed* variance, $y\_i \sim \mathcal{N}(\hat y\_i, \sigma^2)$ with
@@ -1045,7 +1045,7 @@ $-\log(1/5)=1.6$ nats, a finite surprise rather than an infinite one.
 Weight decay, the standard regularizer in deep learning, is the MAP penalty of
 a Gaussian prior. This holds for weight decay in its $L\_2$-penalty form;
 the decoupled variant used with Adam ([Decoupled Weight Decay (AdamW)](01_optimization-02-adam-and-adamw.md#sec_adamw)) is no longer
-exactly a MAP penalty. [Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay) derived the correspondence
+exactly a MAP penalty. [Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay) derived the correspondence
 for linear regression; here we state it in the notation of this section for any model
 with Gaussian target noise. Assume each parameter is a priori small and
 independent, $\theta\_j \sim \mathcal{N}(0,\tau^2)$, where $\tau$ reflects the
@@ -1063,7 +1063,7 @@ $$
 $$
 
 Multiplying through by the positive constant $\sigma^2/n$ leaves the minimizer
-unchanged and recovers the weight-decay objective of [Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay),
+unchanged and recovers the weight-decay objective of [Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay),
 
 $$
 \frac{1}{n}\sum\_{i=1}^n \frac12\big(y\_i-\hat y\_i\big)^2 + \frac{\lambda}{2}\lVert\boldsymbol{\theta}\rVert\_2^2,
@@ -1792,7 +1792,7 @@ below the two-cluster solution. Every fixed point of EM is a stationary point
 of the likelihood, not necessarily a maximum, which is why practitioners
 restart EM from several random initializations. Random initialization breaks
 this exact same symmetry among hidden units in a neural network layer
-([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)): units that start equal receive equal
+([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)): units that start equal receive equal
 gradients and remain equal forever.
 
 The third limitation is a quirk of continuous mixtures: the likelihood itself

@@ -247,7 +247,7 @@ has no notebook of further reading.
 ## Full Fine-Tuning <a id="sec_lm_full_finetuning" name="sec_lm_full_finetuning"></a>
 
 The reader has already frozen a backbone and trained a new head on top of it
-([Frozen Parameters](10_chapter_builders-guide.md#subsec_freezing)):
+([Frozen Parameters](10_builders-guide.md#subsec_freezing)):
 `requires_grad=False` removes a parameter from the optimizer and its gradient
 from memory, and only the head learns. Fine-tuning asks how much more of the
 model should move. Qwen3-1.7B has 28 blocks and $1{,}720{,}574{,}976$

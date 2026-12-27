@@ -809,7 +809,7 @@ small at $n = 8{,}192$ would require $144 \times 256\textrm{ MiB} = 36\textrm{
 GiB}$ per sequence.
 
 We verify the $8n^2$-byte scratch footprint on one float32 head ($d\_h = 64$)
-using `d2l.peak_memory` ([Section 5.7](10_chapter_builders-guide.md#sec_use_gpu)):
+using `d2l.peak_memory` ([Section 5.7](10_builders-guide.md#sec_use_gpu)):
 
 <a id="attention-at-scale-counting-memory-1" name="attention-at-scale-counting-memory-1"></a>
 
@@ -835,7 +835,7 @@ for n in [2048, 4096, 8192, 16384]:
 
 #### Measuring Time <a id="measuring-time" name="measuring-time"></a>
 
-Timing the same forward pass with `d2l.Benchmark` ([Section 5.7](10_chapter_builders-guide.md#sec_use_gpu))
+Timing the same forward pass with `d2l.Benchmark` ([Section 5.7](10_builders-guide.md#sec_use_gpu))
 confirms the quadratic runtime growth once $n$ is large enough to amortize
 kernel launch latency ($n \ge 8{,}192$):
 
@@ -853,7 +853,7 @@ for n in [2048, 4096, 8192, 16384]:
 
 At first glance, the softmax denominator $\sum\_{j'} \exp(a\_{j'})$ and the
 numerical-stability row maximum $\max\_{j'} a\_{j'}$
-([A Stable Cross-Entropy Loss](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited)) appear to require all $n$
+([A Stable Cross-Entropy Loss](08_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited)) appear to require all $n$
 scores before any value can be weighted. *Online softmax*
 (Milakov & Gimelshein, 2018) avoids this two-pass requirement by
 processing keys in blocks of size $c$ and maintaining three running statistics
@@ -1198,7 +1198,7 @@ def window_mask(n, w, device=None):
 #### Receptive Field Growth with Depth <a id="subsec_attn-receptive-field" name="subsec_attn-receptive-field"></a>
 
 Just as stacked convolutions expand their receptive field with depth
-([Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn)), stacking $L$ sliding-window layers of width $w$ allows
+([Chapter 6](11_convolutional-neural-networks.md#chap_cnn)), stacking $L$ sliding-window layers of width $w$ allows
 information to propagate $w - 1$ steps backward per layer, yielding a
 theoretical receptive field of
 

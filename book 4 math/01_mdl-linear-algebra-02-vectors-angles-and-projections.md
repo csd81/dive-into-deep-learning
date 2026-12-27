@@ -495,7 +495,7 @@ s\_{bhit} = \sum\_j q\_{bhij}\\, k\_{bhtj},
 $$
 
 where $q\_{bhij}$ and $k\_{bhtj}$ are entries of the four-axis query and key
-tensors ([Section 1.1](06_chapter_preliminaries-01-data-manipulation.md#sec_ndarray)). Each score is a dot product along the feature
+tensors ([Section 1.1](06_preliminaries-01-data-manipulation.md#sec_ndarray)). Each score is a dot product along the feature
 axis $j$, evaluated for every combination of the other four indices. Standard
 matrix notation has no clean way to write this four-index contraction; calling
 it "a batched matrix multiplication with a transpose on the last two axes"
@@ -934,7 +934,7 @@ perturbed system whose entries differ from $\mathbf{A}$ and $\mathbf{b}$ only
 at the level of floating-point rounding. Consequently, its residual
 $\\|\mathbf{A}\mathbf{x} - \mathbf{b}\\|$ stays on the order of machine
 precision times $\\|\mathbf{A}\\|\\,\\|\mathbf{x}\\|$ (using the spectral norm of
-[Norms](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-algebra-norms)). Computing `inv(A) @ b` carries no such
+[Norms](06_preliminaries-01-data-manipulation.md#subsec_lin-algebra-norms)). Computing `inv(A) @ b` carries no such
 guarantee; its residual can be larger by a factor up to the *condition number*
 $\kappa(\mathbf{A})$, which measures how close $\mathbf{A}$ is to being
 singular ([The Condition Number](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-condition-number)).

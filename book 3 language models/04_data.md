@@ -121,7 +121,7 @@ FineWeb-Edu as released, which holds far more text.
 Streaming the token files into training batches belongs to the next chapter,
 and the data that teach a model to follow instructions and preferences
 belong to [Fine-Tuning](08_finetuning.md#chap_lm_finetuning) and [Preference Optimization and Reinforcement Learning](09_rl.md#chap_lm_rl). We assume
-you know byte-level BPE ([Section 8.2](13_chapter_recurrent-neural-networks.md#sec_text-sequence)), why bits per byte can
+you know byte-level BPE ([Section 8.2](13_recurrent-neural-networks.md#sec_text-sequence)), why bits per byte can
 compare models with different tokenizers ([Likelihood of Running Text](02_pretrained.md#subsec_lm_bpb)), how a
 paired comparison puts an error bar on a difference
 ([Section 18.5](02_pretrained.md#sec_lm_eval_suites)), and what a text embedding is
@@ -170,7 +170,7 @@ further reading.
 
 - The [pipeline guide](https://huggingface.co/docs/tokenizers/pipeline) of the `tokenizers` library explains the normalizer, pre-tokenizer, model and decoder from which [Section 20.6](#sec_lm_tokenizers) assembles the reference tokenizer.
 - [SentencePiece](https://github.com/google/sentencepiece) trains the unigram and BPE models that [Section 20.6](#sec_lm_tokenizers) compares, and its documentation states the normalization defaults that the section turns off.
-- [minbpe](https://github.com/karpathy/minbpe) writes byte-level BPE in a few hundred lines, a second implementation to read beside the tokenizer of [Section 8.2](13_chapter_recurrent-neural-networks.md#sec_text-sequence).
+- [minbpe](https://github.com/karpathy/minbpe) writes byte-level BPE in a few hundred lines, a second implementation to read beside the tokenizer of [Section 8.2](13_recurrent-neural-networks.md#sec_text-sequence).
 
 ## Document Extraction from Web Crawls <a id="sec_lm_crawl" name="sec_lm_crawl"></a>
 
@@ -599,7 +599,7 @@ A crawl is not the web either. It samples URLs by the crawler's own
 priorities, it misses pages behind logins, paywalls and `robots.txt`
 exclusions, and it sees only the HTML a server sends, not what JavaScript
 adds later in the browser. In the terms of
-[Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift), a corpus built from it is
+[Section 3.6](08_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift), a corpus built from it is
 a shifted sample of what people write.
 
 #### Charsets and Decoding <a id="subsec_lm_crawl_charset" name="subsec_lm_crawl_charset"></a>
@@ -1229,7 +1229,7 @@ italic 𝑥 to `x`, full-width letters to ASCII. It reads like a cleanup, and
 that is its danger. Once x² has become x2, a formula or a variable name means
 something else.
 
-Why normalize at all? Recall from [Section 8.2](13_chapter_recurrent-neural-networks.md#sec_text-sequence) that a
+Why normalize at all? Recall from [Section 8.2](13_recurrent-neural-networks.md#sec_text-sequence) that a
 byte-level tokenizer sees the UTF-8 bytes of a text, not its characters. A
 composed é is two bytes, `C3 A9`, and a decomposed one three, `65 CC 81`, so
 two documents that look identical give different token sequences.
@@ -3450,7 +3450,7 @@ classifier, like the released one, judges a long document by its beginning.
 On fixed vectors the classifier is a linear model and trains in seconds.
 `fit_quality_head` fits either a regression on the score, as the released
 classifier does, or a logistic regression on the binary label "score at least
-3", the two-class case of the softmax regression of [Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax).
+3", the two-class case of the softmax regression of [Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax).
 Both use full-batch AdamW, starting from zero weights and the best constant.
 `HashedBagClassifier` is the model of fastText (Joulin et al., 2017), the
 classifier that DCLM used, written in PyTorch. The word unigrams and bigrams of
@@ -4076,7 +4076,7 @@ and combined arms nearly coincide.
 Why should anyone care which groups lose more? A filter keyed on a
 classifier's score is a covariate shift by construction: it changes the
 distribution of the inputs a model trains on, in the direction of whatever the
-classifier was trained to prefer ([Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift)).
+classifier was trained to prefer ([Section 3.6](08_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift)).
 Gururangan et al. (2022) found that the filter used for GPT-3, a classifier
 trained to tell curated text from random web pages, preferred articles from
 the newspapers of American high schools in larger, wealthier and more urban
@@ -5105,7 +5105,7 @@ and $B$, $\Pr[h\_\pi(A) = h\_\pi(B)] = J(A, B)$.
 $\pi$. The order is uniform, so every element of the union is equally likely
 to be $x^\ast$, and the probability that $x^\ast$ falls in a subset is the size of
 the subset over the size of the union, as for any uniform choice in
-[Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob). If $x^\ast$ lies in $A \cap B$, it is the minimum of both
+[Section 1.6](06_preliminaries-02-calculus.md#sec_prob). If $x^\ast$ lies in $A \cap B$, it is the minimum of both
 sets and the two values agree. If $x^\ast$ lies in $A$ but not in $B$, it is the
 minimum of $A$, while the minimum of $B$ comes later, so the values differ,
 and the same holds with the roles exchanged. The values therefore agree
@@ -5116,7 +5116,7 @@ One order gives one coin flip with success probability $J$. A *MinHash
 signature* repeats the experiment with $k$ independent orders and stores the
 $k$ minima. The share of positions in which two signatures agree estimates
 $J$, and since the number of agreeing positions is a binomial count of $k$
-trials ([Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)), the estimate is unbiased with a variance we can
+trials ([Section 1.6](06_preliminaries-02-calculus.md#sec_prob)), the estimate is unbiased with a variance we can
 write down:
 
 $$
@@ -10566,7 +10566,7 @@ proxies, $2^{24}$ tokens), arm C loses to A on real validation by about 0.07
 bits per byte, and on rephrased validation it wins by about 0.06. The second
 panel shows the reversal: on rewrites every arm beats A, those that read
 rewrites (B, C and E) by more than fresh text does, and C most of all. Recall from
-[Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift) that a model trained on
+[Section 3.6](08_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift) that a model trained on
 samples of one distribution and tested on another is subject to
 distribution shift. Training on a generator's output moves the training
 distribution toward the generator's: a model that has read the rephraser's
@@ -11026,7 +11026,7 @@ largest rate at which the control stays within 1% of its start) was chosen
 after the probe's grid. fig_lm_unigram_viterbi waits for its generator. -->
 
 Every model in this part reads text through a tokenizer, and so far we have
-taken the tokenizer as given. [Section 8.2](13_chapter_recurrent-neural-networks.md#sec_text-sequence) built one, a
+taken the tokenizer as given. [Section 8.2](13_recurrent-neural-networks.md#sec_text-sequence) built one, a
 byte-level BPE, and noticed in passing that it treats languages unequally:
 GPT-2's tokenizer spent about seven tokens on a Greek word where an English
 word needed one. That looked like a curiosity of an old tokenizer. It is
@@ -11044,7 +11044,7 @@ full (Sennrich et al., 2015; Radford et al., 2019). A regular
 expression first cuts the text into words, numbers and punctuation, so that
 no merge crosses those boundaries, and a few special tokens such as
 `<|endoftext|>` are reserved outside the merges.
-[Fertility, Digits, and Glitch Tokens](13_chapter_recurrent-neural-networks.md#subsec_fertility-digits-glitch) measured what this does to
+[Fertility, Digits, and Glitch Tokens](13_recurrent-neural-networks.md#subsec_fertility-digits-glitch) measured what this does to
 different scripts and to numbers.
 
 This section asks four questions that the builders of a model must answer
@@ -11284,7 +11284,7 @@ print(pd.DataFrame({
 print('Hindi extension documents:', HINDI.part.value_counts().to_dict())
 ```
 
-[Fertility, Digits, and Glitch Tokens](13_chapter_recurrent-neural-networks.md#subsec_fertility-digits-glitch) measured a tokenizer's *fertility*
+[Fertility, Digits, and Glitch Tokens](13_recurrent-neural-networks.md#subsec_fertility-digits-glitch) measured a tokenizer's *fertility*
 as tokens per word. Words are a poor unit across languages: Thai and
 Chinese put no spaces between them, and a German compound is a single
 word. Parallel text lets us do without them. Petrov and colleagues (2023)
@@ -12630,7 +12630,7 @@ parameters.
 
 Before any merge is learned, the pre-tokenization rule has already decided
 much of how a tokenizer treats numbers and code.
-[Fertility, Digits, and Glitch Tokens](13_chapter_recurrent-neural-networks.md#subsec_fertility-digits-glitch) showed GPT-2 cutting 12345678
+[Fertility, Digits, and Glitch Tokens](13_recurrent-neural-networks.md#subsec_fertility-digits-glitch) showed GPT-2 cutting 12345678
 wherever BPE had found frequent fragments and `o200k_base` cutting runs of
 digits into groups of at most three. Qwen3, Qwen3.5 and the reference
 tokenizer go further and make every digit its own token. For code, what

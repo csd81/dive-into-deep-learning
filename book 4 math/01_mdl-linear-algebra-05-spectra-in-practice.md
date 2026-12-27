@@ -34,9 +34,9 @@ layer, which is the workhorse behind spectral normalization
 ([Measuring and Controlling the Spectrum](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-spectrum-control)). Transient growth and products of
 Jacobians ([Transient Growth](#subsec_mdl-transient-growth),
 [Products of Jacobians](#subsec_mdl-jacobian-products)) supply the mathematics behind the
-exploding and vanishing gradients of [Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt). And the random
+exploding and vanishing gradients of [Section 8.5](13_recurrent-neural-networks.md#sec_bptt). And the random
 matrices of [Random Matrices at Initialization](#subsec_mdl-random-matrices) model the weight matrices of
-[Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability) at initialization. Gershgorin's theorem and
+[Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability) at initialization. Gershgorin's theorem and
 PageRank are classical highlights that appear less often in deep learning, so
 a reader in a hurry may skim both; pseudospectra
 ([Pseudospectra](#subsec_mdl-pseudospectra)) are a specialized diagnostic that can
@@ -195,7 +195,7 @@ $O(\delta^2)$ (Exercise
 [Power-iteration rates](#ex_mdl-eigendecomposition-power-iteration-rates)).
 
 We can see both rates in a concrete $2\times 2$ example. In
-[Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra), we computed the iterates of
+[Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra), we computed the iterates of
 $\mathbf{S}=\left(\matrix{2&1\\\\1&2}\right)$
 starting from $\mathbf{e}\_1$: $(2,1)$, $(5,4)$, $(14,13)$, and in general
 $\bigl((3^k+1)/2,\\,(3^k-1)/2\bigr)$. In terms of the unit eigenvectors
@@ -609,7 +609,7 @@ with the Kreiss matrix theorem.
 #### Products of Jacobians <a id="subsec_mdl-jacobian-products" name="subsec_mdl-jacobian-products"></a>
 
 So far we have multiplied a vector by the *same* matrix repeatedly. Recurrent
-neural networks ([Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt)) break even that assumption. A recurrent
+neural networks ([Section 8.5](13_recurrent-neural-networks.md#sec_bptt)) break even that assumption. A recurrent
 layer updates its hidden state as
 $\mathbf{h}\_t=\phi(\mathbf{W}\mathbf{h}\_{t-1}+\cdots)$, using the same weight
 matrix $\mathbf{W}$ at every step, yet backpropagation through time multiplies
@@ -671,7 +671,7 @@ than $\rho=1$. Gradient clipping caps the norm of the gradient directly after
 backpropagation. Gated architectures such as LSTMs and GRUs alter the
 Jacobians themselves, creating pathways along which selected directions pass
 through with factors close to $1$
-([Remedies for Exploding and Vanishing Gradients](13_chapter_recurrent-neural-networks.md#subsec_bptt-gradient-pathologies)).
+([Remedies for Exploding and Vanishing Gradients](13_recurrent-neural-networks.md#subsec_bptt-gradient-pathologies)).
 
 #### Random Matrices at Initialization <a id="subsec_mdl-random-matrices" name="subsec_mdl-random-matrices"></a>
 
@@ -922,7 +922,7 @@ orthonormal basis for the output space, then *every* matrix reduces to a list of
 independent non-negative stretches $\sigma\_1\ge\sigma\_2\ge\cdots\ge0$. From that
 single list we can read off a matrix's rank, its best low-rank approximation,
 principal component analysis, least-squares solutions, and how sensitive a linear
-system is to measurement error. Recall that [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)
+system is to measurement error. Recall that [Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra)
 introduced two ways to measure the size of a matrix: the Frobenius norm
 $\\|\mathbf{A}\\|\_F$ (the square root of the sum of squared entries) and the
 spectral norm $\\|\mathbf{A}\\|\_2$ (the largest factor by which $\mathbf{A}$ can
@@ -953,7 +953,7 @@ from d2l import torch as d2l
 
 #### The Factorization and Its Geometry <a id="subsec_mdl-svd-rotate-scale-rotate" name="subsec_mdl-svd-rotate-scale-rotate"></a>
 
-In [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra), we saw that the symmetric matrix
+In [Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra), we saw that the symmetric matrix
 $\left(\matrix{2&1\\\\1&2}\right)$ maps the unit
 circle to an ellipse whose semi-axes lie along its eigenvectors $(1,1)$ and
 $(-1,1)$, with half-lengths 3 and 1. Remarkably, a *non-symmetric* matrix also
@@ -1281,7 +1281,7 @@ eigenvalue. Taking $\mathbf{S}=\mathbf{A}^\top\mathbf{A}$, we see that
 $\\|\mathbf{A}\mathbf{x}\\|^2=\mathbf{x}^\top\mathbf{A}^\top\mathbf{A}\mathbf{x}$
 is maximized at $\mathbf{x}=\mathbf{v}\_1$ with value $\lambda\_1=\sigma\_1^2$.
 Thus $\sigma\_1$ is precisely the spectral norm $\\|\mathbf{A}\\|\_2$ from
-[Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra): for the shear, no unit vector is stretched by more
+[Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra): for the shear, no unit vector is stretched by more
 than $\varphi=1.618$, and $\mathbf{v}\_1$ achieves that stretch. The remaining
 singular values solve the same maximization problem once the earlier right
 singular vectors are ruled out, a procedure called *deflation*:

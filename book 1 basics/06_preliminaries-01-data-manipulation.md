@@ -1,6 +1,6 @@
 # Preliminaries — Part 1 of 2
 
-Part 1 of 2 of [Preliminaries](06_chapter_preliminaries.md).
+Part 1 of 2 of [Preliminaries](06_preliminaries.md).
 
 ## Data Manipulation <a id="sec_ndarray" name="sec_ndarray"></a>
 
@@ -11,7 +11,7 @@ To see why specialized array containers are indispensable, consider a single *mi
 Across all modern deep learning frameworks, the tensor class closely mirrors NumPy's `ndarray` (Harris et al., 2020), with two crucial additions:
 
 1. **Hardware acceleration:** framework tensors execute across GPUs and specialized AI accelerators, whereas NumPy runs on CPUs.
-2. **Automatic differentiation:** frameworks track computations on tensors and compute gradients automatically via backpropagation ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd)).
+2. **Automatic differentiation:** frameworks track computations on tensors and compute gradients automatically via backpropagation ([Section 1.5](06_preliminaries-02-calculus.md#sec_autograd)).
 
 In PyTorch the tensor class is `torch.Tensor`. We import PyTorch (`torch`).
 
@@ -62,7 +62,7 @@ Figure: Tensors with zero, one, two, and three axes illustrates tensors of order
 
 #### Data Types <a id="data-types" name="data-types"></a>
 
-Every tensor carries a *data type* (`dtype`) specifying the binary representation of each element. Deep learning models perform most arithmetic in 32-bit floating point (`float32`, $4$ bytes per element, $\approx 7$ decimal digits of precision) or 16-bit formats (`float16` / `bfloat16`, $2$ bytes per element; see [Section 5.5](10_chapter_builders-guide.md#sec_numerics)). Raw image pixels are typically stored as 8-bit unsigned integers (`uint8`, $1$ byte per pixel for $\\{0, \ldots, 255\\}$), so our $200{,}704$-pixel minibatch occupies $0.2\textrm{ MB}$ as `uint8` and $0.8\textrm{ MB}$ as `float32`.
+Every tensor carries a *data type* (`dtype`) specifying the binary representation of each element. Deep learning models perform most arithmetic in 32-bit floating point (`float32`, $4$ bytes per element, $\approx 7$ decimal digits of precision) or 16-bit formats (`float16` / `bfloat16`, $2$ bytes per element; see [Section 5.5](10_builders-guide.md#sec_numerics)). Raw image pixels are typically stored as 8-bit unsigned integers (`uint8`, $1$ byte per pixel for $\\{0, \ldots, 255\\}$), so our $200{,}704$-pixel minibatch occupies $0.2\textrm{ MB}$ as `uint8` and $0.8\textrm{ MB}$ as `float32`.
 
 `torch.arange` defaults to `int64` on integer arguments; cast with `x.to(torch.int32)`.
 
@@ -76,7 +76,7 @@ The functions `zeros` and `ones` construct a tensor of any shape filled with $0$
 torch.zeros((2, 3, 4))
 ```
 
-Neural network weights are typically initialized by sampling elements independently from a probability distribution ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). Below, we draw a $3 \times 4$ matrix from a standard Gaussian distribution (mean $0$, standard deviation $1$):
+Neural network weights are typically initialized by sampling elements independently from a probability distribution ([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). Below, we draw a $3 \times 4$ matrix from a standard Gaussian distribution (mean $0$, standard deviation $1$):
 
 <a id="ndarray-getting-started-8" name="ndarray-getting-started-8"></a>
 
@@ -384,7 +384,7 @@ Y = Y + X
 id(Y) == before
 ```
 
-For models with gigabytes of parameters, unnecessary allocations waste memory bandwidth and can leave other references pointing to stale buffers (though inside forward passes, you must not overwrite activations still needed by automatic differentiation; see [Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd)).
+For models with gigabytes of parameters, unnecessary allocations waste memory bandwidth and can leave other references pointing to stale buffers (though inside forward passes, you must not overwrite activations still needed by automatic differentiation; see [Section 1.5](06_preliminaries-02-calculus.md#sec_autograd)).
 
 In MXNet and PyTorch, slice assignment `Z[:] = X + Y` writes the result into an existing preallocated buffer `Z` so `id(Z)` never changes:
 
@@ -622,19 +622,19 @@ inputs = pd.get_dummies(inputs, dummy_na=True, dtype=float)
 inputs
 ```
 
-In every row, `RoofType_Slate`, `RoofType_Tile`, and `RoofType_nan` sum to $1.0$ (making one column redundant alongside an intercept bias; likewise, a two-state column with no missing values needs only one $0/1$ indicator). One-hot encoding suits modest category counts, whereas columns with tens of thousands of categories (such as postal codes, user IDs, or vocabulary words) are mapped instead to compact learnable *embeddings* ([Section 8.4](13_chapter_recurrent-neural-networks.md#sec_rnn)).
+In every row, `RoofType_Slate`, `RoofType_Tile`, and `RoofType_nan` sum to $1.0$ (making one column redundant alongside an intercept bias; likewise, a two-state column with no missing values needs only one $0/1$ indicator). One-hot encoding suits modest category counts, whereas columns with tens of thousands of categories (such as postal codes, user IDs, or vocabulary words) are mapped instead to compact learnable *embeddings* ([Section 8.4](13_recurrent-neural-networks.md#sec_rnn)).
 
 ### Scaling and Converting <a id="scaling-and-converting" name="scaling-and-converting"></a>
 
 #### Standardization <a id="standardization" name="standardization"></a>
 
-Although every column in `inputs` is now numerical, `NumRooms` and `Area` live on incompatible measurement scales: in raw units, a difference of $2$ rooms is numerically smaller than $3$ square feet. Unscaled square footage would dominate Euclidean distances and weight penalties, and as we will see in [Section 2.3](07_chapter_linear-regression-01-linear-regression.md#sec_linear_scratch) and [Chapter 9](01_optimization.md#chap_optimization), multi-order scale gaps stretch the loss surface into narrow valleys that slow gradient descent.
+Although every column in `inputs` is now numerical, `NumRooms` and `Area` live on incompatible measurement scales: in raw units, a difference of $2$ rooms is numerically smaller than $3$ square feet. Unscaled square footage would dominate Euclidean distances and weight penalties, and as we will see in [Section 2.3](07_linear-regression-01-linear-regression.md#sec_linear_scratch) and [Chapter 9](01_optimization.md#chap_optimization), multi-order scale gaps stretch the loss surface into narrow valleys that slow gradient descent.
 
 *Standardization* (*z-score normalization*) puts continuous features on a common scale by mapping each entry $x$ to
 
 $$\frac{x - \mu}{\sigma},$$
 
-where $\mu$ is the column's sample mean and $\sigma = \sqrt{\frac{1}{n-1}\sum\_{i=1}^n (x\_i - \mu)^2}$ is its sample standard deviation (Bessel's $n - 1$ denominator is derived in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)). Every standardized column has mean $0$ and standard deviation $1$, measuring observations in unitless standard deviations regardless of whether area was recorded in square feet or square meters. Because our one-hot indicators already lie in $\\{0, 1\\}$, we standardize only `['NumRooms', 'Area']`:
+where $\mu$ is the column's sample mean and $\sigma = \sqrt{\frac{1}{n-1}\sum\_{i=1}^n (x\_i - \mu)^2}$ is its sample standard deviation (Bessel's $n - 1$ denominator is derived in [Section 1.6](06_preliminaries-02-calculus.md#sec_prob)). Every standardized column has mean $0$ and standard deviation $1$, measuring observations in unitless standard deviations regardless of whether area was recorded in square feet or square meters. Because our one-hot indicators already lie in $\\{0, 1\\}$, we standardize only `['NumRooms', 'Area']`:
 
 <a id="pandas-numerical-features-1" name="pandas-numerical-features-1"></a>
 
@@ -651,7 +651,7 @@ Row $6$ ($5$ rooms, $2{,}600$ square feet) now reads $(1.89, 1.70)$, about $1.7$
 
 <a id="fig_pandas_imputation_spread" name="fig_pandas_imputation_spread"></a>
 
-One methodological rule is paramount whenever a dataset is split into a *training set* and a *test set*: **all preprocessing statistics, including imputation means or medians, category vocabularies, and standardization $(\mu, \sigma)$, must be fitted exclusively on the training set** and applied unchanged to the test set (Figure: The order of fitting and splitting). Fitting statistics on the combined dataset leaks information from the held-out test split into training (*data leakage*) and inflates test scores; we enforce this rule on a full real-estate benchmark in [Section 4.7](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) (see also Exercise 4).
+One methodological rule is paramount whenever a dataset is split into a *training set* and a *test set*: **all preprocessing statistics, including imputation means or medians, category vocabularies, and standardization $(\mu, \sigma)$, must be fitted exclusively on the training set** and applied unchanged to the test set (Figure: The order of fitting and splitting). Fitting statistics on the combined dataset leaks information from the held-out test split into training (*data leakage*) and inflates test scores; we enforce this rule on a full real-estate benchmark in [Section 4.7](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_kaggle_house) (see also Exercise 4).
 
 ![The order of fitting and splitting. (a) Statistics fitted on all rows have already seen the test set, so the test score comes out too optimistic. (b) Statistics fitted on the training split alone are applied unchanged to both splits, and the test set stays unseen.](img/pandas-leakage-split.svg)
 
@@ -705,7 +705,7 @@ Real-world tabular datasets almost always arrive with missing values, categorica
 
 Dividing an image minibatch by $255$ rescales each pixel in isolation, whereas a predictive model must combine hundreds or thousands of input features into a decision. *Linear algebra* is the mathematical language of such weighted combinations, allowing us to express the forward pass of an entire layer across a minibatch in one compact equation and read off its output shape and floating-point cost ahead of time.
 
-Consider a linear image classifier sorting $28 \times 28$ grayscale clothing images ([Chapter 3](08_chapter_linear-classification.md#chap_classification)) into $10$ categories. Flattening each photograph yields $28 \times 28 = 784$ pixels. Stacking a minibatch of $256$ flattened images as the rows of a data matrix $\mathbf{X} \in \mathbb{R}^{256 \times 784}$, arranging the $784$ weights for each of the $10$ categories as the columns of $\mathbf{W} \in \mathbb{R}^{784 \times 10}$, and collecting the $10$ category offsets into $\mathbf{b} \in \mathbb{R}^{10}$ ($7{,}850$ parameters in all), all $256 \times 10 = 2{,}560$ category scores across the minibatch are given by
+Consider a linear image classifier sorting $28 \times 28$ grayscale clothing images ([Chapter 3](08_linear-classification.md#chap_classification)) into $10$ categories. Flattening each photograph yields $28 \times 28 = 784$ pixels. Stacking a minibatch of $256$ flattened images as the rows of a data matrix $\mathbf{X} \in \mathbb{R}^{256 \times 784}$, arranging the $784$ weights for each of the $10$ categories as the columns of $\mathbf{W} \in \mathbb{R}^{784 \times 10}$, and collecting the $10$ category offsets into $\mathbf{b} \in \mathbb{R}^{10}$ ($7{,}850$ parameters in all), all $256 \times 10 = 2{,}560$ category scores across the minibatch are given by
 
 $$\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b},$$
 
@@ -715,7 +715,7 @@ where $\mathbf{b}$ is added to every row via broadcasting (Figure: The scores of
 
 <a id="fig_la_matmul" name="fig_la_matmul"></a>
 
-In this section, we build up to $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$ starting from scalars, vectors, matrices, and tensors, through reductions, dot products, and matrix products, and conclude with *norms* and *eigenvalues* (notational conventions are summarized in [Notation](03_chapter_notation.md#chap_notation)).
+In this section, we build up to $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$ starting from scalars, vectors, matrices, and tensors, through reductions, dot products, and matrix products, and conclude with *norms* and *eigenvalues* (notational conventions are summarized in [Notation](03_notation.md#chap_notation)).
 
 <a id="linear-algebra" name="linear-algebra"></a>
 
@@ -1134,7 +1134,7 @@ svdvals = torch.linalg.svdvals
 
 For the symmetric $\mathbf{S}$ the singular values are $3$ and $1$ (up to rounding), the magnitudes of its eigenvalues: for a symmetric matrix the two notions agree. For $\mathbf{A}$ they are $2$ and $0$, and the eigenvalues of $\mathbf{A}^\top\mathbf{A}$ return the same two numbers in ascending order. The largest singular value is the spectral norm of any matrix. The number of nonzero singular values is its *rank*, the number of independent directions that survive the multiplication, which is one for $\mathbf{A}$. Both facts follow from the singular value decomposition ([Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)).
 
-Unless each layer's weight matrix keeps vector lengths close to $1$ on average, activations and gradients *explode* or *vanish* exponentially with depth ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
+Unless each layer's weight matrix keeps vector lengths close to $1$ on average, activations and gradients *explode* or *vanish* exponentially with depth ([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
@@ -1159,7 +1159,7 @@ Linear algebra expresses whole-minibatch models compactly: stacking $256$ flatte
 
 1. [code] **Norms across multiple parameter tensors.** The vector-norm routines introduced in this section can also be applied to higher-order tensors.
     1. Evaluate the vector norm with default arguments on a 3D tensor of shape $(2, 3, 4)$, state in words what mathematical formula it computes, and confirm your answer by squaring, summing, and taking the square root of the entries manually.
-    1. A deep neural network stores its learnable parameters across a list of weight and bias tensors of varying orders and shapes. When monitoring training or clipping gradients ([An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch)), we often need the single global $\ell\_2$ norm of all parameters concatenated into one giant vector. Express this global $\ell\_2$ norm in terms of the individual tensor norms without flattening or concatenating the tensors, and verify your formula in code on three tensors of shapes $(3, 4)$, $(4,)$, and $(2, 3, 5)$.
+    1. A deep neural network stores its learnable parameters across a list of weight and bias tensors of varying orders and shapes. When monitoring training or clipping gradients ([An RNN Language Model from Scratch](13_recurrent-neural-networks.md#sec_rnn-scratch)), we often need the single global $\ell\_2$ norm of all parameters concatenated into one giant vector. Express this global $\ell\_2$ norm in terms of the individual tensor norms without flattening or concatenating the tensors, and verify your formula in code on three tensors of shapes $(3, 4)$, $(4,)$, and $(2, 3, 5)$.
 
 1. **Associativity of matrix multiplication and computational cost.** Although matrix multiplication is associative, meaning $(\mathbf{A}\mathbf{B})\mathbf{C} = \mathbf{A}(\mathbf{B}\mathbf{C})$ mathematically, the order in which you parenthesize a chain of matrix products can change its computational cost by orders of magnitude. Given $\mathbf{A} \in \mathbb{R}^{1000 \times 50000}$, $\mathbf{B} \in \mathbb{R}^{50000 \times 20}$, and $\mathbf{C} \in \mathbb{R}^{20 \times 10000}$, calculate the total FLOP count and the number of entries in the intermediate product matrix under both $(\mathbf{A}\mathbf{B})\mathbf{C}$ and $\mathbf{A}(\mathbf{B}\mathbf{C})$. By what factors do the two evaluation orders differ in arithmetic work and intermediate memory?
 

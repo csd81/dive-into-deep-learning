@@ -119,7 +119,7 @@
     - [In-Context Learning as an Algorithm](02_attention-02-positional-information.md#in-context-learning-as-an-algorithm)
   - [Recommended Resources](02_attention-02-positional-information.md#recommended-resources)
 
-The recurrent models of [Chapter 8](13_chapter_recurrent-neural-networks.md#chap_rnn) read a sequence one token at a
+The recurrent models of [Chapter 8](13_recurrent-neural-networks.md#chap_rnn) read a sequence one token at a
 time and compress everything they have seen into a hidden state of fixed
 size. If a prediction near the end of a long document depends on a detail
 from the first paragraph, the recurrent network must have written that detail

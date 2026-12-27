@@ -51,8 +51,8 @@ per layer. Every gradient a layer needs (linear and quadratic forms, least
 squares, matrix products, and softmax) then follows from one method: write down
 the first-order change of the function and read off the gradient as its
 coefficient. That same method produces the backward pass of each layer used in
-[Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop), as well as $\mathbf p-\mathbf y$, the classifier
-gradient of [The Gradient](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives).
+[Section 4.3](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop), as well as $\mathbf p-\mathbf y$, the classifier
+gradient of [The Gradient](08_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives).
 
 Three results are worth remembering: the product of Jacobians
 [Eq. 34.4.6](#eq_mdl-jacobian-product), the rule that a gradient always has the shape
@@ -409,7 +409,7 @@ $K$ its norm grows or shrinks like $|\lambda\_{\max}|^K$, where $\lambda\_{\max}
 is the eigenvalue of largest magnitude: $0.9^{50}\approx0.005$, whereas
 $1.1^{50}\approx117$. This exponential scaling is the vanishing and exploding
 gradient problem of deep and recurrent networks
-([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability), [Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt)). Keep in mind that
+([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability), [Section 8.5](13_recurrent-neural-networks.md#sec_bptt)). Keep in mind that
 $|\lambda\_{\max}|^K$ describes only the long-run rate. When the eigenvectors in
 $\mathbf V$ are far from orthogonal, the product can grow for many steps before
 eventually decaying ([Transient Growth](01_mdl-linear-algebra-05-spectra-in-practice.md#subsec_mdl-transient-growth)), and a product of
@@ -560,7 +560,7 @@ is
 $\partial\bigl(\sum\_{ij}x\_iA\_{ij}x\_j\bigr)/\partial x\_k=\sum\_jA\_{kj}x\_j+\sum\_ix\_iA\_{ik}$,
 recovering the $k$-th entry of $(\mathbf A+\mathbf A^\top)\mathbf x$. Index
 derivations are longer, but they leave no doubt about transposes;
-[Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop) uses them to derive the matrix-product rule.
+[Section 4.3](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop) uses them to derive the matrix-product rule.
 
 A fast sanity check on any matrix identity is to set every matrix to
 $1\times1$, in which case the formula must reduce to the familiar scalar rule.
@@ -704,7 +704,7 @@ across rows via $\mathbf Z=\mathbf X\mathbf W+\mathbf 1\mathbf b^\top$, which
 is just another matrix product and gives
 $\bar{\mathbf b}=\bar{\mathbf Z}^\top\mathbf 1$, summing the adjoint over all
 examples. These three local rules are the building blocks from which
-[Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop) assembles the full backward pass of a multilayer
+[Section 4.3](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop) assembles the full backward pass of a multilayer
 perceptron.
 
 They also let us derive the weight-gradient matrix from the opening. Running
@@ -855,7 +855,7 @@ $$
 
 The gradient with respect to the logits is simply predicted probability minus
 target, the formula written as $\hat{\mathbf y}-\mathbf y$ in
-[The Gradient](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives). Because the final step used only
+[The Gradient](08_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives). Because the final step used only
 $\sum\_iy\_i=1$, the result holds for any probability vector $\mathbf y$, not
 just one-hot labels—so label smoothing and distillation targets obey the exact
 same formula. For a target that does not sum to one, the gradient is instead
@@ -864,7 +864,7 @@ have $\mathbf p=(0.254,\ 0.057,\ 0.690)$; with the second class as the target,
 the gradient is $(0.254,\ -0.943,\ 0.690)$.
 
 In practice, libraries fuse softmax and cross-entropy into a single primitive
-for numerical stability ([A Stable Cross-Entropy Loss](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited),
+for numerical stability ([A Stable Cross-Entropy Loss](08_linear-classification-01-softmax-regression.md#subsec_softmax-implementation-revisited),
 [Stable Softmax and Cross-Entropy](03_mdl-optimization-09-numerical-stability-and-conditioning.md#subsec_mdl-stable-softmax)). Below, we compute the softmax Jacobian at
 $\mathbf z$ by automatic differentiation and print its eigenvalues, which our
 variance argument predicts must be nonnegative with one zero. We then
@@ -1109,7 +1109,7 @@ direction forward, so $10^8$ inputs demand $10^8$ passes. Starting from the loss
 end, each pass propagates one output direction backward, and a scalar loss has
 only a single output.
 
-In [Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd), we saw how to invoke both modes in a deep learning
+In [Section 1.5](06_preliminaries-02-calculus.md#sec_autograd), we saw how to invoke both modes in a deep learning
 framework. Here we open the hood. We will build forward mode and reverse mode
 from scratch in a few dozen lines of Python, prove that they return true
 derivatives, trace a backward pass by hand, and measure the cost of each mode.
@@ -1247,7 +1247,7 @@ the $\varepsilon$-part of the output. Programs with loops and branches are
 handled automatically as well: for any fixed input, the program executes a
 single concrete sequence of elementary operations, which is an expression of
 this exact form, and the dual-number run differentiates that execution path
-([Control Flow](06_chapter_preliminaries-02-calculus.md#subsec_autograd_control_flow) demonstrates this in the frameworks).
+([Control Flow](06_preliminaries-02-calculus.md#subsec_autograd_control_flow) demonstrates this in the frameworks).
 Note, however, that the result is the derivative of the executed path, which
 equals $f'(x)$ only if all nearby inputs take the same branches. A program that
 returns `x` if `x != 0` and `0.0` otherwise computes the identity, yet at $x=0$
@@ -1844,7 +1844,7 @@ assemble full Jacobians when needed.
 
 #### Jacobian--Vector and Vector--Jacobian Products <a id="subsec_mdl-jvp-vjp" name="subsec_mdl-jvp-vjp"></a>
 
-In [Forward and Reverse Mode](06_chapter_preliminaries-02-calculus.md#subsec_autograd_fwd_rev), we met the framework APIs for both
+In [Forward and Reverse Mode](06_preliminaries-02-calculus.md#subsec_autograd_fwd_rev), we met the framework APIs for both
 products. Let us evaluate them on the plane map at $(0.5,0.5)$ with
 $\mathbf v=\mathbf u=(1,2)$. Using the Jacobian we computed earlier with `Dual`,
 we expect $\mathbf J\mathbf v=(1+2\cdot0.8776,\ 0.5+2)=(2.7552,\ 2.5)$ and
@@ -2106,7 +2106,7 @@ product of Jacobians can still shrink or explode geometrically
 ([Section 34.4](#sec_mdl-matrix-calculus)), and an exact gradient of $10^{-20}$ is no
 more useful for training than zero. Controlling vanishing and exploding
 gradients requires careful initialization and architectural choices, which we
-take up starting in [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability).
+take up starting in [Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability).
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 

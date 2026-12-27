@@ -93,7 +93,7 @@ $$
 Here the exponent acts as a switch: when $x=1$ the formula reduces to $p$, and
 when $x=0$ it reduces to $1-p$.
 
-The moments are easy to compute (as in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)). The mean is simply
+The moments are easy to compute (as in [Section 1.6](06_preliminaries-02-calculus.md#sec_prob)). The mean is simply
 $\mathbb{E}[X]=1\cdot p + 0\cdot(1-p)=p$. Because $X$ takes only the values $0$
 and $1$, we have $X^2=X$, so $\mathbb{E}[X^2]=p$ as well. The variance is
 therefore $\textrm{Var}(X)=p-p^2=p(1-p)$, the product of the two outcome
@@ -424,7 +424,7 @@ sum ensures they add to one. For example, the logits $\mathbf z=(2,1,0.1,-1)$
 produce $\mathbf p\approx(0.638,0.235,0.095,0.032)$. Writing the true class as
 a one-hot vector $\mathbf y$, the negative log-probability assigned to the
 observed label is $-\log p\_y=-\sum\_k y\_k\log p\_k$, which is the *softmax
-cross-entropy* loss of [The Cross-Entropy Loss](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax-regression-loss-func). Just as
+cross-entropy* loss of [The Cross-Entropy Loss](08_linear-classification-01-softmax-regression.md#subsec_softmax-regression-loss-func). Just as
 binary cross-entropy fits a Bernoulli distribution, softmax cross-entropy fits
 a categorical distribution to each label.
 
@@ -915,7 +915,7 @@ $\hat y$ and models the observed label as $y\sim\mathcal N(\hat y,\sigma^2)$,
 the negative log-probability it assigns to $y$ is
 $-\log p(y)=(y-\hat y)^2/(2\sigma^2)+\tfrac12\log(2\pi\sigma^2)$. Up to a
 positive scale factor and an additive constant, this is the squared error loss
-([Squared Loss and Gaussian Noise](07_chapter_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss)).
+([Squared Loss and Gaussian Noise](07_linear-regression-01-linear-regression.md#subsec_normal_distribution_and_squared_loss)).
 
 #### Laplace <a id="laplace" name="laplace"></a>
 
@@ -923,7 +923,7 @@ Because squared error grows quadratically, a residual of $10$ is penalized a
 hundred times more heavily than a residual of $1$, allowing a handful of
 outliers to pull a fit far off course. A loss that grows only linearly, the
 absolute error, corresponds to a heavier-tailed noise distribution
-([Choosing a Loss from a Noise Model](07_chapter_linear-regression-01-linear-regression.md#subsec_linreg-loss-menu)).
+([Choosing a Loss from a Noise Model](07_linear-regression-01-linear-regression.md#subsec_linreg-loss-menu)).
 
 To construct it, take a fair random sign $S$ with
 $P(S=1)=P(S=-1)=\tfrac12$, together with an independent exponential variable
@@ -1398,7 +1398,7 @@ linear regression.
    found that word counts in text vary across documents more than a Poisson
    model allows, and that Poisson mixtures such as the negative binomial fit
    them better. Reproduce the finding at small scale on
-   *The Time Machine* ([Section 8.2](13_chapter_recurrent-neural-networks.md#sec_text-sequence)). Download the text with
+   *The Time Machine* ([Section 8.2](13_recurrent-neural-networks.md#sec_text-sequence)). Download the text with
    `d2l.download(d2l.DATA_URL + 'timemachine.txt')`, keep only letters as
    `d2l.TimeMachine._preprocess` does, split it into words, and cut the word
    sequence into consecutive chunks of $L=500$ words, which play the role of

@@ -2452,7 +2452,7 @@ reported with paired intervals clustered by function name (greedy, so no
 sampling noise) with no direction asserted. A 40-problem side probe compares
 free-form reasoning followed by `Answer: N`, a constrained `{"answer": N}`, and a constrained `{"reasoning": ..., "answer": N}`,
 with no claim unless the interval excludes zero. The reused pieces are `sample_next`
-from [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding), whose logits step is replaced; `d2l.load_bfcl`, `d2l.bfcl_match`, `d2l.parse_tool_calls`, `d2l.validate_args` and `d2l.classify_call` from [Section 27.1](#sec_lm_tool_calling);
+from [Section 8.6](13_recurrent-neural-networks.md#sec_decoding), whose logits step is replaced; `d2l.load_bfcl`, `d2l.bfcl_match`, `d2l.parse_tool_calls`, `d2l.validate_args` and `d2l.classify_call` from [Section 27.1](#sec_lm_tool_calling);
 and `d2l.paired_bootstrap`. T0 is the full configuration; no artifact is committed, and the
 mask-cache timing table is printed, not stored.
 

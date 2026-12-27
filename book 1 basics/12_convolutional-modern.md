@@ -107,7 +107,7 @@
   - [Summary](#summary-8)
   - [Exercises](#exercises-8)
 
-With the mechanics of convolutional layers and LeNet in hand ([Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn)), we now trace a decade of convolutional architecture design, from AlexNet's 2012 ImageNet breakthrough to the early-2020s dialogue between convolutional networks and Vision Transformers. Rather than treating each landmark model as an isolated artifact, we ask what bottleneck prompted each design step and carry a cumulative toolkit forward across the chapter.
+With the mechanics of convolutional layers and LeNet in hand ([Chapter 6](11_convolutional-neural-networks.md#chap_cnn)), we now trace a decade of convolutional architecture design, from AlexNet's 2012 ImageNet breakthrough to the early-2020s dialogue between convolutional networks and Vision Transformers. Rather than treating each landmark model as an isolated artifact, we ask what bottleneck prompted each design step and carry a cumulative toolkit forward across the chapter.
 
 The opening sections move from hand-wired layers to modular building blocks. AlexNet ([Section 7.1](#sec_alexnet)) demonstrates how end-to-end feature learning overtook hand-engineered vision pipelines once large labeled datasets and GPUs converged, introducing ReLU activations, dropout, data augmentation, and a warmup-and-cosine learning-rate schedule reused throughout the chapter, while exposing a stark imbalance between convolutional compute and dense-head parameter count. VGG, Network in Network (NiN), and GoogLeNet ([Section 7.2](#sec_blocks)) address that imbalance by organizing networks into repeatable $3 \times 3$ blocks, mixing channels per pixel with $1 \times 1$ convolutions, replacing massive dense heads with global average pooling, and combining parallel multi-scale branches inside a stem--body--head layout.
 
@@ -117,7 +117,7 @@ The closing sections disentangle training methodology from architecture. Modern 
 
 ## AlexNet and Learned Image Representations <a id="sec_alexnet" name="sec_alexnet"></a>
 
-In [Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet), LeNet trained every stage of its pipeline, from convolutional filters to the final classifier, end to end from raw pixels. Yet for two decades after LeCun's 1989 results, mainstream computer vision split feature extraction from classification: hand-engineered descriptors such as SIFT (Lowe, 2004), SURF (Bay et al., 2006), HOG (Dalal & Triggs, 2005), and bags of visual words (Sivic & Zisserman, 2003) mapped pixels into fixed feature vectors that fed a linear or kernel classifier. Because the training loss updated only the classifier and never the features, progress relied on human feature engineering.
+In [Section 6.6](11_convolutional-neural-networks.md#sec_lenet), LeNet trained every stage of its pipeline, from convolutional filters to the final classifier, end to end from raw pixels. Yet for two decades after LeCun's 1989 results, mainstream computer vision split feature extraction from classification: hand-engineered descriptors such as SIFT (Lowe, 2004), SURF (Bay et al., 2006), HOG (Dalal & Triggs, 2005), and bags of visual words (Sivic & Zisserman, 2003) mapped pixels into fixed feature vectors that fed a linear or kernel classifier. Because the training loss updated only the classifier and never the features, progress relied on human feature engineering.
 
 The watershed came at the 2012 ImageNet challenge (1,000 object categories evaluated by *top-5 error*, the fraction of validation images whose true label falls outside the model's top five predictions). *AlexNet* (Krizhevsky et al., 2012) trained an eight-layer convolutional network end to end on raw pixels. Its competition entry, an ensemble of seven such networks, cut top-5 error from 26.2% (for the best hand-engineered pipeline) to 15.3% in a single leap, and one network alone already reached about 18%. Architecturally, AlexNet is LeNet scaled up, so its sudden triumph points straight to three catalysts that converged in 2012: a million-image labeled dataset (ImageNet), GPUs fast enough to train tens of millions of weights in days rather than months, and key modeling practices (ReLU activations, dropout, and data augmentation) that made deep networks trainable and resistant to memorization.
 
@@ -152,7 +152,7 @@ $$10^9 \cdot 3 \cdot 2 \cdot 1.2 \times 10^6 \cdot 90 \approx 6.5 \times 10^{17}
 
 ### The AlexNet Architecture <a id="the-alexnet-architecture" name="the-alexnet-architecture"></a>
 
-Figure: LeNet as built in Section 6.6 (left) and AlexNet as built in this… compares LeNet ([Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet)) side by side with
+Figure: LeNet as built in Section 6.6 (left) and AlexNet as built in this… compares LeNet ([Section 6.6](11_convolutional-neural-networks.md#sec_lenet)) side by side with
 the AlexNet variant we train on Fashion-MNIST below. Both follow the same
 high-level design, a stack of convolutional stages feeding into a dense
 classification head, but AlexNet scales up every dimension and modernizes three
@@ -169,8 +169,8 @@ AlexNet expands LeNet from five parameterized layers to eight—five convolution
 Three modeling choices make this larger network effective. The first two are AlexNet's own; the third is our update of it:
 
 1. **ReLU activations:** Replacing saturating sigmoids (whose derivative $\le 1/4$ attenuates deep gradients by $4^{-K}$) with $\textrm{ReLU}(x) = \max(x, 0)$ keeps derivatives at 1 on active units, reaching 25% CIFAR-10 training error six times faster than $\tanh$ (Krizhevsky et al., 2012).
-2. **Dropout:** Applying dropout ($p = 0.5$, [Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)) after both 4096-unit dense layers prevents the classifier head from memorizing the training set.
-3. **He initialization:** AlexNet drew its weights from a Gaussian with a fixed standard deviation of 0.01. We replace it by the initialization that He et al. (2015) derived for ReLU networks three years later. Because ReLU zeroes out roughly half its inputs, we draw weights from $\mathcal{N}(0, 2/n\_{\textrm{in}})$ ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init), with $n\_{\textrm{in}} = c\_{\textrm{i}} k^2$ for convolutions) and initialize biases to zero.
+2. **Dropout:** Applying dropout ($p = 0.5$, [Section 4.6](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)) after both 4096-unit dense layers prevents the classifier head from memorizing the training set.
+3. **He initialization:** AlexNet drew its weights from a Gaussian with a fixed standard deviation of 0.01. We replace it by the initialization that He et al. (2015) derived for ReLU networks three years later. Because ReLU zeroes out roughly half its inputs, we draw weights from $\mathcal{N}(0, 2/n\_{\textrm{in}})$ ([He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init), with $n\_{\textrm{in}} = c\_{\textrm{i}} k^2$ for convolutions) and initialize biases to zero.
 
 The lazy layers have no weights until the first minibatch fixes their shapes.
 As for LeNet, the `Trainer` then calls the model's `weight_init` on every
@@ -213,7 +213,7 @@ tensor shape.
 AlexNet().layer_summary((1, 1, 224, 224))
 ```
 
-Every dimension matches the formulas of [Section 6.3](11_chapter_convolutional-neural-networks.md#sec_padding). The initial
+Every dimension matches the formulas of [Section 6.3](11_convolutional-neural-networks.md#sec_padding). The initial
 stride-4 convolution maps 224 to $\lfloor (224 - 11)/4 \rfloor + 1 = 54$, and
 each overlapping $3 \times 3$ max-pooling layer with stride 2 maps $n$ to
 $\lfloor (n - 3)/2 \rfloor + 1$ ($54 \to 26 \to 12 \to 5$). Because the
@@ -224,7 +224,7 @@ vector for the dense classifier head.
 #### Parameters and Multiply-Adds <a id="parameters-and-multiply-adds" name="parameters-and-multiply-adds"></a>
 
 With the layer shapes confirmed, we can tally parameters and arithmetic cost
-just as we did for LeNet ([Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet)): a convolutional layer reuses
+just as we did for LeNet ([Section 6.6](11_convolutional-neural-networks.md#sec_lenet)): a convolutional layer reuses
 each of its $c\_\textrm{i} c\_\textrm{o} k^2$ weights at every spatial output
 position, whereas a fully connected layer multiplies each weight once per
 example. Table: Parameters and multiply-adds per example of the layers of AlexNet… summarizes the results for our
@@ -383,7 +383,7 @@ schedule as much as its larger capacity.
 #### The Learned First Layer <a id="the-learned-first-layer" name="the-learned-first-layer"></a>
 
 Whereas LeNet's $5 \times 5$ kernels were too tiny to read visually
-([Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet)), AlexNet's 96 kernels of size $11 \times 11$ are large
+([Section 6.6](11_convolutional-neural-networks.md#sec_lenet)), AlexNet's 96 kernels of size $11 \times 11$ are large
 enough to interpret directly as small images, as we saw on ImageNet in
 Figure: The 96 kernels of the first convolutional layer of AlexNet, learned…. To see what our model learned on Fashion-MNIST, we
 subtract the initial random weights `K0` from the trained first-layer kernels
@@ -437,7 +437,7 @@ arithmetic per image.
     1. During training, parameters, their gradients, and stored activations for a whole minibatch must fit in memory. At what batch size does activation memory exceed the memory for parameters and gradients?
     1. Repeat the parameter count of Table: Parameters and multiply-adds per example of the layers of AlexNet… for the ImageNet version (3 input channels, 1000 classes, $227 \times 227$ inputs so the final convolutional stage is $6 \times 6$ instead of $5 \times 5$), and compare your total against the 60 million parameters reported by Krizhevsky et al. (2012).
 
-1. **Receptive fields of the early layers.** A stack of layers with kernel sizes $k\_i$ and strides $s\_i$ gives its top unit a receptive field of side $r = 1 + \sum\_{i} (k\_i - 1) \prod\_{j\lt i} s\_j$ ([Section 6.3](11_chapter_convolutional-neural-networks.md#sec_padding)). Counting each max-pooling layer with its own kernel size and stride, compute the receptive field of one unit after each of the five convolutional layers of `AlexNet`. What fraction of the $224 \times 224$ input side does each receptive field span, and does a unit of any convolutional layer see the entire image?
+1. **Receptive fields of the early layers.** A stack of layers with kernel sizes $k\_i$ and strides $s\_i$ gives its top unit a receptive field of side $r = 1 + \sum\_{i} (k\_i - 1) \prod\_{j\lt i} s\_j$ ([Section 6.3](11_convolutional-neural-networks.md#sec_padding)). Counting each max-pooling layer with its own kernel size and stride, compute the receptive field of one unit after each of the five convolutional layers of `AlexNet`. What fraction of the $224 \times 224$ input side does each receptive field span, and does a unit of any convolutional layer see the entire image?
 
 1. **Arithmetic intensity.** ● The *arithmetic intensity* of a layer is the number of multiply-adds it performs per byte of parameters read from memory. Using Table: Parameters and multiply-adds per example of the layers of AlexNet…:
     1. Compute the arithmetic intensity of every layer of `AlexNet` for a batch of 1 image and for a batch of 128 images (assuming each parameter is read once per batch).
@@ -985,7 +985,7 @@ architectures from this section, listing input resolution, parameter count,
 multiply-adds per image, peak learning rate, and Fashion-MNIST validation
 accuracy.
 
-Parameters, multiply-adds, and Fashion-MNIST validation accuracy of the networks of [Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet), [Section 7.1](#sec_alexnet), and this section. Multiply-adds are per image at the training input size. Accuracies are after 10 epochs at the peak learning rate given, as ranges over repeated runs; a single value means that the runs agree to within half a point. LeNet's are after 30 epochs at a constant learning rate.
+Parameters, multiply-adds, and Fashion-MNIST validation accuracy of the networks of [Section 6.6](11_convolutional-neural-networks.md#sec_lenet), [Section 7.1](#sec_alexnet), and this section. Multiply-adds are per image at the training input size. Accuracies are after 10 epochs at the peak learning rate given, as ranges over repeated runs; a single value means that the runs agree to within half a point. LeNet's are after 30 epochs at a constant learning rate.
 
 <a id="tab_blocks_scoreboard" name="tab_blocks_scoreboard"></a>
 
@@ -1043,7 +1043,7 @@ roughly two percentage points.
 
 ## Normalization Layers <a id="sec_batch_norm" name="sec_batch_norm"></a>
 
-When we trained LeNet in [Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet), the learning rate that worked
+When we trained LeNet in [Section 6.6](11_convolutional-neural-networks.md#sec_lenet), the learning rate that worked
 smoothly for an MLP broke down: at 0.1, validation accuracy lingered at chance
 for several epochs and reached only about 73% after ten, forcing us to boost
 the learning rate twentyfold to 2.0 and train for 30 epochs to reach ~89%. We
@@ -1059,7 +1059,7 @@ gradients by at least a factor of $1/4$, leaving early layers with tiny
 updates compared with later ones so that no single learning rate fits the
 whole network. Adding depth compounds the issue because every layer rescales
 the activations entering the next. Although ReLU activations and careful
-initialization ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) balance activation variance at step
+initialization ([He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) balance activation variance at step
 zero, nothing keeps those scales aligned once gradient updates begin moving
 the weights.
 
@@ -1236,7 +1236,7 @@ the most recent $1/(1 - \rho) = 10$ minibatches (out of 469 minibatches of
 size 128 per Fashion-MNIST epoch). In *prediction mode*, the layer freezes
 these running estimates and normalizes every input with them, reducing batch
 normalization to a fixed, deterministic affine transformation. Like dropout
-([Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)), batch normalization thus behaves differently during
+([Section 4.6](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)), batch normalization thus behaves differently during
 training and evaluation.
 
 Watch out for a notorious API inconsistency across libraries: some frameworks
@@ -1344,7 +1344,7 @@ $\rho = 0.9$.
 
 ### LeNet with Batch Normalization <a id="lenet-with-batch-normalization" name="lenet-with-batch-normalization"></a>
 
-Let us now return to LeNet ([Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet)) and put batch normalization
+Let us now return to LeNet ([Section 6.6](11_convolutional-neural-networks.md#sec_lenet)) and put batch normalization
 to the test. Keeping the exact same Xavier initialization, `BNLeNet` inserts
 a built-in batch normalization layer after each of LeNet's four hidden layers
 (the 6- and 16-channel convolutions and the 120- and 84-unit dense layers)
@@ -1454,7 +1454,7 @@ for both models to compare their endpoint performance.
 
 Without batch normalization, LeNet stalls at chance (10%) for the first two to
 five epochs and reaches only around 60% after ten (lower than the 73% in
-[Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet), plausibly because the cosine decay halves the average
+[Section 6.6](11_convolutional-neural-networks.md#sec_lenet), plausibly because the cosine decay halves the average
 step size). With batch normalization, the exact same architecture clears 70%
 in its very first epoch and climbs to ~88% after ten—nearly matching the
 88--90% that unnormalized LeNet required twenty times the learning rate and
@@ -1593,7 +1593,7 @@ behaved in deep convnets. *Normalizer-free networks* (NFNets)
 normalization layer to state-of-the-art ImageNet accuracy (among models
 trained solely on ImageNet). Rather than normalizing activations, NFNets
 standardize each convolutional kernel's weights directly, preserving throughout
-training the variance balance that initialization ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init))
+training the variance balance that initialization ([He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init))
 establishes only at step zero, and pair this with adaptive gradient clipping
 relative to each weight tensor's norm. Although we will not implement NFNets
 here, their success offers illuminating evidence: the fact that deep convnets
@@ -1804,7 +1804,7 @@ Counting the stem, two convolutions per block, and the linear head yields
 $6n + 2$ layers in total: 20 layers for $n = 3$ and 56 layers for $n = 9$.
 Passing either `plain_block` or `Residual` as `block` builds the matched pair.
 As before, we initialize all weights with He initialization
-([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) and train using `d2l.cosine_warmup`
+([He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) and train using `d2l.cosine_warmup`
 ([Section 7.1](#sec_alexnet)) with peak learning rate 0.1—a rate that destabilized
 unnormalized networks in [Section 7.2](#sec_blocks) but trains smoothly here thanks
 to batch normalization after every convolution ([Section 7.3](#sec_batch_norm)).
@@ -1841,7 +1841,7 @@ class DeepNet(d2l.Classifier):
         return optim, schedule  # The Trainer steps it after every minibatch
 ```
 
-As for LeNet in [Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet), the Trainer calls the model's
+As for LeNet in [Section 6.6](11_convolutional-neural-networks.md#sec_lenet), the Trainer calls the model's
 `weight_init` once the first minibatch has fixed the shapes of the lazy
 layers. It applies He initialization (`kaiming_normal_`) to every
 convolutional and fully connected layer, including those inside the
@@ -2060,7 +2060,7 @@ network design spaces in [Section 7.8](#sec_cnn-design).
 
 Wider layers learn richer representations, yet the cost of a standard
 convolution mapping $c\_\textrm{i}$ channels to $c\_\textrm{o}$ channels grows
-with $c\_\textrm{i} c\_\textrm{o}$ ([Section 6.4](11_chapter_convolutional-neural-networks.md#sec_channels)), so doubling width
+with $c\_\textrm{i} c\_\textrm{o}$ ([Section 6.4](11_convolutional-neural-networks.md#sec_channels)), so doubling width
 quadruples both weights and arithmetic. *ResNeXt*
 (Xie et al., 2017) adapts GoogLeNet's multi-branch Inception
 idea ([GoogLeNet: Multi-Branch Blocks](#sec_googlenet)) into a completely uniform structure where every
@@ -2453,7 +2453,7 @@ a compact MobileNetV1-style network using the clean block of
 Figure: A depthwise-separable block from $c\_\textrm{i}$ to $c\_\textrm{o}$… so the factorization itself stays front and center.
 Because every convolution is followed by batch normalization, all convolutions
 omit biases, and all convolutional and linear weights use He initialization
-([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
+([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
 
 <a id="efficient-convnets-a-mini-mobilenet-1" name="efficient-convnets-a-mini-mobilenet-1"></a>
 
@@ -2652,7 +2652,7 @@ for name, model in models.items():
 Operation counts measure arithmetic, not elapsed time. To see how multiply-adds
 translate to real latency, we benchmark inference forward passes on batches of
 128 images on the GPU—warming up once and synchronizing the device before
-reading the wall clock ([The Execution Queue](10_chapter_builders-guide.md#subsec_async_dispatch)).
+reading the wall clock ([The Execution Queue](10_builders-guide.md#subsec_async_dispatch)).
 
 <a id="efficient-convnets-training-and-comparison-4" name="efficient-convnets-training-and-comparison-4"></a>
 
@@ -3233,7 +3233,7 @@ CutMix from minibatch to minibatch (see the exercises below).
 
 #### Stochastic Depth <a id="stochastic-depth" name="stochastic-depth"></a>
 
-While dropout ([Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)) randomly zeroes out individual
+While dropout ([Section 4.6](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)) randomly zeroes out individual
 activations during training, *stochastic depth*
 (Huang, 2016) drops entire residual branches at random:
 with probability $p$, a block's residual branch is bypassed so the block
@@ -3367,7 +3367,7 @@ long training runs.
 
 Now let us assemble these pieces and run a head-to-head test on a single
 fixed architecture: the ResNet-18 of [Section 7.4](#sec_resnet), rebuilt from
-`d2l.Residual` with He initialization ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). We
+`d2l.Residual` with He initialization ([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). We
 train on a random subset of 10,000 Fashion-MNIST images resized to
 $96 \times 96$ (shared by both recipes within each run): using fewer training
 examples amplifies the role of regularization while keeping repeated
@@ -3630,7 +3630,7 @@ comes the stem. Whereas ResNet opens with an overlapping $7 \times 7$ stride-2
 convolution followed by max-pooling to downsample fourfold, a vision
 transformer chops the image into disjoint patches and projects each patch
 through a shared linear layer—which is algebraically identical to a
-non-overlapping $4 \times 4$ convolution with stride 4 ([Section 6.3](11_chapter_convolutional-neural-networks.md#sec_padding)).
+non-overlapping $4 \times 4$ convolution with stride 4 ([Section 6.3](11_convolutional-neural-networks.md#sec_padding)).
 Swapping in this *patchify* stem preserves accuracy (79.5%) while producing
 one token vector per $4 \times 4$ patch, just like a transformer.
 
@@ -3660,7 +3660,7 @@ it acts on $c$ channels instead of $4c$ drops accuracy by 0.7 points (to
 79.9%—the sole dip on the roadmap); expanding its kernel from $3 \times 3$ to
 $7 \times 7$ immediately recovers that ground. A $7 \times 7$ filter matches
 the receptive field of three stacked $3 \times 3$ layers
-([Section 6.3](11_chapter_convolutional-neural-networks.md#sec_padding)). If both cover the same window, why should the single
+([Section 6.3](11_convolutional-neural-networks.md#sec_padding)). If both cover the same window, why should the single
 large kernel help? The stack covers its window unevenly: far more paths lead
 from a central pixel to the output than from a pixel at the border, so the
 *effective* receptive field of a stack is roughly Gaussian and much smaller
@@ -4168,7 +4168,7 @@ def stage(self, depth, num_channels, groups, bot_mul):
 Assembling the stem, one stage per `(depth, num_channels, groups, bot_mul)`
 entry in `arch`, and the global-pooling head completes `AnyNet`. As in
 [Section 7.4](#sec_resnet), all convolutional and linear weights use He
-initialization ([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)), and convolutions omit biases before
+initialization ([He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)), and convolutions omit biases before
 batch normalization.
 
 <a id="cnn-design-the-anynet-design-space-3" name="cnn-design-the-anynet-design-space-3"></a>
@@ -4199,7 +4199,7 @@ same training protocol, we attach the optimizer directly to `AnyNet`—matching
 the protocol used by Radosavovic et al. (2020) (and
 Recipe A in [Section 7.6](#sec_training_recipes)): SGD with momentum 0.9
 ([Section 7.5](#sec_efficient_cnns), [Chapter 9](01_optimization.md#chap_optimization)), coupled weight
-decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)), and our chapter-wide `d2l.cosine_warmup`
+decay ([Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)), and our chapter-wide `d2l.cosine_warmup`
 schedule ([Section 7.1](#sec_alexnet), warming up over the first 10% of `num_steps`
 to `lr` and decaying along a half-cosine to zero). Whereas the paper sets
 weight decay to $5 \times 10^{-5}$ for 100 ImageNet epochs, for our shorter

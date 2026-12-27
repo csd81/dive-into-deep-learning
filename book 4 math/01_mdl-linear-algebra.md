@@ -112,7 +112,7 @@
 Every neural network in this book is built out of matrix products: a linear
 layer multiplies its input by a weight matrix, attention multiplies queries by
 keys, and a recurrent network multiplies its hidden state by the same matrix at
-every step. In [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra), we computed these products without
+every step. In [Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra), we computed these products without
 asking what a matrix actually *does* to the vectors it acts on. This optional
 chapter takes up that geometric question, proofs included; nothing in the main
 text depends on it, yet seeing the geometry behind matrix products changes how
@@ -132,7 +132,7 @@ dot products; along eigenvectors, a square matrix scales each direction by a
 single scalar; and in a pair of singular bases, *any* matrix decomposes into
 independent stretches. These ideas explain why attention divides scores by
 $\sqrt{d}$ ([Section 10.2](02_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)), when recurrent
-gradients explode ([Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt)), and what a low-rank adapter can
+gradients explode ([Section 8.5](13_recurrent-neural-networks.md#sec_bptt)), and what a low-rank adapter can
 represent.
 
 The chapter moves in two stages. First, we apply a matrix once:

@@ -577,7 +577,7 @@ Three practical consequences follow immediately from this formula. First, the
 cross-entropy loss as a function of the logits,
 $\ell(\mathbf{z}) = \mathrm{lse}(\mathbf{z}) - z\_y$ for true class $y$, is
 log-sum-exp minus a linear term, hence convex. Second, softmax regression
-([Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax)) feeds affine logits $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$
+([Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax)) feeds affine logits $\mathbf{z} = \mathbf{W}\mathbf{x} + \mathbf{b}$
 into $\ell(\mathbf{z})$, so by rule 2 the loss is convex in the weights:
 training a linear classifier on fixed features is always a convex problem.
 Third, the variance formula immediately predicts a *zero* eigenvalue along the

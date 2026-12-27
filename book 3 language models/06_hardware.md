@@ -2791,7 +2791,7 @@ $2 + 2 + 4 + 4 + 4 = 16$ bytes per parameter
 counted 18, because its recipe keeps the gradients in fp32 as well.) The two
 are different algorithms. A bf16 weight cannot absorb an update much smaller
 than a hundredth of its own size, and the master copy exists to keep such
-updates ([Section 5.5](10_chapter_builders-guide.md#sec_numerics)). On top of the state come the activations
+updates ([Section 5.5](10_builders-guide.md#sec_numerics)). On top of the state come the activations
 that the forward pass keeps for the backward pass.
 
 The memory traffic is the part that a count of FLOPs misses. After the

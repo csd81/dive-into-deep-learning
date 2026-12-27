@@ -6,7 +6,7 @@ Part 3 of 8 of [Dynamics: Differential Equations and Generative Flows](06_mdl-dy
 
 A residual block adds a correction to its input, and so does a step of
 Euler's method ([Section 38.2](06_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)). If a residual network
-([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) is a numerical solution of a differential equation,
+([Section 7.4](12_convolutional-modern.md#sec_resnet)) is a numerical solution of a differential equation,
 what do we gain by taking the equation itself as the model, and what does it
 cost?
 
@@ -1200,7 +1200,7 @@ that training averages out and a single likelihood does not.
     1. Repeat with $\mathrm{diag}(-50,-1)$ itself. From $T=0.5$ on it
        reconstructs the start far more accurately than $\mathbf C$ does.
        Why?
-    1. Activation checkpointing ([Activation Checkpointing](10_chapter_builders-guide.md#subsec_activation_checkpointing))
+    1. Activation checkpointing ([Activation Checkpointing](10_builders-guide.md#subsec_activation_checkpointing))
        stores the state at the start of each segment of the trajectory. A
        hybrid scheme reconstructs the states within a segment by integrating
        backward from the checkpoint at its end. For the matrix $\mathbf C$

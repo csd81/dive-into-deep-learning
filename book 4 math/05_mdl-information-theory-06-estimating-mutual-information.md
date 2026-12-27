@@ -1429,7 +1429,7 @@ set perfectly, the only way it can keep lowering the loss is to push its
 logits further and further apart. Late in training, the same authors see
 held-out log-loss begin to climb even while held-out classification error
 stays flat: the network is overfitting its probability estimates rather than
-its decisions. Temperature scaling ([Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification)) fixes much
+its decisions. Temperature scaling ([Section 3.4](08_linear-classification-01-softmax-regression.md#sec_classification)) fixes much
 of this with a single scalar fitted on a held-out validation set. It is the
 same temperature parameter used in distillation, repurposed here to soften
 overconfident predictions.
@@ -1569,7 +1569,7 @@ constant at all, an approximation that must eventually break down at large
 enough scale because the loss cannot fall below the entropy floor. Keep in
 mind, too, that $E$ is measured per token: constants fitted under different
 tokenizers cannot be compared directly until both are converted to bits per
-byte ([Bits per Byte](13_chapter_recurrent-neural-networks.md#subsec_bits-per-byte)).
+byte ([Bits per Byte](13_recurrent-neural-networks.md#subsec_bits-per-byte)).
 
 ### Comparing Distributions <a id="comparing-distributions" name="comparing-distributions"></a>
 

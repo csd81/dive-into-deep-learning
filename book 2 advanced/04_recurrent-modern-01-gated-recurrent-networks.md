@@ -4,7 +4,7 @@ Part 1 of 3 of [State Space Models](04_recurrent-modern.md).
 
 ## Gated Recurrent Networks <a id="sec_lstm" name="sec_lstm"></a>
 
-The plain recurrent network of [An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch) generates recognizable words and punctuation, yet its grammar unravels over more than a few words. Consider predicting the verb after *"the keys to the cabinet in the hall"*: choosing *"are"* rather than *"is"* requires remembering that *"keys"*, 30 characters back, is plural. Because a plain RNN overwrites its entire state at every step through the same recurrent matrix and $\tanh$ nonlinearity, both the forward signal and the backward gradient decay rapidly over tens of steps. How can a recurrent network hold what it has read across hundreds of steps?
+The plain recurrent network of [An RNN Language Model from Scratch](13_recurrent-neural-networks.md#sec_rnn-scratch) generates recognizable words and punctuation, yet its grammar unravels over more than a few words. Consider predicting the verb after *"the keys to the cabinet in the hall"*: choosing *"are"* rather than *"is"* requires remembering that *"keys"*, 30 characters back, is plural. Because a plain RNN overwrites its entire state at every step through the same recurrent matrix and $\tanh$ nonlinearity, both the forward signal and the backward gradient decay rapidly over tens of steps. How can a recurrent network hold what it has read across hundreds of steps?
 
 The solution introduced in the late 1990s is to let the network decide, unit by unit and step by step, what fraction of its state to keep via a *gate*: a vector of values in $(0, 1)$ computed from the current input and previous state. A unit whose gate stays near $1$ passes both its stored content and the backward gradient across the step essentially unchanged. Below we build the two classic gated architectures, the long short-term memory (LSTM) and the gated recurrent unit (GRU), and evaluate them on synthetic delayed recall and on the byte-level WikiText-103 benchmark of [Chapter 11](03_transformers.md#chap_transformers). While gates solve long-range retention, their dependence on the previous state still forces sequential step-by-step training; [Section 12.3](#sec_linear-recurrence) removes that bottleneck.
 
@@ -25,7 +25,7 @@ from d2l import torch as d2l
 
 #### Vanishing Gradients <a id="vanishing-gradients" name="vanishing-gradients"></a>
 
-Recall from [Vanishing and Exploding Gradients](13_chapter_recurrent-neural-networks.md#subsec_bptt_analysis) how gradients propagate through a plain RNN with hidden state $\mathbf{h}\_t \in \mathbb{R}^d$:
+Recall from [Vanishing and Exploding Gradients](13_recurrent-neural-networks.md#subsec_bptt_analysis) how gradients propagate through a plain RNN with hidden state $\mathbf{h}\_t \in \mathbb{R}^d$:
 
 $$\mathbf{h}\_t = \tanh(\mathbf{W}\_\textrm{hh} \mathbf{h}\_{t-1} +
 \mathbf{W}\_\textrm{xh} \mathbf{x}\_t + \mathbf{b}\_\textrm{h}).$$
@@ -233,7 +233,7 @@ X, Y = delayed_recall(np.random.default_rng(0), 2, 6)
 print(X, Y)
 ```
 
-Our evaluation model (`RecallModel`) embeds tokens into 32 dimensions, runs a single recurrent layer of width 64, and applies a linear classifier at the final step. Throughout this chapter, we initialize all linear, convolutional, and recurrent weight matrices with LeCun normal initialization (variance $1 / n\_\textrm{in}$) and zero biases ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
+Our evaluation model (`RecallModel`) embeds tokens into 32 dimensions, runs a single recurrent layer of width 64, and applies a linear classifier at the final step. Throughout this chapter, we initialize all linear, convolutional, and recurrent weight matrices with LeCun normal initialization (variance $1 / n\_\textrm{in}$) and zero biases ([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)).
 
 `init_lecun` applies LeCun normal weights and zero biases across linear, convolutional, and recurrent modules, and `Recurrent` wraps PyTorch recurrent modules to return only the output sequence tensor.
 
@@ -703,7 +703,7 @@ Mapping one sequence to another of variable length (*sequence-to-sequence learni
 
 <a id="fig_encoder_decoder" name="fig_encoder_decoder"></a>
 
-Given a source $x\_1, \ldots, x\_T$ and a target $y\_1, \ldots, y\_{T'}$ (where $T'$ need not equal $T$), the decoder factorizes the conditional probability autoregressively just like a language model ([Section 8.3](13_chapter_recurrent-neural-networks.md#sec_language-model)), except that every factor is conditioned on the encoder state $\mathbf{c}$:
+Given a source $x\_1, \ldots, x\_T$ and a target $y\_1, \ldots, y\_{T'}$ (where $T'$ need not equal $T$), the decoder factorizes the conditional probability autoregressively just like a language model ([Section 8.3](13_recurrent-neural-networks.md#sec_language-model)), except that every factor is conditioned on the encoder state $\mathbf{c}$:
 
 $$P(y\_1, \ldots, y\_{T'} \mid x\_1, \ldots, x\_T) = \prod\_{t'=1}^{T'} P(y\_{t'} \mid y\_1, \ldots, y\_{t'-1}, \mathbf{c}).$$
 
@@ -711,7 +711,7 @@ $$P(y\_1, \ldots, y\_{T'} \mid x\_1, \ldots, x\_T) = \prod\_{t'=1}^{T'} P(y\_{t'
 
 <a id="eq_seq2seq_conditional" name="eq_seq2seq_conditional"></a>
 
-Notice that the source sequence disappears on the right-hand side, leaving only $\mathbf{c}$: the equation holds only if $\mathbf{c}$ retains everything about the source that the decoder will need. During training we minimize next-token cross-entropy under teacher forcing ([RNN Language Models and Teacher Forcing](13_chapter_recurrent-neural-networks.md#subsec_teacher-forcing)), feeding ground-truth previous target tokens; at inference time the decoder feeds back its own emitted tokens until it produces an end-of-sequence token.
+Notice that the source sequence disappears on the right-hand side, leaving only $\mathbf{c}$: the equation holds only if $\mathbf{c}$ retains everything about the source that the decoder will need. During training we minimize next-token cross-entropy under teacher forcing ([RNN Language Models and Teacher Forcing](13_recurrent-neural-networks.md#subsec_teacher-forcing)), feeding ground-truth previous target tokens; at inference time the decoder feeds back its own emitted tokens until it produces an end-of-sequence token.
 
 Two groups introduced this recurrent design in 2014. Cho et al. (2014) used a GRU encoder--decoder ([Gated Recurrent Units](#sec_gru)) to score phrase pairs inside a statistical translation system, while Sutskever et al. (2014) translated English to French end-to-end with deep LSTMs connected through a single vector. Notably, Sutskever et al. fed the source sentence to the encoder *backward* so that the first words of the translation sat only a few recurrent steps from the corresponding source words—shortening the gradient path without changing how much total information the state had to hold.
 
@@ -1362,7 +1362,7 @@ Removing the previous state $\mathbf{h}\_{t-1}$ from a recurrent layer's gates y
        boundary. The states do not change. Which contributions to the
        gradient of the loss at step $t$ disappear, and which dependencies
        can the trained model still use when it generates text? Compare with
-       truncated backpropagation through time ([Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt)).
+       truncated backpropagation through time ([Section 8.5](13_recurrent-neural-networks.md#sec_bptt)).
 
 1. [code] **Work-efficient scans.** ● A recursive schedule does less work
    than the doubling schedule: combine adjacent pairs, which halves the

@@ -1,6 +1,6 @@
 # Linear Regression — Part 1 of 2
 
-Part 1 of 2 of [Linear Regression](07_chapter_linear-regression.md).
+Part 1 of 2 of [Linear Regression](07_linear-regression.md).
 
 ## Linear Regression <a id="sec_linear_regression" name="sec_linear_regression"></a>
 
@@ -52,7 +52,7 @@ $$\hat{\mathbf{y}} = \mathbf{X} \mathbf{w} + b,$$
 
 <a id="eq_linreg-y-vec" name="eq_linreg-y-vec"></a>
 
-where the scalar bias $b$ is added to every component of $\mathbf{X}\mathbf{w}$ via broadcasting ([Broadcasting](06_chapter_preliminaries-01-data-manipulation.md#subsec_broadcasting)). Figure: The shapes in $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, drawn… shows the shapes involved. Searching for the best linear predictor now reduces to finding the parameters $(\mathbf{w}, b) \in \mathbb{R}^d \times \mathbb{R}$ that make $\hat{\mathbf{y}}$ match the observed labels $\mathbf{y} = (y^{(1)}, \ldots, y^{(n)})^\top$ as closely as possible. Even when the true relationship between features and labels is only approximately linear and is contaminated by unmeasured factors and measurement noise, a linear model frequently provides a fast, interpretable, and surprisingly competitive baseline.
+where the scalar bias $b$ is added to every component of $\mathbf{X}\mathbf{w}$ via broadcasting ([Broadcasting](06_preliminaries-01-data-manipulation.md#subsec_broadcasting)). Figure: The shapes in $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, drawn… shows the shapes involved. Searching for the best linear predictor now reduces to finding the parameters $(\mathbf{w}, b) \in \mathbb{R}^d \times \mathbb{R}$ that make $\hat{\mathbf{y}}$ match the observed labels $\mathbf{y} = (y^{(1)}, \ldots, y^{(n)})^\top$ as closely as possible. Even when the true relationship between features and labels is only approximately linear and is contaminated by unmeasured factors and measurement noise, a linear model frequently provides a fast, interpretable, and surprisingly competitive baseline.
 
 ![The shapes in $\hat{\mathbf{y}} = \mathbf{X}\mathbf{w} + b$, drawn for $n = 6$ examples and $d = 3$ features. Each row of $\mathbf{X}$ is one example and produces one entry of $\hat{\mathbf{y}}$ (shaded); $\mathbf{w}$ holds one weight per column, and the scalar $b$ is broadcast to all $n$ entries.](img/mdl-linreg-design-matrix.svg)
 
@@ -145,7 +145,7 @@ $$\mathbf{X}^\top \mathbf{X}\\, \mathbf{w}^\ast = \mathbf{X}^\top \mathbf{y}, \q
 
 When the columns of $\mathbf{X}$ are linearly dependent (for instance, when two features are redundant or when $d \gt  n$), $\mathbf{X}^\top\mathbf{X}$ is singular: a least-squares minimizer still exists, but infinitely many weight vectors achieve the same minimum loss (Exercise [Singular design matrix](#ex_linear-regression-singular-design-matrix)).
 
-In code, you should almost never form $(\mathbf{X}^\top\mathbf{X})^{-1}$ explicitly; dedicated least-squares solvers (`lstsq`) use QR or SVD factorizations that are far more numerically stable at a similar cost. Let us verify the normal equations on the three-point line model from [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) with inputs $0, 1, 2$, labels $1, 1, 0$, and augmented rows $(1, \textrm{input})$, so that $\hat{\mathbf{w}} = (w\_1, w\_2)^\top = (7/6, -1/2)^\top$ holds the intercept first and the slope second. We also check that the residual vector $\mathbf{r} = \mathbf{X}\hat{\mathbf{w}} - \mathbf{y} = (1/6, -1/3, 1/6)^\top$ satisfies $\mathbf{X}^\top\mathbf{r} = \mathbf{0}$ up to `float32` precision:
+In code, you should almost never form $(\mathbf{X}^\top\mathbf{X})^{-1}$ explicitly; dedicated least-squares solvers (`lstsq`) use QR or SVD factorizations that are far more numerically stable at a similar cost. Let us verify the normal equations on the three-point line model from [Section 1.4](06_preliminaries-02-calculus.md#sec_calculus) with inputs $0, 1, 2$, labels $1, 1, 0$, and augmented rows $(1, \textrm{input})$, so that $\hat{\mathbf{w}} = (w\_1, w\_2)^\top = (7/6, -1/2)^\top$ holds the intercept first and the slope second. We also check that the residual vector $\mathbf{r} = \mathbf{X}\hat{\mathbf{w}} - \mathbf{y} = (1/6, -1/3, 1/6)^\top$ satisfies $\mathbf{X}^\top\mathbf{r} = \mathbf{0}$ up to `float32` precision:
 
 <a id="linear-regression-the-normal-equations" name="linear-regression-the-normal-equations"></a>
 
@@ -174,9 +174,9 @@ Minimizing $\\|\mathbf{y} - \mathbf{X}\mathbf{w}\\|\_2^2$ means finding the poin
 If linear regression has a one-line analytic solution, why not stop here? Two obstacles rule out closed-form solutions across modern deep learning:
 
 1. **Computational scaling:** Forming $\mathbf{X}^\top\mathbf{X} \in \mathbb{R}^{d \times d}$ costs $O(nd^2)$ operations and solving the $d \times d$ system costs $O(d^3)$. When a dataset has millions of examples and a model has millions or billions of parameters, storing or inverting a $d \times d$ matrix is completely out of the question.
-2. **Nonlinearity:** As soon as we replace the squared loss with another objective (like cross-entropy in [Chapter 3](08_chapter_linear-classification.md#chap_classification)) or stack nonlinear hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)), no closed-form solution exists at all.
+2. **Nonlinearity:** As soon as we replace the squared loss with another objective (like cross-entropy in [Chapter 3](08_linear-classification.md#chap_classification)) or stack nonlinear hidden layers ([Chapter 4](09_multilayer-perceptrons.md#chap_perceptrons)), no closed-form solution exists at all.
 
-Instead, we train almost every deep learning model iteratively using *gradient descent* and its stochastic variants. Recall from [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) that the gradient $\nabla L(\mathbf{w}, b)$ points in the direction of steepest ascent of the loss. Stepping in the *opposite* direction reduces the loss, yet evaluating the full gradient $\nabla L(\mathbf{w}, b) = \frac{1}{n}\sum\_{i=1}^n \nabla l^{(i)}(\mathbf{w}, b)$ requires a pass over all $n$ training examples just to take a single parameter step. When $n = 10^7$, full-batch gradient descent is glacially slow and statistically wasteful, because the average gradient over 100 randomly chosen examples is already a usable estimate of the average over 10 million. How accurate that estimate is depends on the size of the sample, not on the size of the dataset it was drawn from.
+Instead, we train almost every deep learning model iteratively using *gradient descent* and its stochastic variants. Recall from [Section 1.4](06_preliminaries-02-calculus.md#sec_calculus) that the gradient $\nabla L(\mathbf{w}, b)$ points in the direction of steepest ascent of the loss. Stepping in the *opposite* direction reduces the loss, yet evaluating the full gradient $\nabla L(\mathbf{w}, b) = \frac{1}{n}\sum\_{i=1}^n \nabla l^{(i)}(\mathbf{w}, b)$ requires a pass over all $n$ training examples just to take a single parameter step. When $n = 10^7$, full-batch gradient descent is glacially slow and statistically wasteful, because the average gradient over 100 randomly chosen examples is already a usable estimate of the average over 10 million. How accurate that estimate is depends on the size of the sample, not on the size of the dataset it was drawn from.
 
 *Minibatch stochastic gradient descent* (minibatch SGD) exploits this statistical redundancy. At each step $t$, we draw a small random *minibatch* $\mathcal{B}\_t \subset \\{1, \ldots, n\\}$ of $|\mathcal{B}|$ examples, average the loss gradients over $\mathcal{B}\_t$ alone, and update the parameters with a positive *learning rate* (step size) $\eta \gt  0$:
 
@@ -195,7 +195,7 @@ $$
 
 <a id="eq_linreg_batch_update" name="eq_linreg_batch_update"></a>
 
-Look at what each term does: the scalar $\mathbf{w}^\top\mathbf{x}^{(i)} + b - y^{(i)}$ is the signed prediction error on example $i$. If the model overpredicts ($\hat{y}^{(i)} \gt  y^{(i)}$), the update subtracts a multiple of $\mathbf{x}^{(i)}$ from $\mathbf{w}$ and nudges $b$ downward, pulling the next prediction closer to $y^{(i)}$. Notice also the conceptual distinction: $\mathbf{w}$ and $b$ are *model parameters* learned by optimization, whereas the minibatch size $|\mathcal{B}|$ and learning rate $\eta$ are *hyperparameters* chosen before training starts (and tuned on held-out validation data, as we discuss in [Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics)).
+Look at what each term does: the scalar $\mathbf{w}^\top\mathbf{x}^{(i)} + b - y^{(i)}$ is the signed prediction error on example $i$. If the model overpredicts ($\hat{y}^{(i)} \gt  y^{(i)}$), the update subtracts a multiple of $\mathbf{x}^{(i)}$ from $\mathbf{w}$ and nudges $b$ downward, pulling the next prediction closer to $y^{(i)}$. Notice also the conceptual distinction: $\mathbf{w}$ and $b$ are *model parameters* learned by optimization, whereas the minibatch size $|\mathcal{B}|$ and learning rate $\eta$ are *hyperparameters* chosen before training starts (and tuned on held-out validation data, as we discuss in [Section 2.6](07_linear-regression-02-generalization.md#sec_generalization_basics)).
 
 #### Gradient Noise and the Learning Rate <a id="gradient-noise-and-the-learning-rate" name="gradient-noise-and-the-learning-rate"></a>
 
@@ -497,7 +497,7 @@ $\sigma = 0.01$: we will reserve the first $1{,}000$ for training and the
 remaining $1{,}000$ for validation. Because the validation examples come from the
 exact same distribution but are never touched during fitting, evaluating our
 loss on them reveals how accurately the model predicts unseen data—a distinction
-we examine closely in [Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics).
+we examine closely in [Section 2.6](07_linear-regression-02-generalization.md#sec_generalization_basics).
 
 <a id="synthetic-regression-data-generating-the-dataset-2" name="synthetic-regression-data-generating-the-dataset-2"></a>
 
@@ -661,7 +661,7 @@ X_train, y_train, X_val, y_val = X[:1000], y[:1000], X[1000:], y[1000:]
 
 #### The Parameters <a id="the-parameters" name="the-parameters"></a>
 
-Our model has a weight vector $\mathbf{w} \in \mathbb{R}^2$ and a scalar bias $b \in \mathbb{R}$. We initialize the weights with small random draws from $\mathcal{N}(0, 0.01^2)$ and set the bias to $0$ (for linear regression, starting from all zeros works just as well—see Exercise [Initialization at the extremes](#ex_linear-regression-scratch-initialization)—though breaking symmetries with random weights becomes essential once we stack hidden layers in [Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)).
+Our model has a weight vector $\mathbf{w} \in \mathbb{R}^2$ and a scalar bias $b \in \mathbb{R}$. We initialize the weights with small random draws from $\mathcal{N}(0, 0.01^2)$ and set the bias to $0$ (for linear regression, starting from all zeros works just as well—see Exercise [Initialization at the extremes](#ex_linear-regression-scratch-initialization)—though breaking symmetries with random weights becomes essential once we stack hidden layers in [Chapter 4](09_multilayer-perceptrons.md#chap_perceptrons)).
 
 We set `requires_grad=True` on both tensors so PyTorch's autograd engine records every operation involving them.
 
@@ -797,7 +797,7 @@ def train(lr, num_epochs=10, batch_size=32):
     return w, b, val_losses
 ```
 
-The loop ends by clearing each gradient, because PyTorch adds a new gradient to the stored one instead of replacing it ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd)).
+The loop ends by clearing each gradient, because PyTorch adds a new gradient to the stored one instead of replacing it ([Section 1.5](06_preliminaries-02-calculus.md#sec_autograd)).
 
 Notice that the core training loop is only a dozen lines of code, and those same four steps (forward pass $\rightarrow$ loss $\rightarrow$ backward pass $\rightarrow$ parameter update, drawn in Figure: One step of minibatch SGD) train every deep network in the rest of this book.
 
@@ -916,7 +916,7 @@ of our *data scaling*, not a universal constant of SGD: it arises because our
 features have unit variance. Scaling a feature by $s \gt  1$ increases the loss
 curvature along that weight by $s^2$ and shrinks the maximum stable learning rate
 to roughly $2 / s^2$—a major practical reason why we standardize input features
-before training ([Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas)).
+before training ([Section 1.2](06_preliminaries-01-data-manipulation.md#sec_pandas)).
 
 Next, [Section 2.4](#sec_oo-design) packages the training
 machinery we just built into reusable object-oriented classes (`Module`,
@@ -939,7 +939,7 @@ A complete training loop requires only four primitives: a parameterized forward 
 2. [code] **Second derivatives.** Compute by hand the $3 \times 3$ Hessian of the
    minibatch loss with respect to $\boldsymbol{\theta} = (\mathbf{w}, b)$, and state which
    quantities it depends on. Then compute it with automatic differentiation via
-   `torch.func.hessian` ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd)) for one fixed minibatch of the
+   `torch.func.hessian` ([Section 1.5](06_preliminaries-02-calculus.md#sec_autograd)) for one fixed minibatch of the
    synthetic data, once at initialization and once after training. Compare both
    results with your formula and with the curvature of [Eq. 2.3.2](#eq_linreg-scratch-expected-loss).
 
@@ -1099,7 +1099,7 @@ The `Module` class is the base class of every model we implement. It inherits fr
 
 - Calling `model(X)` invokes `model.forward(X)`.
 - `training_step(batch)` passes the features `batch[:-1]` through the model, compares the predictions against the labels `batch[-1]`, and returns the mean loss of the minibatch (later models may return a dictionary of metrics that includes `'loss'`).
-- `validation_step(batch)` computes the same loss on a minibatch of validation data (and in [Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch), `Classifier` will override `validation_step` to report both `'loss'` and `'acc'`).
+- `validation_step(batch)` computes the same loss on a minibatch of validation data (and in [Section 3.3](08_linear-classification-01-softmax-regression.md#sec_softmax_scratch), `Classifier` will override `validation_step` to report both `'loss'` and `'acc'`).
 - The helper `as_metrics` normalizes any single scalar or dictionary return value into a metric dictionary so `Trainer` can log arbitrary named quantities uniformly.
 
 In PyTorch the container is `nn.Module`.
@@ -1139,7 +1139,7 @@ deliberate design choice: it means any custom loop can train or evaluate a
 `Module` without hidden side effects.
 
 In this chapter, each step returns a single scalar—the mean minibatch loss.
-Starting in [Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch), steps may instead return a dictionary
+Starting in [Section 3.3](08_linear-classification-01-softmax-regression.md#sec_softmax_scratch), steps may instead return a dictionary
 mapping metric names to minibatch means (always including `'loss'`, alongside
 quantities like `'acc'`). Our tiny helper `as_metrics` normalizes a bare scalar
 loss into `{'loss': out}` so the trainer handles both uniformly.
@@ -1434,7 +1434,7 @@ class Averager:  #@save
 
 #### Training and Validation Passes <a id="training-and-validation-passes" name="training-and-validation-passes"></a>
 
-Next, `validate` and `fit_epoch` execute the per-batch validation and training loops across our four frameworks (with optional gradient clipping `gradient_clip_val` ready for recurrent networks in [Chapter 8](13_chapter_recurrent-neural-networks.md#chap_rnn)):
+Next, `validate` and `fit_epoch` execute the per-batch validation and training loops across our four frameworks (with optional gradient clipping `gradient_clip_val` ready for recurrent networks in [Chapter 8](13_recurrent-neural-networks.md#chap_rnn)):
 
 <a id="linear-regression-scratch-training-1" name="linear-regression-scratch-training-1"></a>
 
@@ -1613,7 +1613,7 @@ To keep later chapters focused on modeling rather than repetitive training boile
 
 In [Section 2.3](#sec_linear_scratch), we built every piece of linear regression from raw tensors: parameter allocation, the affine forward pass, the squared loss, reverse-mode differentiation, the minibatch generator, and the SGD update step. In [Section 2.4](#sec_oo-design), we organized those components into reusable base classes (`d2l.Module`, `d2l.DataModule`, and `d2l.Trainer`) and verified that `LinearRegressionScratch` trained through `trainer.fit(model, data)` reproduced our benchmark results.
 
-Writing and testing raw parameter tensors and update rules by hand was straightforward for a 3-parameter linear model, but modern architectures like ResNet-50 ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) or GPT ([Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt)) manage millions to billions of parameters across dozens of layers and train with stateful adaptive optimizers. Deep learning frameworks—PyTorch (Paszke et al., 2019), JAX (Frostig et al., 2018) (with Flax and Optax), TensorFlow (Abadi et al., 2016), and MXNet (Chen et al., 2015)—therefore provide hardware-tuned layers, numerically tested loss primitives, and standard optimizers out of the box. In this section, we see how concisely we can express linear regression by plugging those high-level building blocks into `d2l.Module` and `d2l.Trainer`.
+Writing and testing raw parameter tensors and update rules by hand was straightforward for a 3-parameter linear model, but modern architectures like ResNet-50 ([Section 7.4](12_convolutional-modern.md#sec_resnet)) or GPT ([Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt)) manage millions to billions of parameters across dozens of layers and train with stateful adaptive optimizers. Deep learning frameworks—PyTorch (Paszke et al., 2019), JAX (Frostig et al., 2018) (with Flax and Optax), TensorFlow (Abadi et al., 2016), and MXNet (Chen et al., 2015)—therefore provide hardware-tuned layers, numerically tested loss primitives, and standard optimizers out of the box. In this section, we see how concisely we can express linear regression by plugging those high-level building blocks into `d2l.Module` and `d2l.Trainer`.
 
 <a id="linear-regression-concise-concise-implementation-of-linear-regression" name="linear-regression-concise-concise-implementation-of-linear-regression"></a>
 
@@ -1727,7 +1727,7 @@ identical regardless of who wrote the layer.
 
 Everything we checked in the past three sections leaned on knowing the
 ground-truth parameters, a luxury we never have on real datasets; in
-[Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics), we tackle how to judge models strictly from
+[Section 2.6](07_linear-regression-02-generalization.md#sec_generalization_basics), we tackle how to judge models strictly from
 held-out data.
 
 ### Summary <a id="summary-5" name="summary-5"></a>
@@ -1784,7 +1784,7 @@ Using high-level framework APIs, linear regression reduces to a single dense lay
     1. At a learning rate just below the new limit, predict how many
        updates the second weight needs to reduce its error by a factor of
        100, and compare the prediction with a measurement. Then standardize
-       the rescaled feature as in [Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas), and show that
+       the rescaled feature as in [Section 1.2](06_preliminaries-01-data-manipulation.md#sec_pandas), and show that
        `lr=0.015` works again.
 
 1. [code] **Optimization versus estimation error.** ● Train

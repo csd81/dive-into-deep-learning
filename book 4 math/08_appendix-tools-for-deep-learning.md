@@ -264,7 +264,7 @@ runs.
 
 Numerical results and even APIs change between package versions, so the
 book pins its environments. The notebook archive for each framework, described
-in [Installation](02_chapter_installation.md#chap_installation), contains the notebooks, the `d2l` package, and
+in [Installation](02_installation.md#chap_installation), contains the notebooks, the `d2l` package, and
 `uv` lock files for a CPU and a GPU environment. From the extracted directory,
 create the environment once and launch JupyterLab in it:
 
@@ -3150,23 +3150,23 @@ A single Markdown source per section generates the website, PDFs, per-framework 
    blocks of all sections in book order. When several blocks define the
    same function or method, the library keeps only one of them. The method
    `Trainer.prepare_batch` is defined in the untagged cell
-   `#linear-regression-scratch-training-1` of [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design),
+   `#linear-regression-scratch-training-1` of [Section 2.4](07_linear-regression-01-linear-regression.md#sec_oo-design),
    which every framework runs, and again, with device support, in the
    framework variants of the cell
    `#gpus-devices-memory-the-trainer-now-with-devices-1`
-   of [Section 5.7](10_chapter_builders-guide.md#sec_use_gpu).
+   of [Section 5.7](10_builders-guide.md#sec_use_gpu).
     1. Add a comment line to the body of the untagged definition and of
        the PyTorch variant of the device-aware one, run `make lib`, and
        search `d2l/torch.py` for both comments. Which comment arrives,
        and which rule does this reveal?
     1. Which definition does `d2l.Trainer.prepare_batch` hold when the
-       PyTorch notebook of [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design) starts, and which
+       PyTorch notebook of [Section 2.4](07_linear-regression-01-linear-regression.md#sec_oo-design) starts, and which
        one after its cell `#linear-regression-scratch-training-1` has run?
     1. Why does the build keep the last definition rather than the first?
     1. A contributor changes the device-aware PyTorch `prepare_batch` so
        that it also converts every batch to 16-bit floats. The PyTorch
        notebooks of which sections can print different results: those
-       before [Section 5.7](10_chapter_builders-guide.md#sec_use_gpu) in book order, those after it, or both?
+       before [Section 5.7](10_builders-guide.md#sec_use_gpu) in book order, those after it, or both?
 
 1. <a id="ex_developers-guide-dataflow-staleness" name="ex_developers-guide-dataflow-staleness"></a>[extended] **Dataflow staleness.** ●● The fingerprint of exercise
    [Stale outputs](#ex_developers-guide-stale-outputs) marks every cell from the
@@ -3373,7 +3373,7 @@ def plot(X, Y=None, xlabel=None, ylabel=None, legend=None, xlim=None,
              legend_loc)
 ```
 
-The `ProgressBoard` of [Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design) draws on the calling thread.
+The `ProgressBoard` of [Section 2.4](07_linear-regression-01-linear-regression.md#sec_oo-design) draws on the calling thread.
 `show` renders all curves into a new figure and replaces the previous frame
 of the same board in the notebook output. In the headless book build only the
 final call renders, so an executed notebook records one figure per board.
@@ -3890,7 +3890,7 @@ height, width). By default all panels share one color scale and one
 colorbar; `cbar='each'` gives every panel its own scale and colorbar, and
 `cbar=False` draws none. Ticks mark integer rows and columns, and
 `xticklabels` and `yticklabels` name them, e.g., by token. It displays the
-confusion matrix of [Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch) and the attention weights
+confusion matrix of [Section 3.3](08_linear-classification-01-softmax-regression.md#sec_softmax_scratch) and the attention weights
 of [Chapter 10](02_attention.md#chap_attention).
 
 <a id="utils-training-utilities-1" name="utils-training-utilities-1"></a>

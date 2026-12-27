@@ -28,7 +28,7 @@ immediately arise: how large is the approximation error, and could some cleverer
 rank- $k$ matrix do even better?
 
 **Matrix norms as singular values.** To measure approximation error, we need a
-matrix norm. The Frobenius norm from [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra),
+matrix norm. The Frobenius norm from [Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra),
 $\\|\mathbf{A}\\|\_F^2=\sum\_{ij}a\_{ij}^2$, sums the squared lengths of the columns
 of $\mathbf{A}$, which are the diagonal entries of $\mathbf{A}^\top\mathbf{A}$;
 thus $\\|\mathbf{A}\\|\_F^2=\mathrm{tr}(\mathbf{A}^\top\mathbf{A})$.
@@ -519,7 +519,7 @@ when $\sigma\_i^2\gg\lambda$ and shrinks toward 0 when $\sigma\_i^2\ll\lambda$;
 truncation applies a sharp step function of 1 or 0. For $\lambda=1$, singular
 values $3$, $1$, and $0.3$ receive filter factors $0.9$, $0.5$, and $0.083$. For
 a linear model trained with squared loss, weight decay
-([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) is precisely ridge regression, and these filter
+([Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)) is precisely ridge regression, and these filter
 factors show exactly which directions it damps.
 
 **The normal equations.** The classical textbook route to least squares solves

@@ -428,7 +428,7 @@ losses in $[0,1]$, we have $b-a=1$, so the failure probability is at most
 $\delta$ once $n\geq\log(2/\delta)/(2t^2)$. To estimate an error rate within
 $t=0.01$ with failure probability $\delta=0.05$, we need
 $n\geq\log 40/(2\cdot10^{-4})=18{,}444.4$, or $18{,}445$ test examples. This is
-the figure quoted in [Section 3.5](08_chapter_linear-classification-01-softmax-regression.md#chap_classification_generalization), roughly twice
+the figure quoted in [Section 3.5](08_linear-classification-01-softmax-regression.md#chap_classification_generalization), roughly twice
 the 9,604 examples suggested by the asymptotic Gaussian approximation.
 
 Equivalently, setting the right-hand side of [Eq. 36.9.3](#eq_mdl-hoeffding) equal to
@@ -945,7 +945,7 @@ geometry.
 **Initialization.** LeCun initialization (LeCun et al., 1998)
 samples the entries of a $d\times d$ weight matrix independently with variance
 $1/d$, and He initialization (He et al., 2015) uses variance $2/d$
-for ReLU networks ([Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). The classical derivation
+for ReLU networks ([Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). The classical derivation
 of these scales works in expectation over all random draws of the weights: at
 LeCun's scale, each pre-activation $\langle\mathbf w,\mathbf x\rangle$ has
 variance $\\|\mathbf x\\|^2/d$, which norm concentration keeps close to $1$ for
@@ -1102,7 +1102,7 @@ embeddings.
    width $d$ and depth $K$ without biases,
    $\mathbf h\_k=\mathrm{ReLU}(\mathbf W\_k\mathbf h\_{k-1})$, whose weights are
    independent draws from $\mathcal N(0,2/d)$ (He
-   initialization, [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). Let
+   initialization, [Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability)). Let
    $\rho\_k=\\|\mathbf h\_k\\|^2/\\|\mathbf h\_{k-1}\\|^2$. How such norms fluctuate
    with depth and width was analyzed by Hanin & Nica (2020).
     1. Show that, given $\mathbf h\_{k-1}\ne\mathbf 0$, the ratio $\rho\_k$ is
@@ -1120,7 +1120,7 @@ embeddings.
        the mean and variance of $\log(\\|\mathbf h\_K\\|^2/\\|\mathbf h\_0\\|^2)$
        with (b), and report the mean and the median of the ratio
        $\\|\mathbf h\_K\\|^2/\\|\mathbf h\_0\\|^2$ itself. The variance calculation
-       of [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability) gives
+       of [Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability) gives
        $\mathbb{E}[\\|\mathbf h\_K\\|^2/\\|\mathbf h\_0\\|^2]=1$ at every depth.
        Repeat the run at $K=50$ and $d=32$ several times. Why does the
        sample mean over $1{,}000$ networks scatter so widely around $1$? Why

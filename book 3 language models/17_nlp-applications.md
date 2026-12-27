@@ -66,7 +66,7 @@ In fact,
 earlier chapters have already discussed some natural language processing applications
 *without pretraining*,
 just for explaining deep learning architectures.
-For instance, in [Chapter 8](13_chapter_recurrent-neural-networks.md#chap_rnn),
+For instance, in [Chapter 8](13_recurrent-neural-networks.md#chap_rnn),
 we have relied on RNNs to design language models to generate novella-like text.
 In [Chapter 11](03_transformers.md#chap_transformers) and [Chapter 12](04_recurrent-modern.md#chap_modern_rnn),
 we have also designed encoder--decoder models, transformer-based and
@@ -310,7 +310,7 @@ into a fixed-length text category.
 1. The vocabulary built in the preprocessing cell reserves the token `<pad>`, but the one built inside `load_data_imdb` does not. Find the index that `load_data_imdb` uses for padding and the other token that has the same index. Report the fraction of positions in the training features built by `load_data_imdb` that hold this index, separately for padding and for words that occur fewer than 5 times. Explain why a model trained on these features cannot tell the end of a short review from a rare word, and change `load_data_imdb` so that the two receive different indices.
 1. With `num_steps = 500`, compute the fraction of positions in `train_features` that are padding and the fraction of reviews that are truncated. An RNN or a CNN processes every position, so a padding position costs as much computation as a word. Pad each minibatch of 64 reviews only to the length of its longest review (at most 500 tokens) and report the padding fraction twice: for minibatches drawn after shuffling, and for minibatches of reviews sorted by length. Explain the difference between the two numbers, and describe how to group reviews by length while still presenting the minibatches in random order.
 1. Can you implement a function to load the dataset of [Amazon reviews](https://snap.stanford.edu/data/web-Amazon.html) into data iterators and labels for sentiment analysis?
-1. Build a bag-of-words baseline: a linear classifier that assigns each vocabulary token a learned vector of two scores and predicts the class with the larger average score over the non-padding positions of a review. This is softmax regression ([Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax)) on the relative word frequencies of the review. Train it on the iterators returned by `load_data_imdb` and report its test accuracy. Then list the 10 tokens with the largest and the 10 with the smallest difference between their positive and negative scores, among tokens that occur at least 100 times in the training set.
+1. Build a bag-of-words baseline: a linear classifier that assigns each vocabulary token a learned vector of two scores and predicts the class with the larger average score over the non-padding positions of a review. This is softmax regression ([Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax)) on the relative word frequencies of the review. Train it on the iterators returned by `load_data_imdb` and report its test accuracy. Then list the 10 tokens with the largest and the 10 with the smallest difference between their positive and negative scores, among tokens that occur at least 100 times in the training set.
 
 [Discussions](https://d2l.discourse.group/t/1387)
 
@@ -535,7 +535,7 @@ predict_sentiment(net, vocab, 'this movie is so bad')
 
 ## Sentiment Analysis: Using Convolutional Neural Networks <a id="sec_sentiment_cnn" name="sec_sentiment_cnn"></a>
 
-In [Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn),
+In [Chapter 6](11_convolutional-neural-networks.md#chap_cnn),
 we investigated mechanisms
 for processing
 two-dimensional image data
@@ -694,7 +694,7 @@ has to be the same as that of the input tensor.
 <a id="fig_conv1d_2d" name="fig_conv1d_2d"></a>
 
 Both the outputs in Figure: One-dimensional cross-correlation operation and Figure: One-dimensional cross-correlation operation with 3 input channels have only one channel.
-Same as two-dimensional convolutions with multiple output channels described in [Multiple Output Channels](11_chapter_convolutional-neural-networks.md#subsec_multi-output-channels),
+Same as two-dimensional convolutions with multiple output channels described in [Multiple Output Channels](11_convolutional-neural-networks.md#subsec_multi-output-channels),
 we can also specify multiple output channels
 for one-dimensional convolutions.
 

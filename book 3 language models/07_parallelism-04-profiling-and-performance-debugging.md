@@ -426,7 +426,7 @@ Two protocol points keep the category comparisons honest. The breakdown's baseli
 
 A checkpoint is a sharded copy of the training state, small enough in bytes to
 move and large enough that writing it can stall a step. The reader saved a
-state dict in [Section 5.6](10_chapter_builders-guide.md#sec_read_write)
+state dict in [Section 5.6](10_builders-guide.md#sec_read_write)
 and learned there the atomic rename and the resume-parity check of
 [Fault Tolerance in Long Runs](08_appendix-tools-for-deep-learning.md#subsec_training_long_run).
 For Qwen3-8B the saved state is about $98$ GB, twelve bytes per parameter for

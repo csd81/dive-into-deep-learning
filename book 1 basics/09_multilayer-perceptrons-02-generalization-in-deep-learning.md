@@ -1,10 +1,10 @@
 # Multilayer Perceptrons — Part 2 of 2
 
-Part 2 of 2 of [Multilayer Perceptrons](09_chapter_multilayer-perceptrons.md).
+Part 2 of 2 of [Multilayer Perceptrons](09_multilayer-perceptrons.md).
 
 ## Generalization in Deep Learning <a id="sec_generalization_deep" name="sec_generalization_deep"></a>
 
-In [Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics), a degree-19 polynomial with $20$ parameters interpolated $20$ noisy data points and blew up on test data. By that classical intuition, our Fashion-MNIST MLP in [Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), with $203{,}530$ parameters for $60{,}000$ training images ($3.4$ parameters per image), ought to overfit severely, especially if trained until it interpolates every single training image. Yet it reached $\sim 87\\%$ accuracy on unseen images. And as we will see below, the same architecture given only $1{,}000$ training images and driven to $100\\%$ training accuracy still classifies about $80\\%$ of unseen images correctly.
+In [Section 2.6](07_linear-regression-02-generalization.md#sec_generalization_basics), a degree-19 polynomial with $20$ parameters interpolated $20$ noisy data points and blew up on test data. By that classical intuition, our Fashion-MNIST MLP in [Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), with $203{,}530$ parameters for $60{,}000$ training images ($3.4$ parameters per image), ought to overfit severely, especially if trained until it interpolates every single training image. Yet it reached $\sim 87\\%$ accuracy on unseen images. And as we will see below, the same architecture given only $1{,}000$ training images and driven to $100\\%$ training accuracy still classifies about $80\\%$ of unseen images correctly.
 
 Understanding why heavily overparameterized networks generalize is one of the central open problems of modern machine learning. In this section, we combine controlled experiments with exact results on tractable models to uncover four key pieces of the puzzle:
 
@@ -75,8 +75,8 @@ class Tracker(d2l.Trainer):  #@save
 ```
 
 Our model is the same 256-unit ReLU MLP from
-[Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), upgraded with He initialization
-([He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) in place of `std=0.01` so training takes off
+[Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), upgraded with He initialization
+([He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init)) in place of `std=0.01` so training takes off
 immediately from epoch 1 (with zero biases and pre-flattened inputs).
 
 <a id="generalization-deep-fitting-random-labels-4" name="generalization-deep-fitting-random-labels-4"></a>
@@ -312,7 +312,7 @@ Overparameterized neural networks can memorize completely random labels while ge
 1. <a id="ex_generalization-deep-patience" name="ex_generalization-deep-patience"></a>[code] **Patience-based stopping.** `FashionMNIST` uses the Fashion-MNIST
    test set as its validation data, so hold out 10,000 training images as a
    validation set instead. Train an MLP with one hidden layer of 256 units,
-   as in [Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), on the remaining images for a
+   as in [Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation), on the remaining images for a
    fixed number of epochs large enough to overfit, and record the validation loss
    and the test accuracy after every epoch. A patience rule with tolerance
    $\theta$ and patience $k$ stops once the validation loss has failed to
@@ -334,7 +334,7 @@ Overparameterized neural networks can memorize completely random labels while ge
    the double-descent experiment by the ridge solution
    $\mathbf{W}^{(2)} = (\frac{1}{n}\mathbf{H}^\top\mathbf{H} + \lambda
    \mathbf{I})^{-1}\frac{1}{n}\mathbf{H}^\top\mathbf{Y}$ of
-   [Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay), which, as there, averages the squared error
+   [Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay), which, as there, averages the squared error
    over the $n$ examples.
     1. Plot the test error against the width for $\lambda \in \\{10^{-5},
        10^{-3}, 10^{-1}\\}$. What happens to the peak at $h = n$?
@@ -357,7 +357,7 @@ Overparameterized neural networks can memorize completely random labels while ge
        $\mathbf{w}^\ast$.
     1. The minimizer of $L(\mathbf{w}) + \frac{\lambda}{2}\\|\mathbf{w}\\|^2$
        scales the same coordinate by
-       $\mu\_i/(\mu\_i + \lambda)$ ([Shrinkage Along Eigenvectors](07_chapter_linear-regression-02-generalization.md#subsec_wd-shrinkage)). For which
+       $\mu\_i/(\mu\_i + \lambda)$ ([Shrinkage Along Eigenvectors](07_linear-regression-02-generalization.md#subsec_wd-shrinkage)). For which
        $\lambda$, as a function of $\eta$ and $t$, do the two factors
        approximately agree both in the directions with $\eta\mu\_i t \ll 1$
        and in those with $\eta\mu\_i t \gg 1$?
@@ -399,7 +399,7 @@ Overparameterized neural networks can memorize completely random labels while ge
 
 ## Dropout <a id="sec_dropout" name="sec_dropout"></a>
 
-When an overparameterized network trains for many epochs on scarce or noisy data, it eventually memorizes training quirks and corrupted labels ([Section 4.5](#sec_generalization_deep)). Where weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) penalizes large weights and early stopping ([Early Stopping](#subsec_early_stopping)) halts training before late-stage memorization, *dropout* (Hinton et al., 2012; Srivastava et al., 2014) regularizes a network by injecting multiplicative noise directly into its hidden layers during training: on every forward pass, each hidden unit is independently zeroed out with probability $p$, forcing every unit to learn features that work reliably without counting on specific partner units (*co-adaptation*). At test time, dropout is disabled and the full network runs deterministically.
+When an overparameterized network trains for many epochs on scarce or noisy data, it eventually memorizes training quirks and corrupted labels ([Section 4.5](#sec_generalization_deep)). Where weight decay ([Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)) penalizes large weights and early stopping ([Early Stopping](#subsec_early_stopping)) halts training before late-stage memorization, *dropout* (Hinton et al., 2012; Srivastava et al., 2014) regularizes a network by injecting multiplicative noise directly into its hidden layers during training: on every forward pass, each hidden unit is independently zeroed out with probability $p$, forcing every unit to learn features that work reliably without counting on specific partner units (*co-adaptation*). At test time, dropout is disabled and the full network runs deterministically.
 
 In this section, we formulate inverted dropout masking and rescaling, implement it from scratch and concisely in a two-hidden-layer MLP on Fashion-MNIST, and demonstrate on a heavily corrupted label-noise experiment how dropout slows memorization and how much validation accuracy that saves.
 
@@ -592,7 +592,7 @@ Look at the two trajectories:
 - **Without dropout ($p = 0$):** By epoch 100, the MLP memorizes $100\\%$ of the corrupted training labels, and validation accuracy degrades by $\sim 10$ percentage points from its early peak.
 - **With dropout ($p = 0.5$):** Memorization of wrong labels slows down. At epoch 200 the MLP reproduces roughly $70$– $85\\%$ of them instead of all, and validation accuracy over the final 10 epochs is **3 to 6 percentage points higher** than for the unregularized network. The wrong-label curve is still rising, though: dropout delays the damage rather than removing it, which is why it is combined with early stopping.
 
-In practice, dropout is most valuable precisely when parameter count dwarfs dataset size and training runs for many epochs (as in early-2010s vision classifiers like AlexNet in [Section 7.1](12_chapter_convolutional-modern.md#sec_alexnet)); in single-pass foundation-model pretraining or directly before batch normalization layers ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm), where dropout's $1/(1-p)$ training variance inflation creates a train--test variance shift (Li et al., 2019)), dropout is typically reduced or omitted.
+In practice, dropout is most valuable precisely when parameter count dwarfs dataset size and training runs for many epochs (as in early-2010s vision classifiers like AlexNet in [Section 7.1](12_convolutional-modern.md#sec_alexnet)); in single-pass foundation-model pretraining or directly before batch normalization layers ([Section 7.3](12_convolutional-modern.md#sec_batch_norm), where dropout's $1/(1-p)$ training variance inflation creates a train--test variance shift (Li et al., 2019)), dropout is typically reduced or omitted.
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
@@ -611,7 +611,7 @@ Inverted dropout zeroes out each hidden activation independently with probabilit
        with the masks switched off, and compare the gap between training and
        validation loss for the networks trained with and without dropout.
 1. **Dropout and He initialization.** The He initialization of
-   [He Initialization](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init) chooses the variance of the weights so that the
+   [He Initialization](09_multilayer-perceptrons-01-multilayer-perceptrons.md#subsec_he_init) chooses the variance of the weights so that the
    mean square of the pre-activations stays the same from layer to layer.
     1. During training, by what factor does dropout with probability $p$
        change the mean square of the pre-activations of the next layer?
@@ -637,7 +637,7 @@ Inverted dropout zeroes out each hidden activation independently with probabilit
    and validation loss, with both losses evaluated with the masks switched
    off.
     1. With both dropout probabilities set to zero, add weight decay as in
-       [Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay) at strengths
+       [Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay) at strengths
        $\lambda \in \\{10^{-4}, 10^{-3}, 10^{-2}\\}$. Compare these runs
        with the runs with and without dropout of this section.
     1. Keep the dropout probabilities at 0.2 and 0.5, and add weight decay
@@ -664,7 +664,7 @@ Inverted dropout zeroes out each hidden activation independently with probabilit
 
 Clean image benchmarks like Fashion-MNIST arrive with uniform pixel grids in $[0, 1]$ and zero missing values. Real-world tabular data rarely looks so tidy. In this capstone section of the chapter, we tackle the Kaggle [House Prices: Advanced Regression Techniques](https://www.kaggle.com/c/house-prices-advanced-regression-techniques) competition compiled by De-Cock (2011) from Ames, Iowa property sales (2006–2010): $1{,}460$ labeled training homes and $1{,}459$ unlabeled test homes, each described by $79$ heterogeneous numerical and categorical attributes with scales spanning five orders of magnitude and missing entries across $19$ columns.
 
-Working through this end-to-end tabular pipeline brings together the tools of [Chapter 1](06_chapter_preliminaries.md#chap_preliminaries) through [Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons): `pandas` preprocessing without data leakage, logarithmic target transformation, $K$-fold cross-validation on shared folds, linear regression baselines, and He-initialized MLPs regularized with weight decay.
+Working through this end-to-end tabular pipeline brings together the tools of [Chapter 1](06_preliminaries.md#chap_preliminaries) through [Chapter 4](09_multilayer-perceptrons.md#chap_perceptrons): `pandas` preprocessing without data leakage, logarithmic target transformation, $K$-fold cross-validation on shared folds, linear regression baselines, and He-initialized MLPs regularized with weight decay.
 
 <a id="kaggle-house-price-predicting-house-prices-on-kaggle" name="kaggle-house-price-predicting-house-prices-on-kaggle"></a>
 
@@ -685,7 +685,7 @@ import pandas as pd
 
 ### The Dataset and the Log-RMSE Metric <a id="the-dataset-and-the-log-rmse-metric" name="the-dataset-and-the-log-rmse-metric"></a>
 
-We download and cache the training and test CSV files via `d2l.download` and load them into `pandas` DataFrames ([Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas)):
+We download and cache the training and test CSV files via `d2l.download` and load them into `pandas` DataFrames ([Section 1.2](06_preliminaries-01-data-manipulation.md#sec_pandas)):
 
 <a id="kaggle-house-price-accessing-and-reading-the-dataset-1" name="kaggle-house-price-accessing-and-reading-the-dataset-1"></a>
 

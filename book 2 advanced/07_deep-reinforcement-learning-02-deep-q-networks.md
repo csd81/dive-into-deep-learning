@@ -1653,7 +1653,7 @@ def model_data(buffer):
     return x, y, (x.mean(0), x.std(0) + 1e-6, y.mean(0), y.std(0) + 1e-6)
 ```
 
-`DynamicsModel` is a multilayer perceptron with two hidden layers of 64 units and the smooth SiLU activation ([Section 4.1](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp)). It holds the standardization statistics as part of its state, beside its parameters; its forward pass standardizes the input, undoes the standardization of the output, and adds the predicted change to the state. `fit_model` recomputes the statistics from all stored data, then takes Adam steps on minibatches of 256 transitions. Its optimizer is created once with the model, in `make_model`, so each later fit continues from the previous parameters instead of starting over.
+`DynamicsModel` is a multilayer perceptron with two hidden layers of 64 units and the smooth SiLU activation ([Section 4.1](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp)). It holds the standardization statistics as part of its state, beside its parameters; its forward pass standardizes the input, undoes the standardization of the output, and adds the predicted change to the state. `fit_model` recomputes the statistics from all stored data, then takes Adam steps on minibatches of 256 transitions. Its optimizer is created once with the model, in `make_model`, so each later fit continues from the previous parameters instead of starting over.
 
 <a id="model-based-regression-in-place-of-counting-3" name="model-based-regression-in-place-of-counting-3"></a>
 

@@ -21,7 +21,7 @@ tell us about a function of many variables. How a program actually computes a
 gradient for a large network is a separate problem, which
 [Section 34.3](#sec_mdl-chain-rule-graphs) takes up next.
 
-[Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) already stated the differentiation rules and put the
+[Section 1.4](06_preliminaries-02-calculus.md#sec_calculus) already stated the differentiation rules and put the
 gradient to work. Here we supply the foundations, much as
 [Section 34.1](02_mdl-calculus-01-single-variable-calculus.md#sec_mdl-single_variable_calculus) did for one variable: we prove when
 the linear approximation holds and how second derivatives classify critical
@@ -38,7 +38,7 @@ $(0, \log 2)$. Its gradient will turn out to be the familiar softmax.
 
 If we freeze every weight except $w\_1$, the loss becomes a function of a
 single variable. Its ordinary derivative is the *partial derivative*
-$\partial\ell/\partial w\_1$ from [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus): geometrically, it is
+$\partial\ell/\partial w\_1$ from [Section 1.4](06_preliminaries-02-calculus.md#sec_calculus): geometrically, it is
 the slope of the one-dimensional slice of the graph of $\ell$ obtained by
 varying only $w\_1$. Just as in single-variable calculus, this slope predicts
 the effect of a small change $\epsilon\_1$ in $w\_1$ alone,
@@ -221,11 +221,11 @@ at all in that direction.
 
 #### Steepest Descent <a id="subsec_mdl-steepest-descent" name="subsec_mdl-steepest-descent"></a>
 
-Gradient descent ([Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression)) nudges the parameters a
+Gradient descent ([Section 2.1](07_linear-regression-01-linear-regression.md#sec_linear_regression)) nudges the parameters a
 short distance in the direction along which the loss drops fastest. By
 [Eq. 34.2.4](#eq_mdl-directional-derivative), we are looking for the unit vector
 $\mathbf{v}$ whose projection $\mathbf{v}\cdot\nabla\ell$ is as negative as
-possible. [Section 1.4](06_chapter_preliminaries-02-calculus.md#sec_calculus) identified this direction from the cosine of
+possible. [Section 1.4](06_preliminaries-02-calculus.md#sec_calculus) identified this direction from the cosine of
 the angle between $\mathbf{v}$ and the gradient; the Cauchy–Schwarz inequality
 gives an even cleaner proof and confirms that the direction is unique.
 
@@ -1274,7 +1274,7 @@ when applying the multivariable chain rule.
 This path-sum viewpoint also explains how gradients travel through deep
 architectures. Mechanisms that open or close paths, such as the gates in an LSTM
 ([Section 12.1](04_recurrent-modern-01-gated-recurrent-networks.md#sec_lstm)) or the skip connections in a residual network
-([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)), shape learning directly by controlling which paths carry
+([Section 7.4](12_convolutional-modern.md#sec_resnet)), shape learning directly by controlling which paths carry
 gradient signal back to earlier layers.
 
 ### Backpropagation <a id="subsec_mdl-backpropagation" name="subsec_mdl-backpropagation"></a>
@@ -1431,7 +1431,7 @@ whereas the backward pass needs only two more multiplications.
 
 Computing derivatives by propagating adjoints from the output back to the
 inputs is *backpropagation* (Rumelhart et al., 1988), which
-[Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop) applies to multilayer perceptrons. Every modern
+[Section 4.3](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop) applies to multilayer perceptrons. Every modern
 automatic differentiation engine executes the same two passes: it records
 intermediate values (or the operations needed to form edge derivatives) during
 the forward pass, and then accumulates adjoints during the backward pass. Let
@@ -1501,7 +1501,7 @@ respect to many parameters is always done backward.
        the initialization of hidden units?
 
 1. **Paths through a residual stack.** ● In a one-dimensional model of the
-   residual networks of [Section 7.4](12_chapter_convolutional-modern.md#sec_resnet), scalar blocks compute
+   residual networks of [Section 7.4](12_convolutional-modern.md#sec_resnet), scalar blocks compute
    $x\_{l+1} = x\_l + g\_l(x\_l)$ for $l = 0, \ldots, m-1$ with differentiable
    functions $g\_l$.
     1. Use the chain rule to write $\partial x\_m / \partial x\_0$ as a product

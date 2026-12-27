@@ -184,7 +184,7 @@ $$
 
 <a id="eq_mdl-bayes_density" name="eq_mdl-bayes_density"></a>
 
-Just as Bayes' theorem did for discrete variables in [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob), this
+Just as Bayes' theorem did for discrete variables in [Section 1.6](06_preliminaries-02-calculus.md#sec_prob), this
 identity turns a model of how $Y$ is generated from $X$ into a distribution
 over $X$ after seeing $Y$.
 
@@ -353,7 +353,7 @@ Thus the conditional mean is the optimal predictor under squared error, and no
 predictor can achieve a lower expected squared error than the average
 within-strip variance. A network trained with squared loss is therefore
 estimating $\mathbb{E}[\textrm{target}\mid\textrm{input}]$, which is how
-[Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression) interprets its model (written there as
+[Section 2.1](07_linear-regression-01-linear-regression.md#sec_linear_regression) interprets its model (written there as
 $\mathbb{E}[y\mid\mathbf x]$).
 
 Two examples make this decomposition concrete. First, return to the dart and
@@ -419,7 +419,7 @@ no rescaling can fix.
 
 #### Covariance <a id="subsec_mdl-covariance" name="subsec_mdl-covariance"></a>
 
-[Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob) defined the *covariance* as the expected product of the two
+[Section 1.6](06_preliminaries-02-calculus.md#sec_prob) defined the *covariance* as the expected product of the two
 deviations from their means. For discrete $X,Y$ taking $(x\_i,y\_j)$ with
 probability $p\_{ij}$, it is
 
@@ -473,7 +473,7 @@ $\textrm{Cov}(X,Y)=\mathbb{E}[XY]=\frac1\pi\iint\_{\textrm{disk}}xy\\,dx\\,dy=0$
 because the integrand is odd in $x$ while the disk is symmetric. Yet $X$ and
 $Y$ are dependent, as the shrinking chords showed. Covariance looks only for a
 linear trend, and the dart's circular dependence has none, so zero covariance
-does not imply independence ([Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob) gives a discrete example,
+does not imply independence ([Section 1.6](06_preliminaries-02-calculus.md#sec_prob) gives a discrete example,
 $Y=X^2$). Figure: The dart's coordinates are dependent, yet unpredictable in mean and… shows both facts on the
 disk.
 
@@ -561,7 +561,7 @@ $$\rho(X, Y) = \frac{\textrm{Cov}(X, Y)}{\sigma\_{X}\sigma\_{Y}}.$$
 
 <a id="eq_mdl-cor_def" name="eq_mdl-cor_def"></a>
 
-[Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob) stated that $\rho$ always lies between $-1$ and $1$. Let us
+[Section 1.6](06_preliminaries-02-calculus.md#sec_prob) stated that $\rho$ always lies between $-1$ and $1$. Let us
 prove that bound and see exactly when equality holds.
 
 **Proposition (correlation bound).** For any $X,Y$ with finite, nonzero

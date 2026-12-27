@@ -1246,7 +1246,7 @@ visits. At each level we noise 4,096 clean draws four times and regress the
 noise $\epsilon$ on the features of the noisy point, evaluated at
 $\sqrt{4.25}\\, x\_t$ so that the bumps cover the standardized data as they
 covered the original. A small weight decay
-([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) handles the bumps that no pair reaches at a
+([Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)) handles the bumps that no pair reaches at a
 given level: least squares would leave their weights arbitrary, as it left
 the fit at $x = 8$, and the penalty sets them to zero. DDIM then runs twice
 from the noise of the previous cell, on the exact noise prediction of the

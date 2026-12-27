@@ -1,6 +1,6 @@
 # Linear Classification — Part 1 of 2
 
-Part 1 of 2 of [Linear Classification](08_chapter_linear-classification.md).
+Part 1 of 2 of [Linear Classification](08_linear-classification.md).
 
 ## Softmax Regression <a id="sec_softmax" name="sec_softmax"></a>
 
@@ -8,7 +8,7 @@ Regression is the tool we reach for when answering *how much?* or *how many?* qu
 
 Suppose an online retailer wants to sort product photos into ten apparel categories: T-shirt, trouser, pullover, dress, coat, sandal, shirt, sneaker, bag, and ankle boot. Why not number those categories $1$ through $10$ and apply linear regression directly? Because integer codes for unordered categories are arbitrary names, not numerical quantities: a prediction of $5.5$ would place a photo halfway between a coat and a sandal, and squared error would penalize mistaking a T-shirt ($1$) for an ankle boot ($10$) $81$ times more heavily than mistaking it for a trouser ($2$). Moreover, even when we ultimately need a *hard assignment* (picking a single category), we almost always want a model that outputs *soft assignments* (a calibrated probability for every candidate class) so downstream decisions can weigh confidence against the cost of a mistake.
 
-*Softmax regression* (also called *multinomial logistic regression*) solves both problems cleanly: it computes one affine score per class and maps those scores into a valid probability distribution via the softmax operator. Following the maximum-likelihood recipe of [Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression), minimizing the negative log-likelihood of the observed categories yields the *cross-entropy loss*.
+*Softmax regression* (also called *multinomial logistic regression*) solves both problems cleanly: it computes one affine score per class and maps those scores into a valid probability distribution via the softmax operator. Following the maximum-likelihood recipe of [Section 2.1](07_linear-regression-01-linear-regression.md#sec_linear_regression), minimizing the negative log-likelihood of the observed categories yields the *cross-entropy loss*.
 
 ### The Model <a id="the-model" name="the-model"></a>
 
@@ -92,7 +92,7 @@ where $\mathbf{b}$ broadcasts across the $n$ rows of $\mathbf{O} \in \mathbb{R}^
 
 #### Decision Regions <a id="decision-regions" name="decision-regions"></a>
 
-Because softmax preserves the ordering of the affine logits $o\_j = \mathbf{w}\_j^\top\mathbf{x} + b\_j$, softmax regression partitions the input space $\mathbb{R}^d$ into flat-sided convex polyhedra (Figure: Decision regions of softmax regression in $\mathbb{R}^2$). Class $j$ wins wherever $o\_j \geq o\_k$ for all $k \neq j$, which is the intersection of $q - 1$ halfspaces $(\mathbf{w}\_j - \mathbf{w}\_k)^\top\mathbf{x} + (b\_j - b\_k) \geq 0$, and neighboring classes meet along the hyperplane where their two logits tie. Just as in linear regression, boundaries between classes are always *flat* hyperplanes; carving curved or non-convex decision regions requires hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)).
+Because softmax preserves the ordering of the affine logits $o\_j = \mathbf{w}\_j^\top\mathbf{x} + b\_j$, softmax regression partitions the input space $\mathbb{R}^d$ into flat-sided convex polyhedra (Figure: Decision regions of softmax regression in $\mathbb{R}^2$). Class $j$ wins wherever $o\_j \geq o\_k$ for all $k \neq j$, which is the intersection of $q - 1$ halfspaces $(\mathbf{w}\_j - \mathbf{w}\_k)^\top\mathbf{x} + (b\_j - b\_k) \geq 0$, and neighboring classes meet along the hyperplane where their two logits tie. Just as in linear regression, boundaries between classes are always *flat* hyperplanes; carving curved or non-convex decision regions requires hidden layers ([Chapter 4](09_multilayer-perceptrons.md#chap_perceptrons)).
 
 ![Decision regions of softmax regression in $\mathbb{R}^2$. Left: with three classes, the plane splits into three convex regions meeting along the lines where pairs of logits tie. Right: with two classes, contours of constant probability $\hat{y}\_1 = \sigma(o)$ are parallel lines perpendicular to $\mathbf{w}\_1 - \mathbf{w}\_2$, with the decision boundary at $\hat{y}\_1 = 1/2$.](img/mdl-clf-decision-regions.svg)
 
@@ -104,7 +104,7 @@ Keep in mind our core structural assumption: each example belongs to *exactly on
 
 #### Maximum Likelihood <a id="maximum-likelihood" name="maximum-likelihood"></a>
 
-How should we measure the discrepancy between our predicted probability distribution $\hat{\mathbf{y}}$ and the observed label $y$? Following the maximum-likelihood principle of [Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression), we interpret $\hat{y}\_j = P(y = j \mid \mathbf{x})$ as the conditional probability of class $j$. Using the one-hot vector $\mathbf{y} \in \\{0, 1\\}^q$, we can write the probability assigned to the observed class $y$ as
+How should we measure the discrepancy between our predicted probability distribution $\hat{\mathbf{y}}$ and the observed label $y$? Following the maximum-likelihood principle of [Section 2.1](07_linear-regression-01-linear-regression.md#sec_linear_regression), we interpret $\hat{y}\_j = P(y = j \mid \mathbf{x})$ as the conditional probability of class $j$. Using the one-hot vector $\mathbf{y} \in \\{0, 1\\}^q$, we can write the probability assigned to the observed class $y$ as
 
 $$P(y \mid \mathbf{x}) = \hat{y}\_y = \prod\_{j=1}^q \hat{y}\_j^{y\_j}.$$
 
@@ -295,7 +295,7 @@ Softmax regression predicts unordered discrete categories by computing one affin
     1. Conclude that the training loss has no minimizer and that every
        sequence of parameters whose training loss tends to $0$ has
        unbounded norm.
-    1. Add the weight decay penalty of [Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay), applied
+    1. Add the weight decay penalty of [Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay), applied
        to both weights and biases,
        $\frac{\lambda}{2}(\\|\mathbf{W}\\|^2 + \\|\mathbf{b}\\|^2)$ with
        $\lambda \gt  0$, to the training loss. Show that the penalized loss
@@ -373,7 +373,7 @@ d2l.use_svg_display()
 
 ### Loading the Dataset <a id="loading-the-dataset" name="loading-the-dataset"></a>
 
-Fashion-MNIST contains $6{,}000$ training images and $1{,}000$ test images for each of its $10$ garment categories ($60{,}000$ and $10{,}000$ in total), stored as 8-bit unsigned integers in $[0, 255]$ ($0$ = dark background). Following our object-oriented design ([Section 2.4](07_chapter_linear-regression-01-linear-regression.md#sec_oo-design)), `FashionMNIST` subclasses `d2l.DataModule` and accepts `batch_size` and an optional spatial `resize` tuple (defaulting to $(28, 28)$​):
+Fashion-MNIST contains $6{,}000$ training images and $1{,}000$ test images for each of its $10$ garment categories ($60{,}000$ and $10{,}000$ in total), stored as 8-bit unsigned integers in $[0, 255]$ ($0$ = dark background). Following our object-oriented design ([Section 2.4](07_linear-regression-01-linear-regression.md#sec_oo-design)), `FashionMNIST` subclasses `d2l.DataModule` and accepts `batch_size` and an optional spatial `resize` tuple (defaulting to $(28, 28)$​):
 
 `torchvision.datasets.FashionMNIST` downloads the dataset and keeps all images of a split in one `uint8` tensor. The data loader that we define below reads this tensor and converts whole minibatches at a time. The `transforms.Compose` pipeline resizes one image and scales its pixel intensities to a float32 tensor in $[0, 1]$. It applies whenever we index the dataset directly, as in `data.train[i]`, or pass `data.train` to a loader of our own.
 
@@ -559,7 +559,7 @@ Fashion-MNIST provides $60{,}000$ training and $10{,}000$ test grayscale $28 \ti
 
 ## Softmax Regression Implementation <a id="sec_softmax_scratch" name="sec_softmax_scratch"></a>
 
-Just as we implemented linear regression both from scratch and concisely in [Chapter 2](07_chapter_linear-regression.md#chap_regression), we now build softmax regression on Fashion-MNIST both ways. We start from raw tensors—implementing the rowwise softmax, vectorized cross-entropy loss, and `SoftmaxRegressionScratch` parameters ($\mathbf{W} \in \mathbb{R}^{784 \times 10}, \mathbf{b} \in \mathbb{R}^{10}$) alongside the reusable `Classifier(d2l.Module)` base class—train to roughly $83\\%$ validation accuracy, and inspect what the linear model learned through its $10 \times 10$ confusion matrix and $28 \times 28$ weight templates. In [Concise Implementation](#sec_softmax_concise), we then replace manual tensors and probability clamping with a built-in linear layer and a shifted *log-sum-exp* cross-entropy loss computed directly from raw logits, eliminating floating-point overflow and underflow at once.
+Just as we implemented linear regression both from scratch and concisely in [Chapter 2](07_linear-regression.md#chap_regression), we now build softmax regression on Fashion-MNIST both ways. We start from raw tensors—implementing the rowwise softmax, vectorized cross-entropy loss, and `SoftmaxRegressionScratch` parameters ($\mathbf{W} \in \mathbb{R}^{784 \times 10}, \mathbf{b} \in \mathbb{R}^{10}$) alongside the reusable `Classifier(d2l.Module)` base class—train to roughly $83\\%$ validation accuracy, and inspect what the linear model learned through its $10 \times 10$ confusion matrix and $28 \times 28$ weight templates. In [Concise Implementation](#sec_softmax_concise), we then replace manual tensors and probability clamping with a built-in linear layer and a shifted *log-sum-exp* cross-entropy loss computed directly from raw logits, eliminating floating-point overflow and underflow at once.
 
 <a id="softmax-regression-scratch-softmax-regression-implementation-from-scratch" name="softmax-regression-scratch-softmax-regression-implementation-from-scratch"></a>
 
@@ -832,7 +832,7 @@ $$N\_{ij} = \sum\_{m=1}^n \mathbf{1}\big(\hat{c}^{(m)} = i\big)\\, \mathbf{1}\bi
 
 <a id="eq_confusion-matrix" name="eq_confusion-matrix"></a>
 
-(Placing true classes in the columns and predicted classes in the rows makes column-normalized conditional probabilities multiply cleanly as $\boldsymbol{\mu} = \mathbf{C}\mathbf{p}$ when we study label shift in [Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift).) Using one-hot matrices $\mathbf{P}, \mathbf{Y} \in \\{0, 1\\}^{n \times q}$ for a minibatch's predicted and true classes, the product $\mathbf{P}^\top\mathbf{Y}$ accumulates all $100$ counts in a single matrix multiplication per minibatch:
+(Placing true classes in the columns and predicted classes in the rows makes column-normalized conditional probabilities multiply cleanly as $\boldsymbol{\mu} = \mathbf{C}\mathbf{p}$ when we study label shift in [Section 3.6](08_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift).) Using one-hot matrices $\mathbf{P}, \mathbf{Y} \in \\{0, 1\\}^{n \times q}$ for a minibatch's predicted and true classes, the product $\mathbf{P}^\top\mathbf{Y}$ accumulates all $100$ counts in a single matrix multiplication per minibatch:
 
 <a id="softmax-regression-scratch-the-confusion-matrix-1" name="softmax-regression-scratch-the-confusion-matrix-1"></a>
 
@@ -894,7 +894,7 @@ v = np.abs(templates).max()
 d2l.show_images(templates, 2, 5, titles=names, cmap='RdBu_r', vmin=-v, vmax=v);
 ```
 
-Each template is a recognizable ghostly silhouette of its garment—notice the blue negative channel between the trouser legs that penalizes dresses, and the similar torso shapes of the four tops that differ mainly around the collar and sleeves. Because a linear layer can only take a single fixed global dot product per class, subtle local features like collars or buttons cannot overcome overall silhouette overlap; breaking past $\sim 83\\%$ requires nonlinear hidden layers ([Chapter 4](09_chapter_multilayer-perceptrons.md#chap_perceptrons)) and spatial convolutions ([Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn)).
+Each template is a recognizable ghostly silhouette of its garment—notice the blue negative channel between the trouser legs that penalizes dresses, and the similar torso shapes of the four tops that differ mainly around the collar and sleeves. Because a linear layer can only take a single fixed global dot product per class, subtle local features like collars or buttons cannot overcome overall silhouette overlap; breaking past $\sim 83\\%$ requires nonlinear hidden layers ([Chapter 4](09_multilayer-perceptrons.md#chap_perceptrons)) and spatial convolutions ([Chapter 6](11_convolutional-neural-networks.md#chap_cnn)).
 
 ### Concise Implementation <a id="sec_softmax_concise" name="sec_softmax_concise"></a>
 
@@ -1109,7 +1109,7 @@ To evaluate performance on the positive class specifically, we pair two ratios: 
 
 $$\textrm{recall} = \frac{\textrm{TP}}{\textrm{TP} + \textrm{FN}}, \qquad \textrm{precision} = \frac{\textrm{TP}}{\textrm{TP} + \textrm{FP}}.$$
 
-Reading down the first column gives $\textrm{recall} = 900 / 1{,}000 = 0.90$ (versus $0$ for "always healthy"). Reading across the first row gives $\textrm{precision} = 900 / 5{,}850 \approx 0.15$: only $15\\%$ of flagged people are actually sick, because $5\\%$ false alarms from the huge healthy majority ($4{,}950$) outnumber the $900$ true positives (the Bayes' theorem effect from [Example: Diagnostic Testing](06_chapter_preliminaries-02-calculus.md#subsec_probability_hiv_app)). In two-stage clinical screening, $90\\%$ recall with $15\\%$ precision is ideal: the cheap first test catches almost every sick patient and sends only the $5{,}850$ flagged patients to a definitive follow-up test.
+Reading down the first column gives $\textrm{recall} = 900 / 1{,}000 = 0.90$ (versus $0$ for "always healthy"). Reading across the first row gives $\textrm{precision} = 900 / 5{,}850 \approx 0.15$: only $15\\%$ of flagged people are actually sick, because $5\\%$ false alarms from the huge healthy majority ($4{,}950$) outnumber the $900$ true positives (the Bayes' theorem effect from [Example: Diagnostic Testing](06_preliminaries-02-calculus.md#subsec_probability_hiv_app)). In two-stage clinical screening, $90\\%$ recall with $15\\%$ precision is ideal: the cheap first test catches almost every sick patient and sends only the $5{,}850$ flagged patients to a definitive follow-up test.
 
 Let us hold our test's intrinsic recall ($0.90$) and false-alarm rate ($0.05$) fixed while sweeping the disease prevalence across $\\{0.1\\%, 1\\%, 10\\%, 50\\%\\}$:
 
@@ -1365,7 +1365,7 @@ Our Fashion-MNIST classifier achieved roughly $83\\%$ accuracy on $10{,}000$ val
 1. **Finite-sample uncertainty and test-set reuse:** Even a fresh test set of $n = 10{,}000$ images is only a finite random sample, and worse still, in real development we consult the same evaluation split repeatedly as we compare models and tune hyperparameters.
 2. **Memorization vs. learning:** In high dimensions where every training image is distinct, a lookup-table memorizer achieves $100\\%$ training accuracy while guessing randomly on every new image. Why does a low training error for a *linear* classifier certify low population error when a memorizer's zero training error certifies nothing?
 
-Where [Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics) introduced overfitting and validation splits qualitatively for regression, this section makes generalization quantitative for classification: we derive exact and asymptotic confidence intervals for a test set of size $n$, quantify how selection bias and adaptive overfitting inflate scores under test-set reuse, and introduce the *Vapnik--Chervonenkis (VC) dimension* and *uniform convergence* from statistical learning theory.
+Where [Section 2.6](07_linear-regression-02-generalization.md#sec_generalization_basics) introduced overfitting and validation splits qualitatively for regression, this section makes generalization quantitative for classification: we derive exact and asymptotic confidence intervals for a test set of size $n$, quantify how selection bias and adaptive overfitting inflate scores under test-set reuse, and introduce the *Vapnik--Chervonenkis (VC) dimension* and *uniform convergence* from statistical learning theory.
 
 <a id="generalization-classification-the-test-set-1" name="generalization-classification-the-test-set-1"></a>
 
@@ -1479,7 +1479,7 @@ print(f'majority vote: {(vote == labels).mean():.3f}, '
 
 Without ever seeing an individual test label, using only $1{,}000$ scalar accuracy queries, the majority vote of pure coin flippers jumps to $\sim 70\\%$ test accuracy while still having $50\\%$ population accuracy on any new data. (In fact, $O(n)$ queries can reconstruct every test label; see Exercise [Leaking a test set](#ex_generalization-classification-leaking-test-set).) This is why hyperparameter tuning and architecture exploration belong on a validation split (Exercise [A validation split for Fashion-MNIST](#ex_generalization-classification-validation-split)), leaving the test set for one-shot final evaluation.
 
-How much damage has a decade of reuse done to the standard benchmarks? When Recht et al. (2019) collected fresh test sets for CIFAR-10 and ImageNet, accuracies fell by $3$ to $15$ points, yet the ranking of the models barely changed. The worst case above is possible, but ordinary model development had overfit these test sets far less than the theory permits. The drop itself is better explained by a small change in the data distribution, which is the subject of [Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift).
+How much damage has a decade of reuse done to the standard benchmarks? When Recht et al. (2019) collected fresh test sets for CIFAR-10 and ImageNet, accuracies fell by $3$ to $15$ points, yet the ranking of the models barely changed. The worst case above is possible, but ordinary model development had overfit these test sets far less than the theory permits. The drop itself is better explained by a small change in the data distribution, which is the subject of [Section 3.6](08_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift).
 
 ### Statistical Learning Theory <a id="statistical-learning-theory" name="statistical-learning-theory"></a>
 
@@ -1517,7 +1517,7 @@ $$
 
 <a id="eq_generalization-classification-vc" name="eq_generalization-classification-vc"></a>
 
-This theorem answers our conceptual puzzle: because linear classifiers in $\mathbb{R}^d$ have finite VC dimension $v = d + 1$, driving training error low when $n \gg d$ guarantees low population error for *any* distribution $P$, whereas an infinite-VC memorizer enjoys no bound at all. At the same time, because worst-case uniform convergence bounds must hold even for adversarial distributions, [Eq. 3.5.4](#eq_generalization-classification-vc) is numerically loose on natural images (for a single one-vs-rest halfspace $\sqrt{785 / 60{,}000} \approx 0.11$ before the constant $c$, and the capacity of all ten classes together is larger still, versus our empirical $0.01$ train--test gap on Fashion-MNIST) and becomes vacuous ($v \geq n$) for overparameterized deep neural networks capable of memorizing random labels (Zhang, 2021). We return to that puzzle in [Section 4.5](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep) while relying on held-out test sets for sharp empirical measurement.
+This theorem answers our conceptual puzzle: because linear classifiers in $\mathbb{R}^d$ have finite VC dimension $v = d + 1$, driving training error low when $n \gg d$ guarantees low population error for *any* distribution $P$, whereas an infinite-VC memorizer enjoys no bound at all. At the same time, because worst-case uniform convergence bounds must hold even for adversarial distributions, [Eq. 3.5.4](#eq_generalization-classification-vc) is numerically loose on natural images (for a single one-vs-rest halfspace $\sqrt{785 / 60{,}000} \approx 0.11$ before the constant $c$, and the capacity of all ten classes together is larger still, versus our empirical $0.01$ train--test gap on Fashion-MNIST) and becomes vacuous ($v \geq n$) for overparameterized deep neural networks capable of memorizing random labels (Zhang, 2021). We return to that puzzle in [Section 4.5](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_generalization_deep) while relying on held-out test sets for sharp empirical measurement.
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 

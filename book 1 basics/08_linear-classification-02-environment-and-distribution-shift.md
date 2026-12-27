@@ -1,10 +1,10 @@
 # Linear Classification — Part 2 of 2
 
-Part 2 of 2 of [Linear Classification](08_chapter_linear-classification.md).
+Part 2 of 2 of [Linear Classification](08_linear-classification.md).
 
 ## Environment and Distribution Shift <a id="sec_environment-and-distribution-shift" name="sec_environment-and-distribution-shift"></a>
 
-Every guarantee in [Section 3.5](08_chapter_linear-classification-01-softmax-regression.md#chap_classification_generalization) rested on one quiet assumption: that deployment data are drawn from the exact same distribution as our training and test sets. In the real world, that assumption breaks constantly. Scanners and cameras get upgraded, seasonal flu waves alter disease prevalence overnight, regional slang evolves, and worse yet, deploying a model can *itself* cause the population to change its behavior. Suppose a bank discovers in historical records that loan applicants wearing Oxfords repay more often than applicants in sneakers, and deploys a classifier that approves Oxfords and rejects sneakers; within weeks, every applicant shows up in Oxfords while the underlying default rate never budges—a textbook example of *Goodhart's law* (when a statistical correlate becomes a decision target, it ceases to be a valid correlate).
+Every guarantee in [Section 3.5](08_linear-classification-01-softmax-regression.md#chap_classification_generalization) rested on one quiet assumption: that deployment data are drawn from the exact same distribution as our training and test sets. In the real world, that assumption breaks constantly. Scanners and cameras get upgraded, seasonal flu waves alter disease prevalence overnight, regional slang evolves, and worse yet, deploying a model can *itself* cause the population to change its behavior. Suppose a bank discovers in historical records that loan applicants wearing Oxfords repay more often than applicants in sneakers, and deploys a classifier that approves Oxfords and rejects sneakers; within weeks, every applicant shows up in Oxfords while the underlying default rate never budges—a textbook example of *Goodhart's law* (when a statistical correlate becomes a decision target, it ceases to be a valid correlate).
 
 In this section, we study how to detect and correct distribution shift between a *source distribution* $p\_S(\mathbf{x}, y)$ (where we have labeled training data) and a *target distribution* $p\_T(\mathbf{x}, y)$ (where we observe only unlabeled deployment inputs $\mathbf{x}$). We organize the three canonical types of passive shift by which factor of the joint distribution remains invariant, derive and implement *importance-weighted covariate shift correction* and *confusion-matrix label shift correction*, and close with concept shift and feedback loops.
 
@@ -125,7 +125,7 @@ y_src, y_tgt = label(X_src), label(X_tgt)   # one labeling rule for both
 ```
 
 Our sole learning primitive is weighted logistic regression trained by
-gradient descent. By [The Gradient](08_chapter_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives), the
+gradient descent. By [The Gradient](08_linear-classification-01-softmax-regression.md#subsec_softmax_and_derivatives), the
 cross-entropy gradient with respect to the logit is the residual
 $\sigma(\mathbf{w}^\top \mathbf{x} + b) - y$, so weighting example $i$ by
 $\beta\_i$ simply multiplies its residual by $\beta\_i$.
@@ -208,7 +208,7 @@ Under label shift ($p\_T(\mathbf{x} \mid y) = p\_S(\mathbf{x} \mid y)$ while cla
 
 #### Estimating Target Proportions via the Confusion Matrix <a id="estimating-target-proportions-via-the-confusion-matrix" name="estimating-target-proportions-via-the-confusion-matrix"></a>
 
-Let $\mathbf{C} \in \mathbb{R}^{q \times q}$ be our source classifier's column-normalized confusion matrix from [Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch), with entries $C\_{ij} = P\_S(\hat{c} = i \mid y = j)$ estimated on labeled source validation data. Because $\hat{c}$ is a function of $\mathbf{x}$ alone and $p(\mathbf{x} \mid y)$ is invariant under label shift, $P\_T(\hat{c} = i \mid y = j) = C\_{ij}$ holds on the target domain as well. By the law of total probability, the vector $\boldsymbol{\mu} \in \mathbb{R}^q$ of predicted class frequencies on the unlabeled target inputs satisfies (Saerens et al., 2002; Lipton et al., 2018)
+Let $\mathbf{C} \in \mathbb{R}^{q \times q}$ be our source classifier's column-normalized confusion matrix from [Section 3.3](08_linear-classification-01-softmax-regression.md#sec_softmax_scratch), with entries $C\_{ij} = P\_S(\hat{c} = i \mid y = j)$ estimated on labeled source validation data. Because $\hat{c}$ is a function of $\mathbf{x}$ alone and $p(\mathbf{x} \mid y)$ is invariant under label shift, $P\_T(\hat{c} = i \mid y = j) = C\_{ij}$ holds on the target domain as well. By the law of total probability, the vector $\boldsymbol{\mu} \in \mathbb{R}^q$ of predicted class frequencies on the unlabeled target inputs satisfies (Saerens et al., 2002; Lipton et al., 2018)
 
 $$
 \begin{aligned}
@@ -221,7 +221,7 @@ $$
 
 <a id="eq_label-shift-system" name="eq_label-shift-system"></a>
 
-Whenever $\mathbf{C}$ is invertible (which is guaranteed if the classifier gets more than half of each class right, $C\_{jj} \gt  1/2$; see Exercise [The label shift system](#ex_environment-and-distribution-shift-label-shift-system)), solving the $q \times q$ linear system $\hat{\mathbf{p}}\_T = \mathbf{C}^{-1}\boldsymbol{\mu}$ recovers the unknown target class proportions without a single target label. Furthermore, if the source classifier's probabilities approximate the source posterior $p\_S(y \mid \mathbf{x})$ (a stronger requirement than the top-class calibration of [Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification)), Bayes' rule adapts its predictions to the target domain immediately, without retraining, by adding the log-prior shift $\log(\hat{p}\_T(y) / p\_S(y))$ to each class's logit.
+Whenever $\mathbf{C}$ is invertible (which is guaranteed if the classifier gets more than half of each class right, $C\_{jj} \gt  1/2$; see Exercise [The label shift system](#ex_environment-and-distribution-shift-label-shift-system)), solving the $q \times q$ linear system $\hat{\mathbf{p}}\_T = \mathbf{C}^{-1}\boldsymbol{\mu}$ recovers the unknown target class proportions without a single target label. Furthermore, if the source classifier's probabilities approximate the source posterior $p\_S(y \mid \mathbf{x})$ (a stronger requirement than the top-class calibration of [Section 3.4](08_linear-classification-01-softmax-regression.md#sec_classification)), Bayes' rule adapts its predictions to the target domain immediately, without retraining, by adding the log-prior shift $\log(\hat{p}\_T(y) / p\_S(y))$ to each class's logit.
 
 Let us test confusion-matrix inversion and Bayes logit adjustment on Fashion-MNIST. We first train `d2l.SoftmaxRegression` on the balanced training split and collect its validation logits `O`, labels `y`, and predicted classes `pred = O.argmax(axis=1)`:
 

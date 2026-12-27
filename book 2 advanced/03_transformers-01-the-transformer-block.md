@@ -204,7 +204,7 @@ In `pre-norm`, the identity term $I$ in $\partial \mathbf{X}^{(L)} / \partial \m
 
 #### RMSNorm <a id="subsec_rmsnorm" name="subsec_rmsnorm"></a>
 
-Standard LayerNorm ([Section 7.3](12_chapter_convolutional-modern.md#sec_batch_norm)) centers each token vector $\mathbf{x} \in \mathbb{R}^d$ by its mean $\mu = \frac{1}{d}\sum\_j x\_j$, scales by its standard deviation, and applies learned gain $\boldsymbol{\gamma}$ and bias $\boldsymbol{\beta}$. Zhang & Sennrich (2019) showed that mean-centering and the additive bias contribute little to training stability: what matters is normalizing the root-mean-square magnitude. Dropping $\mu$ and $\boldsymbol{\beta}$ yields **RMSNorm**:
+Standard LayerNorm ([Section 7.3](12_convolutional-modern.md#sec_batch_norm)) centers each token vector $\mathbf{x} \in \mathbb{R}^d$ by its mean $\mu = \frac{1}{d}\sum\_j x\_j$, scales by its standard deviation, and applies learned gain $\boldsymbol{\gamma}$ and bias $\boldsymbol{\beta}$. Zhang & Sennrich (2019) showed that mean-centering and the additive bias contribute little to training stability: what matters is normalizing the root-mean-square magnitude. Dropping $\mu$ and $\boldsymbol{\beta}$ yields **RMSNorm**:
 
 $$
 \begin{aligned}
@@ -714,7 +714,7 @@ With 500 warmup steps the sublayer outputs stay smaller than the stream, and the
 
 #### Comparing Against a Matched Recurrent Baseline <a id="subsec_gpt-rnn-baseline" name="subsec_gpt-rnn-baseline"></a>
 
-How does our 6-block `GPT` compare against the recurrent language model (`d2l.RNNLM`, [An RNN Language Model from Scratch](13_chapter_recurrent-neural-networks.md#sec_rnn-scratch)) given the **same parameter count** ($d\_{\textrm{rnn}} = 1920$, $\approx 4.7\textrm{M}$ parameters) and training steps? We sweep the RNN learning rate across $\\{10^{-3}, 2\times 10^{-3}, 4\times 10^{-3}\\}$ and compare validation loss as a function of window position $t \in \\{0, \dots, 127\\}$ (`loss_by_position`):
+How does our 6-block `GPT` compare against the recurrent language model (`d2l.RNNLM`, [An RNN Language Model from Scratch](13_recurrent-neural-networks.md#sec_rnn-scratch)) given the **same parameter count** ($d\_{\textrm{rnn}} = 1920$, $\approx 4.7\textrm{M}$ parameters) and training steps? We sweep the RNN learning rate across $\\{10^{-3}, 2\times 10^{-3}, 4\times 10^{-3}\\}$ and compare validation loss as a function of window position $t \in \\{0, \dots, 127\\}$ (`loss_by_position`):
 
 <a id="gpt-against-a-recurrent-network-1" name="gpt-against-a-recurrent-network-1"></a>
 
@@ -1973,7 +1973,7 @@ The same `TransformerBlock` can be wired as a **bidirectional encoder** (`is_cau
 
 ## Vision Transformer (ViT) <a id="sec_vision-transformer" name="sec_vision-transformer"></a>
 
-Convolutional neural networks ([Chapter 6](11_chapter_convolutional-neural-networks.md#chap_cnn), [Chapter 7](12_chapter_convolutional-modern.md#chap_modern_cnn)) bake two geometric priors about images directly into their architecture: **spatial locality** (a $k \times k$ kernel couples only neighboring pixels) and **translation equivariance** (the same kernel weights slide across every $(r, c)$ location). Can a standard bidirectional Transformer encoder ([Section 11.4](#sec_transformer)), which has *no* built-in notion of 2D grid neighbors or shift equivariance, classify images competitively?
+Convolutional neural networks ([Chapter 6](11_convolutional-neural-networks.md#chap_cnn), [Chapter 7](12_convolutional-modern.md#chap_modern_cnn)) bake two geometric priors about images directly into their architecture: **spatial locality** (a $k \times k$ kernel couples only neighboring pixels) and **translation equivariance** (the same kernel weights slide across every $(r, c)$ location). Can a standard bidirectional Transformer encoder ([Section 11.4](#sec_transformer)), which has *no* built-in notion of 2D grid neighbors or shift equivariance, classify images competitively?
 
 Applying self-attention directly to individual pixels is quadratic in pixel count: even a $96 \times 96$ image has $9{,}216$ pixels ($9216^2 \approx 8.5 \times 10^7$ attention pairs per head). Dosovitskiy et al. (2021) introduced the **Vision Transformer (ViT)** (Figure: The vision transformer on a $96 \times 96$ image) by tokenizing an image into a grid of non-overlapping $p \times p$ **patches**: a $96 \times 96$ image with patch size $p = 16$ becomes a short sequence of $m = (96 / 16)^2 = 36$ patch tokens. Each patch is projected to width $d$, a learnable `<cls>` token is prepended, learned 1D positional embeddings are added, and the 37 tokens pass through $L$ bidirectional pre-norm Transformer blocks.
 

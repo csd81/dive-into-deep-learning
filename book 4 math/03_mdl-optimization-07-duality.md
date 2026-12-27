@@ -653,7 +653,7 @@ that we observed numerically in that section.
 #### Weight Decay and Norm Constraints <a id="subsec_mdl-weight-decay-duality" name="subsec_mdl-weight-decay-duality"></a>
 
 In deep learning, we regularly control model complexity either by adding weight
-decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) to a training loss $\ell(\mathbf{w})$ or by
+decay ([Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)) to a training loss $\ell(\mathbf{w})$ or by
 imposing a hard norm constraint on the weights. Using the book's convention,
 these two problems are
 

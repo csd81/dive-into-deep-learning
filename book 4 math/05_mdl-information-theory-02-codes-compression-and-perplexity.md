@@ -16,7 +16,7 @@ code whose length matches a model's log-loss, and how close do practical
 compressors come to that limit?
 
 Everyday compressors already hint at the answer. Take *The Time Machine*,
-the novel from [Section 8.2](13_chapter_recurrent-neural-networks.md#sec_text-sequence), cleaned down to 173,428
+the novel from [Section 8.2](13_recurrent-neural-networks.md#sec_text-sequence), cleaned down to 173,428
 characters over a 27-symbol alphabet (the 26 lowercase letters plus space).
 The general-purpose compressor `zlib`, which replaces repeated strings with
 back-references and then codes symbols individually, stores the text in
@@ -968,7 +968,7 @@ empirical loss on this particular text; its expectation over texts drawn
 from the source is the cross-entropy between source and model. The second
 expression shows that perplexity is the inverse geometric mean of the
 probabilities assigned to the observed tokens. As introduced in
-[Perplexity and Smoothing](13_chapter_recurrent-neural-networks.md#subsec_perplexity), perplexity has an immediate interpretation as
+[Perplexity and Smoothing](13_recurrent-neural-networks.md#subsec_perplexity), perplexity has an immediate interpretation as
 an *effective branching factor*: a model that spreads its probability
 uniformly over $k$ tokens at every step has perplexity $k$, whereas a
 perfect predictor on a deterministic sequence has perplexity $1$.
@@ -1050,7 +1050,7 @@ $n \to \infty$, a fact we grant.
 
 Because perplexity is averaged per token, its value depends directly on the
 tokenizer, so two models can be compared by raw perplexity only when they
-share the same tokenizer. [Bits per Byte](13_chapter_recurrent-neural-networks.md#subsec_bits-per-byte) demonstrates
+share the same tokenizer. [Bits per Byte](13_recurrent-neural-networks.md#subsec_bits-per-byte) demonstrates
 this pitfall across three tokenizers and resolves it by dividing total
 surprisal by the number of bytes in the text. In the language of this
 section, that fix simply converts perplexity back into a code length per

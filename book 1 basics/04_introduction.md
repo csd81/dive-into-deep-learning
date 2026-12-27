@@ -162,7 +162,7 @@ English:          Have you already looked at this excellent textbook?
 Word-for-word:    Have you yourself already this excellent textbook looked at?
 ```
 
-Whereas a decade ago speech transcription, translation, summarization, and dialogue each demanded a bespoke pipeline, modern sequence architectures ([Chapter 8](13_chapter_recurrent-neural-networks.md#chap_rnn) through [Chapter 12](04_recurrent-modern.md#chap_modern_rnn)) allow a single pretrained model to handle all of them.
+Whereas a decade ago speech transcription, translation, summarization, and dialogue each demanded a bespoke pipeline, modern sequence architectures ([Chapter 8](13_recurrent-neural-networks.md#chap_rnn) through [Chapter 12](04_recurrent-modern.md#chap_modern_rnn)) allow a single pretrained model to handle all of them.
 
 ### Unsupervised and Self-Supervised Learning <a id="unsupervised-and-self-supervised-learning" name="unsupervised-and-self-supervised-learning"></a>
 

@@ -3130,7 +3130,7 @@ Discrete diffusion corrupts categorical tokens via row-stochastic transition mat
    This problem repeats the data on purpose. Use the character-level
    windows `d2l.TimeMachine(batch_size=64, num_steps=128,
    tokenization='char', num_train=100000, num_val=3000)` of
-   [Section 8.2](13_chapter_recurrent-neural-networks.md#sec_text-sequence), whose 100,000 training windows start at
+   [Section 8.2](13_recurrent-neural-networks.md#sec_text-sequence), whose 100,000 training windows start at
    the first 100,000 positions of *The Time Machine*; 2,000 updates on
    minibatches of 64 windows of 128 characters then pass over these
    positions about 160 times.

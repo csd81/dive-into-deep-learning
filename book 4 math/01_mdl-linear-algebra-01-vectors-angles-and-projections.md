@@ -16,7 +16,7 @@ inputs, however, live in spaces of hundreds or thousands of dimensions that
 nobody can draw. Do those geometric pictures still mean anything there?
 
 Telling t-shirts from trousers offers a concrete test. Each $28 \times 28$
-Fashion-MNIST image ([Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist)) is a list of $784$ pixel
+Fashion-MNIST image ([Section 3.2](08_linear-classification-01-softmax-regression.md#sec_fashion_mnist)) is a list of $784$ pixel
 intensities, so it is a point in $\mathbb{R}^{784}$. Consider the simplest rule
 imaginable: compute the average t-shirt and the average pair of trousers, and
 assign each new image to whichever average lies closer. In the plane, "closer"
@@ -32,7 +32,7 @@ product. Lengths are square roots of dot products, the shadow of one vector
 onto another is a ratio of dot products, and the angle between two vectors is
 defined directly from them. We develop this geometry in three stages. First, we
 study a pair of vectors: projection onto a line, the angle between them, and
-the Cauchy–Schwarz inequality, which [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra) proved
+the Cauchy–Schwarz inequality, which [Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra) proved
 algebraically and which we prove again here from a right triangle. Second, we
 introduce the language of subspaces (span, independence, basis, and dimension)
 that the rest of the chapter relies on, and we solve least squares as a
@@ -89,7 +89,7 @@ $\mathbf{u}-\mathbf{v}$ is simply the displacement arrow that carries us from
 the point $\mathbf{v}$ to the point $\mathbf{u}$.
 
 Everything else in this section grows out of a single operation, the *dot
-product* introduced in [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra). Given two vectors
+product* introduced in [Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra). Given two vectors
 $\mathbf{u}, \mathbf{v} \in \mathbb{R}^d$, it multiplies their corresponding
 entries and sums the results:
 
@@ -257,13 +257,13 @@ $\blacksquare$
 
 In plain terms, a vector's shadow is never longer than the vector itself, and
 matches its length only when nothing is left over in the residual. Where
-[Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra) proved Cauchy–Schwarz algebraically, here it falls
+[Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra) proved Cauchy–Schwarz algebraically, here it falls
 straight out of panel (a) of Figure: (a) The projection (shadow) of $\mathbf{v}=(1, 3)$ onto…, with panel (b)
 showing the equality case.
 
 Now we can define angles in any dimension. In the plane, the law of cosines
 gives $\mathbf{v}\cdot\mathbf{w} = \\|\mathbf{v}\\|\\|\mathbf{w}\\|\cos\theta$
-([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)). In $\mathbb{R}^d$ we have no physical triangle
+([Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra)). In $\mathbb{R}^d$ we have no physical triangle
 to measure, so we turn this identity into a definition. For nonzero vectors
 $\mathbf{v}, \mathbf{w} \in \mathbb{R}^d$, the *angle* between them is
 
@@ -345,7 +345,7 @@ the lengths. Expanding $\\|\mathbf{v} + \mathbf{w}\\|^2$ and bounding the cross
 term $2\\,\mathbf{v}\cdot\mathbf{w}$ by $2\\,\\|\mathbf{v}\\|\\|\mathbf{w}\\|$ via
 [Eq. 33.1.5](#eq_mdl-cauchy-schwarz) yields the *triangle inequality*,
 $\\|\mathbf{v} + \mathbf{w}\\| \le \\|\mathbf{v}\\| + \\|\mathbf{w}\\|$, just as in
-[Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra).
+[Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra).
 
 ### Subspaces and Least Squares <a id="subspaces-and-least-squares" name="subspaces-and-least-squares"></a>
 
@@ -695,7 +695,7 @@ Up to this point, every result came with a picture in $\mathbb{R}^2$ or
 $\mathbb{R}^3$. Now we move to spaces where no picture is possible, asking how
 similar two real images are and what similarity we should expect between
 unrelated vectors by pure chance. We load the Fashion-MNIST dataset
-([Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist)) through `d2l.FashionMNIST` as NumPy arrays,
+([Section 3.2](08_linear-classification-01-softmax-regression.md#sec_fashion_mnist)) through `d2l.FashionMNIST` as NumPy arrays,
 flattening each image into a $784$-pixel row scaled to $[0, 1]$.
 
 <a id="geometry-linear-algebraic-ops-hyperplanes-1" name="geometry-linear-algebraic-ops-hyperplanes-1"></a>
@@ -714,7 +714,7 @@ Each of these $70{,}000$ images is now a point in $\mathbb{R}^{784}$.
 #### Cosine Similarity <a id="cosine-similarity" name="cosine-similarity"></a>
 
 The ratio inside [Eq. 33.1.6](#eq_mdl-angle_formula) is the *cosine similarity*
-([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)),
+([Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra)),
 
 $$
 \cos\theta = \frac{\mathbf{v}\cdot\mathbf{w}}{\\|\mathbf{v}\\|\\,\\|\mathbf{w}\\|}
@@ -770,7 +770,7 @@ $d\\,\mathbb{E}[v\_1^2] = \mathbb{E}\bigl[\sum\_{i=1}^d v\_i^2\bigr] = 1$, and
 therefore $\textrm{Var}(\cos\theta) = \mathbb{E}[v\_1^2] = 1/d$. The tail bound
 follows immediately from Chebyshev's inequality,
 $\Pr(|X - \mathbb{E}[X]| \ge \varepsilon) \le \textrm{Var}(X)/\varepsilon^2$
-([Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob)).
+([Section 1.6](06_preliminaries-02-calculus.md#sec_prob)).
 $\blacksquare$
 
 The typical cosine between two random directions is therefore of order
@@ -1124,7 +1124,7 @@ of the matrix-vector product $\mathbf{A}\mathbf{x}$ is the dot product of row
 $i$ of $\mathbf{A}$ with $\mathbf{x}$, a score $\mathbf{a}\_i\cdot\mathbf{x}$
 against the normal $\mathbf{a}\_i$, and adding a bias vector turns each entry
 into a hyperplane score. For instance, the ten-class softmax layer of
-[Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax) on Fashion-MNIST stores ten normals
+[Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax) on Fashion-MNIST stores ten normals
 $\mathbf{w}\_1, \ldots, \mathbf{w}\_{10}$ and ten offsets. Because it predicts
 the class with the highest score, the decision boundary separating classes $i$
 and $j$ is the hyperplane

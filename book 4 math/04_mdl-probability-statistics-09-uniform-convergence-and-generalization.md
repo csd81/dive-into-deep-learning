@@ -13,7 +13,7 @@ that way. We train many configurations, inspect their validation scores, and
 keep the best one. The score we report belongs to the winner of a contest,
 and the winner is partly the configuration that got luckiest on the sample.
 
-[Section 3.5](08_chapter_linear-classification-01-softmax-regression.md#chap_classification_generalization) introduced this problem together
+[Section 3.5](08_linear-classification-01-softmax-regression.md#chap_classification_generalization) introduced this problem together
 with the remedy of Vapnik and Chervonenkis (Vapnik & Chervonenkis, 1971):
 demand a guarantee that holds for every candidate function simultaneously, so
 that it automatically covers whichever one the learner selects. When the list
@@ -30,7 +30,7 @@ measure explains why the capacity of a linear model depends on its weight
 norm rather than its parameter count, and it also reveals where uniform
 convergence reaches its limit: at models flexible enough to fit random
 labels, such as the deep networks of the main text. In the final part, we
-revisit the double-descent experiment of [Double Descent](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_double_descent) in a
+revisit the double-descent experiment of [Double Descent](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_double_descent) in a
 model simple enough that we can compute every piece of the mechanism in
 closed form.
 
@@ -160,7 +160,7 @@ because whichever candidate we pick is already covered
 The simplest setting is a finite list of candidates fixed in advance, such
 as a pre-specified grid of hyperparameter configurations. For this case the
 main text already stated the result in
-[Section 3.5](08_chapter_linear-classification-01-softmax-regression.md#chap_classification_generalization), and its proof takes only
+[Section 3.5](08_linear-classification-01-softmax-regression.md#chap_classification_generalization), and its proof takes only
 two lines. Hoeffding's inequality bounds the probability that a single fixed
 $f$ deviates by $t$ or more by $2e^{-2nt^2}$. Applying the union bound
 ([Section 36.9](04_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization)) across all $|\mathcal F|$
@@ -234,7 +234,7 @@ bound over infinitely many events is vacuous. Classical learning theory gets
 around this either by approximating the class with finitely many
 representatives (covering numbers) or by counting how many distinct labelings
 it can realize on $n$ points (the VC dimension, sketched in
-[Section 3.5](08_chapter_linear-classification-01-softmax-regression.md#chap_classification_generalization)). Here we take a more direct
+[Section 3.5](08_linear-classification-01-softmax-regression.md#chap_classification_generalization)). Here we take a more direct
 approach (Bartlett & Mendelson, 2002) that asks an operational question
 any practitioner can test: how well can the class fit pure noise?
 
@@ -555,7 +555,7 @@ dimension $d$ does not appear at all. It enters only indirectly through $B$
 and $r$. In this bound, the capacity of a linear model is governed by the
 product of its weight norm and its input radius, whether it operates on ten
 features or on a million. This gives a clean theoretical motivation for
-weight decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)): keeping $\\|\mathbf w\\|$ small
+weight decay ([Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)): keeping $\\|\mathbf w\\|$ small
 shrinks the function class that contains the trained model. Nor is this
 dimension-free behavior restricted to linear models: a two-layer ReLU
 network whose output weights have $\ell\_1$ norm at most $B\_1$ and whose
@@ -735,7 +735,7 @@ random signs $\boldsymbol\varepsilon$ finds a function matching them at
 nearly every point, the supremum in [Eq. 36.10.2](#eq_mdl-rademacher) is close to
 $1$ for that $\boldsymbol\varepsilon$; if this happens for typical sign
 vectors, the Rademacher complexity itself is close to $1$. In
-[Random Labels](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_random_labels), an MLP fit random labels on its training
+[Random Labels](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_random_labels), an MLP fit random labels on its training
 images with zero error, mirroring the image-classification experiments of
 Zhang (2021). (Those experiments tested a few labelings
 with ten classes, so they are empirical evidence rather than a formal
@@ -749,7 +749,7 @@ model where the learned solution can be analyzed in closed form.
 
 ### Interpolation and Double Descent <a id="interpolation-and-double-descent" name="interpolation-and-double-descent"></a>
 
-In [Double Descent](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_double_descent), we swept the width $h$ of a network
+In [Double Descent](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_double_descent), we swept the width $h$ of a network
 whose hidden layer remained frozen at its random initialization. The test
 error spiked at $h=n$, the exact threshold where interpolation first became
 possible and the smallest singular value of the hidden representation
@@ -820,7 +820,7 @@ extra room to span $\mathbb{R}^n$, and $\sigma\_{\min}$ climbs back up.
 Past the threshold, the solution norm can only decrease as we add features,
 provided the feature sets are nested (the $(p+1)$-feature model keeps all
 $p$ previous features and appends one more). This follows from the padding
-argument of [Double Descent](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_double_descent): assigning weight zero to the
+argument of [Double Descent](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_double_descent): assigning weight zero to the
 new feature turns the minimum-norm $p$-feature interpolant into a valid
 $(p+1)$-feature interpolant of identical norm, so the new minimum norm can
 be no larger. Notice that this monotonicity relies on exact interpolation.
@@ -1289,17 +1289,17 @@ the learned solution rather than of the whole function class.
        and conclude that $\widehat{\mathfrak R}\_S(\mathcal F\_2)\le2B\_1B\_2r/\sqrt n$.
     1. The width $h$ does not appear in the bound. What does the bound say
        about weight decay on both layers? Why does it not explain the
-       random-label experiment of [Random Labels](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_random_labels)?
+       random-label experiment of [Random Labels](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_random_labels)?
 
 [Discussions](https://d2l.discourse.group/t/36863)
 
 ## Naive Bayes <a id="sec_mdl-naive_bayes" name="sec_mdl-naive_bayes"></a>
 
-In [Concise Implementation](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_concise), we trained softmax regression on
+In [Concise Implementation](08_linear-classification-01-softmax-regression.md#sec_softmax_concise), we trained softmax regression on
 Fashion-MNIST by running gradient descent directly on the probability of the
 label given the image. That fit produced 7,850 parameters (one weight for
 each pixel and class, plus ten offsets), achieved about 83% accuracy, and
-passed the calibration check of [Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification). Yet gradient descent is not the only way to
+passed the calibration check of [Section 3.4](08_linear-classification-01-softmax-regression.md#sec_classification). Yet gradient descent is not the only way to
 build a classifier. We can instead describe how each class generates its
 images, capturing what a typical coat or sandal looks like, and let Bayes'
 rule invert that description into a prediction. How well does this
@@ -1397,7 +1397,7 @@ classifier* models how the inputs of each class arise, combining the class-condi
 distribution $p(\mathbf x\mid y)$ with the prior $p(y)$, and then
 applies Bayes' rule. A *discriminative classifier* models $p(y\mid\mathbf x)$
 directly and never describes how the inputs themselves are generated;
-softmax regression ([Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax)) is the prototypical example.
+softmax regression ([Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax)) is the prototypical example.
 
 You might reasonably object that Bayes' rule has not solved the scaling
 problem: $p(\mathbf x\mid y)$ is still a distribution over $2^{784}$
@@ -1682,7 +1682,7 @@ softmax regression on the very same images.
 
 Fashion-MNIST (Xiao et al., 2017) consists of 60,000 training
 and 10,000 test images across ten garment classes, each a $28\times28$
-grayscale grid ([Section 3.2](08_chapter_linear-classification-01-softmax-regression.md#sec_fashion_mnist)). Because background pixels are
+grayscale grid ([Section 3.2](08_linear-classification-01-softmax-regression.md#sec_fashion_mnist)). Because background pixels are
 strictly $0$, we can turn each image into a binary vector by setting $x\_i=1$
 wherever pixel $i$ is positive (part of the garment) and $x\_i=0$ on the
 background. The loader provides the raw images for both splits, which we
@@ -1947,8 +1947,8 @@ differences is much sharper than comparing two separate confidence intervals
 #### Confusions and Weights <a id="confusions-and-weights" name="confusions-and-weights"></a>
 
 Overall accuracy tells us how often the classifier errs; the confusion
-matrix of [Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification) tells us *how* it errs. Following the
-convention of [Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch), rows correspond to predicted
+matrix of [Section 3.4](08_linear-classification-01-softmax-regression.md#sec_classification) tells us *how* it errs. Following the
+convention of [Section 3.3](08_linear-classification-01-softmax-regression.md#sec_softmax_scratch), rows correspond to predicted
 classes and columns to true classes, so each column traces where the 1,000
 test images of a given garment end up.
 
@@ -1984,7 +1984,7 @@ pullovers, coats, and t-shirts more than 200 times each; and sandals are
 mistaken for sneakers 232 times. Trousers (91%) and sneakers (89%) are
 easy, whereas coats (48%) and shirts (17%) are much harder. These are the
 exact same two confusion groups that softmax regression struggled with in
-[Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch)—the four upper-body garments and the three
+[Section 3.3](08_linear-classification-01-softmax-regression.md#sec_softmax_scratch)—the four upper-body garments and the three
 types of footwear—but the counted model fares far worse on the upper-body
 group: softmax regression recognized shirts 40% to 60% of the time, while
 naive Bayes manages only about one in six.
@@ -1994,7 +1994,7 @@ regression defines hyperplanes of the exact same form, but chooses its
 weights by minimizing the cross-entropy of $p(y\mid\mathbf x)$. Let us train
 softmax regression on these same binary pixels with minibatch stochastic
 gradient descent so that only the fitting procedure differs. The update uses
-the result from [Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax) that the gradient of the cross-entropy
+the result from [Section 3.1](08_linear-classification-01-softmax-regression.md#sec_softmax) that the gradient of the cross-entropy
 with respect to the logits is simply the predicted probability vector minus
 the one-hot label.
 
@@ -2079,7 +2079,7 @@ are simply the softmax of its scores:
 $$p(y\mid\mathbf x)=\frac{\exp s\_y(\mathbf x)}{\sum\_{y'}\exp s\_{y'}(\mathbf x)}.$$
 
 Every prediction therefore comes with a stated confidence, namely the
-largest of these posterior probabilities. As in [Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification),
+largest of these posterior probabilities. As in [Section 3.4](08_linear-classification-01-softmax-regression.md#sec_classification),
 a classifier is *calibrated* when its stated confidences match empirical
 frequencies: among all predictions made with confidence $c$, a fraction $c$
 should actually be correct. To test calibration, we group the test images
@@ -2119,7 +2119,7 @@ places yet is right only about 73% of the time. In the three lower bins, it
 claims between 73% and 99.6% confidence while achieving only 35% to 42%
 accuracy. Because every bin is overconfident, the expected calibration error
 equals the gap between mean confidence and accuracy, about 0.29—compared
-with under 0.03 for softmax regression in [Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification). The
+with under 0.03 for softmax regression in [Section 3.4](08_linear-classification-01-softmax-regression.md#sec_classification). The
 ranking of confidences still carries useful signal, since accuracy rises
 from bin to bin, but the stated probabilities cannot be taken at face value.
 
@@ -2178,7 +2178,7 @@ pixels that merely echo their neighbors, though our experiment alone does
 not isolate that mechanism.
 
 Overconfidence has a remarkably simple post-hoc repair, which we only name
-here. Temperature scaling ([Section 3.4](08_chapter_linear-classification-01-softmax-regression.md#sec_classification)) divides every class
+here. Temperature scaling ([Section 3.4](08_linear-classification-01-softmax-regression.md#sec_classification)) divides every class
 score by a single scalar $T$ fitted on held-out validation data, leaving the
 class rankings completely unchanged; for $k$ identical copies and equal
 priors, setting $T=k$ recovers the exact posterior. Exercise
@@ -2345,7 +2345,7 @@ in practice.
        for this? (The prior term is divided by $k$ too.)
 
 1. <a id="ex_mdl-naive-bayes-label-shift" name="ex_mdl-naive-bayes-label-shift"></a>[code] **Label shift.** Under label shift
-   ([Section 3.6](08_chapter_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift)), the target prior
+   ([Section 3.6](08_linear-classification-02-environment-and-distribution-shift.md#sec_environment-and-distribution-shift)), the target prior
    $p\_T(y)$ differs from the source prior $p\_S(y)$, while
    $p(\mathbf x\mid y)$ stays the same.
     1. Show that the posterior under the target prior is
@@ -2702,7 +2702,7 @@ task for stochastic networks with far more parameters than training examples.
 
 #### Algorithmic Stability <a id="algorithmic-stability" name="algorithmic-stability"></a>
 
-The random-label experiment ([Random Labels](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_random_labels)) makes clear that
+The random-label experiment ([Random Labels](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#subsec_random_labels)) makes clear that
 the class of functions a neural network *can* represent is vastly larger than
 the subset SGD actually visits on real data. *Algorithmic stability* bounds
 the learning algorithm rather than the hypothesis class. If swapping out any

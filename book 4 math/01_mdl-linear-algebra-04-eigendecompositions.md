@@ -39,7 +39,7 @@ directions, the eigenvectors, along which the matrix acts simply as
 multiplication by a number. In those coordinates, each component evolves on its
 own as a scalar power $\lambda^k$.
 
-In [Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra) we already met eigenvectors as the directions
+In [Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra) we already met eigenvectors as the directions
 that a matrix only stretches: the symmetric matrix
 $\mathbf S=\left(\matrix{2&1\\\\1&2}\right)$
 stretches $(1,1)$ by 3 and $(1,-1)$ by 1, and for any symmetric matrix we had
@@ -761,7 +761,7 @@ plane. This decomposition is known as the *real Jordan form*
 Which matrices guarantee a real, orthonormal eigenbasis? Symmetry eliminates
 both obstacles we just encountered: it rules out complex eigenvalues as well as
 shortages of eigenvectors. The symmetric matrix $\mathbf S$ from
-[Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra) shows what happens. Its unit eigenvectors
+[Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra) shows what happens. Its unit eigenvectors
 $(1,1)/\sqrt2$ and $(1,-1)/\sqrt2$ are perpendicular, giving
 
 $$

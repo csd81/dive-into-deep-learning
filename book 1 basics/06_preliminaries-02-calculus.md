@@ -1,6 +1,6 @@
 # Preliminaries — Part 2 of 2
 
-Part 2 of 2 of [Preliminaries](06_chapter_preliminaries.md).
+Part 2 of 2 of [Preliminaries](06_preliminaries.md).
 
 ## Calculus <a id="sec_calculus" name="sec_calculus"></a>
 
@@ -135,7 +135,7 @@ At $(w\_1, w\_2) = (1, 0)$, holding $w\_2 = 0$ fixed gives $L(w\_1, 0) = 3w\_1^2
 
 <a id="fig_calc_partial_slices" name="fig_calc_partial_slices"></a>
 
-In matrix--vector form ([Section 1.3](06_chapter_preliminaries-01-data-manipulation.md#sec_linear-algebra)), writing each example as a row $(1, \textrm{input}\_i)$ of $\mathbf{X}$ gives
+In matrix--vector form ([Section 1.3](06_preliminaries-01-data-manipulation.md#sec_linear-algebra)), writing each example as a row $(1, \textrm{input}\_i)$ of $\mathbf{X}$ gives
 
 $$\mathbf{X} = \begin{bmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \end{bmatrix}, \quad \mathbf{y} = \begin{bmatrix} 1 \\\\ 1 \\\\ 0 \end{bmatrix}, \quad L(\mathbf{w}) = \\|\mathbf{X}\mathbf{w} - \mathbf{y}\\|^2.$$
 
@@ -217,13 +217,13 @@ $$f(\mathbf{x} + \mathbf{h}) \approx f(\mathbf{x}) + \nabla f(\mathbf{x})^\top \
 
 <a id="eq_calculus-linear" name="eq_calculus-linear"></a>
 
-For a step $\mathbf{h} = t\mathbf{d}$ of length $t \gt  0$ along unit vector $\mathbf{d}$ ($\\|\mathbf{d}\\|\_2 = 1$), [Eq. 1.3.4](06_chapter_preliminaries-01-data-manipulation.md#eq_dot_cos) gives $f(\mathbf{x} + t\mathbf{d}) - f(\mathbf{x}) \approx t\\,\\|\nabla f(\mathbf{x})\\|\cos\theta$. Thus $\nabla f(\mathbf{x})$ points in the direction of *steepest ascent* ($\theta = 0^\circ$), $-\nabla f(\mathbf{x})$ points in the direction of *steepest descent* ($\theta = 180^\circ$), and $\nabla f(\mathbf{x})$ is perpendicular to the level set passing through $\mathbf{x}$ ($\theta = 90^\circ$) (Figure: Level sets of the loss $L(w\_1, w\_2)$ of the line model).
+For a step $\mathbf{h} = t\mathbf{d}$ of length $t \gt  0$ along unit vector $\mathbf{d}$ ($\\|\mathbf{d}\\|\_2 = 1$), [Eq. 1.3.4](06_preliminaries-01-data-manipulation.md#eq_dot_cos) gives $f(\mathbf{x} + t\mathbf{d}) - f(\mathbf{x}) \approx t\\,\\|\nabla f(\mathbf{x})\\|\cos\theta$. Thus $\nabla f(\mathbf{x})$ points in the direction of *steepest ascent* ($\theta = 0^\circ$), $-\nabla f(\mathbf{x})$ points in the direction of *steepest descent* ($\theta = 180^\circ$), and $\nabla f(\mathbf{x})$ is perpendicular to the level set passing through $\mathbf{x}$ ($\theta = 90^\circ$) (Figure: Level sets of the loss $L(w\_1, w\_2)$ of the line model).
 
 ![Level sets of the loss $L(w\_1, w\_2)$ of the line model. The gradients (red) are perpendicular to the level set through their base points and point uphill. From $\mathbf{w} = (1, 0)$ (black dot), gradient descent with $\eta = 0.1$ (orange) starts along $-\nabla L$, which does not point at the minimum, and zigzags toward it.](img/calculus-gradient-field.svg)
 
 <a id="fig_calc_gradient_field" name="fig_calc_gradient_field"></a>
 
-This motivates *gradient descent*, $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$: from $\mathbf{w} = (1, 0)$ with learning rate $\eta = 0.1$, one step moves to $(1, 0) - 0.1(2, 4) = (0.8, -0.4)$, cutting the loss from $1.0$ to $0.4$. Why does steepest descent zigzag across the valley in Figure: Level sets of the loss $L(w\_1, w\_2)$ of the line model instead of pointing straight at the global minimum $\mathbf{w}^\ast = (7/6, -1/2)$? Because "steepest" is measured per unit of Euclidean step length $\\|\mathbf{h}\\|\_2$, which depends on the units of each coordinate: stretching one feature axis flattens its contours and tilts $-\nabla L$ away from the minimum, which is why standardizing features ([Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas)) and preconditioning curvature ([Chapter 9](01_optimization.md#chap_optimization)) matter so much in practice.
+This motivates *gradient descent*, $\mathbf{w} \leftarrow \mathbf{w} - \eta \nabla L(\mathbf{w})$: from $\mathbf{w} = (1, 0)$ with learning rate $\eta = 0.1$, one step moves to $(1, 0) - 0.1(2, 4) = (0.8, -0.4)$, cutting the loss from $1.0$ to $0.4$. Why does steepest descent zigzag across the valley in Figure: Level sets of the loss $L(w\_1, w\_2)$ of the line model instead of pointing straight at the global minimum $\mathbf{w}^\ast = (7/6, -1/2)$? Because "steepest" is measured per unit of Euclidean step length $\\|\mathbf{h}\\|\_2$, which depends on the units of each coordinate: stretching one feature axis flattens its contours and tilts $-\nabla L$ away from the minimum, which is why standardizing features ([Section 1.2](06_preliminaries-01-data-manipulation.md#sec_pandas)) and preconditioning curvature ([Chapter 9](01_optimization.md#chap_optimization)) matter so much in practice.
 
 #### Matrix Calculus Identities <a id="matrix-calculus-identities" name="matrix-calculus-identities"></a>
 
@@ -726,7 +726,7 @@ To measure spread around $\mu = \mathbb{E}[X]$, the *variance* averages the squa
 
 $$\textrm{Var}(X) = \mathbb{E}\left[(X - \mu)^2\right] = \mathbb{E}[X^2] - \mu^2, \qquad \textrm{Var}(aX + b) = a^2\\,\textrm{Var}(X).$$
 
-For our investment, $\mathbb{E}[X^2] = 0.5(0) + 0.4(4) + 0.1(100) = 11.6$, so $\textrm{Var}(X) = 11.6 - 1.8^2 = 8.36$ ($\sigma \approx 2.9$). For a single coin-toss indicator $X \in \\{0, 1\\}$, $X^2 = X$, so $\textrm{Var}(X) = p - p^2 = p(1 - p)$, which reaches its maximum $1/4$ at $p = 0.5$. When estimating variance from $n$ observations around their sample mean as in [Section 1.2](06_chapter_preliminaries-01-data-manipulation.md#sec_pandas), dividing by $n - 1$ (*Bessel's correction*) compensates for the slight downward bias of dividing by $n$.
+For our investment, $\mathbb{E}[X^2] = 0.5(0) + 0.4(4) + 0.1(100) = 11.6$, so $\textrm{Var}(X) = 11.6 - 1.8^2 = 8.36$ ($\sigma \approx 2.9$). For a single coin-toss indicator $X \in \\{0, 1\\}$, $X^2 = X$, so $\textrm{Var}(X) = p - p^2 = p(1 - p)$, which reaches its maximum $1/4$ at $p = 0.5$. When estimating variance from $n$ observations around their sample mean as in [Section 1.2](06_preliminaries-01-data-manipulation.md#sec_pandas), dividing by $n - 1$ (*Bessel's correction*) compensates for the slight downward bias of dividing by $n$.
 
 For a sum of two random variables, expanding $\mathbb{E}[(X - \mu\_X + Y - \mu\_Y)^2]$ gives
 

@@ -67,7 +67,7 @@ descent converges to a local optimum of the training loss
 (see [Chapter 9](01_optimization.md#chap_optimization)), we have to adjust the learning rate and batch
 size. To avoid overfitting on the training dataset,
 we might have to set regularization parameters, such as weight decay
-(see [Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) or dropout (see [Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)). We can
+(see [Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay)) or dropout (see [Section 4.6](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)). We can
 define the capacity and inductive bias of the model by setting the number of
 layers and number of units or filters per layer (i.e., the effective number
 of weights).
@@ -85,7 +85,7 @@ performance.
 Without a different form of automation, hyperparameters have to be set manually
 in a trial-and-error fashion, in what amounts to a time-consuming and difficult
 part of machine learning workflows. For example, consider training
-a ResNet (see [Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) on CIFAR-10, which requires more than 2 hours
+a ResNet (see [Section 7.4](12_convolutional-modern.md#sec_resnet)) on CIFAR-10, which requires more than 2 hours
 on an Amazon Elastic Cloud Compute (EC2) `g4dn.xlarge` instance. Even just
 trying ten hyperparameter configurations in sequence would already take us
 roughly one day. To make matters worse, hyperparameters are usually not directly
@@ -110,13 +110,13 @@ AutoML (Hutter, 2019), which aims to automate the entire ML pipeline.
 
 In this section we will introduce HPO and show how we can automatically find
 the best hyperparameters of the logistic regression example introduced in
-[Concise Implementation](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_concise).
+[Concise Implementation](08_linear-classification-01-softmax-regression.md#sec_softmax_concise).
 
 ### The Optimization Problem <a id="sec_definition_hpo" name="sec_definition_hpo"></a>
 
 We will start with a simple toy problem: searching for the learning rate of the
 multi-class logistic regression model `SoftmaxRegression` from
-[Concise Implementation](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_concise) to minimize the validation error on the Fashion
+[Concise Implementation](08_linear-classification-01-softmax-regression.md#sec_softmax_concise) to minimize the validation error on the Fashion
 MNIST dataset. While other hyperparameters like batch size or number of epochs
 are also worth tuning, we focus on learning rate alone for simplicity.
 
@@ -322,7 +322,7 @@ depends on a small subset of the hyperparameters (Bergstra, 2012).
 
 1. In this chapter, we optimize the validation error of a model after training on a disjoint training set. For simplicity, our code uses `Trainer.val_dataloader`, which maps to a loader around `FashionMNIST.val`.
     1. Convince yourself (by looking at the code) that this means we use the original FashionMNIST training set (60000 examples) for training, and the original *test set* (10000 examples) for validation.
-    2. Why could this practice be problematic? Hint: Re-read [Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics), especially about *model selection*.
+    2. Why could this practice be problematic? Hint: Re-read [Section 2.6](07_linear-regression-02-generalization.md#sec_generalization_basics), especially about *model selection*.
     3. What should we have done instead?
 2. Random search draws $n$ configurations independently from the configuration space. Let $F$ be the cumulative distribution function of the validation error of a single random configuration, and assume that $F$ is continuous.
     1. Show that, with probability $1-(1-q)^n$, the best of the $n$ configurations has an error below $F^{-1}(q)$, that is, it lies in the best fraction $q$ of the configuration space as measured by the sampling distribution. How many trials does random search need to find a configuration in the best 5% with probability 0.95?
@@ -332,11 +332,11 @@ depends on a small subset of the hyperparameters (Bergstra, 2012).
     1. Report the range of learning rates, at the resolution of your grid, whose validation error lies within 0.01 of the smallest error you observed.
     2. Compute the probability that one draw from `config_space["learning_rate"]` falls in this range, and the same probability under a uniform distribution on $[10^{-4}, 1]$. For each of the two distributions, how many trials of random search are needed to sample at least one learning rate in this range with probability 0.95?
     3. Which of the two distributions suits this problem better? Which would you have chosen before seeing the plot, and why?
-4. We stated above that hyperparameter optimization by gradient descent is very hard to do. Consider a small problem, such as training a two-layer perceptron on the FashionMNIST dataset ([Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation)) with a batch size of 256. We would like to tune the learning rate of SGD in order to minimize a validation metric after one epoch of training.
+4. We stated above that hyperparameter optimization by gradient descent is very hard to do. Consider a small problem, such as training a two-layer perceptron on the FashionMNIST dataset ([Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation)) with a batch size of 256. We would like to tune the learning rate of SGD in order to minimize a validation metric after one epoch of training.
     1. Why cannot we use validation *error* for this purpose? What metric on the validation set would you use?
-    2. Sketch (roughly) the computational graph of the validation metric after training for one epoch. You may assume that initial weights and hyperparameters (such as learning rate) are input nodes to this graph. Hint: Re-read about computational graphs in [Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop).
-    3. Give a rough estimate of the number of floating point values you need to store during a forward pass on this graph. Hint: FashionMNIST has 60000 cases. Assume the required memory is dominated by the activations after each layer, and look up the layer widths in [Section 4.2](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation).
-    4. Apart from the sheer amount of compute and storage required, what other issues would gradient-based hyperparameter optimization run into? Hint: Re-read about vanishing and exploding gradients in [Section 4.4](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability).
+    2. Sketch (roughly) the computational graph of the validation metric after training for one epoch. You may assume that initial weights and hyperparameters (such as learning rate) are input nodes to this graph. Hint: Re-read about computational graphs in [Section 4.3](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop).
+    3. Give a rough estimate of the number of floating point values you need to store during a forward pass on this graph. Hint: FashionMNIST has 60000 cases. Assume the required memory is dominated by the activations after each layer, and look up the layer widths in [Section 4.2](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_mlp-implementation).
+    4. Apart from the sheer amount of compute and storage required, what other issues would gradient-based hyperparameter optimization run into? Hint: Re-read about vanishing and exploding gradients in [Section 4.4](09_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_numerical_stability).
     5. *Advanced*: Read (Maclaurin, 2015) for an elegant (yet still somewhat unpractical) approach to gradient-based HPO.
 5. Grid search is another HPO baseline, where we define an equispaced grid for each hyperparameter, then iterate over the (combinatorial) Cartesian product in order to suggest configurations.
     1. We stated above that random search can be much more efficient than grid search for HPO on a sizable number of hyperparameters, if the criterion most strongly depends on a small subset of the hyperparameters. Why is this? Hint: Read Bergstra (2012).
@@ -531,7 +531,7 @@ def bookkeeping(self, config: dict, error: float, runtime: float):
 
 We now use our new implementation of random search to optimize the
 *batch size* and *learning rate* of the `LeNet` convolutional neural network
-from [Section 6.6](11_chapter_convolutional-neural-networks.md#sec_lenet). We begin by defining the objective function, which
+from [Section 6.6](11_convolutional-neural-networks.md#sec_lenet). We begin by defining the objective function, which
 will once more be validation error.
 
 <a id="hyperopt-api-example-optimizing-the-hyperparameters-of-a-convolutional-neural-network-1" name="hyperopt-api-example-optimizing-the-hyperparameters-of-a-convolutional-neural-network-1"></a>
@@ -624,10 +624,10 @@ algorithms, and potential pitfalls one needs to be aware of.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
-1. The goal of this exercise is to implement the objective function for a slightly more challenging HPO problem, and to run more realistic experiments. We will use the two hidden layer MLP `DropoutMLP` implemented in [Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout).
+1. The goal of this exercise is to implement the objective function for a slightly more challenging HPO problem, and to run more realistic experiments. We will use the two hidden layer MLP `DropoutMLP` implemented in [Section 4.6](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout).
     1. Code up the objective function, which should depend on all hyperparameters of the model and `batch_size`. Use `max_epochs=50`. GPUs do not help here, so `num_gpus=0`. Hint: Modify `hpo_objective_lenet`.
     2. Choose a sensible search space, where `num_hiddens_1`, `num_hiddens_2` are integers in $[8, 1024]$, and dropout values lie in $[0, 0.95]$, while `batch_size` lies in $[16, 384]$. Provide code for `config_space`, using sensible distributions from `scipy.stats`.
-    3. Run random search on this example with `number_of_trials=20` and plot the results. Make sure to first evaluate the default configuration of [Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout), which is `initial_config = {'num_hiddens_1': 256, 'num_hiddens_2': 256, 'dropout_1': 0.5, 'dropout_2': 0.5, 'lr': 0.1, 'batch_size': 256}`.
+    3. Run random search on this example with `number_of_trials=20` and plot the results. Make sure to first evaluate the default configuration of [Section 4.6](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout), which is `initial_config = {'num_hiddens_1': 256, 'num_hiddens_2': 256, 'dropout_1': 0.5, 'dropout_2': 0.5, 'lr': 0.1, 'batch_size': 256}`.
 2. In this exercise, you will implement a new searcher (subclass of `HPOSearcher`) which makes decisions based on past data. It depends on parameters `probab_local`, `num_init_random`. Its `sample_configuration` method works as follows. For the first `num_init_random` calls, do the same as `RandomSearcher.sample_configuration`. Otherwise, with probability `1 - probab_local`, do the same as `RandomSearcher.sample_configuration`. Otherwise, pick the configuration which attained the smallest validation error so far, select one of its hyperparameters at random, and sample its value randomly like in `RandomSearcher.sample_configuration`, but leave all other values the same. Return this configuration, which is identical to the best configuration so far, except in this one hyperparameter.
     1. Code up this new `LocalSearcher`. Hint: Your searcher requires `config_space` as argument at construction. Feel free to use a member of type `RandomSearcher`. You will also have to implement the `update` method.
     2. Re-run the experiment from the previous exercise, but using your new searcher instead of `RandomSearcher`. Experiment with different values for `probab_local`, `num_init_random`. However, note that a proper comparison between different HPO methods requires repeating experiments several times, and ideally considering a number of benchmark tasks.
@@ -951,7 +951,7 @@ modifications.
     1. If the acquisition function is the posterior mean $\mu(\mathbf{x})$, explain why several workers that become free before any new result arrives all receive the same configuration.
     2. A common remedy treats every pending configuration $\mathbf{x}\_p$ as if it had been observed with value $\mu(\mathbf{x}\_p)$. Show, using the posterior update for one additional observation, that this leaves the posterior mean unchanged everywhere and reduces the posterior variance near $\mathbf{x}\_p$.
     3. Does the remedy help a searcher that minimizes $\mu(\mathbf{x})$? Does it help one that minimizes $\mu(\mathbf{x}) - \kappa \sigma(\mathbf{x})$ for some $\kappa \gt  0$, where $\sigma(\mathbf{x})$ is the posterior standard deviation?
-4. Consider the `DropoutMLP` model implemented in [Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout), and used in Exercise 1 of [Hyperparameter Optimization API](#sec_api_hpo).
+4. Consider the `DropoutMLP` model implemented in [Section 4.6](09_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout), and used in Exercise 1 of [Hyperparameter Optimization API](#sec_api_hpo).
     1. Implement an objective function `hpo_objective_dropoutmlp_synetune` to be used with Syne Tune. Make sure that your function reports the validation error after every epoch.
     2. Using the setup of Exercise 1 in [Hyperparameter Optimization API](#sec_api_hpo), compare random search to Bayesian optimization. If you use SageMaker, feel free to use Syne Tune's benchmarking facilities in order to run experiments in parallel. Hint: Bayesian optimization is provided as `syne_tune.optimizer.baselines.BayesianOptimization`.
     3. For this exercise, you need to run on an instance with at least 4 CPU cores. For one of the methods used above (random search, Bayesian optimization), run experiments with `n_workers=1`, `n_workers=2`, `n_workers=4`, and compare results (incumbent trajectories). At least for random search, you should observe linear scaling with respect to the number of workers. Hint: For robust results, you may have to average over several repetitions each.
