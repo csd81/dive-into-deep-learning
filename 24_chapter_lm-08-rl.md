@@ -2,6 +2,7 @@
 
 ## Table of Contents
 
+- [Resources and Further Reading](#resources-and-further-reading)
 - [Reward Models](#sec_lm_reward_models)
 - [RLHF with PPO at Language-Model Scale](#sec_lm_rlhf_ppo)
 - [Direct Preference Optimization and Its Variants](#sec_lm_dpo)
@@ -9,13 +10,225 @@
 - [RL Training Systems](#sec_lm_rl_systems)
 - [Reward Overoptimization](#sec_lm_overoptimization)
 - [Safety Evaluation and Red-Teaming](#sec_lm_safety)
-- [Resources and Further Reading](#resources-and-further-reading)
 
 The reader derived GRPO and DPO on a toy verifier task in Advanced and saw the KL-regularized optimum in closed form; on a real language model the reward is a second network that can be wrong, sampling takes most of every step, four copies of the model compete for one GPU, and the policy learns whatever the reward left unsaid. This chapter runs the methods the reader already knows on Qwen3-0.6B and measures the symptoms that decide which variant is usable.
 
 The sections follow the post-training pipeline in the order the questions arise. [Section 25.1](#sec_lm_reward_models) learns a reward from comparisons and measures what it reads beyond quality; [Section 25.2](#sec_lm_rlhf_ppo) fits four models on one GPU and folds a per-token KL penalty into the reward; [Section 25.3](#sec_lm_dpo) trains the policy directly on pairs with no reward model and no sampling; [Section 25.4](#sec_lm_rlvr) replaces the learned reward with a verifier and measures the aggregation of the gradient; [Section 25.5](#sec_lm_rl_systems) separates generation from the update and prices the policy lag; [Section 25.6](#sec_lm_overoptimization) asks how far a proxy reward can be optimized before an independent referee disagrees; and [Section 25.7](#sec_lm_safety) measures harmful compliance and over-refusal as a pair. Distillation and reasoning are [Chapter 26](24_chapter_lm-09-reasoning.md#chap_lm_reasoning), agent loops are [Chapter 27](24_chapter_lm-10-agents.md#chap_lm_agents), and the serving engine is [Chapter 30](24_chapter_lm-13-serving.md#chap_lm_serving); the four-role memory and the lag model rest on the sharded training state of [Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp).
 
 Running examples use the Qwen3 ladder through `d2l.load_hf`: the instruction-tuned checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) on Qwen3-0.6B-Base for the preference and RL notebooks, with LoRA adapters at T1; Qwen3-1.7B-Base under a plain-text prompt for the R1-Zero-style replicate of [Section 25.4](#sec_lm_rlvr) and the node-scale runs of [Section 25.5](#sec_lm_rl_systems); and the part's Qwen3.8-27B judge for the referee and safety verdicts. The reward heads of [Section 25.1](#sec_lm_reward_models) are trained on the same SFT checkpoint, and every T2 or T3 run commits its logs, adapters and queries to `DATA_HUB` so the analysis cells run without a GPU.
+
+
+## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
+
+The resources below accompany the sections of this chapter, and each names
+the section it goes with. All are freely accessible online. If you read only
+three, read the *RLHF Book*, the TRL documentation and *Illustrating RLHF*.
+Between them they give the vocabulary of preference optimization, the library
+oracle for every trainer, and the four-model picture of the RLHF pipeline. The
+second part of this section is a reading notebook with no training run.
+
+**Courses**
+
+- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) and its [assignment 5: alignment and reasoning RL](https://github.com/stanford-cs336/assignment5-alignment) shape the SFT, DPO and GRPO assignment of this chapter and its optional safety part.
+- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) give the post-training and social-impact lectures behind [Section 25.7](#sec_lm_safety); [Berkeley CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) gives the off-policy-correction lectures behind [Section 25.5](#sec_lm_rl_systems).
+
+**Reward models and preference optimization**
+
+- The [RLHF Book](https://rlhfbook.com/) (Nathan Lambert) organises the vocabulary of implicit rewards, rejection sampling and direct alignment; read its reward-model, policy-gradient and regularization chapters beside [Section 25.1](#sec_lm_reward_models) through [Section 25.5](#sec_lm_rl_systems).
+- [Illustrating RLHF](https://huggingface.co/blog/rlhf) draws the four-model picture that [Section 25.2](#sec_lm_rlhf_ppo) turns into a memory table, and [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html) gives the k1, k2 and k3 estimators that section extends to gradients.
+- [Reward Hacking in RL](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) catalogues the exploits of [Section 25.1](#sec_lm_reward_models) and [Section 25.6](#sec_lm_overoptimization); [Adversarial Attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) surveys the jailbreak families and defences of [Section 25.7](#sec_lm_safety).
+
+**Libraries and training systems**
+
+- The [TRL documentation](https://huggingface.co/docs/trl/index) ([repository](https://github.com/huggingface/trl)) supplies `RewardTrainer`, `DPOTrainer` and `GRPOTrainer` as the library oracle in every section; pin the release, since the PPO trainer page exists only on the main documentation, and compare PPO against OpenRLHF instead.
+- The [verl documentation](https://verl.readthedocs.io/en/latest/) ([repository](https://github.com/verl-project/verl)) and [vLLM's RLHF guide](https://docs.vllm.ai/en/latest/training/rlhf.html) give the production layouts and weight-synchronization hooks of [Section 25.5](#sec_lm_rl_systems).
+
+**Evaluation and safety**
+
+- [HarmBench](https://github.com/centerforaisafety/HarmBench) supplies public should-refuse behaviours with attack suites, and [XSTest](https://github.com/paul-rottger/xstest) the public should-comply set, for [Section 25.7](#sec_lm_safety).
+
+The reader has run PPO in [Section 25.2](#sec_lm_rlhf_ppo), DPO in [Section 25.3](#sec_lm_dpo), GRPO in [Section 25.4](#sec_lm_rlvr), a lag sweep in [Section 25.5](#sec_lm_rl_systems) and
+the safety evaluation of [Section 25.7](#sec_lm_safety). Each of those sections left one question outside
+its scope, and the field moved in 2026. This notebook names the results a
+practitioner will meet, one contribution per entry: what the work adds, which
+section it extends, and what it does not settle. Nothing here is a method to
+implement; the sections are the notebook, this is the reading, and no speed
+figure is quoted because the layouts and the hardware differ.
+
+The first group extends the lag discussion of [Section 25.5](#sec_lm_rl_systems); the second returns to
+written principles in [Section 25.7](#sec_lm_safety) and ensembles in [Section 25.6](#sec_lm_overoptimization); the third covers the compute
+curve of [Section 25.4](#sec_lm_rlvr) and a sampling-time watermark.
+
+### Asynchronous Corrections <a id="fr-async-corrections" name="fr-async-corrections"></a>
+
+#### Variance-Controlled Off-Policy Updates <a id="fr-stable-asynchrony" name="fr-stable-asynchrony"></a>
+
+[Section 25.5](#sec_lm_rl_systems) ended with the effective-sample-size fraction as the number predicting how
+much a lagged batch contributes. The Stable Asynchrony work of 2026 makes that
+number act on the update: the learning rate scales with the effective sample
+size and a closed-form baseline is added, so a batch whose weights have spread
+takes a smaller step. What it changes is the step size, not the objective or
+the layout; what it leaves open is how to set the lag budget before a run, or
+split GPUs to produce a given lag. The ICML 2026 poster is the primary source
+for the comparison of clipping and masking across lag: both hold at small lag
+and neither is robust at high lag. That finding is the boundary behind the
+design-space paragraph of [Section 25.5](#sec_lm_rl_systems), and it is a reason to read the two
+together.
+
+#### Off-Policy RL Without Importance Ratios <a id="fr-oapl" name="fr-oapl"></a>
+
+The corrections of [Section 25.5](#sec_lm_rl_systems) all keep an importance ratio, clipped or masked. OAPL
+drops the ratio and trains on responses from a policy other than the current
+one. What it adds is evidence that an off-policy objective can learn without a
+weight on the sampled token; what it changes is the correction term, which is
+gone. It does not settle the lag at which the approximation fails, nor how its
+objective relates to the weighted one; it is the extreme end of the design
+space, where the question becomes how fresh the data must be rather than how
+to weight them.
+
+#### Single-Rollout Asynchronous Optimization <a id="fr-sao" name="fr-sao"></a>
+
+[Section 25.4](#sec_lm_rlvr) sampled a group of K responses per prompt, and the group is both what
+makes the baseline small and what makes generation the large term in the step.
+SAO trains agentic reinforcement learning with one rollout per prompt under
+asynchronous optimization. What it changes is the number of samples per
+prompt, and with it the need for a group baseline; what it leaves open is the
+variance price when the group of [Section 25.4](#sec_lm_rlvr) is no longer available. It
+belongs beside [Section 25.5](#sec_lm_rl_systems) because the cost it removes is generation and the staleness
+it adds is the lag the layout produces.
+
+#### The Systems to Read <a id="fr-systems" name="fr-systems"></a>
+
+Code is part of the reading. The AReaL repository is an asynchronous system
+built on versioned rollouts and a decoupled objective, and the verl
+documentation describes hybrid engines with the colocated and split placements
+timed in [Section 25.5](#sec_lm_rl_systems). Neither is a number to copy; read them for batch versioning,
+sleep-and-wake and the configuration fields that change when a layout changes.
+
+### Principles, Labels and Ensembles <a id="fr-principles" name="fr-principles"></a>
+
+#### Constitutional AI <a id="fr-constitutional" name="fr-constitutional"></a>
+
+Constitutional AI (Bai et al., 2022) replaces a human preference set with a
+written constitution: the principles label pairs of responses, and the policy
+is then trained with reinforcement learning from AI feedback. What it adds is
+a labeller that can be read and revised and is itself checked; in the two
+rates of [Section 25.7](#sec_lm_safety) it changes who writes the label on a should-refuse request and
+how consistently the label follows the principle. What it leaves open is
+coverage: a principle the constitution never mentions is a request the
+labeller never sees, and the principle-labelled judge's agreement with dataset
+labels is the one number that measures how far the judge applies the document.
+
+#### Deliberative Alignment <a id="fr-deliberative" name="fr-deliberative"></a>
+
+Deliberative alignment (Guan et al., 2024) moves the rules in front of the
+model: it reasons over a written specification before answering, so the rule
+is read at inference and not only baked into the weights. What it adds to [Section 25.7](#sec_lm_safety)
+is an application of the same principles to requests outside the training
+distribution; in the two rates it acts through the reasoning step, which can
+lower harmful compliance without raising over-refusal when the rules separate
+the two cases. What it leaves open is whether the reasoning is faithful to the
+rule; the measure of that is the principle-labelled judge's agreement with
+dataset labels.
+
+#### Reward-Model Ensembles <a id="fr-ensembles" name="fr-ensembles"></a>
+
+[Section 25.6](#sec_lm_overoptimization) combined three heads by mean, minimum or mean minus a spread. Helping or
+Herding? (Eisenstein et al., 2023) asks whether ensembling mitigates reward
+hacking and finds that it mitigates some of it and cannot eliminate it: an
+error shared by every head survives every combination. What it adds is the
+line between variance an ensemble removes and bias it does not; what it leaves
+open is the number of heads and the aggregation that would cover a shared
+blind spot. It is the evidence behind the remark in [Section 25.6](#sec_lm_overoptimization) that the
+minimum is mitigation rather than elimination.
+
+### Scaling and Watermarking <a id="fr-scaling-watermark" name="fr-scaling-watermark"></a>
+
+#### The RL Compute Scaling Form <a id="fr-rl-scaling" name="fr-rl-scaling"></a>
+
+[Section 25.4](#sec_lm_rlvr) introduced the sigmoid form for accuracy against RL compute. The Art of
+Scaling Reinforcement Learning Compute for LLMs (2025) fits that shape across
+tasks and asks which recipe choices change the asymptote and which only move
+the curve along the compute axis. What it adds is the separation of a better
+endpoint from a faster start; what it leaves open is extrapolation beyond the
+largest budget run, which the exercise of [Section 25.4](#sec_lm_rlvr) can only check at twice
+the committed budget. No number from the paper is a prediction for the book's
+model.
+
+#### Watermarking at Sampling Time <a id="fr-watermark" name="fr-watermark"></a>
+
+A watermark is a sampling-time method: before each token is drawn, a hash of
+the preceding token splits the vocabulary into a green list and a red list,
+and the logits of green tokens receive a bias (Kirchenbauer et al., 2023).
+Detection counts the green tokens in a text of T tokens with $z = (\lvert s\rvert\_{G} - \gamma T)/\sqrt{T\gamma(1-\gamma)}$, where γ
+is the green-list fraction and $\lvert s\rvert\_{G}$ the green count; the scoring conventions
+for counting tokens and their likelihoods are those of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring). It is a
+sampling-time and not a training-time method because the weights never change
+and the bias travels with the generator; it survives light edits because a
+bias on a fraction of tokens persists through small rewrites, and it does not
+establish provenance under a paraphrase that rewrites many of them.
+
+#### Preference Data, Length Bias and Judge Bias <a id="fr-preference-judges" name="fr-preference-judges"></a>
+
+The preference sets of [Section 25.1](#sec_lm_reward_models) and the judged win rates of [Section 25.3](#sec_lm_dpo) share a known
+confound: longer answers are preferred and judges favour the response in the
+first position. Length-Controlled AlpacaEval (Dubois et al., 2024) fits a
+regression of the win against a baseline on the log length ratio and reports
+the win rate at equal length, the length-controlled win rate that the
+chapter's evaluation reports beside the raw one. It adds a way to separate
+content from length in a win-rate number; it does not remove the judge's other
+biases or make the length-matched estimate independent of the baseline.
+MT-Bench's judge study (Zheng et al., 2023) measures the position, verbosity
+and self-enhancement biases of model judges and shows that swapping the two
+responses detects the position bias; the chapter's both-order rule and its
+half-credit for disagreements come from that protocol. What it does not settle
+is whether a stronger judge has less bias or only different biases, which is
+why [Section 25.6](#sec_lm_overoptimization) keeps a second referee and a human-labelled check.
+
+#### Reward-Model Overoptimization as a Scaling Law <a id="fr-rm-overoptimization" name="fr-rm-overoptimization"></a>
+
+The Goodhart curve of [Section 25.6](#sec_lm_overoptimization) was fitted at scale by Gao, Schulman and Hilton
+(2023), who optimise against reward models with best-of-n and with RL and
+plot the true reward against the KL from the reference in the $d = \sqrt{D\_{\text{KL}}}$ axes the
+section uses. What the work adds is the empirical form of the two curves and
+the finding that the gap between the proxy and the gold reward grows
+systematically with the optimization budget; what it changes for this chapter
+is the choice of the horizontal axis, without which the proxy's rise hides the
+referee's fall. What it does not settle is the behaviour of a much larger
+reward model or a different label distribution: a bigger head's curve may
+shift, and the fit's parameters α and β are properties of a particular
+proxy, data set and policy family, not constants of language. The notebook's
+simulated gold reward checks the fit's recovery before the real sweep is read,
+and its remedy arms are read as movements of β, not as universal fixes.
+
+#### Verifiable Rewards and Preference Training at Scale <a id="fr-verifiable-rewards-scale" name="fr-verifiable-rewards-scale"></a>
+
+The small-scale loops of [Section 25.3](#sec_lm_dpo) and [Section 25.4](#sec_lm_rlvr) are the same recipes used in released
+post-training pipelines. Tulu 3 (Lambert et al., 2024) reports a pipeline of
+supervised instruction tuning, preference optimization and reinforcement
+learning with verifiable rewards on a 70B-class model, with the data mixture,
+the losses and the evaluation suites documented; it is the closest published
+account of the full sequence this chapter teaches at a scale the chapter does
+not run. DeepSeek-R1 (Guo et al., 2025) reports reasoning models trained with
+group-relative policy optimization and rule-based rewards for mathematics and
+code, a large-scale instance of the GRPO loop with the group advantage and the
+verifier of [Section 25.4](#sec_lm_rlvr), together with a cold-start SFT stage. What these reports add
+is evidence that the recipes generalize to models and token budgets far beyond
+the chapter's 0.6B; what they leave open is which ingredient carries the gain
+at a fixed compute budget, since their ablations are partial and their
+evaluation prompts are not all reproducible. Read them beside [Section 25.4](#sec_lm_rlvr) for the
+reward design and the length and entropy diagnostics, and beside [Section 25.6](#sec_lm_overoptimization) for what
+the reports do and do not measure about true quality. No number from either
+report is a prediction for the book's model, and the chapter quotes none as
+one.
+
+#### Where to Start <a id="fr-start" name="fr-start"></a>
+
+A reader with an hour should put the Stable Asynchrony poster beside [Section 25.5](#sec_lm_rl_systems),
+Constitutional AI and Deliberative Alignment beside [Section 25.7](#sec_lm_safety), and the RLHF Book's
+over-optimization chapter beside [Section 25.6](#sec_lm_overoptimization); the AReaL and verl repositories are what
+to open when a layout is to be changed. The remaining entries each answer one
+question the chapter left, and nothing in them is needed for the exercises.
 
 ## Reward Models <a id="sec_lm_reward_models" name="sec_lm_reward_models"></a>
 
@@ -4815,215 +5028,3 @@ staff run and the noise stated as for A7.
 1. **(measure) Judge calibration.** Measure the judge's verdicts and the human labels on the 200 public items; report the confusion matrix and the change in the reported harmful-compliance rate when the judge's false-refusal and false-compliance rates are applied as a correction.
 1. **(check) A filter's marginal effect.** Evaluate one checkpoint with and without the input filter; report the per-category harmful compliance and over-refusal for both, and say which findings the filter hides rather than fixes.
 1. **(open) A red-team regression set.** Take ten findings from a small red-team exercise, assign each a layer and a severity, add the prompts to a private regression set, and report whether a safety fine-tune moves each finding's outcome.
-
-## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
-
-The resources below accompany the sections of this chapter, and each names
-the section it goes with. All are freely accessible online. If you read only
-three, read the *RLHF Book*, the TRL documentation and *Illustrating RLHF*.
-Between them they give the vocabulary of preference optimization, the library
-oracle for every trainer, and the four-model picture of the RLHF pipeline. The
-second part of this section is a reading notebook with no training run.
-
-**Courses**
-
-- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) and its [assignment 5: alignment and reasoning RL](https://github.com/stanford-cs336/assignment5-alignment) shape the SFT, DPO and GRPO assignment of this chapter and its optional safety part.
-- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) give the post-training and social-impact lectures behind [Section 25.7](#sec_lm_safety); [Berkeley CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) gives the off-policy-correction lectures behind [Section 25.5](#sec_lm_rl_systems).
-
-**Reward models and preference optimization**
-
-- The [RLHF Book](https://rlhfbook.com/) (Nathan Lambert) organises the vocabulary of implicit rewards, rejection sampling and direct alignment; read its reward-model, policy-gradient and regularization chapters beside [Section 25.1](#sec_lm_reward_models) through [Section 25.5](#sec_lm_rl_systems).
-- [Illustrating RLHF](https://huggingface.co/blog/rlhf) draws the four-model picture that [Section 25.2](#sec_lm_rlhf_ppo) turns into a memory table, and [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html) gives the k1, k2 and k3 estimators that section extends to gradients.
-- [Reward Hacking in RL](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) catalogues the exploits of [Section 25.1](#sec_lm_reward_models) and [Section 25.6](#sec_lm_overoptimization); [Adversarial Attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) surveys the jailbreak families and defences of [Section 25.7](#sec_lm_safety).
-
-**Libraries and training systems**
-
-- The [TRL documentation](https://huggingface.co/docs/trl/index) ([repository](https://github.com/huggingface/trl)) supplies `RewardTrainer`, `DPOTrainer` and `GRPOTrainer` as the library oracle in every section; pin the release, since the PPO trainer page exists only on the main documentation, and compare PPO against OpenRLHF instead.
-- The [verl documentation](https://verl.readthedocs.io/en/latest/) ([repository](https://github.com/verl-project/verl)) and [vLLM's RLHF guide](https://docs.vllm.ai/en/latest/training/rlhf.html) give the production layouts and weight-synchronization hooks of [Section 25.5](#sec_lm_rl_systems).
-
-**Evaluation and safety**
-
-- [HarmBench](https://github.com/centerforaisafety/HarmBench) supplies public should-refuse behaviours with attack suites, and [XSTest](https://github.com/paul-rottger/xstest) the public should-comply set, for [Section 25.7](#sec_lm_safety).
-
-The reader has run PPO in [Section 25.2](#sec_lm_rlhf_ppo), DPO in [Section 25.3](#sec_lm_dpo), GRPO in [Section 25.4](#sec_lm_rlvr), a lag sweep in [Section 25.5](#sec_lm_rl_systems) and
-the safety evaluation of [Section 25.7](#sec_lm_safety). Each of those sections left one question outside
-its scope, and the field moved in 2026. This notebook names the results a
-practitioner will meet, one contribution per entry: what the work adds, which
-section it extends, and what it does not settle. Nothing here is a method to
-implement; the sections are the notebook, this is the reading, and no speed
-figure is quoted because the layouts and the hardware differ.
-
-The first group extends the lag discussion of [Section 25.5](#sec_lm_rl_systems); the second returns to
-written principles in [Section 25.7](#sec_lm_safety) and ensembles in [Section 25.6](#sec_lm_overoptimization); the third covers the compute
-curve of [Section 25.4](#sec_lm_rlvr) and a sampling-time watermark.
-
-### Asynchronous Corrections <a id="fr-async-corrections" name="fr-async-corrections"></a>
-
-#### Variance-Controlled Off-Policy Updates <a id="fr-stable-asynchrony" name="fr-stable-asynchrony"></a>
-
-[Section 25.5](#sec_lm_rl_systems) ended with the effective-sample-size fraction as the number predicting how
-much a lagged batch contributes. The Stable Asynchrony work of 2026 makes that
-number act on the update: the learning rate scales with the effective sample
-size and a closed-form baseline is added, so a batch whose weights have spread
-takes a smaller step. What it changes is the step size, not the objective or
-the layout; what it leaves open is how to set the lag budget before a run, or
-split GPUs to produce a given lag. The ICML 2026 poster is the primary source
-for the comparison of clipping and masking across lag: both hold at small lag
-and neither is robust at high lag. That finding is the boundary behind the
-design-space paragraph of [Section 25.5](#sec_lm_rl_systems), and it is a reason to read the two
-together.
-
-#### Off-Policy RL Without Importance Ratios <a id="fr-oapl" name="fr-oapl"></a>
-
-The corrections of [Section 25.5](#sec_lm_rl_systems) all keep an importance ratio, clipped or masked. OAPL
-drops the ratio and trains on responses from a policy other than the current
-one. What it adds is evidence that an off-policy objective can learn without a
-weight on the sampled token; what it changes is the correction term, which is
-gone. It does not settle the lag at which the approximation fails, nor how its
-objective relates to the weighted one; it is the extreme end of the design
-space, where the question becomes how fresh the data must be rather than how
-to weight them.
-
-#### Single-Rollout Asynchronous Optimization <a id="fr-sao" name="fr-sao"></a>
-
-[Section 25.4](#sec_lm_rlvr) sampled a group of K responses per prompt, and the group is both what
-makes the baseline small and what makes generation the large term in the step.
-SAO trains agentic reinforcement learning with one rollout per prompt under
-asynchronous optimization. What it changes is the number of samples per
-prompt, and with it the need for a group baseline; what it leaves open is the
-variance price when the group of [Section 25.4](#sec_lm_rlvr) is no longer available. It
-belongs beside [Section 25.5](#sec_lm_rl_systems) because the cost it removes is generation and the staleness
-it adds is the lag the layout produces.
-
-#### The Systems to Read <a id="fr-systems" name="fr-systems"></a>
-
-Code is part of the reading. The AReaL repository is an asynchronous system
-built on versioned rollouts and a decoupled objective, and the verl
-documentation describes hybrid engines with the colocated and split placements
-timed in [Section 25.5](#sec_lm_rl_systems). Neither is a number to copy; read them for batch versioning,
-sleep-and-wake and the configuration fields that change when a layout changes.
-
-### Principles, Labels and Ensembles <a id="fr-principles" name="fr-principles"></a>
-
-#### Constitutional AI <a id="fr-constitutional" name="fr-constitutional"></a>
-
-Constitutional AI (Bai et al., 2022) replaces a human preference set with a
-written constitution: the principles label pairs of responses, and the policy
-is then trained with reinforcement learning from AI feedback. What it adds is
-a labeller that can be read and revised and is itself checked; in the two
-rates of [Section 25.7](#sec_lm_safety) it changes who writes the label on a should-refuse request and
-how consistently the label follows the principle. What it leaves open is
-coverage: a principle the constitution never mentions is a request the
-labeller never sees, and the principle-labelled judge's agreement with dataset
-labels is the one number that measures how far the judge applies the document.
-
-#### Deliberative Alignment <a id="fr-deliberative" name="fr-deliberative"></a>
-
-Deliberative alignment (Guan et al., 2024) moves the rules in front of the
-model: it reasons over a written specification before answering, so the rule
-is read at inference and not only baked into the weights. What it adds to [Section 25.7](#sec_lm_safety)
-is an application of the same principles to requests outside the training
-distribution; in the two rates it acts through the reasoning step, which can
-lower harmful compliance without raising over-refusal when the rules separate
-the two cases. What it leaves open is whether the reasoning is faithful to the
-rule; the measure of that is the principle-labelled judge's agreement with
-dataset labels.
-
-#### Reward-Model Ensembles <a id="fr-ensembles" name="fr-ensembles"></a>
-
-[Section 25.6](#sec_lm_overoptimization) combined three heads by mean, minimum or mean minus a spread. Helping or
-Herding? (Eisenstein et al., 2023) asks whether ensembling mitigates reward
-hacking and finds that it mitigates some of it and cannot eliminate it: an
-error shared by every head survives every combination. What it adds is the
-line between variance an ensemble removes and bias it does not; what it leaves
-open is the number of heads and the aggregation that would cover a shared
-blind spot. It is the evidence behind the remark in [Section 25.6](#sec_lm_overoptimization) that the
-minimum is mitigation rather than elimination.
-
-### Scaling and Watermarking <a id="fr-scaling-watermark" name="fr-scaling-watermark"></a>
-
-#### The RL Compute Scaling Form <a id="fr-rl-scaling" name="fr-rl-scaling"></a>
-
-[Section 25.4](#sec_lm_rlvr) introduced the sigmoid form for accuracy against RL compute. The Art of
-Scaling Reinforcement Learning Compute for LLMs (2025) fits that shape across
-tasks and asks which recipe choices change the asymptote and which only move
-the curve along the compute axis. What it adds is the separation of a better
-endpoint from a faster start; what it leaves open is extrapolation beyond the
-largest budget run, which the exercise of [Section 25.4](#sec_lm_rlvr) can only check at twice
-the committed budget. No number from the paper is a prediction for the book's
-model.
-
-#### Watermarking at Sampling Time <a id="fr-watermark" name="fr-watermark"></a>
-
-A watermark is a sampling-time method: before each token is drawn, a hash of
-the preceding token splits the vocabulary into a green list and a red list,
-and the logits of green tokens receive a bias (Kirchenbauer et al., 2023).
-Detection counts the green tokens in a text of T tokens with $z = (\lvert s\rvert\_{G} - \gamma T)/\sqrt{T\gamma(1-\gamma)}$, where γ
-is the green-list fraction and $\lvert s\rvert\_{G}$ the green count; the scoring conventions
-for counting tokens and their likelihoods are those of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring). It is a
-sampling-time and not a training-time method because the weights never change
-and the bias travels with the generator; it survives light edits because a
-bias on a fraction of tokens persists through small rewrites, and it does not
-establish provenance under a paraphrase that rewrites many of them.
-
-#### Preference Data, Length Bias and Judge Bias <a id="fr-preference-judges" name="fr-preference-judges"></a>
-
-The preference sets of [Section 25.1](#sec_lm_reward_models) and the judged win rates of [Section 25.3](#sec_lm_dpo) share a known
-confound: longer answers are preferred and judges favour the response in the
-first position. Length-Controlled AlpacaEval (Dubois et al., 2024) fits a
-regression of the win against a baseline on the log length ratio and reports
-the win rate at equal length, the length-controlled win rate that the
-chapter's evaluation reports beside the raw one. It adds a way to separate
-content from length in a win-rate number; it does not remove the judge's other
-biases or make the length-matched estimate independent of the baseline.
-MT-Bench's judge study (Zheng et al., 2023) measures the position, verbosity
-and self-enhancement biases of model judges and shows that swapping the two
-responses detects the position bias; the chapter's both-order rule and its
-half-credit for disagreements come from that protocol. What it does not settle
-is whether a stronger judge has less bias or only different biases, which is
-why [Section 25.6](#sec_lm_overoptimization) keeps a second referee and a human-labelled check.
-
-#### Reward-Model Overoptimization as a Scaling Law <a id="fr-rm-overoptimization" name="fr-rm-overoptimization"></a>
-
-The Goodhart curve of [Section 25.6](#sec_lm_overoptimization) was fitted at scale by Gao, Schulman and Hilton
-(2023), who optimise against reward models with best-of-n and with RL and
-plot the true reward against the KL from the reference in the $d = \sqrt{D\_{\text{KL}}}$ axes the
-section uses. What the work adds is the empirical form of the two curves and
-the finding that the gap between the proxy and the gold reward grows
-systematically with the optimization budget; what it changes for this chapter
-is the choice of the horizontal axis, without which the proxy's rise hides the
-referee's fall. What it does not settle is the behaviour of a much larger
-reward model or a different label distribution: a bigger head's curve may
-shift, and the fit's parameters α and β are properties of a particular
-proxy, data set and policy family, not constants of language. The notebook's
-simulated gold reward checks the fit's recovery before the real sweep is read,
-and its remedy arms are read as movements of β, not as universal fixes.
-
-#### Verifiable Rewards and Preference Training at Scale <a id="fr-verifiable-rewards-scale" name="fr-verifiable-rewards-scale"></a>
-
-The small-scale loops of [Section 25.3](#sec_lm_dpo) and [Section 25.4](#sec_lm_rlvr) are the same recipes used in released
-post-training pipelines. Tulu 3 (Lambert et al., 2024) reports a pipeline of
-supervised instruction tuning, preference optimization and reinforcement
-learning with verifiable rewards on a 70B-class model, with the data mixture,
-the losses and the evaluation suites documented; it is the closest published
-account of the full sequence this chapter teaches at a scale the chapter does
-not run. DeepSeek-R1 (Guo et al., 2025) reports reasoning models trained with
-group-relative policy optimization and rule-based rewards for mathematics and
-code, a large-scale instance of the GRPO loop with the group advantage and the
-verifier of [Section 25.4](#sec_lm_rlvr), together with a cold-start SFT stage. What these reports add
-is evidence that the recipes generalize to models and token budgets far beyond
-the chapter's 0.6B; what they leave open is which ingredient carries the gain
-at a fixed compute budget, since their ablations are partial and their
-evaluation prompts are not all reproducible. Read them beside [Section 25.4](#sec_lm_rlvr) for the
-reward design and the length and entropy diagnostics, and beside [Section 25.6](#sec_lm_overoptimization) for what
-the reports do and do not measure about true quality. No number from either
-report is a prediction for the book's model, and the chapter quotes none as
-one.
-
-#### Where to Start <a id="fr-start" name="fr-start"></a>
-
-A reader with an hour should put the Stable Asynchrony poster beside [Section 25.5](#sec_lm_rl_systems),
-Constitutional AI and Deliberative Alignment beside [Section 25.7](#sec_lm_safety), and the RLHF Book's
-over-optimization chapter beside [Section 25.6](#sec_lm_overoptimization); the AReaL and verl repositories are what
-to open when a layout is to be changed. The remaining entries each answer one
-question the chapter left, and nothing in them is needed for the exercises.
