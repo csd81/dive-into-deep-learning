@@ -2872,6 +2872,14 @@ communication is then precise: no compute kernel overlaps the collective's
 interval on that rank. A long gap between a kernel's launch on the host thread
 and the kernel's start on the device is a host-side cause, not a device one.
 
+The profiler's schedule is how a trace of a few steps is collected without profiling the whole run. `torch.profiler.profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA], schedule=torch.profiler.schedule(wait=5, warmup=2, active=3, repeat=1), on_trace_ready=...)` waits five steps, warms two and records three; the wait avoids the first step's lazy initialization, the warmup lets the CUPTI buffers and the NCCL algorithms settle, and the active window is the only part exported. Each rank exports its own Chrome trace with `export_chrome_trace(path)`; a rank that exports a trace of a different window makes the multi-rank Gantt chart misleading, so the schedule parameters are identical on every rank and the step counter is the rank's own step index, checked against the rank logs of [Section 23.1](#sec_lm_multinode_jobs). `torch.profiler` takes the collective metadata from the distributed backend when `ProfilerActivity.CUDA` is on and `record_shapes=True` is set; the process-group name, the collective's in and out element counts and its group size come from the backend's record function and are what lets the breakdown attribute a collective band to an axis. For a whole-process profile with CPU stacks and OS scheduling, Nsight Systems (`nsys profile --trace=cuda,nvtx,osrt`) is the tool; it is named in the notebook and not run because it may be absent from the build hosts.
+
+The size arithmetic decides how many ranks and steps to keep. A twelve-layer model on eight ranks issues on the order of 3,000 kernels and a few hundred host calls per step per rank, each trace event a few hundred bytes of JSON with shapes attached; eight ranks times five steps is a few tens of megabytes, and a 36-layer model's twenty thousand kernels per step times eight times five becomes hundreds of megabytes, while `profile_memory=True` roughly doubles it with an event per allocation and free. The committed `lm-par-traces` bundle is the downsampled three steps of the schedule's active window; a cell that needs the kernel mix takes a single rank, and a cell that needs the straggler takes all eight ranks for one step. The gzip is what makes the bundle shippable rather than the export.
+
+The event anatomy links the host and device rows. A kernel event has a name (the mangled C++ kernel symbol), grid and block dimensions in its `args`, a `stream` id and a correlation id that matches it to the `cudaLaunchKernel` event on the host thread; a collective event on the NCCL stream carries the group and collective name, the element counts and the peer rank; an NVTX range (the `nvtx` category) wraps a named region the code annotated and is the cheapest way to put a phase boundary -- "forward block 3", "gradient clip", "optimizer step" -- on the timeline. Reading a trace by eye means following the correlation from a long host launch to the kernel that started microseconds or milliseconds later: the gap between the launch call and the kernel's start is the device's queue depth; a deep queue is healthy, and a launch whose kernel starts immediately after the call is a queue that has drained -- the signature of host-bound execution that the idle classes formalize.
+
+The clock question is subtler inside one machine than across machines. The device clock of each GPU and the host clock of its process run on different oscillators and are related by CUPTI's timestamp calibration; a trace exported by one rank has its device events on the GPU's clock and its host events on the host's, and Perfetto aligns them by a calibration constant that can drift over a long profile. Across machines the synchronization events of [Section 23.1](#sec_lm_multinode_jobs) give the host offsets, and the notebook applies those offsets to the host rows before comparing ranks; the GPU rows inherit the host alignment of their rank. The practical consequence is that a sub-millisecond comparison between two nodes' kernel starts is not more accurate than a few hundred microseconds even after alignment, which is why the multi-rank claims of the section are about categories and critical-path ranks, not about the exact start time of a kernel across nodes.
+
 ### The Breakdown and Its Idle Classes <a id="prof-breakdown" name="prof-breakdown"></a>
 
 For each rank the step's wall time partitions into three parts: time in compute
@@ -2903,6 +2911,21 @@ wait coincide, and the notebook fixes it so that two implementations classify
 the same trace alike. Kernels overlapping on different streams are attributed
 once, to the stream that owns the interval; the table is per rank and per
 step, never a sum over overlapping streams.
+
+The partition can be written as an interval union. Let $K\_r$ be the set of time intervals during which rank $r$ has a compute kernel running and $G\_r$ the intervals of its communication kernels; the compute time is $|K\_r|$, the exposed communication is $|G\_r \setminus K\_r|$, and the wall time is $T\_r = |K\_r \cup G\_r| + |\text{idle}|$. The overlapping part $|G\_r \cap K\_r|$ belongs to compute in the count -- a collective running while a kernel runs is not exposed, even if it stretches the kernel -- and it is exactly the term that the "communication slowing compute" row of the catalogue flags. A rank whose step is 100 ms with 80 ms of compute union, 12 ms of exposed collective and 8 ms idle reads compute 80, exposed 12, idle 8. An unfused optimizer that adds 3,000 small kernels at the end keeps the compute stream busy and moves time from the idle "other" class into compute, which is why the optimizer row's signature is "many tiny kernels at the step's end" while the breakdown shows compute rising; the trace's kernel-count signature and the breakdown's category are read together.
+
+The idle classes are defined by what the rank was waiting for, not by how long the gap is. Host wait requires evidence on the host row: the launch queue is empty at the start of the gap (the number of launched kernels not yet completed is zero), and a host-side synchronization -- `cudaStreamSynchronize`, `cudaDeviceSynchronize`, a blocking copy or the scalar extraction of `.item()` -- sits inside the gap on the host thread. Kernel wait requires evidence of pending work: a kernel or collective on another stream whose dependency event has not been signalled, or a collective on the NCCL stream that has been launched but not started because a peer has not arrived. "Other" is the residue, and its largest parts are the step-boundary gap between the last backward and the optimizer's first kernel, the profiler's own flush at the end of the active window and the context switch of the process itself. The three classes can coincide in one interval; the classifier's priority picks host wait over kernel wait over other, because the host wait is the cause that empties the queue, and the priority is documented in `d2l.trace_breakdown`'s docstring so that two implementations classify the same trace alike.
+
+A worked baseline table for four of the eight ranks shows the format the notebook prints. The columns are the step time, the compute union, the exposed communication, the three idle classes.
+
+| rank | step (ms) | compute (ms) | exposed comm (ms) | host wait (ms) | kernel wait (ms) | other (ms) |
+|---|---|---|---|---|---|---|
+| 0 | 100.2 | 80.1 | 12.0 | 0.8 | 5.1 | 2.2 |
+| 1 | 99.8 | 79.7 | 12.1 | 0.7 | 5.2 | 2.1 |
+| 2 | 100.5 | 80.4 | 12.0 | 0.8 | 5.0 | 2.3 |
+| 3 | 101.0 | 80.0 | 12.2 | 0.9 | 5.6 | 2.3 |
+
+The table's host wait of under a millisecond per rank is the cost of the profiler's own record calls, not a bug; the injected `.item()` adds tens of milliseconds to the host-wait column on every rank, and the diagnostic is the difference between the baseline and the injection, not the absolute number. Holistic Trace Analysis uses its own category names and slightly different boundaries; `d2l.trace_breakdown` agreeing within 5% per category on the committed trace is the calibration of the reimplementation, and the differences are reported per category rather than as a single sum.
 
 ### The Critical Path and Stragglers <a id="prof-stragglers" name="prof-stragglers"></a>
 
@@ -2946,6 +2969,23 @@ largest of $n$ independent Gaussians: $u$ solves $n(1 - \Phi(u)) = 1$, the maxim
 $\mu + \sigma u$, and $u \approx \sqrt{2 \ln n}$ for large $n$; at $n = 8$ and $\sigma = 1$% of the mean the formula gives
 2.0%, and a 10,000-draw simulation is the check in the notebook.
 
+The leading term $\sqrt{2 \ln n}$ overestimates the maximum at moderate $n$ because it drops the second-order correction; the Cramér refinement is $u + \gamma / u$ with Euler's constant $\gamma = 0.577$, and a simulation of 10,000 draws checks it. The table gives both for the sizes the chapter meets, with the tax at $\sigma = 2$ percent of the mean.
+
+| $n$ | $\sqrt{2 \ln n}$ | exact $u$ | $u + \gamma/u$ | jitter tax at $\sigma = 2\\%$ |
+|---|---|---|---|---|
+| 8 | 2.04 | 1.150 | 1.65 | 3.3% |
+| 64 | 2.88 | 2.154 | 2.42 | 4.8% |
+| 1,024 | 3.72 | 3.097 | 3.28 | 6.6% |
+| 16,384 | 4.40 | 3.842 | 3.99 | 8.0% |
+
+The existing percentages in the paragraph above use the leading term; the refined column is the one the notebook's simulation is compared against, and the difference matters when a layout changes $n$ by a factor of four: the leading term's 2.88 to 4.40 is a 53 percent increase while the refined 2.42 to 3.99 is a 65 percent increase, and both are smaller than the step-to-step spread the trace shows because the trace's compute times are not exactly Gaussian.
+
+The extreme-value formula assumes that the noise is independent across ranks and common across the synchronized segments. The second assumption is the one that a distributed schedule violates most often. If a step contains $K$ synchronized segments -- a tensor-parallel all-reduce after every layer makes $K$ of the order of the layer count -- and each rank's per-segment time has independent noise of standard deviation $\sigma / \sqrt{K}$ about a per-segment mean $\mu / K$, then each segment waits the expected maximum of its $n$ ranks and the step's jitter cost is $K \cdot (\sigma / \sqrt{K}) u = \sigma u \sqrt{K}$: the synchronization amplifies independent per-segment jitter by the square root of the number of synchronization points. At $K = 36$ and $\sigma = 2$ percent of the step, the tax grows from 4.8 percent of the step to 4.8 × 6 = 29 percent, which is why fine-grained collectives cost more than their bytes account for. If instead a rank is slow by a fraction $\delta$ for the whole step (not independent per segment), each segment's excess is $\delta \mu / K$, the segment waits its excess, and the total is $\delta \mu$ -- the unamplified tax. The two cases are distinguishable in the trace: independent per-segment jitter makes the slowest rank change from one collective to the next, while a systematic rank is the last arrival at every collective. The critical-path function reports both the last-arrival rank per collective and the per-rank compute time between collectives, and the notebook prints the change of last-arrival rank per collective as the classification statistic.
+
+The critical path itself is a longest-path computation on the timeline graph. Each rank's stream is a chain of intervals in program order; a cross-stream dependency attaches a kernel to the event that releases it; and a collective adds a dependency from the arrival of its last rank to its start on every other rank. The length of the longest path to the end of the step is the step's critical path, and every interval on it has zero slack -- it cannot start earlier without delaying the step. `d2l.critical_path` computes the longest path and returns, per interval, its slack and its owning rank, which is what the "what-if" surgery of the next subsection uses: replacing a rank's excess compute with its median, or removing one exposed collective, recomputes the longest path and predicts the step-time gain before a single rerun. A segment with positive slack is not on the critical path and removing it changes nothing, however large its own duration looks on a single rank's timeline. The exercise asks for the slack of a deliberately overlapped collective, and the notebook's injection of rank 3's extra matrix product raises the longest path by the calibrated 10 percent because the product sits on the critical path of every collective that follows it.
+
+A persistent straggler's cost is the number of synchronizations it delays times its excess per synchronization if the excess is a fixed slack (a slower link adds $s$ to each collective), and the fraction of the synchronized work if the excess is proportional to its compute. A rank whose NIC delivers a collective $1$ ms late at each of 144 collectives per step (36 layers of four all-reduces) adds $144$ ms to the step even though a single 1 ms delay looks small on one collective's row; the trace shows the same rank as the last arrival at every collective, and the detector's persistent flag is the right signal. The distinction between the two kinds of excess is the first question to ask of a straggler: a constant slack per collective points at the link, the rank's binding or a slow tensor path; a proportional excess points at the rank's kernels, its clock or its memory. The server's NVML samples of clock and power, which the notebook records alongside the trace, separate the throttled rank from the slow-link rank: the throttled rank's kernels are slower, the slow-link rank's kernels are normal and its collective's tail is longer.
+
 ### The Catalogue of Distributed Performance Bugs <a id="prof-bugs" name="prof-bugs"></a>
 
 The catalogue maps each bug a distributed run meets to its signature on the
@@ -2976,6 +3016,33 @@ share the SMs. Uneven work and a straggler agree that one rank is slow; the
 difference is whether the same rank is slow every step (persistent) or another
 each step (jitter), which `d2l.StragglerDetector` measures across a window.
 
+Six further entries complete the catalogue for the failures that appear on a real cluster.
+
+| bug | trace signature | where it lives |
+|---|---|---|
+| NCCL algorithm switch | collective time jumps at one message size, bandwidth formula changes slope | library's algorithm choice, channel count |
+| collective serialized on one stream | exposed time grows with layers; collectives queue behind each other on NCCL stream | one NCCL stream for several groups |
+| CPU oversubscription | host waits at step start, loader events on the same cores as the main threads | thread and affinity settings |
+| NUMA mismatch | host waits and slow copies on one node only | process pinned to the far socket |
+| tensor-core padding | kernels at sequence or width not a multiple of the tile run slower at the same FLOPs | shape divisibility |
+| recompile storm | host waits at the step start in a loop with graph breaks or guard re-evaluation | compiler or dynamic shapes |
+| graph-capture failure | extra host launches and host syncs where a single graph launch was expected | an unsupported op or a scalar read |
+| checkpoint write stall | gap at the save step on every rank, disk time on the host | synchronous save or shared file system |
+| ECC or clock throttle | SM clock falls in the NVML samples; kernels slow everywhere on that GPU | hardware or power cap |
+| cross-node link error | one collective is slow only across the boundary, retransmits in the NIC counters | network card or switch port |
+
+The rows are read together with the counters: clock and power from NVML, retransmits and link errors from the network interface's counters, page faults from the host, and allocator events from the trace. A slow step whose compute kernels are normal and whose one collective is slower across the boundary is a network row; a slow step whose kernels are stretched while a collective runs is the shared-SM row; a step whose first kernels start milliseconds after their launch is a host row. The catalogue's purpose is to send the reader to the right row before the trace is opened, and the notebook's injection tests calibrate each row's signature on the same baseline trace.
+
+Message-size cliffs deserve a paragraph because they look like stragglers. NCCL chooses an algorithm (ring, tree, or a network-assisted variant) and a number of channels by message size; at the size where the choice changes, a collective's time can jump by tens of percent, and a sweep of token counts shows a step function rather than the smooth alpha-beta curve. The trace signature is a single collective whose time rises discontinuously as the message grows while the alpha-beta fit predicts a smooth increase, and the fix is either to keep the message off the cliff or to pin the algorithm through the library's environment variables for the run. The alpha-beta fit of [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware) is measured on the message sizes the model actually sends for this reason; a fit from a different message size can hide a cliff under an average bandwidth and make the cost model wrong at exactly the batch the layout sits on.
+
+### Host Overhead, Graphs and the Launch Queue <a id="prof-host" name="prof-host"></a>
+
+The host row explains a class of slow steps that no device counter sees. Each Python-level operation in a training step -- a module call, an autograd node, a tensor shape query, an optimizer's per-parameter update -- costs a few microseconds on the host, and each kernel launch adds its own several microseconds; a model with 36 layers and 8 ranks issues thousands of launches per rank per step, and when the CPU cannot keep the queue deeper than the GPU's consumption the GPU waits on the host between kernels. The trace's diagnostic is the gap between the `cudaLaunchKernel` event's timestamp and the kernel's start on the device: a healthy step launches far ahead of the device and the gap is the queue's depth; a host-bound step has gaps whose kernel starts immediately after the launch, and the compute stream's idle intervals fall in the host-wait class of the breakdown. The two levers the optimization chapters built are the only ones that move it: fewer launches per unit work (fusion, `torch.compile`, a fused or foreach optimizer) and fewer host interventions per step (`pin_memory`, non-blocking transfers, loader workers, no `.item()` or `.tolist()` on the critical path).
+
+CUDA graphs compress the launches themselves. A graph captures a sequence of kernels and their dependencies once, and replay submits the whole sequence as one launch; the host cost per step falls to one graph launch and the device sees the same kernels with less inter-kernel gap. Capture fails on anything the host must read: `.item()`, a data-dependent shape, a synchronize, or a collective that has not been made capture-safe; the notebook's graph exercise shows the `.item()` failing capture and the graph replaying with the scalar undefined instead. The trace signature of a working graph is a single `cudaGraphLaunch` event on the host row with its child kernels on the device row and no host gaps between them; the signature of a broken capture is the extra host launches and syncs of the eager path reappearing beside the graph. The cost model's host-launch term is the small-kernel overhead that graph replay removes; a step that is already device-bound gains little from a graph, and a step that is host-bound gains the gap.
+
+NVTX ranges are the cheap annotation that makes the host row legible. Wrapping each phase -- the forward pass per block, the loss, the backward, the optimizer step, the data loader's wait -- in a named range puts the phase on the timeline above the kernels and lets the breakdown's categories be summed per phase rather than per step. A phase's compute time is the measure of its kernels' union, its exposed communication is its collective bands minus compute, and its host wait is the gaps in its range. The notebook annotates the injection steps with the same six range names so that the injected bug's cost can be read on the phase it was injected into and not only on the step total; that per-phase attribution is what the "change one thing" rule of the next subsection asks for.
+
 ### From Signature to Fix <a id="prof-recipe" name="prof-recipe"></a>
 
 A trace is read in six steps. First, pick the step to read and check that it
@@ -3001,6 +3068,74 @@ rank 0's trace as opaque gaps that look like kernel waits; removing it
 first exposes the real communication cost beneath it. The notebook's
 injections are ordered for this reason: the host bug first, then the loader,
 then the straggler, then the wrapping, each removal showing the next.
+
+A worked walk through the four injections shows the order in numbers. The baseline step is 100 ms per rank: compute union 80 ms, exposed communication 12 ms from the one-group FSDP wrap's forward and backward gathers, idle 8 ms. Injection 1, the per-step `.item()` on the loss: every rank's host thread blocks after the loss kernel to copy the scalar; the device queue drains while the host waits, the next iteration's compute starts late, and the host-wait column rises from 0.8 ms to 14 ms with the kernel-wait column rising beside it, because the ranks waiting on their own previous collective see the launched-but-not-started collective classified as kernel wait first. The fix moves the scalar read to a logged accumulator synchronized once at the checkpoint; the breakdown returns to baseline and the next injection becomes visible. Injection 2, a loader with zero workers: the gap before the step grows with the tokenization time, the host row shows the loader's CPU work inside the step's first range, and the idle class is host wait; the fix adds workers and a prefetched pinned buffer, and the step's first kernel resumes at the previous iteration's end. Injection 3, rank 3's dummy matrix product at 10 percent of a step: rank 3's compute union rises by 10 ms, every collective after it makes the other seven ranks' kernel wait rise by the same amount, the critical path's last-arrival rank is 3 at every collective, and the detector flags rank 3 for five consecutive steps. The per-rank breakdown distinguishes a persistent straggler from jitter by the persistence of the last-arrival rank. Injection 4, the whole-model FSDP wrap: the exposed communication grows from 12 ms to the exposed excess the [Section 23.2](#sec_lm_fsdp) threshold predicts for the giant gather, the host waits stay at baseline, the compute union stays flat while the step time grows, so the class is exposed communication; the fix is the per-block wrap with prefetch.
+
+The order in which the injections are removed is the order in which a real diagnosis proceeds: host bugs first because they mask everything downstream; loader stalls next because they sit before the first kernel; stragglers third because they inflate every collective's wait; wrapping last because its fix changes the communication pattern the earlier breakdowns were measuring. Each fix is verified by re-reading the same phase's category and requiring the predicted movement; a fix that removes one bug and leaves the next visible is the protocol's success, not a failure to remove everything at once.
+
+### The NCCL and Network View <a id="prof-nccl" name="prof-nccl"></a>
+
+The trace shows the collective's duration on the NCCL stream; the network view explains it. NCCL's collective kernels appear under names that encode the operation and the algorithm (`ncclDevKernel_AllReduce_Sum_f32_RING_LL` and its tree or network-assisted variants), so a trace grouped by kernel name reveals which algorithm the library chose for each message size. The bandwidth to compare against is the bus bandwidth, not the algorithm bandwidth: for an all-reduce of $M$ bytes over $n$ ranks, the algorithm bandwidth that `nccl-tests` reports as `algbw` is $M / t$, while the bus bandwidth is
+
+$$\text{busbw} = \frac{2(n - 1)}{n}\frac{M}{t},$$
+
+because every rank sends and receives $(n - 1)/n$ of the message through the ring. Comparing `algbw` with the link rate understates the achieved bandwidth by the factor $2(n - 1)/n$ and makes a ring look twice as slow as it is; comparing `busbw` with the per-rank $\beta$ of [Chapter 22](24_chapter_lm-05-hardware.md#chap_lm_hardware) is the right check. The trace's `comm_events` counts bytes the same way, the $(n - 1)/n$ fraction per rank per collective of [Section 23.3](#sec_lm_tensor_parallel) and [Section 23.2](#sec_lm_fsdp), and the notebook compares the measured collective time with $\alpha + \text{bytes}/\beta$ from the committed fit; a measured time above the bound by more than the fit's spread sends the reader to the header and the counters rather than to the model.
+
+The header is the transport view of [Section 23.1](#sec_lm_multinode_jobs): `NCCL_DEBUG=INFO` prints per-channel paths, and the trace's NCCL kernel names carry the algorithm; the two together answer whether a slow collective is using the link the design assumed. The environment variables that change the choice are `NCCL_ALGO` (ring, tree, collnet, nvls), `NCCL_PROTO` (simple, ll, ll128) and the channel count, and the cliff of the previous section is the boundary where the library switches between them; pinning them for the run makes the cliff disappear from the sweep and lets the alpha-beta fit describe the chosen path. On the network side the interface counters tell whether the slow collective is a hardware or configuration problem: dropped and retransmitted packets, link speed and duplex mismatches, and error counters that grow during the run point at the cable or port; the per-rank `NCCL_DEBUG=INFO` header prints the NIC that was selected for each communicator, and a rank whose header names a different NIC from its peers is a misconfigured host, not a slow algorithm. The flight recorder of [Section 23.1](#sec_lm_multinode_jobs) answers the hang questions, and the header, counters and trace answer the slow-collective questions; the notebook's diagnostic cells collect all three in one bundle so that a sparkline of collective time can be read against the transport row and the counters that produced it.
+
+### Between Traces and Rank Logs: Measuring Long Runs <a id="prof-longruns" name="prof-longruns"></a>
+
+A trace of three steps cannot see the failures that live on a longer timescale: a checkpoint save every thousand steps, a periodic evaluation, Python's garbage collector, an allocator that grows after a new shape appears, or a persistent straggler that is only a two percent excess. The rank logs of [Section 23.1](#sec_lm_multinode_jobs) cost almost nothing per step and cover the whole run, so the long-run protocol is two-level. The rank log records each step's time, the time in each phase, the peak memory and the last-arrival rank of the largest collective; the notebook reduces the run's steps to a histogram and to the median, p95 and p99 of step time, and ranks the ranks by their median step time. A step-time distribution with a long right tail whose slow steps are periodic points at the checkpoint or evaluation; a tail whose slow steps appear on one rank points at a straggler; a median that drifts upward over hours points at memory growth, throttling or an increasing number of retransmissions. The three-step trace is then taken *at* a slow step selected from the log, not at a random step, and the trace's injection tests are calibrated against a log interval that includes the same phase.
+
+The low-overhead sampling alternative is CUPTI's activity sampling or Nsight Systems' periodic sampling with `--sample=cpu`, which records host stacks at a fixed rate rather than every kernel event; its signature is statistical (a stack appears in a fraction of samples) and its overhead is small enough for a hundred steps. The full `torch.profiler` trace is the tool for the question "which kernel and which call site", the sampled profile or rank log for "how often and since when", and the two are combined by taking the trace inside the log interval where the anomaly was identified. The notebook prints the run's step-time histogram beside the trace's breakdown so that the reader sees the anomaly's frequency as well as its anatomy; a one-off slow step that never repeats is a different diagnosis from a periodic one even when the two traces look alike.
+
+### A Worked Before-and-After <a id="prof-beforeafter" name="prof-beforeafter"></a>
+
+One sequence of fixes on the twelve-layer model shows the accounting. The starting recipe is deliberately unoptimized: a per-step `.item()` on the loss, zero-worker data loading, a dummy matrix product on rank 3, and the whole model in one FSDP group. Its step-time breakdown is 126 ms per rank, made of 78 ms of compute union, 20 ms of exposed communication, and 28 ms of idle (12 ms host wait, 14 ms kernel wait, 2 ms other). Each fix moves the category it targets and leaves the others.
+
+| stage | step (ms) | compute (ms) | exposed comm (ms) | host wait (ms) | kernel wait (ms) | other (ms) |
+|---|---|---|---|---|---|---|
+| starting recipe | 126 | 78 | 20 | 12 | 14 | 2 |
+| `.item()` moved off the step | 116 | 78 | 20 | 2 | 14 | 2 |
+| loader workers and pinned prefetch | 112 | 78 | 20 | 0.8 | 11.2 | 2 |
+| rank 3's dummy product removed | 102 | 78 | 20 | 0.8 | 1.2 | 2 |
+| per-block wrap with prefetch | 82 | 78 | 0 | 0.8 | 0.2 | 3 |
+
+The first fix removes 10 ms of host wait -- the scalar read's synchronization and the queue drain it causes -- and the remaining 2 ms of host wait is the profiler's own record calls. The second removes 4 ms: the data loader's stall had been classified as host wait on the ranks whose loader finished late, and after the workers and the pinned prefetch the first kernel starts before the previous iteration ends. The third removes the 10 ms that rank 3's product added to every other rank's kernel wait; the 1.2 ms left is the jitter of the rest of the step. The fourth removes the 20 ms of exposed communication by moving from the whole-model wrap to per-block wrapping with prefetch, at which point the exposed gather falls below the threshold of [Section 23.2](#sec_lm_fsdp) and disappears into the compute; the other column's rise to 3 ms is the step-boundary gap and the profiler's flush, visible now that nothing else hides it. The final step of 82 ms is the 78 ms of compute plus the 4 ms of unavoidable overhead, and it is the floor the recipe's compute allows: another fix must reduce the compute union itself.
+
+### Reading Events with Code <a id="prof-code" name="prof-code"></a>
+
+The breakdown's arithmetic is short enough to write in the notebook, and writing it makes the definitions concrete. The exported trace is a JSON object with a `traceEvents` list; kernel events have a category and a timestamp and duration in microseconds, and the process and thread identifiers of the rank and stream that issued them. The exposed communication of one rank is the length of the union of its communication intervals minus the length of the union of its compute intervals once the two are taken together:
+
+```python
+import json
+
+def union_len(intervals):
+    total, cur_s, cur_e = 0.0, None, None
+    for s, e in sorted(intervals):
+        if cur_s is None or s > cur_e:
+            if cur_s is not None:
+                total += cur_e - cur_s
+            cur_s, cur_e = s, e
+        else:
+            cur_e = max(cur_e, e)
+    if cur_s is not None:
+        total += cur_e - cur_s
+    return total
+
+def exposed_comm(events, rank):
+    kernels = [e for e in events
+               if e.get("cat") == "kernel" and e.get("pid") == rank]
+    compute = [(e["ts"], e["ts"] + e["dur"]) for e in kernels
+               if not e["name"].startswith("nccl")]
+    comm = [(e["ts"], e["ts"] + e["dur"]) for e in kernels
+            if e["name"].startswith("nccl")]
+    return (union_len(compute + comm) - union_len(compute)) / 1e6
+```
+
+The function's two union lengths are the same interval arithmetic as the formula: the union of compute and communication minus the union of compute is the part of communication with no compute over it, in seconds after the microsecond conversion. The `pid` field is the exported process identifier of the rank, which the notebook maps from the trace's process-name metadata rather than assuming it equals the global rank; the `nccl` prefix is the kernel name convention of the installed profiler, and a release that renames its collective kernels changes the filter, which is why the notebook's committed traces carry the mapping. The host-wait classifier is the same code over host events with a different filter: a host-side synchronize whose timestamp falls inside a compute-stream gap whose queue depth is zero. Reading a trace with these two functions reproduces the notebook's table to the microsecond, and the table's numbers can be checked against the trace by hand.
+
+The same structure explains why the classifier's priority rules are stated as a fixed order rather than as a scoring function: the sets of intervals are not disjoint, and an interval that is both a host wait and a kernel wait would be counted twice by a parallel classifier; the ordered rules assign each moment to one category, and the union arithmetic gives a partition whose sum equals the step time within the trace's rounding.
 
 ### What the Notebook Measures <a id="prof-notebook" name="prof-notebook"></a>
 
@@ -3032,6 +3167,8 @@ predicted category within 20%; the detector flags rank 3 and no other rank; and
 the one-group wrap raises the exposed fraction by the amount the threshold of
 [Section 23.2](#sec_lm_fsdp) predicts. A fifth injection, an unfused optimizer, is an exercise.
 
+Two protocol points keep the category comparisons honest. The breakdown's baseline is the same window's un-injected step on the same ranks, not a separately profiled run; the profiler's overhead (the 0.8 ms host-wait row per rank) cancels in the difference, and the claims are stated on the differences. The straggler's calibration is measured by doubling the dummy kernel's size once and fitting the slope of the critical-path time to the extra compute, so the 10 percent injection's measured cost has its own measurement and is not read from the wall clock alone; the detector's flags are checked against the recorded step of the injection with the window cleared of pre-injection and post-injection steps. The reduced T1 configuration reads the same committed traces for the multi-rank bugs and keeps the two single-GPU injections live; the claims table marks which rows came from a live run and which from the committed trace.
+
 <!-- Figure slot: fig_lm_par_multirank_trace: eight ranks, compute and communication streams, a collective waiting for the last rank. -->
 <!-- Figure slot: fig_lm_par_bug_signatures: the four signatures side by side on one rank's timeline. -->
 <!-- Figure slot: fig_lm_par_breakdown: time per category per injected bug, predicted and measured. -->
@@ -3061,6 +3198,10 @@ the one-group wrap raises the exposed fraction by the amount the threshold of
 - The notebook injects four bugs into an eight-GPU FSDP step, attributes each
   lost time to its predicted category within 20%, flags the straggler rank
   alone, and recovers the baseline within $3\times\mathrm{MAD}$.
+- The profiler schedule waits, warms and records a few active steps; a kernel event's correlation id links it to the host launch, NVTX ranges name phases, and device and host clocks inside one rank are aligned by CUPTI with a sub-millisecond caveat across nodes.
+- The step partitions as $|K\_r|$ compute, $|G\_r \setminus K\_r|$ exposed communication and idle, with the overlap $|G\_r \cap K\_r|$ counted as compute; host wait needs an empty queue plus a host synchronize, kernel wait needs pending work, and other is the residue.
+- The Cramér-refined expected maximum $u + \gamma/u$ (1.65 at $n = 8$, 3.99 at 16,384) replaces the leading $\sqrt{2 \ln n}$; $K$ synchronized segments amplify independent per-segment jitter by $\sqrt{K}$, while a per-collective fixed slack $s$ costs $K s$ per step and a proportional slowdown costs its fraction once.
+- The critical path is the longest path on the timeline graph and its zero-slack intervals are the only ones whose removal helps; the host row (launch queue depth, CUDA graphs, NVTX) and message-size cliffs complete the catalogue's signatures.
 
 ### Exercises <a id="exercises-8" name="exercises-8"></a>
 
@@ -3085,6 +3226,12 @@ the one-group wrap raises the exposed fraction by the amount the threshold of
 1. **(open) An idle-time classifier.** Write an idle-time classifier for a
    Chrome trace of your own and compare its categories with Holistic Trace
    Analysis on the same step.
+1. **(derive) Jitter amplification.** A step of $K = 36$ synchronized segments has independent per-segment rank noise of standard deviation $\sigma / \sqrt{K}$ and $\sigma = 1$ percent of the step. Compute the jitter tax for $n = 8$ and $n = 1{,}024$ ranks with the refined constant, and compare with the unamplified tax.
+1. **(derive) Two straggler shapes.** A rank's network adapter delivers each of a step's 144 collectives 0.5 ms late; another rank's kernels are 8 percent slower on the whole step. Compute both step-time costs on a 100 ms baseline, and state the trace signature that separates them.
+1. **(measure) Slack on a non-critical path.** Add a 5 ms dummy kernel to a rank's stream between two collectives that are already overlapped, and show with `d2l.critical_path` that its slack is positive and the step time does not move. Then move the same kernel onto the critical path and measure the increase.
+1. **(measure) The message-size cliff.** Sweep one all-reduce from 1 MB to 1 GB in factors of two on the node, plot time and the implied bandwidth, and locate the size at which the algorithm's slope changes. Compare with the alpha-beta fit used by the recipe.
+1. **(check) A graph with a scalar read.** Capture a step containing `.item()` into a CUDA graph and record the failure; replace the read with a device-side scalar and show the single `cudaGraphLaunch` and the disappearance of the host gaps.
+1. **(open) Per-phase attribution.** Annotate the notebook's step with NVTX ranges for forward, loss, backward, clip and optimizer and report the breakdown per phase for the baseline and the four injections. Which injection moves more than one phase's category, and why?
 
 ## Checkpoints at Scale <a id="sec_lm_checkpoints" name="sec_lm_checkpoints"></a>
 
