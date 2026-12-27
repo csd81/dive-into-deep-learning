@@ -1009,6 +1009,20 @@ so the best microbatch count grows with the square root of the fixed cost
 relative to the per-token cost, provided $m \ge p$. The sweep over $m$ at fixed
 batch in the simulator is the measured version of this rule.
 
+The formulas above are special cases of a longest-path calculation on the dependency graph. For each microbatch $j \in \\{0, \ldots, m-1\\}$ and stage $r \in \\{0, \ldots, p-1\\}$ the forward pass is a node $F(j, r)$ of duration $F\_r$, and it can start when two predecessors finish: the forward of microbatch $j-1$ on the same stage, because the stage runs its forwards in order, and the forward of microbatch $j$ on stage $r-1$, because the activation arrives from the previous stage. The completion time of the node is the maximum of its predecessors' completion times plus its own duration,
+
+$$C\_F(j, r) = \max\left(C\_F(j-1, r),\ C\_F(j, r-1)\right) + F\_r + \alpha,$$
+
+with $C\_F(-1, \cdot) = C\_F(\cdot, -1) = 0$ and the hand-off latency $\alpha$ charged per stage boundary. For equal stages the recurrence has the closed solution $C\_F(j, r) = (j + r + 1) F$ when $\alpha = 0$, so the last forward finishes at $(m + p - 1) F$; the backward pass is the mirror recurrence starting from $C\_F(m-1, p-1)$ and gives $(m + p - 1)(F + B)$ for both GPipe and 1F1B. The recurrence is also the right way to think about unequal stages, where no closed form exists but the same two-predecessor rule gives an exact makespan in $O(mp)$ time; the simulator is that loop with the backward nodes added, and the critical path it traces is the chain of actions that sets the step time.
+
+The latency term $\alpha$ enters twice in the equal-stage formula: once on the fill, along the $p-1$ boundaries that the first microbatch's forward crosses, and once on the drain, along the $p-1$ boundaries its backward crosses, so the makespan with per-message latency is approximately
+
+$$T\_{\text{pipe}} \approx (m + p - 1)(F + B) + 2(p - 1)\alpha.$$
+
+For large $m$ the latency is a fixed cost independent of the microbatch count and disappears in the bubble fraction; for $m$ small or $F$ close to $\alpha$ it is a visible part of the step. The ratio $F/\alpha$ is the pipeline's own analogue of the message-size crossover in the latency floor of [Section 23.3](#sec_lm_tensor_parallel): below it, no schedule can hide the hand-off, because a stage's work is shorter than the time its neighbours need to hand it the next activation. The recurrence makes the point precisely: at every boundary the successor starts at the maximum of a compute completion and a send completion, and when the send completion is the later one the boundary adds $\alpha$ to the critical path regardless of how the schedule orders the microbatches.
+
+At a fixed global batch, the memory and the bubble pull in opposite directions. GPipe holds the activations of all $m$ microbatches, a total proportional to $m \cdot (N/m) = N$ tokens, independent of the split; 1F1B holds at most $p - r$ microbatches, so its peak on stage $r$ is proportional to $(p - r) \cdot N/m$ tokens and falls as $m$ grows. A larger microbatch count at fixed batch therefore improves the bubble fraction and shrinks 1F1B's peak activation memory, and its costs are the fixed per-microbatch overhead and the latency of more boundary messages, which produce the optimum $m^\ast$ above. The memory limit of a card usually sets the largest $m$ that fits, and the calibrated fixed cost sets the smallest that is fast.
+
 ### GPipe and 1F1B <a id="pp-schedules" name="pp-schedules"></a>
 
 GPipe's difficulty is memory. Its all-forwards-then-all-backwards order keeps the
@@ -1056,6 +1070,18 @@ $m$ on every stage because no backward runs before all forwards are done.
 Recomputing activations lowers both peaks by the fraction kept and changes
 neither the schedule nor the bubble.
 
+The action lists of the two schedules on four stages and eight microbatches show the difference directly. GPipe's first stage is eight forward actions followed by eight backward actions; 1F1B's is three forwards, then the alternating pairs $(F\_3, B\_0), (F\_4, B\_1), \ldots, (F\_7, B\_4)$, then the three owed backwards $B\_5, B\_6, B\_7$. The second stage is two forwards of warm-up, the pairs from $F\_2$ on, and two backwards at the end; the third has one forward of warm-up and one backward at the end; the last has no warm-up and begins its backward as soon as the first gradient reaches it. The counts of actions are the same in both schedules -- the same $m$ forwards and $m$ backwards per stage -- and only the ordering differs, which is why the makespan and the bubble are identical and the activation residency is not. A useful check when reading a library's schedule name is to count stage $r$'s warm-up forwards in its action list: the difference $\min(m, p - r - 1)$ identifies 1F1B, and a schedule with a different count is either interleaved or warm-up-heavy and carries the bubble of the longer one.
+
+The memory difference has a number. Using the activation count of $34 b s d$ bytes per layer without sequence parallelism from [Section 23.3](#sec_lm_tensor_parallel), a stage of nine Qwen3-8B blocks holds $9 \times 34 b s d$ bytes of saved activations per microbatch: at $b s = 256$ tokens and $d = 4{,}096$ that is $9 \times 34 \times 256 \times 4{,}096 = 321$ MB per microbatch. GPipe with $m = 8$ holds 2.57 GB of saved activations on every stage; with $m = 16$ it holds 5.13 GB. 1F1B holds four microbatches on the first stage, three on the second, two on the third and one on the last, 1.28 GB at the peak, and the sum over stages is smaller than GPipe's peak on one stage. Sequence parallelism divides the per-microbatch term by $t$ where tensor parallelism is present, and activation checkpointing divides it by the number of recomputed layers; both compose with 1F1B and with GPipe in the same way, and neither changes the schedules. The activation count is the number to watch when $m$ is chosen: `PipelineSim` returns the per-stage peak in microbatches, and the memory in bytes is that count times $a$.
+
+### Pipelines in a Data-Parallel Job <a id="pp-data-parallel" name="pp-data-parallel"></a>
+
+A pipeline of $p$ stages is one replica of the model, and a training job usually has more than one replica. Data parallelism is the outer axis: the world is laid out as a grid of $p$ stages by $k$ replicas, rank $(r, c)$ runs stage $r$ of replica $c$, and the pipeline group of replica $c$ is the ranks $\\{(0, c), \ldots, (p-1, c)\\}$ while the data-parallel group of stage $r$ is the ranks $\\{(r, 0), \ldots, (r, k-1)\\}$. The placement follows the mesh of [Section 23.1](#sec_lm_multinode_jobs): the pipeline axis is the one whose groups want point-to-point traffic across a slower link, and the data-parallel axis the one whose groups exchange a gradient-sized tensor once per step.
+
+Each replica has its own $m$ microbatches of $N/k$ tokens, so the global batch is $m$ times the per-replica microbatch times $k$, and every replica runs the same schedule. In the backward pass, the gradients of a stage are reduced across the $k$ replicas before the optimizer steps, which is an all-reduce of the stage's gradient summed over its microbatches. Two orderings of that reduction are common. In the first, each replica accumulates gradients over its microbatches and performs one all-reduce of the stage's gradients at the end of the step, overlapped with the last backwards where the schedule allows; the volume is the ring all-reduce of [Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring) of the stage's bf16 or fp32 gradients, once per step. In the second, the accumulation is sharded across the replicas with FSDP so that the reduce-scatter happens as each stage's last microbatch completes; the volume is the same and the persistent state falls by $1/k$ per rank, which is the composition with [Section 23.2](#sec_lm_fsdp) that makes a large stage fit. The second ordering must keep the FSDP all-gathers of the weights in the same collective order on every replica, since each microbatch's forward re-gathers the stage's weights, and a replica that runs a different number of microbatches shifts the sequence on its process groups.
+
+The grid has two degrees of freedom that the cost model of [Section 23.7](#sec_lm_composing_parallelism) compares: $p$ trades bubble and stage memory for stages, $k$ trades per-rank state for once-per-step all-reduce volume, and $t$ trades per-rank weights and activations for per-layer all-reduces inside the stage. A pipeline without data parallelism has no gradient collective at all and every rank holds $1/p$ of the model; a pipeline with $k$ replicas holds the same $1/p$ of the model per rank unless FSDP is applied, and pays the data-parallel all-reduce per stage per step. The total state per rank is $16P/(p k t)$ when all three axes shard the state, and the communication per rank per step is the sum of the pipeline's point-to-point messages, the data-parallel stage gradient reduction and the tensor-parallel all-reduces inside a layer. The product that fits the state is not free: each axis has its own bubble or ratio, and choosing which axis to grow is the subject of the composed-layout section.
+
 ### Interleaved Stages <a id="pp-interleaved" name="pp-interleaved"></a>
 
 A device can own $v$ chunks of layers instead of one contiguous block. Chunk 0 of
@@ -1100,6 +1126,10 @@ evenly (4.5 blocks each), so the interleaved schedule needs either a shape
 whose blocks divide or the uneven-chunk balancing of flexible grouping.
 Changing the assignment moves layers between devices but does not change the
 bubble, which depends only on $p$, $v$ and $m$.
+
+The messages and the activation memory can be counted from the same correspondence. Each microbatch crosses every stage boundary once per chunk in the forward pass and once in the backward pass, so an interior device exchanges $2 v m b s d e$ bytes per step against $2 m b s d e$ for the single-chunk schedule; at $b s = 256$, $d = 4{,}096$, $e = 2$ and $v = 2$, $m = 8$, that is 67 MB per interior stage per step against 34 MB. The activation residency multiplies because each virtual pipeline holds its own in-flight microbatches: a natural bound is $v$ times the 1F1B figure, so on the first device with $p = 4$, $v = 2$ the peak can reach the equivalent of a longer warm-up rather than the four microbatches of plain 1F1B. The library's interleaved schedule keeps the peak close to 1F1B by interleaving the chunks within the physical device's action list rather than allowing all $v$ virtual pipelines to fill at once, which is why the measured peak in the notebook is compared with both the 1F1B count and its $v$-multiple. The closed-form bubble and the double-counted messages are exact for equal chunks; a library that flushes one virtual pipeline before starting another pays the plain bubble for each pipeline and loses the division by $v$.
+
+The Gantt chart shows where an uneven split departs from the formula. With 36 blocks, $p = 4$ and $v = 2$ the eight chunks cannot be equal; a natural assignment gives 5 blocks to four chunks and 4 to the other four, and the virtual pipelines with 5-block chunks run $25\\%$ slower than those with 4-block chunks. The device whose chunk is slow waits on its neighbour's slow chunk in the same virtual pipeline, so the makespan is set by the slowest chunk and the bubble formula with equal $F/v$ underestimates it. Llama 3's flexible grouping solves the same problem on the layer axis by assigning whole blocks to stages until the calibrated time is balanced rather than insisting on a block count that divides by $p$; the interleaved schedule solves it on the chunk axis when the number of blocks has enough divisors or when chunks are allowed different sizes.
 
 ### Zero-Bubble and Bidirectional Schedules <a id="pp-zero-bubble" name="pp-zero-bubble"></a>
 
@@ -1149,6 +1179,10 @@ are too short to hold $W$. If $W$ is larger than the gaps, the excess follows
 the last backward and the envelope is only a lower bound on what a
 dependency-respecting schedule reaches.
 
+The bookkeeping of the envelope is worth separating from its arithmetic. The schedule that attains $(p - 1)(F + B\_i - W)$ has to keep the fill and the drain short by sending each input gradient immediately, which means the backward of a microbatch is cut into a $B\_i$ part that travels and a $W$ part that waits; a stage therefore holds saved activations for the microbatches whose weight gradient is still owed, as well as for those in flight, and its peak residency is larger than 1F1B's even though its bubble is smaller. The weight-gradient work that is deferred belongs to the weights that the microbatch's forward used; in a synchronous schedule the weights do not change during a step and the association is automatic, while an asynchronous variant that steps the optimizer before all deferred work finishes needs a version tag on every saved activation, the PipeDream mechanism the introduction to this subsection named. The notebook's table of library schedule names, the simulator's action list and the measured peak together make the trade visible: the zero-bubble schedule wins when $m$ is small and $W$ is a sizeable fraction of $B$, and its memory and version tag cost is the price of that win.
+
+A necessary condition for the split to pay is that the deferred weight work fit in the idle time the unsplit schedule would spend: the whole device owes $m W$ of weight-gradient work per step, and the unsplit idle time is $(p - 1)(F + B)$, so $m W \le (p - 1)(F + B)$ is needed, or $m \le (p - 1)(F + B)/W$. At $F = B\_i = W = 1$ and $p = 4$ the bound is $m \le 9$, and the motivating $m = 8$ sits just inside it. The bound is necessary and not sufficient: the idle slots are not a contiguous pool, and whether the deferred work can be packed into them depends on which slots are free, which is what the exercise at $(F, B\_i, W) = (1, 1.2, 0.8)$ shows the envelope missing.
+
 ### Weighing the Stages <a id="pp-balance" name="pp-balance"></a>
 
 Until now every stage has had the same $F$ and $B$. A real model's stages do not.
@@ -1183,12 +1217,36 @@ and its forward plus backward $4 P\_L$; the head's are $2 V d$ and $4 V d$, so t
 adds $V d / P\_L$ block-equivalents to the stage that carries it, 3.22 for Qwen3-8B. An
 equal 9/9/9/9 split therefore loads the last stage with $9 + 3.22 = 12.22$ block-equivalents
 against nine on the others, a third of the step lost at the pipeline's end.
-Moving two blocks to the first stage gives 11, 9, 9 and $7 + 3.22 = 10.22$, lowering the
-slowest stage from 12.22 to 11; moving one more gives 11, 10, 9 and $6 + 3.22 = 9.22$ at
-best, still 11. The balanced integer partition is found by moving blocks from
-the heaviest stage to the lightest until no move lowers the maximum, the
-discrete form of `d2l.balance_stages`; the embedding on the first stage adds memory and lookup
-time rather than FLOPs and joins the same loop once its cost is included.
+Moving one block from the last stage to the first gives 10, 9, 9 and
+$8 + 3.22 = 11.22$; moving another to the next-lightest stage gives 10, 10, 9 and
+$7 + 3.22 = 10.22$, within 4 percent of the continuous lower bound $39.22/4 = 9.81$.
+The balanced integer partition is found by moving blocks from the heaviest stage to the
+lightest until no move lowers the maximum, the discrete form of
+`d2l.balance_stages`; the embedding on the first stage adds memory and lookup time
+rather than FLOPs and joins the same loop once its cost is included.
+
+Memory puts a second weight on the same partition, and it is not proportional to FLOPs. Each parameter costs 16 bytes of training state in the convention of [Section 23.2](#sec_lm_fsdp), so a stage's state is 16 bytes times its parameters: an interior stage of nine Qwen3-8B blocks holds $9 \times 193 = 1.74$ billion parameters, 27.8 GB of state, while the last stage of the equal split holds the same nine blocks plus the $151{,}936 \times 4{,}096 = 622$ million head parameters, 37.7 GB, and the first holds the embedding of the same 622 million, another 37.7 GB. On a 40 GB card the equal split does not leave room for activations on either end stage. Moving blocks off the end stages balances memory as well as time: 10, 10, 9 and $7 + \text{head}$ gives the first stage 1.93 billion parameters (30.9 GB), each interior nine blocks (27.8 GB) and the last 1.97 billion (31.6 GB), all of which leave headroom. A partition that balances time but ignores the head and embedding parameters is not a usable pipeline, and `d2l.balance_stages` takes both the FLOP cost and the parameter count because the two can disagree.
+
+The two ends also differ in what they compute. The embedding is a lookup: its FLOPs are negligible, its arithmetic is the memory read of the rows it gathers, and on a first stage with a vocabulary-parallel or sharded embedding its memory can be divided. The head's matrix product is the $3.22$ block-equivalents and it is sensitive to how the logits are computed: a chunked cross-entropy bounds the saved logits, and a vocabulary-parallel head of degree $t$ divides the head's parameters and FLOPs by $t$ and puts its all-reduce inside the last stage rather than at the pipeline boundary. With tensor parallelism of degree $t$ inside every stage, the per-stage FLOPs and states divide by $t$ and the block-equivalent ratio $V d / P\_L$ is unchanged, because both the head's and the block's arithmetic divide by the same $t$: the imbalance is a property of the model's shape, and only moving blocks or splitting the head moves it.
+
+### A Worked Step: Four Stages at Batch 4,096 <a id="pp-worked" name="pp-worked"></a>
+
+A single numerical example draws the terms together. Take Qwen3-8B on $p = 4$ stages with a per-replica batch of 4,096 tokens split into $m = 8$ microbatches of 512 tokens, an achieved rate $\eta F = 200$ TFLOP/s, and the balanced 10/10/9/7 partition that puts the embedding on the first stage and the head on the last. A block's forward pass on a microbatch is $2 P\_L T\_{\text{mb}} = 2 \times 193 \times 10^6 \times 512 = 1.98 \times 10^{11}$ FLOPs, so at 200 TFLOP/s one block costs 0.99 ms; a stage of $n$ block-equivalents has $F = 0.99 n$ ms and, with the backward twice the forward, $B = 1.98 n$ ms.
+
+| stage | block-equivalents $n$ | $F$ (ms) | $B$ (ms) | state (GB) | saved activations per microbatch (MB) |
+|---|---|---|---|---|---|
+| 0 (embedding + 10 blocks) | 10 | 9.9 | 19.8 | 30.9 | 713 |
+| 1 (10 blocks) | 10 | 9.9 | 19.8 | 30.9 | 713 |
+| 2 (9 blocks) | 9 | 8.9 | 17.8 | 27.8 | 642 |
+| 3 (7 blocks + head) | 10.22 | 10.1 | 20.2 | 31.6 | $7 \times 642 / 9 = 499$ |
+
+The four stages now cost within about 5 percent of one another. Taking the average $F = 9.7$ ms and $B = 19.4$ ms, the equal-stage formula gives a step time $T\_{\text{step}} = (m + p - 1)(F + B) = 11 \times 29.1 = 320$ ms; the useful work is $m(F + B) = 233$ ms per device and the bubble is the remaining 87 ms, the fraction $3/11 = 27$ percent. The simulator with the per-stage calibration returns a slightly different number, because the stage times are not quite equal and the head stage sets the end of the chain; the closed form is the estimate, and the simulator is the predictor the notebook checks. The throughput is $4{,}096 / 0.320 = 12{,}800$ tokens per second for the pipeline; one GPU at the same achieved rate could run the whole model at $2 \times 10^{14}/(6 \times 7.57 \times 10^9) = 4{,}400$ tokens per second (the 7.57 billion count excludes the embedding lookup, which has no matrix product), so four GPUs bubble-free would give 17,600 tokens per second and the pipeline keeps 12,800 of them, the 73 percent the $m/(m + p - 1)$ factor predicts.
+
+The memory column subtracts from the time column in importance. Using the $34 b s d$ activation count per layer from [Section 23.3](#sec_lm_tensor_parallel), one microbatch on a ten-block stage holds $10 \times 34 \times 512 \times 4{,}096 = 713$ MB, so GPipe with $m = 8$ holds 5.7 GB of saved activations on the first stage and 1F1B holds four microbatches there, 2.85 GB, falling to one microbatch or less on the last stage. The state column is 30.9 GB on the first two stages and 31.6 GB on the head stage; adding 1F1B's activation peak gives about 34 GB on a 40 GB card, so the partition fits with little room for the logits, which the chunked loss keeps at a few hundred megabytes (the 10 bytes per logit entry of [Section 23.2](#sec_lm_fsdp) over a 512-token microbatch is 0.78 GB unchunked). Activation checkpointing lowers the 2.85 GB to the 160 MB peak of four in-flight microbatches of ten saved block inputs ($2 T\_{\text{mb}} d = 4$ MiB per block, 40 MB per microbatch), and the run has the room to use a larger $m$ or a larger microbatch.
+
+The bytes are the smallest term of the three. One boundary message is $T\_{\text{mb}} d e = 512 \times 4{,}096 \times 2 = 4$ MiB, and an interior stage exchanges $2 m$ of them per step, 64 MiB in 320 ms, about 0.2 GB/s. On the node's NVLink that is a thousandth of the link; even on a network card of 15 GB/s it is under two percent of the link, which is the quantitative form of the claim that pipeline parallelism is the axis to take across a slow link. Compare with tensor parallelism of degree 8 on the same batch: its four all-reduces per layer move $8(t-1)/t \cdot T d e$ bytes per rank per layer, and over 36 layers that is 8.4 GB per step per rank against the pipeline's 64 MiB per interior stage, a ratio of more than a hundred. Tensor parallelism pays per layer and per rank; pipeline parallelism pays per stage boundary and per microbatch.
+
+The latency term is smaller still on this configuration: $2(p - 1)\alpha$ with $\alpha = 10\\,\mu\text{s}$ is 60 microseconds against 320 milliseconds. The picture changes when $F$ falls with the microbatch size: at a microbatch of one token the per-block forward is 2 microseconds, and a stage's $F$ of about 20 microseconds is comparable to the hand-off latency; the same 4,096-token batch split into 4,096 microbatches would be latency-bound, exactly as the $F/\alpha$ ratio of the bubble subsection predicts. The simulator's parameter sweep over $m$ crosses that regime, and the notebook's measured bubble versus $m$ is the check.
 
 ### A Schedule Simulator and an Executor <a id="pp-simulator" name="pp-simulator"></a>
 
@@ -1248,6 +1306,16 @@ stage share a slot. GPipe's and 1F1B's plans differ only in the order of their
 backward slots, so one golden-schedule test checks both against the same
 rules.
 
+### Point-to-Point Mechanics and Deadlock Freedom <a id="pp-p2p" name="pp-p2p"></a>
+
+A point-to-point pipeline is a set of non-blocking sends and receives on the same process group, and three rules keep it deadlock-free. First, every rank posts the receive for a message before or concurrently with the peer's send: a blocking send can wait for the matching receive, and the executor posts `irecv` for the next activation before running the action that produces the message, waiting on the work only when the tensor is needed. Second, every message carries a tag that identifies the microbatch and the direction, because two microbatches of the same shape are indistinguishable to the transport; `isend` and `irecv` match by source, destination and tag, as [Section 23.1](#sec_lm_multinode_jobs) established, so a receive for microbatch $j$ cannot consume the activation of microbatch $j+1$. Third, a buffer is owned by the action that fills it until its send has completed: the executor keeps a `Work` handle per send and waits on it before reusing the buffer for the next microbatch, or allocates a separate buffer for each microbatch in flight. Reusing a buffer while the previous send is still reading it is the data race the completion wait prevents, and its symptom is a loss that drifts between runs rather than an error.
+
+`dist.batch_isend_irecv` packages a list of `P2POp` objects into one call, which lets the runtime order opposite-direction pairs without the user having to reason about whether a send and a receive on the same pair of ranks deadlock when issued separately on one stream. The pattern for a stage that sends its activation forward and receives the next one from the previous stage is a list holding one `P2POp(dist.isend, act, tag=...)` and one `P2POp(dist.irecv, buf, tag=...)`; the returned works are waited on in the order the schedule needs. NCCL implements the point-to-point operations as copies on the same communicator, and the executor's numbers in the notebook come from a four-rank gloo run and from the T3 NCCL run; the two share the same action list and differ only in the transport.
+
+The executor's volume follows from the action list. An interior stage sends $m$ forward messages of $b s d e$ bytes to the next stage and $m$ backward messages of the same size to the previous stage, $2 m b s d e$ bytes per step in each direction of its send; the first and last stages have one neighbour and exchange half of that. The latency of the messages adds to the critical path on the fill and the drain, about $2(p - 1)\alpha$ for equal stages, and the exposed time of a stage whose bytes match the formula but whose step time exceeds it by about that amount is latency-bound rather than bandwidth-bound -- the same diagnosis as the latency floor of [Section 23.3](#sec_lm_tensor_parallel). The sends can overlap with the stage's compute because they are posted before the next action; the profiler trace shows whether they do, because an overlapped send's event lies beside a compute event in the same interval and an exposed one lies in a gap.
+
+The action plan and the live run are compared by the runner's slot record, not by the loss alone. A wrong tag or a buffer reuse shows first as a slot record in which a stage ran a different microbatch than the plan, and only later as a wrong loss; a missing wait on a send shows as a corrupted activation and a loss that changes between two runs with the same seed. The notebook records, for each slot, the microbatch index and the action kind from both the simulator and the runner, asserts equality before comparing any gradient, and asserts that the loss of two runs of the same configuration is bitwise equal under the same seed. Those two checks separate the schedule bugs from the numerical noise that the all-reduce order of [Section 23.3](#sec_lm_tensor_parallel) introduces.
+
 ### What the Notebook Measures <a id="pp-notebook" name="pp-notebook"></a>
 
 The notebook asks two questions: does the schedule simulator predict the step time
@@ -1284,6 +1352,8 @@ amount the calibration predicts. Everything else the notebook prints is a
 diagnostic, shown so that a mismatch can be attributed to the schedule, the
 calibration or the library.
 
+Three protocol choices keep those claims comparable. The calibration runs each stage's forward and backward on synthetic activations before any schedule is timed, saves the per-stage $F_r$, $B\_{i,r}$ and $W_r$ with the message size they were measured at, and reuses them for all $m$ so that the simulator is not refitted per configuration. The memory column is read from `torch.cuda.max_memory_allocated()` after a warmup step and a reset, and it is the saved-activation part of the peak (the measured peak minus the same model's peak with an $m = 1$ step) that is compared with the $(p - r) a$ and $m a$ predictions, because the constant state and framework terms cancel in the difference and not in the peak. The bubble is computed from the per-rank timelines as the step time minus the longest stage's busy time, divided by the step time, rather than from the makespan of the first and last events, so that a stage that finishes early does not shrink the measured bubble. The reduced configuration replaces the CUDA-event calibration with sleep-calibrated stage costs of $F = 20$ ms and $B = 40$ ms on four CPU ranks; the ratios of those numbers are the same as the node's $F = 1$, $B = 2$ convention, so the same simulator comparisons hold at a different time scale.
+
 <!-- Figure slot: fig_lm_par_pp_gantt: three schedules on four stages, the bubble shaded. -->
 <!-- Figure slot: fig_lm_par_pp_memory: activations in flight per stage for GPipe and 1F1B. -->
 <!-- Figure slot: fig_lm_par_pp_bubble: bubble against m for the four schedules, predicted and measured. -->
@@ -1315,6 +1385,11 @@ calibration or the library.
   match the closed forms; `d2l.PipelineRunner` executes them with `isend` and
   `irecv`, weights each microbatch's loss by its share of the batch's tokens, and
   matches the full-batch gradient within $10^{-9}$ on four float64 ranks.
+- The makespan of any policy is the longest path through the $(j, r)$ forward and backward nodes, computed by a two-predecessor recurrence; per-boundary latency adds about $2(p-1)\alpha$, and at fixed batch GPipe's activation total is independent of $m$ while 1F1B's peak falls as $(p-r)N/m$.
+- A pipeline sits inside a grid of $k$ data-parallel replicas: the pipeline group exchanges activations point-to-point and the data-parallel group all-reduces each stage's gradient once per step; state per rank is $16P/(p k t)$ when all three axes shard it.
+- Interleaving $v$ chunks multiplies boundary messages and activation residency by about $v$ and divides the bubble by $v$; the zero-bubble envelope is $2(p-1)W$ below the unsplit idle time and needs $mW \le (p-1)(F+B)$ as a necessary condition for the deferred weight work to fit.
+- Unequal stage costs are balanced against both FLOP-equivalents ($V d/P_L = 3.22$ for the head) and parameter state (16 bytes per parameter): the equal split leaves 37.7 GB of state on each end stage; the greedy move gives 10/10/9/7+head at 10.22 block-equivalents.
+- The executor posts receives before sends, tags messages by microbatch and direction, and waits on each send before reusing its buffer; `batch_isend_irecv` issues opposite-direction pairs together, and slot records compare the live schedule with the simulator before any gradient is compared.
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
@@ -1346,6 +1421,36 @@ calibration or the library.
    to `d2l.pipeline_schedule`, two streams moving in opposite directions, and
    report its bubble and its activation memory against 1F1B on the same
    calibration.
+1. **(derive) Longest path with latency.** Evaluate the completion recurrence
+   by hand for $p = 3$, $m = 2$, $F = 1$, $B = 2$ and $\alpha = 0.5$ on equal
+   stages, and compare the makespan with $(m + p - 1)(F + B) + 2(p - 1)\alpha$.
+   Which boundary's hand-off is on the critical path and which is hidden?
+1. **(derive) Microbatch count at fixed batch.** Using $F(b) = c\_0 + f b$ with
+   $b = N/m$ and $B = 2F$, derive $m^\ast$ and the corresponding bubble
+   fraction for $c\_0 = 0.1$, $f N = 1$ and $p = 8$. Then compute the 1F1B peak
+   activation memory at $m^\ast$ against $m = p$.
+1. **(derive) Stage state with head and embedding.** Using 16 bytes per
+   parameter, tabulate the training state of the four stages of Qwen3-8B for the
+   equal 9/9/9/9 split and the 10/10/9/7 split, including the 622-million-parameter
+   embedding on the first stage and head on the last. Find the smallest number of
+   blocks the last stage can carry while fitting a 40 GB card with 8 GB of
+   activations.
+1. **(check) Tag mismatch and buffer reuse.** In the four-rank executor, remove
+   the microbatch tag from the forward sends and run GPipe with $m = 4$. Show
+   whether the loss changes, explain why the slot record or the loss detects the
+   bug, and then reuse a send buffer without waiting on its work handle with
+   two microbatches in flight.
+1. **(measure) Zero-bubble at a failing point.** Run the simulator at
+   $(F, B\_i, W) = (1, 0.5, 0.5)$, $p = 4$ and $m \in \\{4, 8, 12\\}$. Compare the
+   makespan with the envelope $(m + p - 1)(F + B) - 2(p - 1)W$ and with the
+   necessary bound $mW \le (p - 1)(F + B)$; identify the first $m$ at which the
+   deferred weight work no longer fits and say which slot first cannot hold it.
+1. **(derive) Pipeline plus data-parallel rank arithmetic.** For 64 GPUs laid
+   out as $p = 4$ stages, $t = 2$ tensor-parallel ranks per stage and $k = 8$
+   data-parallel replicas ($p t k = 64$), give the rank of the member $(r, t', c)$
+   for a row-major mesh and the process groups of the stage's tensor axis and the
+   data-parallel axis. Then write the state per rank for 8.19 billion parameters
+   under FSDP over the $k$ replicas and compare it with the 40 GB card.
 
 ## Context Parallelism <a id="sec_lm_context_parallel" name="sec_lm_context_parallel"></a>
 
