@@ -125,17 +125,11 @@
   - [Summary](12_compression-03-quantization-aware-training-and-native-low-bit-formats.md#summary-6)
   - [Exercises](12_compression-03-quantization-aware-training-and-native-low-bit-formats.md#exercises-6)
 
-In [Quantized Fine-Tuning](08_finetuning.md#sec_lm_qlora) the reader stored a frozen model in four bits so that a fine-tuning run would fit, and the model ran no faster. A served model has to be fast, its activations enter the arithmetic, and it is judged on held-out quality at a stated speed. This chapter builds, one mechanism at a time, the methods that compress a trained model for that purpose, and checks each against brute force, an exact identity, or a paired interval.
+In [Quantized Fine-Tuning](08_finetuning.md#sec_lm_qlora) a frozen model stored in four bits made a fine-tuning run fit but ran no faster. A served model must be fast, its activations enter the arithmetic, and it is judged on held-out quality at a stated speed. This chapter builds the methods that compress a trained model for that purpose, checking each against brute force, an exact identity, or a paired interval.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a> <a id="sec_lm_compression_fr" name="sec_lm_compression_fr"></a>
 
-The resources below accompany the sections of this chapter, and each names
-the section it goes with. All are freely accessible online. If you read only
-three, take MIT 6.5940, Grootendorst's *A Visual Guide to Quantization* and the
-torchao documentation. Between them they give the lecture sequence and labs,
-the visual vocabulary of scales and outliers, and the production kernels of
-every format. The Further Reading section is a reading notebook with two short
-cells and no training run.
+The resources below accompany the sections of this chapter. All are freely accessible; if you read only three, take MIT 6.5940, Grootendorst's *A Visual Guide to Quantization* and the torchao documentation. The Further Reading section is a reading notebook with two short cells and no training run.
 
 **Courses and tutorials**
 
@@ -149,20 +143,16 @@ cells and no training run.
 - [llm-compressor](https://github.com/vllm-project/llm-compressor) and [NVIDIA Model Optimizer](https://github.com/NVIDIA/Model-Optimizer) provide calibration and deployment workflows for serving stacks (SmoothQuant and AWQ in [Activation Outliers and Equivalent Rescaling](12_compression-01-quantization-for-inference.md#sec_lm_outliers), GPTQ settings in [Reconstruction-Based Quantization](12_compression-01-quantization-for-inference.md#sec_lm_gptq), NVFP4 and pruning later); read them for their defaults, not run on the T1 path.
 - [llama.cpp](https://github.com/ggml-org/llama.cpp) and the [GGUF specification](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) document the block formats of [Quantization for Inference](12_compression-01-quantization-for-inference.md#sec_lm_quant_inference) and are the deployment target of inference on a CPU in Chapter 29.
 
-A reader who has rescaled the activation outliers of
+A reader who has rescaled activation outliers of
 [Section 28.2](12_compression-01-quantization-for-inference.md#sec_lm_outliers),
-reconstructed the weights of [Section 28.3](12_compression-01-quantization-for-inference.md#sec_lm_gptq),
+reconstructed weights of [Section 28.3](12_compression-01-quantization-for-inference.md#sec_lm_gptq),
 rotated the residual stream of [Section 28.4](12_compression-02-rotations-and-incoherence.md#sec_lm_rotations), trained
 through the quantizer of [Section 28.5](12_compression-03-quantization-aware-training-and-native-low-bit-formats.md#sec_lm_qat) and pruned a model in
-[Section 28.6](12_compression-03-quantization-aware-training-and-native-low-bit-formats.md#sec_lm_pruning) has met the methods the chapter can teach in
-a section each. Four questions are left outside that core: what lies below
-three bits, what can be compressed without any loss at all, how pruning and
-distillation are done at the scale of a model family, and how the
-bits-against-parameters question is settled across model sizes. This
-notebook is the reading for those four, two short cells and no training run:
-each entry names what the work adds to the chapter and what it costs, and
-the closing question is which of these a new hardware format will make
-obsolete.
+[Section 28.6](12_compression-03-quantization-aware-training-and-native-low-bit-formats.md#sec_lm_pruning) has met the chapter's core, one section each. Four
+questions lie outside it: what lies below three bits, what can be compressed
+losslessly, how pruning and distillation scale to a model family, and how
+bits against parameters resolves across sizes. This notebook reads for those
+four; the closing question is which a new hardware format will make obsolete.
 
 ### Below Three Bits: Codebooks and Lattices <a id="fr-codebooks" name="fr-codebooks"></a>
 

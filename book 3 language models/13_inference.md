@@ -183,7 +183,7 @@
   - [Summary](13_inference-03-kv-cache-quantization.md#summary-8)
   - [Exercises](13_inference-03-kv-cache-quantization.md#exercises-8)
 
-The reader has a compressed model from [Model Compression](12_compression.md#chap_lm_compression) and, from [Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache) and [Section 13.2](05_computational-performance.md#sec_hardware), a bound on how fast one GPU can decode it; the plain generation loop reaches a small fraction of that bound. This chapter takes one request, or a handful, from the eager loop to the bound and then past its per-token form: the kernels that read the weights and the cache at full bandwidth, the reduction orders that make outputs reproducible, the verification trick that checks several tokens per weight read, and the cache compressions that a trained model tolerates. It ends on a laptop, where the same bound holds with a tenth of the bandwidth.
+The reader has a compressed model from [Model Compression](12_compression.md#chap_lm_compression) and, from [Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache) and [Section 13.2](05_computational-performance.md#sec_hardware), a GPU decode bound the plain generation loop reaches only a small fraction of. This chapter takes one request, or a handful, from the eager loop to that bound and past its per-token form: kernels reading weights and cache at full bandwidth, reduction orders that make outputs reproducible, verification checking several tokens per weight read, and cache compressions a trained model tolerates. It ends on a laptop, where the bound holds at a tenth of the bandwidth.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 

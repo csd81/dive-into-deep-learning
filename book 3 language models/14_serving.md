@@ -192,7 +192,7 @@
   - [Summary](14_serving-03-prefill-and-decode-disaggregation.md#summary-9)
   - [Exercises](14_serving-03-prefill-and-decode-disaggregation.md#exercises-9)
 
-The reader has [A Fast Decoder on One GPU](13_inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder)'s decoder, which answers one request near the bandwidth bound. A service never sees one request: it sees an arrival process, a mix of prompt and output lengths, a latency contract, and a hundred users who are each waiting. This chapter builds the mechanisms inside a serving engine, each with an invariant a test can check and a measurement against a reference server, from the contract a service makes to the layouts that spread one model over a node.
+The reader has [A Fast Decoder on One GPU](13_inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_fast_decoder)'s decoder, which answers one request near the bandwidth bound. A service sees an arrival process, mixed prompt and output lengths, a latency contract and many waiting users. This chapter builds the mechanisms inside a serving engine, each with a testable invariant and a measurement against a reference server, from the service contract to the layouts that place one model across a node.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 

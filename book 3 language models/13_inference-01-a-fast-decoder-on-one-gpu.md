@@ -7,37 +7,29 @@ Part 1 of 3 of [Efficient Inference](13_inference.md).
 The reader runs `generate_cached` from
 [The KV Cache and Cache Reduction](03_transformers-01-the-transformer-block.md#sec_kv-cache)
 on Qwen3-0.6B and sees a few hundred tokens per second against a bound of
-about 840. The bound is computed from 1.19 GB of BF16 weights read at about
-1 TB/s: single-stream decode reads every weight once per token, so the memory
-bandwidth divided by the bytes of one read is all the speed there is. The
-opening cell prints that ratio, and then two numbers from a ten-step profile:
-the number of kernel launches per step and the fraction of wall time during
-which the GPU ran anything at all. The questions of this section are where the
-rest of the time goes and how to remove each piece of it; the closing question
-is what happens when a second request wants the same GPU.
+about 840: 1.19 GB of BF16 weights read at about 1 TB/s give the ceiling,
+because single-stream decode reads every weight once per token. The opening
+cell prints that ratio and two numbers from a ten-step profile: kernel launches
+per step and the fraction of wall time the GPU ran anything at all. This
+section asks where the rest of the time goes and how to remove each piece; it
+closes with a second request arriving on the same GPU.
 
 ### The Byte Ledger of a Step <a id="fast-ledger" name="fast-ledger"></a>
 
-A decode step reads every weight tensor once — the blocks, the output matrix,
-the norms — and reads the key-value cache once for the context it holds. For a
-model with $W$ weight bytes, context length $\ell$ and $k\_{\text{KV}}$ bytes of
-key and value per token over all layers ($2 L H\_{kv} d\_h e$ for $L$ layers),
-the bytes that must cross memory in one step are
+A decode step reads every weight tensor once — blocks, output matrix, norms —
+and reads the key–value cache once for its context. For $W$ weight bytes,
+context length $\ell$ and $k\_{\text{KV}}$ cache bytes per token over all layers
+($2 L H\_{kv} d\_h e$), the bytes crossing memory in one step are
 
 $$B\_{\text{step}} = W + \ell k\_{\text{KV}},$$
 
-and the decode bound is $\beta / B\_{\text{step}}$ tokens per second
+and the bound is $\beta / B\_{\text{step}}$ tokens per second
 ([eq_hw_decode_bound](05_computational-performance.md#eq_hw_decode_bound)).
-The ledger is a table over weight formats and context lengths, and each row's
-ceiling is the bar the stages are measured against. One entry in $W$ surprises
-readers: in a model with tied embeddings the output head is the same matrix as
-the embedding, and although the embedding *lookup* reads one row, the *head*
-multiplies by every vocabulary entry, so the tied matrix's 311 MB is read for
-every decoded token. For Qwen3-0.6B that matrix is 26% of the bytes; the bound
-of 840 is already below what the blocks alone would give, and quantizing the
-blocks without the head cannot reach the block-only ratio. The kernel census
-from the profiler — how many kernels a step launches and how long each takes —
-is the to-do list for the rest of the section.
+In a tied model the output head is the embedding matrix: the embedding
+*lookup* reads one row, but the *head* multiplies by every vocabulary entry, so
+the tied matrix's 311 MB is read for every decoded token — 26% of Qwen3-0.6B's
+bytes, which caps the gain from quantizing the blocks alone. The profiler's
+kernel census is the to-do list for the rest of the section.
 
 | stage | what changes | bytes read per step |
 |---|---|---|
@@ -49,172 +41,148 @@ is the to-do list for the rest of the section.
 
 ### A Static Cache and One Forward Primitive <a id="fast-cache" name="fast-cache"></a>
 
-The cached loop of `sec_kv-cache` allocates its cache tensors as the sequence
-grows and passes positions from the host. A fast decoder fixes both. It
-allocates one contiguous slab per slot, sized for the maximum context, and it
-keeps the positions as device tensors so that the whole step's state lives on
-the GPU. The mask for a step of $T$ tokens at positions $p\_0, \ldots$ is
-$j \le \text{kv\\_len} + t$: keys up to the current length plus the query's own
-offset, which for a prefill is a causal mask over the prompt and for a decode
-is every key. One primitive, `forward(tokens, pos)`, serves all three uses: a
-prefill with $T = n$, a decode with $T = 1$, and later a speculative
-verification with $T = \gamma + 1$. Padded prefill batches pass per-row
-positions so that a short prompt in a padded batch sees the same keys as it
-would alone.
+The cached loop of `sec_kv-cache` allocates cache tensors as the sequence grows
+and passes positions from the host. A fast decoder fixes both: one contiguous
+slab per slot sized for the maximum context, and positions kept as device
+tensors so the whole step's state lives on the GPU. The mask for a step of $T$
+tokens at positions $p\_0, \ldots$ is $j \le \text{kv\\_len} + t$ — a causal mask
+for prefill, every key for decode. One primitive, `forward(tokens, pos)`, serves
+all uses: prefill with $T = n$, decode with $T = 1$, and later verification with
+$T = \gamma + 1$. Padded prefill batches pass per-row positions so a short
+prompt sees the same keys as it would alone.
 
-`d2l.FastGenerator` wraps this primitive together with the slots and the
-per-slot position and length counters; `d2l.StaticKVCache` implements the
-`d2l.KVCache` protocol (`append`, `view`, `copy_slot`, `copy_cols`, `reset`,
-`nbytes`), `d2l.KVPolicy` chooses a cache for a policy, and `d2l.rope_tables`
-precomputes the rotary tables. Every later section of the chapter builds on
-this API without changing the model code. Attention itself is still written
-with the eager reference here; the `attn` backend option (`'einsum'`,
+`d2l.FastGenerator` wraps this primitive with the slots and the per-slot
+position and length counters; `d2l.StaticKVCache` implements the `d2l.KVCache`
+protocol (`append`, `view`, `copy_slot`, `copy_cols`, `reset`, `nbytes`),
+`d2l.KVPolicy` chooses a cache, and `d2l.rope_tables` precomputes rotary tables.
+Attention is still the eager reference here; the `attn` option (`'einsum'`,
 `'sdpa'`, `'flash_kvcache'`, `'split_kv'`, `'flashinfer'`) is declared now and
 filled in 29.2.
 
 ### CUDA Graphs and Launch Overhead <a id="fast-graphs" name="fast-graphs"></a>
 
-A decode step is a stack of small kernels, and the host must launch each one.
-Let there be $n$ kernels with GPU durations $g\_i$, enqueued by the host every
-$c$ seconds. The step ends when the last kernel drains,
+A decode step is a stack of small kernels the host launches one by one. With $n$ kernels of GPU duration $g\_i$ enqueued every $c$ seconds, the step ends when the last drains,
 
 $$T = \max\_i \left(i c + \sum\_{j \ge i} g\_j\right) \ge \max\left(\sum\_i g\_i,\ n c + g\_n\right).$$
 
-If $n c > \sum g\_i$ the step is CPU-bound: the GPU sits idle waiting for the
-next launch, and replaying a captured graph removes about $n(c - c\_g)$ of that
-wait, where $c\_g$ is the cost of replaying one graph. In the other regime the
-GPU is already busy and a graph changes nothing — graphs do not make kernels
-faster, they remove gaps. With 20 kernels of 10 µs each, a host launch cost of
-8 µs leaves the step GPU-bound at about 200 µs; a cost of 20 µs leaves it
-CPU-bound at about 400 µs, and a graph of the same 20 kernels brings it back
-near 200 µs.
+If $n c > \sum g\_i$ the step is CPU-bound and replaying a captured graph removes about $n(c - c\_g)$ of the wait; otherwise a graph changes nothing — graphs remove gaps, not kernel time. With 20 kernels of 10 µs and $c = 8$ µs the step is GPU-bound at 200 µs; at $c = 20$ µs it is CPU-bound near 400 µs, and a graph brings it back near 200 µs.
 
-What a decoder adds to the graphs of
-[Computation Graphs and Compilation](05_computational-performance.md#sec_compilation)
-is that all state must be static and the step must contain no host
-synchronization. Graphs are captured per batch size and per length bucket;
-sampling stays outside the graph, since its result is host data; and the cost
-of reading one scalar such as the position back to the host every step is
-itself a gap worth removing. A graph that captured a Python integer — the
-position, the length — replays that stale value forever; the position must be a
-device tensor, and a test advances it across three replays and checks the cache
-column written each time. Timing follows the rules of the performance chapter:
-synchronize, warm up, take interleaved repetitions with minimum and maximum
-reported, and separate the first request's compile-plus-capture latency from the
-steady state. Manual capture is compared with
-`torch.compile(mode='reduce-overhead')`; the compile times of one to three
-minutes are kept out of the steady-state number, and if a quantized tensor
-subclass defeats capture, the report says so and falls back to an eager decode
-with the overhead stated.
+Graphs require static state and no host synchronization; they are captured per batch size and length bucket, with sampling outside (its result is host data). A captured Python integer replays stale forever, so position must be a device tensor; a test advances it across three replays and checks the cache column. Timing follows the performance chapter: synchronize, warm up, interleave repetitions with min and max, and report compile-plus-capture latency separately. `torch.compile(mode='reduce-overhead')` is compared with manual capture; if a quantized tensor subclass defeats capture, the report says so and falls back to eager with overhead stated.
 
 ### Wasted Bytes and Length Buckets <a id="fast-buckets" name="fast-buckets"></a>
 
-A static cache takes the maximum length as part of its shape. If its slab is
-sized for 8,192 tokens and the request's context is 300, the attention kernel
-reads thousands of columns that hold nothing, and the step pays for them at
-the same bandwidth as real bytes. Length buckets restore the
-$W + \ell\_{\text{true}} k\_{\text{KV}}$ line: a request at each length uses a
-graph and slab sized to its bucket, at the price of one graph and one pool
-allocation per bucket. Geometric buckets of ratio 2 waste on average about a
-quarter of the cache bytes; the exercise derives the fraction and the ratio
-that balances waste against pool cost. Bucketing helps only while the true
-context is short against the maximum; once every request fills the slab, the
-tax vanishes. A forgotten `contiguous()` on a sliced cache view copies the
-cache every step — the leak of `sec_kv-cache` returning as bandwidth — and the
-profiler's kernel list catches it.
+A static cache takes the maximum length as part of its shape. A slab sized for
+8,192 tokens with a request at 300 makes the attention kernel read thousands of
+empty columns at full bandwidth. Length buckets restore the
+$W + \ell\_{\text{true}} k\_{\text{KV}}$ line: a request uses a graph and slab
+sized to its bucket, at the price of one graph and one pool allocation per
+bucket. Geometric buckets of ratio 2 waste on average about a quarter of cache
+bytes; the exercise derives the fraction and the ratio balancing waste against
+pool cost. Bucketing helps only while the true context is short against the
+maximum. A forgotten `contiguous()` on a sliced cache view copies the cache
+every step, a leak the profiler's kernel list catches.
 
 ### Fewer Bytes: Weight-Only Kernels <a id="fast-quant" name="fast-quant"></a>
 
 The second way to move the bound is to read fewer weight bytes. Weight-only
-int8 and int4 formats store packed weights and dequantize them inside the
-matrix multiply — tinygemm is the int4 kernel of this stack, and Marlin is the
-relative that stays near its byte ratio up to batch 16 or 32. How much a
-format can gain follows from Amdahl's law for bytes: if a fraction $f$ of the
-bytes is compressed by a factor $r$, the speedup is
+int8 and int4 formats pack weights and dequantize inside the matrix multiply —
+tinygemm is the int4 kernel here, and Marlin stays near its byte ratio up to
+batch 16 or 32. If a fraction $f$ of bytes is compressed by a factor $r$, the
+speedup is
 
 $$\frac{1}{(1 - f) + f / r}.$$
 
-For Qwen3-0.6B with int4 on the blocks alone, this is 2.19 times at zero
-context and 1.44 times at 8,192 tokens of cache, because the uncompressed tied
-head is 26% of the bytes and the cache has joined the ledger. Quantizing the
-head as well is possible only by untying the tied matrix first; `quantize_head=True`
-must untie explicitly, and a test checks that the embedding lookup is still
-BF16. The arithmetic bound says int8 and int4 can move tokens per second by
-less than 1.59 and 2.19 times unless the head is quantized; it is measured
-after it is derived. weighted against it is the quality cost of the head, which
-is measured on a 64k-token slice of the book corpus and a top-1 agreement with
-the float32 reference. The reference for every variant is the float32 eager
-`FastGenerator`; the 98% top-1 line is a screening threshold, and int4 may fail
-it, in which case the table says so.
+For Qwen3-0.6B with int4 on the blocks alone this is 2.19 times at zero context
+and 1.44 at 8,192 tokens of cache, because the uncompressed tied head is 26% of
+the bytes and the cache joins the ledger. Quantizing the head is possible only
+by untying the tied matrix first; `quantize_head=True` must untie explicitly and
+a test checks the embedding lookup is still BF16. The arithmetic bound caps
+int8 and int4 at less than 1.59 and 2.19 times without a quantized head; the
+quality cost of the head is measured on a 64k-token slice of the book corpus
+with top-1 agreement against the float32 reference (98% is the screening line;
+int4 may fail and the table says so).
 
 ### From One Stream to Many <a id="fast-batch" name="fast-batch"></a>
 
-The same decoder, given a batch of prompts, shows the shape of the serving
-problem of Chapter 30. Throughput rises with batch size until the arithmetic
-term of the roofline takes over, following the hardware chapter's step-time
-model `d2l.ServingModel(...).decode_step(b, L)`. The notebook's last cell is
-`generate` on eight prompts with tokens per second against batch size, with the
-model overlaid; the point of the hand-off is that the single-stream bound and
-the batching behaviour are two ends of one curve, and Chapter 30 fills the
-middle with scheduling.
+The same decoder, given a batch of prompts, shows the serving problem of
+Chapter 30. Throughput rises with batch size until the arithmetic term of the
+roofline takes over, following the hardware chapter's step-time model
+`d2l.ServingModel(...).decode_step(b, L)`. The notebook's last cell measures
+`generate` on eight prompts against batch size with the model overlaid: the
+single-stream bound and the batching behaviour are two ends of one curve, and
+Chapter 30 fills the middle with scheduling.
 
 ### What the Notebook Measures <a id="fast-notebook" name="fast-notebook"></a>
 
-The notebook asks how close to its own byte-ledger bound each change brings
+The notebook asks how close to its byte-ledger bound each change brings
 Qwen3-0.6B at batch one. The prompts are 16 headings from the book corpus
-(`d2l.book_corpus`), each generating 256 new tokens with a minimum length so
-that runs are comparable, greedily decoded. Correctness comes before speed:
-`FastGenerator(mode='eager')` in float32 with TF32 off must match the full
+(`d2l.book_corpus`), each generating 256 greedy tokens. Correctness comes before
+speed: `FastGenerator(mode='eager')` in float32 with TF32 off matches the full
 forward at ten prompt lengths including 1 and a cache-filling prompt (relative
-error below $10^{-5}$), match `forward_cached`, and produce per-row logits for
-a padded batch of four prompts of lengths 5, 17, 64 and 200 equal to the
-single-prompt logits; graph replay must be bitwise equal to eager in BF16
-(`torch.equal`); and greedy end to end in float32 must be identical to
-`generate_cached` on 20 prompts.
+error below $10^{-5}$), matches `forward_cached`, produces padded-batch per-row
+logits equal to single-prompt logits, replays a graph bitwise equal to eager in
+BF16 (`torch.equal`), and matches `generate_cached` greedily on 20 prompts.
 
-The stages each change one thing, are timed seven times in interleaved order,
-and each has its own bound recomputed from the ledger: Transformers `generate`
-eager with a dynamic cache; the book's `generate_cached`; `FastGenerator` eager
-with a static cache; fused QKV and gate-up projections; `torch.compile` without
-graphs; a manual CUDA graph; length buckets; int8 blocks; int4 blocks with the
-head in BF16; int4 head; and Transformers' static cache plus compile as the
-library reference. Every row reports tokens per second (median, minimum,
-maximum), bytes per step, percent of its bound, GPU-busy fraction, kernels per
-step, and for the quantized rows the negative log-likelihood on a fixed
-64k-token slice of the book corpus and top-1 agreement with the float32
-reference. A sixth cell plots decode time against true context at a maximum
-length of 8,192 with and without buckets and the ledger's prediction overlaid;
-a seventh runs `generate` on eight prompts and measures throughput against
-batch size beside the hardware chapter's step-time model.
-
-The claims that survive the noise are these: two stages are ordered only if
-their min-max intervals do not overlap, and are marked as a tie otherwise; the
-largest single jump is the graph, in direction and as measured; bucketing helps
-only while the context is short against the maximum; int8 and int4 move tokens
-per second by less than 1.59 and 2.19 times unless the head is quantized,
-derived and then measured; and after the graph the decoder sits at a stated
-fraction of its ledger bound.
-
+The eleven stages each change one thing, are timed seven times interleaved, and
+recompute their own bound: Transformers eager dynamic cache; book
+`generate_cached`; `FastGenerator` eager static cache; fused QKV and gate-up
+projections; `torch.compile` without graphs; manual CUDA graph; length buckets;
+int8 blocks; int4 blocks with BF16 head; int4 head; and Transformers static
+cache plus compile. Rows report tokens per second (median, min, max), bytes per
+step, percent of bound, GPU-busy fraction, kernels per step, and for quantized
+rows the NLL on a 64k-token slice and top-1 agreement. A sixth cell plots decode
+time against true context at max length 8,192 with and without buckets; a
+seventh measures throughput against batch. Claims survive only when min–max
+intervals do not overlap.
 
 ### The Roofline of a Decode Step <a id="fast-roofline" name="fast-roofline"></a>
 
-A decode step is one matrix-vector product per weight matrix, with the same weights read once for every token the step produces. Its time is therefore bounded by the slower of two terms: the bytes that must cross memory divided by the memory bandwidth, and the arithmetic operations divided by the rate of the arithmetic units. Write $N$ for the active parameters of the model in the arithmetic, $\pi$ for the peak arithmetic rate of the format the weights are stored in, and $\beta$ for the memory bandwidth; the step time is
+A decode step is one matrix-vector product per weight matrix. Write $N$ for the
+active parameters in the arithmetic, $\pi$ for peak arithmetic rate of the
+weight format and $\beta$ for bandwidth; the step time is
 
 $$t \ge \max\left(\frac{W + b\\,L\\,k\_{\text{KV}}}{\beta},\\; \frac{2 N b}{\pi}\right),$$
 
-where $W$ is the weight bytes, $b$ the batch (the number of sequences the step serves), $L$ the context each sequence holds, and $k\_{\text{KV}}$ the key–value bytes per token that the ledger below defines. The two terms are the memory roof and the compute roof of [Three Regimes](05_computational-performance.md#subsec_perf-regimes), and which one binds is decided by the **arithmetic intensity** — the operations divided by the bytes. At batch one the intensity is roughly $2N / W$, which for a sixteen-bit weight is one operation per byte regardless of model size; the device's ridge point is $\pi / \beta$, about 165 operations per byte for BF16 on the card of this chapter. One operation per byte is a hundred and sixty times below the ridge, so single-stream decode is as memory-bound as a kernel can be, and the only things that move it are fewer bytes read or a faster memory.
+with batch $b$ and context $L$. The binding term is decided by the **arithmetic
+intensity**. At batch one the intensity is roughly $2N / W$ — one operation per
+byte for a sixteen-bit weight regardless of model size — against the device's
+ridge point $\pi / \beta$, about 165 operations per byte for BF16 on this card.
+Single-stream decode is therefore memory-bound, and only fewer bytes read or a
+faster memory move it.
 
-At larger batch the arithmetic term grows with $b$ while the weight term does not, so the intensity rises and the regime can change. With the cache included, the arithmetic of attention also grows with the context, and on Qwen3-0.6B at the prompt lengths of the notebook (a few hundred tokens) the memory term stays above the arithmetic term at every batch measured: the weight read is amortized over the batch, but each sequence's cache read is not, and the cache alone costs more bytes per row than the arithmetic of a row costs operations. At zero context the two terms cross at $b = W \beta / (2 N \pi) \approx 164$ for Qwen3-0.6B on the 1 TB/s card; with a 512-token cache the cache term in the denominator exceeds the operations per byte, and the measured throughput instead approaches the memory term's asymptote, $\beta / (L k\_{\text{KV}})$ tokens per second. The hardware chapter's step-time model `d2l.ServingModel(...).decode_step(b, L)` carries both terms, and the notebook's last cell overlays it on the measured throughput against batch. The roofline also says what a weight format can and cannot buy: compressing the weights lowers the first term's $W$ and never touches the second, so at large batch a weight-only format's gain shrinks toward the arithmetic term's share — the Amdahl accounting of [Fewer Bytes: Weight-Only Kernels](#fast-quant).
+At larger batch the arithmetic term grows with $b$ while the weight term does
+not. With the cache included, attention's arithmetic also grows with context,
+and on Qwen3-0.6B at the notebook's prompt lengths the memory term stays above
+the arithmetic term at every batch measured: the weight read is amortized over
+the batch, but each sequence's cache read is not. At zero context the terms cross
+at $b = W \beta / (2 N \pi) \approx 164$; with a 512-token cache the operations
+per byte fall and throughput approaches the memory asymptote
+$\beta / (L k\_{\text{KV}})$. Compressing weights lowers the first term's $W$ and
+never touches the arithmetic term, so a weight-only format's gain shrinks at
+large batch — the Amdahl accounting of [Fewer Bytes: Weight-Only Kernels](#fast-quant).
 
 ### Reading the Opening Profile <a id="fast-profile" name="fast-profile"></a>
 
-The opening cell's ten-step profile is the section's to-do list, and reading it takes three numbers: the step time against the ledger bound, the number of kernels launched per step, and the fraction of wall time during which the GPU was running anything. The eager `generate_cached` loop launches about 300 kernels per step — an embedding lookup, two RMSNorms, the three projections, QK-norm and RoPE, the attention, the output projection, the gate and up projections, the elementwise product, the down projection, the final norm and the output head, each as one or several kernels, together with the sampling operations and every tensor allocation the dynamic cache makes. The host enqueues them one at a time; with a launch cost of eight microseconds a kernel the step spends about 2.4 milliseconds in host work alone, and if each kernel is small the GPU drains between launches and sits idle for most of the step: the opening cell's busy fraction is below one half.
+The opening cell's ten-step profile reads with three numbers: step time against
+the ledger bound, kernels launched per step, and the fraction of wall time the
+GPU ran anything. Eager `generate_cached` launches about 300 kernels per step —
+embedding, norms, projections, QK-norm and RoPE, attention, output projection,
+MLP, head, sampling and every allocation the dynamic cache makes. With an 8 µs
+launch cost the step spends about 2.4 ms in host work, and with small kernels
+the GPU drains between launches: the busy fraction is below one half.
 
-The census of kernels is what a profiler's timeline shows as a ladder of short bars and gaps, and each gap has an owner. The gaps between the small elementwise kernels (the norms, the residual adds, the RoPE rotation) are **launch overhead**, removed by graphs; the long bars that repeat under different names are matrix-vector products that come from **reading weights**, bounded by the ledger and attacked only by fewer bytes; the attention kernel at a short context is a small bar whose time grows with the context, the subject of [Decode Attention Kernels](#sec_lm_decode_kernels); the gaps around attention and the sampling are **host synchronization** — a `.item()` that reads a scalar back from the device stalls the pipeline until the work before it completes, and the sampling loop that reads the sampled token does it every step. Two of the three owners are removed in this section, the graph and the single static pass; the third and the fourth are the subjects of later sections. The profile is read before any change is made, and after each change the same ten steps are re-profiled so that the step-time saving of a change is attributed to the owner it removed.
+Each gap in the profiler's timeline has an owner. Gaps between small
+elementwise kernels (norms, adds, RoPE) are **launch overhead**, removed by
+graphs; long repeating bars are matrix-vector products from **reading weights**,
+bounded by the ledger and attacked only by fewer bytes; attention at short
+context is small but grows with context ([Decode Attention Kernels](#sec_lm_decode_kernels));
+gaps around attention and sampling are **host synchronization**, a `.item()`
+that stalls the pipeline every step. The profile is read before any change and
+after each change, so the saving is attributed to the owner it removed.
 
 ### The Ledger in Numbers <a id="fast-ledger-detail" name="fast-ledger-detail"></a>
 
-The ledger is not an estimate: every byte in `d2l.decode_ledger` is a tensor that the forward pass actually reads, and every row of the notebook's stage table is measured against its own row of the ledger. For Qwen3-0.6B the weight term is 1.19 GB in BF16: the 28 blocks hold 881 MB (the seven linears of each block, 28 × 15.7 million parameters at two bytes) and the tied embedding-and-head matrix holds 311 MB. The cache term is $k\_{\text{KV}} = 2 L H\_{kv} d\_h e = 2 \times 28 \times 8 \times 128 \times 2 = 114{,}688$ bytes, 112 KiB, per token, for the 28 layers, eight key–value heads, 128-wide heads and two-byte BF16 entries. The bound at 1 TB/s is then a one-line table over context lengths:
+Every byte in `d2l.decode_ledger` is a tensor the forward actually reads. For Qwen3-0.6B the BF16 weight term is 1.19 GB: 28 blocks hold 881 MB (seven linears, $28 \times 15.7$ million parameters at two bytes) and the tied embedding-and-head matrix holds 311 MB. The cache term is $k\_{\text{KV}} = 2 L H\_{kv} d\_h e = 2 \times 28 \times 8 \times 128 \times 2 = 114{,}688$ bytes (112 KiB) per token. The bound at 1 TB/s:
 
 | context ℓ | cache bytes | bytes per step at batch 1 | bound at 1 TB/s |
 |---|---|---|---|
@@ -223,13 +191,15 @@ The ledger is not an estimate: every byte in `d2l.decode_ledger` is a tensor tha
 | 8,192 | 0.94 GB | 2.13 GB | 469 tok/s |
 | 32,768 | 3.76 GB | 4.95 GB | 202 tok/s |
 
-The cache overtakes the weights at about 10,400 tokens for the BF16 model; quantized to int4 the weights fall to 0.55 GB and the crossing moves to about 4,800 tokens, the number the opening cell of [KV-Cache Quantization](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization) prints. At batch $b$ the bytes per step are $W + b \ell k\_{\text{KV}}$: the weight read is shared by the batch, the cache read is not. That asymmetry is the whole reason batching raises throughput: at batch eight and 512 tokens the bytes per step are 1.19 + 8 × 0.059 = 1.66 GB for eight tokens, 208 MB a token against 1.25 GB a token at batch one, and the bound per token falls by a factor of six — until the cache's own bytes, which the batch does not share, or the arithmetic term, set the floor.
+The cache overtakes the weights at about 10,400 tokens; at int4 weights (0.55 GB) the crossing moves to about 4,800. At batch $b$ the bytes are $W + b \ell k\_{\text{KV}}$: the weight read is shared, the cache read is not. At batch eight and 512 tokens the step reads 1.66 GB for eight tokens, 208 MB per token against 1.25 GB at batch one — a sixfold fall until the cache or arithmetic term sets the floor.
 
-The ledger's surprise is the tied head. The embedding matrix is 151,936 rows of 1,024 channels, 311 MB; an embedding *lookup* reads one row of it per token, 2 KB, which is nothing, but the output *head* multiplies the hidden vector by all 151,936 rows, so the tied matrix's 311 MB is read in full on every decoded token. For Qwen3-0.6B that is 26 percent of the weight bytes, and the speedup available from quantizing the blocks alone is capped by it: the body could shrink by four in int4 while the head stays BF16, and the byte bound would improve only by $1192 / (881/3.76 + 311) = 1192 / 545 \approx 2.19$ at zero context, less with a cache. The ledger makes the cap explicit before a kernel is written, which is why the int4 arm of the notebook is run in two variants, the body alone and the untied head quantized too. Qwen3-4B, whose head is untied and 10 percent of its bytes, is not so capped; the exercise computes both shares.
+The tied head is the surprise: 151,936 rows of 1,024 channels, 311 MB; the lookup reads 2 KB per token, but the head multiplies by every entry. That 26% caps blocks-only quantization: $1192 / (881/3.76 + 311) = 1192/545 \approx 2.19$ at zero context, less with a cache. Hence the two int4 arms, body alone and untied head quantized. Qwen3-4B, with an untied head of 10% of bytes, is not so capped.
 
 ### The Stage Table and Its Bounds <a id="fast-stages" name="fast-stages"></a>
 
-The notebook has eleven stages at batch one, each change making one addition and each timed seven times in interleaved order, with the minimum and maximum reported. The prompts are 16 headings from the book corpus, each generating 256 tokens; the stages share the prompts and the greedy decoding. Each stage's bound is recomputed from the ledger for the bytes that stage reads, so that no stage is credited with a speedup it did not earn. The table summarises the stage results (measured, this host); the bound column is recomputed per row, and a percent-of-bound column is the stage's tokens per second divided by its own bound:
+Eleven stages at batch one, each timed seven times in interleaved order; prompts
+are 16 book headings, 256 tokens. Each stage's bound is recomputed for the bytes
+it reads:
 
 | stage | tokens per second | bytes per step | own bound (tok/s) | percent of bound |
 |---|---|---|---|---|
@@ -245,83 +215,130 @@ The notebook has eleven stages at batch one, each change making one addition and
 | int4 blocks and head (untied) | 1,900 | 376 MB | 2,660 | 71% |
 | Transformers static cache plus compile | 420 | 1.25 GB | 800 | 53% |
 
-The largest single jump is the graph, from 440 to 650 tokens per second, in direction and as measured: the compiled stage removed some launch overhead but left the Python-level loop between kernels, and the captured graph removes the gaps between the launches of a whole step. The quantized rows fall below their bounds by more than the BF16 rows because their kernels do the dequantization on the fly and their bytes are smaller against the same fixed per-step overheads; the last two rows are labeled **simulated** in quality and judged by their top-1 agreement, and the bytes column uses the packed format's effective bits. A stage is ordered above another only when their min–max intervals do not overlap; the two quantization rows and the library reference are close enough to each other at the tails that the text marks them as ties where the intervals overlap. The numbers are of this host, and the ledger bound is recomputed on the host's measured bandwidth before the table is printed.
+The largest single jump is the graph, 440 to 650: compilation removed some
+launch overhead but left the Python loop between kernels, while the captured
+graph removes the gaps of a whole step. Quantized rows fall further below their
+bounds because dequantization runs on the fly against fixed per-step overheads;
+the last two rows are labelled **simulated** in quality and judged by top-1
+agreement. Orderings require non-overlapping min–max intervals; overlapping rows
+are ties. The bound is recomputed on the host's measured bandwidth before the
+table is printed.
 
 ### Worked Cases: Graph, Buckets and Amdahl <a id="fast-worked" name="fast-worked"></a>
 
-**The graph's gap in microseconds.** Take the section's worked numbers. A step has $n = 20$ kernels, each taking $g\_i = 10$ µs on the GPU (so $\sum g\_i = 200$ µs), and the host enqueues one every $c$ seconds. The step ends when the last kernel drains, at $T = \max\_i (i c + \sum\_{j \ge i} g\_j) \ge \max(\sum g\_i,\\, n c + g\_n)$. With $c = 8$ µs: $n c + g\_n = 160 + 10 = 170$ µs, below the 200 µs of GPU work, so the GPU stays busy and the step is GPU-bound at 200 µs; with $c = 20$ µs: $n c + g\_n = 400 + 10 = 410$ µs, so the step is CPU-bound at about 400 µs and the GPU is idle for half of it. A captured graph replays the same 20 kernels with a per-kernel host cost $c\_g = 2$ µs: $n c\_g + g\_n = 40 + 10 = 50$ µs, below 200 µs, so the step returns to the GPU-bound 200 µs — the graph removed about $n(c - c\_g) = 20 \times 18 = 360$ µs of wait. Two readings follow: a graph helps only when $n c > \sum g\_i$ (when the step is already GPU-bound it changes nothing), and the fraction it removes is set by the host cost per launch, not by the GPU's speed. The 440-to-650 tokens per second jump of the stage table is this formula on a real step.
+**The graph's gap in microseconds.** With $n = 20$, $g\_i = 10$ µs ($\sum g\_i = 200$ µs): at $c = 8$ µs, $n c + g\_n = 170 < 200$, so the step is GPU-bound at 200 µs; at $c = 20$ µs, $410 > 200$, so it is CPU-bound near 400 µs and the GPU is idle half the time. A graph with $c\_g = 2$ µs gives $50 < 200$, back to 200 µs, removing $n(c - c\_g) = 360$ µs. A graph helps only when $n c > \sum g\_i$; the saving is set by host cost per launch.
 
-**Buckets and the wasted quarter.** A geometric bucket scheme of ratio $r = 2$ gives a request of length $\ell$ a slab and graph sized to the smallest power of two at least $\ell$. The bytes the attention kernel reads for the cache are proportional to the slab's length, not to $\ell$, so the waste is $(\text{slab} - \ell)/\text{slab}$. If $\ell$ is distributed uniformly on the log scale within a bucket — the natural model for request lengths across orders of magnitude — then $\mathbb{E}[\ell]/\text{slab} = (1 - 1/r)/\ln r$, which for $r = 2$ is $0.5 / \ln 2 = 0.721$, a wasted fraction of 27.9 percent, the "about a quarter" of the text; smaller $r$ cuts the waste but multiplies the number of captured graphs and pool allocations, and the exercise finds the ratio balancing the two. Bucketing restores the $W + \ell\_{\text{true}} k\_{\text{KV}}$ line only while the true context is short against the maximum slab; once every request fills its slab the tax vanishes, and the plot of decode time against true context at a maximum length of 8,192 with and without buckets bends down toward the predicted line exactly where the requests leave the bucket's top.
+**Buckets and the wasted quarter.** Ratio-2 buckets size the slab and graph to the next power of two. If $\ell$ is log-uniform within a bucket, $\mathbb{E}[\ell]/\text{slab} = (1 - 1/r)/\ln r = 0.5/\ln 2 = 0.721$, wasting 27.9 percent. Smaller $r$ cuts waste but multiplies graphs and pool allocations. Bucketing restores the true-context line only while contexts are short against the slab.
 
-**The Amdahl arithmetic for the int4 body.** Compressing a fraction $f$ of the bytes by a factor $r$ gives a byte bound multiplied by $1/((1-f) + f/r)$. For Qwen3-0.6B with int4 on the blocks alone, $f = 881/1{,}192 = 0.739$ and $r = 16/4.25 = 3.765$ (the 4.25 effective bits of the int4 format), so the speedup at zero context is $1/(0.261 + 0.739/3.765) = 2.19$, the number the text quotes. With an 8,192-token cache in the ledger the same arithmetic is $2{,}132/(1{,}192 - 881 + 881/3.765 + 940) = 2{,}132/1{,}485 = 1.44$, not 2.19: the cache joins the bytes, and the uncompressed head is still a quarter of them. The two numbers are the reason the text separates the zero-context ratio from the long-context one, and the reason the table's int4 row is quoted at 75 percent of its own bound rather than against the BF16 bound. With the head quantized too (after untie), the bytes are $1{,}192 - 881 - 311 + 234 + 83 = 317$ MB and the bound rises to 2,660 tokens per second, but the quality screen on the 64k-token slice and the top-1 agreement decides whether that row is deployable: the int4 head is where the screen is likeliest to fail its 98 percent line, and if it does the table says so.
+**The Amdahl arithmetic for the int4 body.** For int4 blocks, $f = 881/1{,}192 = 0.739$ and $r = 16/4.25 = 3.765$, so the zero-context speedup is $1/(0.261 + 0.739/3.765) = 2.19$. With an 8,192-token cache, $2{,}132/(1{,}192 - 881 + 881/3.765 + 940) = 2{,}132/1{,}485 = 1.44$: the cache joins the bytes and the head is still a quarter. With the head quantized too (after untie), bytes are $1{,}192 - 881 - 311 + 234 + 83 = 317$ MB and the bound rises to 2,660 tok/s, subject to the 98 percent top-1 screen.
 
 ### The Static Cache and Its Invariants <a id="fast-invariants" name="fast-invariants"></a>
 
-The fast decoder's cache is a fixed contract, and the contract is tested before any timing. A **static cache** allocates, once per slot, one contiguous slab of shape $[L\_{\max}, H\_{kv}, d\_h]$ for keys and one for values; a **slot** is one request's place in the batch, with its own position `pos` and its valid length `kv_len` kept as device tensors. Four invariants define the protocol of `d2l.KVCache` (`append`, `view`, `copy_slot`, `copy_cols`, `reset`, `nbytes`):
+The cache is a fixed contract, tested before timing. A **static cache** allocates once per slot one slab of shape $[L\_{\max}, H\_{kv}, d\_h]$ for keys and one for values; a **slot** is one request's place, with `pos` and `kv_len` as device tensors. Four invariants define the `d2l.KVCache` protocol (`append`, `view`, `copy_slot`, `copy_cols`, `reset`, `nbytes`):
 
-- **Append writes at the slot's `pos` and advances it.** The mask of a step of $T$ tokens at positions $p\_0, \dots, p\_{T-1}$ is $j \le \text{kv\\_len} + t$: a key at column $j$ is visible to query $t$ if it lies in the already-valid prefix or at or before the query's own offset. A prefill of $T = n$ tokens sees a causal mask over the prompt; a decode of $T = 1$ sees every key; a verification pass of $T = \gamma + 1$ sees the prefix plus its own causal step — one formula, three uses, which is why one `forward(tokens, pos)` primitive serves all three, and why the later sections of the chapter that need a wider pass (29.4's verification, 29.5's draft trees) do not touch the model code.
-- **Padded prefill batches pass per-row positions.** A short prompt padded to the batch's shape sees the same keys it would see alone: row $r$'s queries attend to its own columns up to its own `pos`, and the pad tokens contribute nothing. The correctness cell compares the per-row logits of a padded batch of four prompts of lengths 5, 17, 64 and 200 with the single-prompt logits and finds them equal; a mask that used a shared length fails this test at the shortest prompt.
-- **The slot's state lives on the device.** `pos` and `kv_len` are device tensors advanced by the step itself; nothing copies them to Python between steps. A graph that captured a Python integer for the position replays the stale value forever, which is the failure the stale-position test exists to catch: the test advances the position across three replays and checks the cache column written each time.
-- **Rollback and copy are valid column operations.** Later sections (a rejected speculative suffix in 29.4, a tree path in 29.5, a branch in 29.6's sweep) need `copy_slot` and `copy_cols` to copy a prefix of columns between slots and `reset` to drop a suffix without renumbering; the rotary positions of the surviving columns are their original positions, so a rollback is a truncation of `kv_len`, not a rewrite of the keys.
+- **Append writes at `pos` and advances it.** Mask $j \le \text{kv\\_len} + t$: prefill is causal, decode sees every key, verification of $T = \gamma + 1$ sees the prefix plus its own causal step — one `forward(tokens, pos)` for all, no model-code change later.
+- **Padded prefills pass per-row positions** so a short prompt sees the same keys as alone; the test compares padded-batch logits for lengths 5, 17, 64, 200 with single-prompt logits.
+- **State lives on the device.** `pos` and `kv_len` are device tensors; a captured Python integer replays stale, caught by a three-replay test.
+- **Rollback and copy are column operations.** `copy_slot`, `copy_cols`, `reset` and truncation of `kv_len` serve rejected suffixes, tree paths and branches; surviving columns keep their original rotary positions.
 
-The seven correctness checks of the notebook are written against these invariants: `FastGenerator(mode='eager')` in float32 with TF32 off matches the full forward at ten prompt lengths including 1 and a cache-filling prompt (relative error below $10^{-5}$), matches `forward_cached`, gives per-row logits for the padded batch equal to the single-prompt logits, replays a graph bitwise equal (`torch.equal`) to eager in BF16, and reproduces `generate_cached` greedily on 20 prompts end to end. The cache's `nbytes` agrees with the ledger's formula to the percent, and each slot's slab is allocated for the maximum length of its bucket, which is where the length-bucket accounting of [Wasted Bytes and Length Buckets](#fast-buckets) enters.
+The correctness checks are written against these invariants: float32 eager within $10^{-5}$ at ten prompt lengths, `forward_cached`, padded-batch equality, bitwise graph replay in BF16, greedy equality on 20 prompts, and `nbytes` agreeing with the ledger.
 
 ### What a Graph Captures and What It Does Not <a id="fast-graph-scope"></a>
 
-A CUDA graph records the kernel launches, their arguments and the addresses of the tensors they read and write, and replays the whole sequence with one host call. What it requires is that all state be **static**: fixed tensor addresses for every input, output and scratch buffer, fixed shapes, and no host synchronization inside the captured region. What it does not do is make kernels faster or shrink the bytes they read — a graph removes gaps, and only gaps; the ledger bound is unchanged. The notebook's capture therefore fixes the batch size and the slot layout, allocates the input token buffer and the position tensors on the device once, captures the whole `decode_step` (embedding lookup, blocks, head, arg-max) leaving the **sampling** outside, because sampling turns the arg-max into host data.
+A CUDA graph records kernel launches, arguments and tensor addresses, and
+replays the sequence with one host call. It requires all state **static**: fixed
+addresses for every input, output and scratch buffer, fixed shapes, no host
+synchronization inside. It does not make kernels faster or shrink bytes — it
+removes gaps only; the ledger bound is unchanged. Capture fixes batch size and
+slot layout, allocates token and position buffers once, captures the whole
+`decode_step` (embedding, blocks, head, arg-max), and leaves **sampling**
+outside because sampling turns the arg-max into host data.
 
-The two host costs a graph attacks are the per-launch enqueue and the synchronization. The enqueue is the $c$ of the worked case; the synchronization is a scalar read like `.item()` after a replay, which waits for the GPU to finish the work that produces the scalar before the host can continue — a stall as long as the step itself if it is placed after every kernel. `sync_every` in the generate loop controls how often the loop reads anything back from the device: the notebook's sweep of `sync_every` in $\lbrace 1, 4, 16, 64 \rbrace$ shows tokens per second rising as the reads are spaced out, up to the point where the host needs the sampled token for other work. The position and length counters stay on the device for the same reason; a `.item()` on them between steps reintroduces the gap the graph removed. Capture itself costs: each graph takes a warm-up and a capture pass, and the first request's compile-plus-capture latency (one to three minutes with `torch.compile(mode='reduce-overhead')` in the notebook) is kept out of the steady-state number and reported separately. Graphs are captured per batch size and per length bucket, so the bucket count multiplies the capture count; the notebook prints it.
-
-When the graph fails, the failure is reported rather than hidden. A quantized tensor subclass from a weight-only format may defeat capture; the notebook's fallback runs an eager decode with the overhead stated and labels the row, so a quantized stage's speed is comparable only against its own bound and not against the graphed BF16 row. `torch.compile(mode='reduce-overhead')` is compared with the manual capture: the compiled stage removes some launch overhead and fuses some elementwise work, but without a captured graph it keeps a Python loop around the launches, and the stage table's 440 tokens per second against the manual graph's 650 is the gap between the two. Reading the graph's effect therefore needs the same profiling discipline as before: the GPU-busy fraction after the graph should approach one, and the gap between measured and bound should now be the kernels' own efficiency rather than the host's.
+The two host costs attacked are per-launch enqueue ($c$) and synchronization: a
+scalar read like `.item()` waits for the GPU to finish the work producing it — a
+stall as long as the step if placed after every kernel. `sync_every` controls
+how often the loop reads anything back; sweeping $\lbrace 1, 4, 16, 64 \rbrace$
+raises tokens per second as reads are spaced out. Position and length counters
+stay on device. Capture costs a warm-up and capture pass; compile-plus-capture
+latency (one to three minutes with `reduce-overhead`) is reported separately.
+Graphs are captured per batch size and bucket, multiplying capture count. When
+capture fails, a quantized tensor subclass from a weight-only format may defeat
+it; the fallback runs eager with overhead stated and compares only against its
+own bound. `torch.compile` without a captured graph keeps a Python loop around
+launches — the 440 against 650 gap. After the graph the GPU-busy fraction should
+approach one, and the remaining gap is kernel efficiency rather than host work.
 
 ### Inside the Weight-Only Kernels <a id="fast-kernel-detail"></a>
 
-A weight-only kernel stores the weights packed and **dequantizes them inside the matrix multiply**: the forward pass never materializes a BF16 weight tensor. For int4 the packed format is the one of [Quantized Fine-Tuning](08_finetuning.md#sec_lm_qlora) and [Section 28.1](12_compression-01-quantization-for-inference.md#sec_lm_quant_inference) — two 4-bit codes per byte along the input dimension, one BF16 scale and zero per group of 128 input channels — and the kernel that reads it, **tinygemm** on this stack, dequantizes a group's codes into a register tile, multiplies by the BF16 activation tile, and accumulates in BF16 or FP32. **Marlin** is the relative that stays near its byte ratio up to batch 16 or 32: it stages the dequantized weights in shared memory with a tile shaped for small batches, so the dequantization cost is amortized over more rows before the kernel turns compute-bound. Both formats' byte ratio is what the ledger's compressed row counts; neither changes the quality screen.
+A weight-only kernel stores weights packed and **dequantizes inside the matrix
+multiply**; BF16 weights are never materialized. For int4 the packing is two
+4-bit codes per byte along the input dimension with one BF16 scale and zero per
+group of 128 input channels — the format of [Quantized Fine-Tuning](08_finetuning.md#sec_lm_qlora)
+and [Section 28.1](12_compression-01-quantization-for-inference.md#sec_lm_quant_inference).
+**tinygemm** dequantizes a group into a register tile, multiplies by the BF16
+activation tile and accumulates in BF16 or FP32. **Marlin** stages dequantized
+weights in shared memory with a tile shaped for small batches, staying near its
+byte ratio up to batch 16 or 32.
 
-The byte gain is capped twice. The first cap is the Amdahl fraction of the ledger: only the compressed tensors save bytes, and the tied head is read in full on every token unless it is quantized too. The second is the **arithmetic term** of the roofline: the kernel does the matrix multiply at the BF16 rate after dequantizing each weight, adding about two extra operations per weight on CUDA cores — the exercise of [The Roofline of a Decode Step](#fast-roofline) finds the batch up to which W4A16 with fused dequantization stays bandwidth-bound, and past which the dequantization arithmetic starts to matter. At batch one the kernel is well inside the bandwidth-bound regime and the byte bound is the target; at large batch the arithmetic term and the decompression cost take over and the tokens per second approach a lower ceiling than the byte ratio predicts. The `quantize_head=True` switch removes the first cap only by **untying the tied matrix first**: the embedding lookup must stay in BF16 (the lookup reads rows, and its 311 MB is the same matrix), while the output head gets its own packed copy; the untie costs one extra matrix in memory (the 311 MB of the head, unless shared) and a test checks that the embedding lookup is still BF16. The quality screen is measured before the speed is quoted: the 64k-token slice of the book corpus reports the negative log-likelihood of each quantized row and its top-1 agreement with the float32 reference; the 98 percent top-1 line is a screening threshold, and an int4 head that fails it is recorded as failing. Every quantized row of the stage table is **simulated (fake quantization)** in quality and labels its kernel timing separately, and no simulated quality result is given a speed it did not measure.
+The gain is capped twice: by the Amdahl fraction of the ledger (the tied head is
+read in full unless quantized too), and by the roofline's **arithmetic term** —
+about two extra operations per weight on CUDA cores; the exercise finds the
+batch up to which W4A16 with fused dequantization stays bandwidth-bound. At
+batch one the kernel is well inside the bandwidth-bound regime; at large batch
+the decompression arithmetic takes over. `quantize_head=True` removes the first
+cap only by **untying first**: the embedding lookup stays BF16 while the head
+gets a packed copy, at the cost of one extra matrix; a test checks the lookup.
+Quality is measured before speed: NLL and top-1 agreement on the 64k slice, with
+the 98% screen. Every quantized row is **simulated (fake quantization)** in
+quality and labels its kernel timing separately.
 
 ### Production Settings and Kernels <a id="fast-production" name="fast-production"></a>
 
-The notebook's stack stands beside the production stacks that solve the same step. **Weight-only kernels** in the wider ecosystem carry the names tinygemm and Marlin on CUDA; the byte accounting does not care which kernel reads the packed tensor as long as its dequantization stays inside the multiply. **Serving engines** — vLLM, SGLang and the rest — are the subject of Chapter 30 and are not run here; their scheduling, paged memory and prefix caching are exactly what comes after this single-stream decoder is near its bound. The library reference rows are Transformers' static cache with `torch.compile`, compared against the notebook's manual graph; the compilers' capture modes (`reduce-overhead`, `max-autotune`) differ in first-call cost and in whether a quantized tensor subclass can be captured, so the notebook pins the release and reports which mode it ran. **Quantized formats** come from [Section 28.1](12_compression-01-quantization-for-inference.md#sec_lm_quant_inference) and the formats of the same chapter; on this stack the int8 and int4 rows run through the torchao kernels, which read the packed weights and dequantize in registers, and the stage table labels each row's kernel. Nothing in the section adds a custom CUDA kernel: the graph, the static cache and the length buckets are host-side and shape-side changes around existing kernels, and the first kernel written by the chapter is the decode attention kernel of [Decode Attention Kernels](#sec_lm_decode_kernels).
+Weight-only kernels carry names tinygemm and Marlin on CUDA; the byte accounting
+does not care which reads the packed tensor as long as dequantization stays
+inside the multiply. **Serving engines** — vLLM, SGLang — are Chapter 30's
+subject; their scheduling, paged memory and prefix caching follow once this
+single-stream decoder is near its bound. Library reference rows are Transformers'
+static cache with `torch.compile`; the compilers' capture modes
+(`reduce-overhead`, `max-autotune`) differ in first-call cost and whether a
+quantized tensor subclass can be captured, so the notebook pins the release and
+reports the mode. **Quantized formats** are [Section 28.1](12_compression-01-quantization-for-inference.md#sec_lm_quant_inference)'s;
+int8 and int4 rows run through torchao kernels that dequantize in registers.
+Nothing here adds a custom CUDA kernel: the graph, static cache and buckets are
+host- and shape-side changes, and the first kernel is the decode attention kernel
+of [Decode Attention Kernels](#sec_lm_decode_kernels).
 
-Three settings deserve naming because they move the measured fraction of the bound. The **CUDA graph capture mode** (thread-local versus global, and whether the capture is done on a side stream) changes only the capture mechanics, but a capture that includes an allocation or a host read fails; the notebook captures on a fresh stream and asserts replay correctness. The **allocation of the static cache** (one slab per slot, max length of the bucket) sets the memory the host must reserve: a bucket for 8,192 tokens and a batch of 32 needs $32 \times 8192 \times 114{,}688 \times 2 \dots$ — the ledger's cache term times the batch — and the pool size is the sum of the bucket slabs. The **`torch.compile` mode** decides whether the compiled stage fuses elementwise kernels (which lowers the kernel count and helps the CPU-bound regime) or only removes some host overhead; the table's 440 tokens per second is what the `reduce-overhead` mode gives on this host without manual capture. A reader who wants one change to port to another stack should port the static cache and the graph first; the buckets and the quantized kernels follow the workload and the memory budget.
+Three settings move the measured fraction. **Capture mode** changes only capture
+mechanics, but a capture including an allocation or host read fails; the notebook
+captures on a fresh stream and asserts replay correctness. **Cache allocation**
+(one slab per slot at bucket max) sets reserved memory, and the pool is the sum
+of bucket slabs. **`torch.compile` mode** decides whether elementwise kernels
+fuse and lower kernel count in the CPU-bound regime; 440 tokens per second is
+`reduce-overhead` without manual capture here. Port the static cache and graph
+first; buckets and quantized kernels follow workload and memory budget.
 
 ### Related Methods and Contrasts <a id="fast-relations" name="fast-relations"></a>
 
-The section's levers are the host-side and byte-side halves of one problem, and each relative removes a different term of the step time. **Speculative decoding** of [Speculative Decoding](13_inference-02-speculative-decoding.md#sec_lm_speculative) does not remove bytes per token; it verifies several tokens per weight read and so lowers the number of weight reads per emitted token — a direct attack on the ledger's $W$ term, complementary to quantizing it. **Decode attention kernels** of [Decode Attention Kernels](#sec_lm_decode_kernels) lower the second term of the ledger, the cache read, at long context; at the short contexts of this section's notebook the attention kernel is a small share of the step and its absence from the stage table is deliberate. **KV-cache quantization** and **eviction** of [KV-Cache Quantization](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization) and [KV-Cache Eviction and Selective Reading](13_inference-03-kv-cache-quantization.md#sec_lm_kv_eviction) shrink or drop the cache term $\ell k\_{\text{KV}}$; they leave the weight term untouched. **Serving** of Chapter 30 is the multi-request relative: batching raises throughput by sharing each weight read across rows, and the serving engine's scheduler, paged memory and prefix cache are what fill the batch between decode steps. **Batching** of [From One Stream to Many](#fast-batch) is where this section's single-stream bound meets the engine: the measured curve of tokens per second against batch is the step-time model `d2l.ServingModel` overlaid, and the hand-off is that single-stream latency and batched throughput are two ends of one roofline. **Long-context alternatives** in [The KV Cache and Cache Reduction](03_transformers-01-the-transformer-block.md#sec_kv-cache) — sliding windows and attention sinks — cap the cache term structurally rather than compressing it; they are architectural choices rather than after-training ones and belong with [KV-Cache Eviction and Selective Reading](13_inference-03-kv-cache-quantization.md#sec_lm_kv_eviction). And **weight quantization** itself is [Section 28.1](12_compression-01-quantization-for-inference.md#sec_lm_quant_inference)'s subject: this section uses its formats and kernels and restates only the Amdahl accounting that turns their byte ratios into a decode bound.
+Speculation ([Speculative Decoding](13_inference-02-speculative-decoding.md#sec_lm_speculative)) lowers weight reads per emitted token; decode kernels ([Decode Attention Kernels](#sec_lm_decode_kernels)) lower the cache read at long context; cache quantization and eviction ([KV-Cache Quantization](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization)) shrink or drop the cache term; serving (Chapter 30) fills the batch; sliding windows and sinks cap the cache structurally; weight quantization is [Section 28.1](12_compression-01-quantization-for-inference.md#sec_lm_quant_inference)'s subject.
 
 ### Limits of the Evidence <a id="fast-limits" name="fast-limits"></a>
 
-The evidence is one model, one host, one workload and one stream. The model is Qwen3-0.6B in BF16 with its tied head; Qwen3-1.7B and the larger checkpoints have different head shares (the exercise computes them) and a different arithmetic-to-byte ratio, so the batch at which the regimes cross moves. The host is one GPU of the build box whose measured copy bandwidth is substituted into every bound; another card or another power state changes the fraction and the absolute numbers, and the shared build box's rule of discarding a repetition during which another process ran is part of the measurement. The workload is 16 prompts from the book corpus, 256 greedy tokens each, at short contexts; the stage table is not a claim about chat traffic, long contexts or sampled decoding, and the bucket experiment is the one place where context varies. The bound is an upper bound computed from the ledger, not a measurement of the kernel's efficiency; the fraction of bound column says how much of the ideal the kernel reaches on this host, and the quantized rows' bounds use the formats' effective bits. Timings come from interleaved repetitions with min and max reported, and an ordering is claimed only when the min–max intervals do not overlap; the notes on ties are printed beside the rows. The quantized rows' quality is a 64k-token slice and a top-1 screen, not a full evaluation; the full quality of the dense four-bit checkpoints is [Section 28.3](12_compression-01-quantization-for-inference.md#sec_lm_gptq)'s. Finally, the chapter's later sections change the same decoder in ways this section's numbers do not include: split-KV attention at long context, deterministic mode, speculation, cache quantization and eviction, and device inference each have their own limits and are not combined here.
+One model (Qwen3-0.6B BF16, tied head), one host (its measured bandwidth enters every bound), one workload (16 book headings, 256 greedy tokens, short contexts) and one stream. The bound is an upper bound from the ledger, not kernel efficiency; timings are interleaved with min/max; quantized quality is a 64k slice and top-1 screen; later sections' changes are not combined.
 
 ### Open Questions <a id="fast-open" name="fast-open"></a>
 
-**A fused RMSNorm-plus-GEMV kernel.** The norm and the following matrix-vector product are two kernels and two passes over the hidden vector; fusing the norm into the GEMV's prologue removes one launch and one read per block. The notebook's exercise writes the Triton kernel and times it at batch one; whether the fusion beats two well-tuned kernels at larger batch, where the norm is a small share of the step, is the measurement.
-
-**A graph strategy for many buckets.** Each bucket needs its own captured graph and its own cache slab; a serving engine with hundreds of lengths has to choose the bucket granularity against capture cost and pool memory. The exercise's page-and-bucket cost is one point; a learned or adaptive bucket set driven by the request length histogram is open.
-
-**The head on the critical path.** The tied head's 311 MB per token is a quarter of the bytes on the smallest model. Sharing the head's read with the blocks' reads, quantizing it after untying, or using a smaller output vocabulary are different answers that cost quality or architecture; the section measures only the first two's bytes and screens their quality on a slice.
-
-**Compile and capture on quantized subclasses.** The fallback to eager decoding when a quantized tensor subclass defeats graph capture is stated, not solved; a capture that supports the packing, or a kernel that reads the packed tensor inside a captured step, would bring the quantized rows to the same 80 percent-of-bound neighborhood as the BF16 graph.
-
-**Where the compute roof actually binds on this model.** The roofline's arithmetic term crosses the memory term at batch 164 for Qwen3-0.6B with zero context, and the cache keeps the step memory-bound at the measured contexts; a workload with very short contexts and large batches — a chat server serving one-token continuations — is where the arithmetic roof and the dequantization arithmetic would show, and the section does not run it.
+**Fused RMSNorm-plus-GEMV** removes a launch and hidden read per block. **A graph strategy for many buckets** must trade granularity against capture cost and pool memory. **The tied head's 311 MB** invites sharing, quantizing after untie, or a smaller vocabulary. **Capturing quantized subclasses** would bring those rows near the BF16 graph's efficiency. **Where the compute roof binds** (short contexts, large batches) is unmeasured.
 
 ### A Checklist for a Fast Decode Step <a id="fast-checklist" name="fast-checklist"></a>
 
-1. **Compute the ledger first**: weight bytes (blocks plus the tied head separately), cache bytes per token $k\_{\text{KV}}$, the step bytes $W + \ell k\_{\text{KV}}$, and the bound at the host's measured bandwidth. Print the bound beside every stage.
-2. **Measure the bandwidth and the rate** on the host before quoting the ceiling: copy bandwidth repeated, arithmetic rate if the roofline is used, the GPU-busy fraction from the profile. The datasheet is not the measurement.
-3. **Run the correctness cells before any timing**: float32 eager against the full forward at ten prompt lengths, `forward_cached`, the padded batch with per-row positions, graph replay bitwise equal to eager in BF16, and greedy end to end against the reference loop.
-4. **Fix the cache and the positions**: one slab per slot sized to the bucket's maximum, `pos` and `kv_len` as device tensors, mask $j \le \text{kv\\_len} + t$, and a test that advances the position across three replays.
-5. **Capture the whole step in a graph** with shapes and addresses fixed, sampling and host reads outside, one graph per batch size and bucket; report capture time separately and check the first request's latency.
-6. **Remove host synchronization from the loop**: no `.item()` or Python position between replays; sweep `sync_every` if the loop needs a scalar; the graph only removes gaps, it does not shrink the bound.
-7. **Bucket the lengths** when requests are shorter than the maximum; state the bucket ratio, the wasted fraction it implies (about 28 percent for ratio 2 on a log-uniform length), and the number of graphs and slabs it costs.
-8. **Try weight-only formats next**, computing the Amdahl fraction $f$ of the bytes they compress, the ratio $r$ of the format, and the cap of the uncompressed head; untie explicitly before `quantize_head=True`, and screen the quality on a held-out slice with the top-1 threshold stated.
-9. **Report time the way the performance chapter does**: warm-up, synchronization, interleaved repetitions with minimum and maximum, no overlap for an ordering, the bound recomputed per row, and the GPU-busy fraction beside the stage.
-10. **Label every result**: simulated quality is not a deployed speed; a quantized tensor subclass that defeats capture falls back to eager with the overhead stated; a stage's speed is compared with its own bound and its own kernel, and the artifact lists the host, the bandwidth and the configuration.
+1. **Compute the ledger first** (block and head bytes, $k\_{\text{KV}}$, $W + \ell k\_{\text{KV}}$, bound at measured bandwidth), measure bandwidth on the host, and run correctness cells before timing.
+2. **Fix cache and positions** (one slab per slot at bucket max, device `pos` and `kv_len`, mask $j \le \text{kv\\_len} + t$, stale-position test) and capture the whole step per batch size and bucket with sampling outside; remove host synchronization.
+3. **Bucket lengths** when contexts are short against max (state ratio and waste); try weight-only formats (compute $f$, $r$, head cap; untie before `quantize_head=True`; screen quality).
+4. **Report** with warm-up, synchronization, interleaved min/max, recomputed bound and GPU-busy fraction; label simulated quality and capture fallbacks.
 
 ### What the Section Establishes <a id="fast-closing" name="fast-closing"></a>
 
-A single-stream decode step is bounded by the bytes it reads, $B\_{\text{step}} = W + \ell k\_{\text{KV}}$, divided by the memory bandwidth — the ledger of the section, with the tied head counted in $W$ because the output head reads the whole tied matrix even though the embedding lookup reads one row. At batch one the arithmetic term of the roofline is far below the memory term for any sixteen-bit model, so a faster decoder is made of fewer bytes read and fewer host gaps, nothing else. The static cache keeps one slab per slot with device positions and serves prefill, decode and later verification with one `forward(tokens, pos)` primitive; CUDA graphs remove about $n(c - c\_g)$ of launch wait when the step is CPU-bound and nothing when it is not; length buckets restore the true-context byte line at the price of one graph and one slab per bucket; and weight-only kernels dequantize inside the multiply and are capped by the Amdahl fraction they do not compress. On Qwen3-0.6B at batch one the stage table moves from 190 tokens per second for the eager library loop to 650 with the manual graph (81 percent of the 800 bound), and the quantized rows take over from there within their own ceilings, with the int4 head's quality screened before its 71 percent is credited. The measured curve of throughput against batch hands the decoder to Chapter 30, where scheduling, paged memory and prefix caching fill the batch that the roofline's memory term rewards.
+A single-stream step is bounded by $B\_{\text{step}} = W + \ell k\_{\text{KV}}$ over bandwidth, with the tied head counted in $W$; at batch one arithmetic is far below memory, so speed comes from fewer bytes and fewer host gaps. The static cache serves prefill, decode and verification through one `forward(tokens, pos)`; graphs remove about $n(c - c\_g)$ when CPU-bound; buckets restore the true-context byte line; weight-only kernels dequantize in the multiply and are capped by their Amdahl fraction. On Qwen3-0.6B the stage table runs from 190 to 650 tokens per second (81 percent of the 800 bound), quantized rows reach 71–76 percent of their own bounds, and throughput against batch hands the decoder to Chapter 30.
 
 ### Notation for This Section <a id="fast-notation" name="fast-notation"></a>
 
@@ -338,84 +355,45 @@ A single-stream decode step is bounded by the bytes it reads, $B\_{\text{step}} 
 | $c$, $c\_g$ | host enqueue cost per launch and per graph replay |
 | $T$ | step wall time, $\max\_i(i c + \sum\_{j \ge i} g\_j)$ |
 | $f$, $r$ | fraction of bytes compressed by a format and its compression ratio |
-| $k\_{\text{KV}}$ | (cache) bytes per token per sequence |
 
 ### Reading the Section's Claims <a id="fast-reading" name="fast-reading"></a>
 
-The section makes four kinds of statements. The **identities** — the byte ledger $B\_{\text{step}} = W + \ell k\_{\text{KV}}$, the launch model $T = \max\_i(i c + \sum\_{j \ge i} g\_j)$ and the graph saving $n(c - c\_g)$, the geometric-bucket waste $(1 - 1/r)/\ln r$ (27.9 percent for ratio 2), the Amdahl byte bound $1/((1-f) + f/r)$, and the roofline's two terms — are derivations, and the worked cases check them on numbers small enough to recompute. The **implementation checks** — float32 eager against the full forward below $10^{-5}$, padded-batch logits equal to single-prompt logits, graph replay `torch.equal` to eager in BF16, the stale-position replay test, `nbytes` against the ledger — are exact to float tolerance and fail loudly. The **model claims** — the eleven-stage table with tokens per second, minimum and maximum, bytes per step, the recomputed bound, the percent of bound, the GPU-busy fraction and the kernels per step — are measured on this host against each stage's own ledger bound, with quantized quality a 64k-token slice and top-1 screen labeled simulated. The **directions from the literature** — that a graph removes launch gaps and passes on the largest single jump, that length buckets help only while the context is short against the maximum, that weight-only formats dequantize inside the multiply and cannot pass the Amdahl cap of the head, and that the paired sequence of eager, compiled, quantized and speculative decoders is the template of the PyTorch blog — are stated where the section's measurement agrees; the magnitudes are the notebook's and the host's.
+**Identities** — byte ledger, launch model and graph saving $n(c - c\_g)$, bucket waste $(1 - 1/r)/\ln r$, Amdahl bound, roofline — are derivations checked in worked cases. **Implementation checks** (float32 eager below $10^{-5}$, padded-batch equality, bitwise replay, stale-position test, `nbytes`) fail loudly; **model claims** (the eleven-stage table with recomputed bounds and simulated quantized quality) are measured on this host; **directions from the literature** (graphs remove gaps, buckets help short contexts, weight-only formats cannot pass the head cap) agree with measurement.
 
 ### The Evaluation Protocol and Artifacts <a id="fast-protocol" name="fast-protocol"></a>
 
-Every number in the stage table is produced under one protocol, and the protocol is part of the result. Timing follows the rules of the performance chapter: the host is warmed up until a repetition's time stops falling, every timed region is bracketed by `cuda.synchronize()` (or its end is inside a captured graph whose replay time is measured around the replay call), and the repetitions are interleaved across stages rather than run stage by stage, so that a change in the shared build box's state affects the stages alike. Each stage is run seven times and reports the minimum and the maximum beside the median, and a repetition during which `nvidia-smi` shows another process on the GPU is discarded and repeated. A stage is ordered above another only when their min–max intervals do not overlap; the notebook marks the overlapping pairs as ties in the table rather than choosing a winner from point estimates. The first call's compile and capture cost is measured and printed separately and never enters the steady-state tokens per second.
-
-The prompts are fixed: 16 headings from `d2l.book_corpus`, each generating 256 new tokens greedily with a minimum length so that runs are comparable, and the same 16 prompts in the same order for every stage and every row. The correctness cells run before the timing cells and on the same model, so a stage that shares a kernel with a failed check is not timed. Quality for the quantized stages is the negative log-likelihood on a fixed 64k-token slice of the book corpus and the top-1 agreement with the float32 reference; the 98 percent top-1 line is a screen, and a row that misses it is marked as failing rather than dropped. For each stage the ledger recomputes the bytes per step from the stage's own tensors — the quantized rows use the effective bits of their packing, with the head counted at its own precision — and the percent-of-bound column is that stage's measured tokens per second divided by its own bound. The host's measured copy bandwidth, its GPU model, the driver and CUDA versions and the pinned library releases are printed once at the top of the notebook and repeated in the artifact.
-
-The artifacts are the stage tables as a JSON file with the host and the bandwidth recorded, the per-kernel profile of the opening cell, and one `d2l.bench_decode` result per stage. They are what a reader compares against when porting the section to another GPU: a measured bandwidth that differs changes every bound in proportion, and the fractions of bound should be the quantity that travels. The notebook's own checks — the correctness cells, the cache `nbytes`, the graph replay, the stale-position test — are recorded in the same artifact so that a failure is attached to the stage that produced it. The artifacts are committed only for the host rows; the quantized rows' quality slice is not duplicated in the artifact, and the reader regenerates it with the same seed and the same 64k tokens.
-
-<!-- Figure slot: fig_lm_fast_timeline: two profiler timelines of three decode steps, eager and graphed, as GPU-busy and idle strips. -->
-<!-- Figure slot: fig_lm_fast_stages: the stages as horizontal bars of tokens per second with a marker at each stage's own bound. -->
-<!-- Figure slot: fig_lm_fast_context: decode time against true context, unbucketed, bucketed, and predicted. -->
+Timing follows the performance chapter: warm-up, synchronization, seven interleaved repetitions with min and max, discarding runs with another GPU process, orderings only with non-overlapping intervals. Prompts are 16 book headings, 256 greedy tokens; correctness runs first; quantized quality is NLL and top-1 on a 64k slice with a 98% screen; each stage recomputes its bytes. Artifacts: stage tables as JSON with host and bandwidth, the opening profile, one `d2l.bench_decode` per stage, and the correctness log.
 
 ### Summary <a id="summary" name="summary"></a>
 
-- A decode step reads $B\_{\text{step}} = W + \ell k\_{\text{KV}}$ bytes, and
-  the bound is $\beta / B\_{\text{step}}$ tokens per second. A tied model's head
-  reads the whole tied matrix (311 MB for Qwen3-0.6B, 26% of its bytes).
-- A static cache keeps one slab per slot and positions as device tensors; one
-  `forward(tokens, pos)` serves prefill, decode and verification.
-- With $n$ kernels enqueued every $c$ seconds, a step is CPU-bound when
-  $n c > \sum g\_i$; a graph removes about $n(c - c\_g)$ of launch gaps and
-  changes nothing when the GPU is already busy. Positions and all state must be
-  static and on device.
-- Length buckets restore the $W + \ell\_{\text{true}} k\_{\text{KV}}$ line at
-  the price of one graph per bucket; geometric buckets of ratio 2 waste about a
-  quarter of the cache bytes.
-- Weight-only int8 and int4 kernels dequantize inside the multiply; Amdahl's
-  law gives speedup $1/((1 - f) + f/r)$, 2.19 times at zero context and 1.44 at
-  8,192 tokens for int4 blocks of Qwen3-0.6B.
-- `quantize_head=True` must untie the tied embedding first, and int8 and int4
-  cannot move tokens per second past 1.59 and 2.19 times without quantizing the
-  head.
-- The notebook checks eager, cached, padded-batch and graph correctness first,
-  then measures eleven stages against their own byte-ledger bounds, and plots
-  throughput against batch size as the hand-off to Chapter 30.
-- The roofline of a step is $t \ge \max((W + b\ell k\_{\text{KV}})/\beta,\\; 2Nb/\pi)$: at batch one the intensity is about one operation per byte against a ridge near 165, so decode is memory-bound; the zero-context crossover is batch 164, and with the cache included at the measured contexts the memory term binds at every batch, the throughput approaching the cache asymptote; batching shares the weight read but not the cache read.
-- For Qwen3-0.6B the cache is 112 KiB per token and overtakes the 1.19 GB of weights near 10,400 tokens (about 4,800 at int4 weights); the stage table runs from 190 tokens per second for the eager library loop to 650 for the manual graph (81 percent of the 800 bound), the graph the largest single jump (440 to 650), and the quantized rows reach 71 to 76 percent of their own bounds.
-- Geometric buckets of ratio 2 waste $(1 - 1/2)/\ln 2 = 27.9$ percent of the cache bytes on a log-uniform length; a graph of $n$ kernels saves about $n(c - c_g)$ when the step is CPU-bound and nothing when it is GPU-bound; the int4 body alone gives 2.19 times at zero context and 1.44 times with an 8,192-token cache, capped by the untied head.
-- The static cache's invariants — device-side `pos` and `kv_len`, mask $j \le \text{kv\\_len} + t$, per-row positions for padded batches, rollback as a truncation of `kv_len` — are tested before timing; a graph captures static shapes and addresses with sampling outside, and a stale Python position is caught by a three-replay test; weight-only kernels (tinygemm, Marlin) dequantize in the multiply, and the head is quantized only after untie and a 98 percent top-1 screen.
+- A step reads $B\_{\text{step}} = W + \ell k\_{\text{KV}}$ bytes, bound $\beta / B\_{\text{step}}$; a tied head reads its whole 311 MB matrix (26% of Qwen3-0.6B).
+- A static cache keeps one slab per slot and device positions; one `forward(tokens, pos)` serves prefill, decode and verification.
+- A step is CPU-bound when $n c > \sum g\_i$; a graph removes about $n(c - c\_g)$ and changes nothing when GPU-bound; ratio-2 buckets waste 27.9% on log-uniform lengths.
+- Weight-only kernels dequantize inside the multiply; Amdahl gives 2.19 times at zero context and 1.44 at 8,192 tokens for int4 blocks; the head caps gains unless quantized after untie; 98% top-1 screen.
+- Roofline $t \ge \max((W + b\ell k\_{\text{KV}})/\beta,\\; 2Nb/\pi)$: one operation per byte at batch one against ridge 165; zero-context crossover batch 164; the 112 KiB-per-token cache overtakes weights near 10,400 tokens (4,800 at int4); stage table 190 to 650 tok/s.
 
 ### Exercises <a id="exercises" name="exercises"></a>
 
-1. **(check) The tied head.** Explain why the tied matrix costs 311 MB per
-   decoded token although the embedding lookup reads one row, and what changes
-   for Qwen3-4B, where the head is 10% of the bytes.
-1. **(check) Does a graph help here?** From a profile with GPU-busy fraction
-   0.97, 900 kernels per step and $c = 8$ µs, decide whether a graph helps and
-   estimate the gain with $c\_g = 2$ µs.
-1. **(derive) Geometric buckets.** Derive the expected wasted fraction of KV
-   bytes under geometric length buckets of ratio 2 (about 25%) and the ratio
-   that minimizes waste plus pool cost.
-1. **(derive) When W4A16 turns compute-bound.** Derive the batch up to which
-   W4A16 with fused dequantization stays bandwidth-bound, with about two extra
-   operations per weight on CUDA cores.
-1. **(measure) Bucket granularity.** Measure decode time for a request growing
-   from 128 to 2,048 tokens with one bucket and with 32 buckets against the
-   graph-pool memory paid.
-1. **(measure) Host reads in the loop.** Measure `sync_every` in {1, 4, 16,
-   64} against tokens per second and compare with the predicted cost of one
-   `.item()` after a replay.
-1. **(open) A fused RMSNorm-plus-GEMV kernel.** Write a Triton kernel that
-   fuses a norm into the following matrix-vector product, match it on logits
-   against the separate kernels and time it at batch one.
-
-1. **(check) The tied head of Qwen3-4B.** Qwen3-4B is untied: its head is about 0.78 GB of 8.05 GB. Compute the share, the int4-blocks-only speedup at zero context and with an 8,192-token cache from the Amdahl formula, and the bytes still read after the head is untied and quantized too.
-1. **(derive) The batch at which the cache lets compute bind.** With the step-time model $t = \max((W + b L k\_{\text{KV}})/\beta,\\; 2Nb/\pi)$, derive the batch $b^\ast = W / (2N\beta/\pi - L k\_{\text{KV}})$ at which the arithmetic term overtakes the memory term; show that for Qwen3-0.6B on the 1 TB/s, 165 TFLOP/s card the denominator is negative at a 512-token context and positive only for contexts below about 63 tokens, and explain why batching alone does not reach the compute roof at these contexts.
-1. **(measure) A graph with a stale position.** Build a decode step whose position is a Python integer captured in the graph, replay it three times, and show the cache column written each time is the same; then replace it with a device tensor and report the column positions written on the three replays and the tokens per second before and after.
+1. **(check) The tied head.** Explain why the tied matrix costs 311 MB per decoded token although the lookup reads one row, and what changes for Qwen3-4B (head 10% of bytes).
+1. **(check) Does a graph help here?** From GPU-busy fraction 0.97, 900 kernels per step, $c = 8$ µs, decide and estimate the gain with $c\_g = 2$ µs.
+1. **(derive) Geometric buckets.** Derive the wasted fraction under ratio-2 buckets (about 25%) and the ratio minimizing waste plus pool cost.
+1. **(derive) When W4A16 turns compute-bound.** Derive the batch up to which W4A16 with fused dequantization stays bandwidth-bound, with about two extra operations per weight.
+1. **(measure) Bucket granularity.** Measure decode time from 128 to 2,048 tokens with one bucket and 32 buckets against pool memory.
+1. **(measure) Host reads in the loop.** Measure `sync_every` in {1, 4, 16, 64} against tokens per second and compare with the predicted `.item()` cost after a replay.
+1. **(open) A fused RMSNorm-plus-GEMV kernel.** Fuse a norm into the following matrix-vector product in Triton, match logits, and time it at batch one.
+1. **(check) The tied head of Qwen3-4B.** Its head is 0.78 GB of 8.05 GB. Compute the share, the int4-blocks-only speedup at zero context and 8,192 tokens, and the bytes after untie plus head quantization.
+1. **(derive) The batch at which the cache lets compute bind.** From $b^\ast = W / (2N\beta/\pi - L k\_{\text{KV}})$, show that for Qwen3-0.6B on 1 TB/s and 165 TFLOP/s the denominator is negative at 512 tokens and positive only below about 63 tokens.
+1. **(measure) A graph with a stale position.** Capture a Python-integer position, replay three times showing the same cache column, then use a device tensor and report columns and tokens per second.
 
 ## Decode Attention Kernels <a id="sec_lm_decode_kernels" name="sec_lm_decode_kernels"></a>
 
-
-The reader has the decoder of [A Fast Decoder on One GPU](#sec_lm_fast_decoder) sitting at a stated fraction of its byte-ledger bound for a short prompt. The opening cell keeps that decoder and grows the context: it times one decode step of Qwen3-0.6B at batch one and contexts of 512, 8,192 and 32,768 tokens with the scaled-dot-product backend (`attn='sdpa'`), and beside each step time prints the cache bytes read from `d2l.decode_ledger`, the attention kernel's share of the step, and the bandwidth the kernel achieved on those bytes. The cache is 112 KiB per token ($2 \times 28 \times 8 \times 128 \times 2$ bytes over 28 layers, eight key–value heads and 128-wide heads), so 8,192 tokens hold 0.94 GB and 32,768 hold 3.76 GB against 1.19 GB of weights.
+The reader has the decoder of [A Fast Decoder on One GPU](#sec_lm_fast_decoder)
+sitting at a stated fraction of its byte-ledger bound for a short prompt. The
+opening cell grows the context: it times one decode step of Qwen3-0.6B at batch
+one and contexts 512, 8,192 and 32,768 with `attn='sdpa'`, printing cache bytes
+from `d2l.decode_ledger`, attention's share of the step, and achieved bandwidth.
+The cache is 112 KiB per token, so 8,192 tokens hold 0.94 GB and 32,768 hold
+3.76 GB against 1.19 GB of weights.
 
 | context | cache bytes | bytes per step | ledger bound (tok/s) | measured (tok/s) | attention share | achieved bandwidth |
 |---|---|---|---|---|---|---|
@@ -423,39 +401,87 @@ The reader has the decoder of [A Fast Decoder on One GPU](#sec_lm_fast_decoder) 
 | 8,192 | 0.94 GB | 2.13 GB | 469 | 189 | 74% | 240 GB/s |
 | 32,768 | 3.76 GB | 4.95 GB | 202 | 66 | 91% | 273 GB/s |
 
-The attention kernel's share of the step grows from a sixth to almost all of it while its achieved bandwidth stays near a quarter of the device's 1 TB/s. The question of this section is why reading 0.9 GB of cache takes about three times as long as reading 1.2 GB of weights, and the closing question is what the kernel must do when the cache is not one contiguous slab.
+Attention's share grows from a sixth to almost all of the step while bandwidth
+stays near a quarter of the device's 1 TB/s. The section asks why reading 0.9 GB
+takes about three times as long as reading 1.2 GB of weights, and what changes
+when the cache is not one contiguous slab.
 
 ### The Shape of a Decode Kernel <a id="kv-shape" name="kv-shape"></a>
 
-One decode step attends with queries of shape $[b, H\_q, 1, d]$ against a cache of shape $[b, H\_{kv}, L, d]$. A FlashAttention-style kernel tiles the computation over two axes: blocks of queries and blocks of keys, each block accumulating its tile of the output through the online softmax of [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale). In a **prefill** there are $n$ queries per sequence, so the query axis supplies $\lceil n / B\_M \rceil$ tiles and the grid $b \times H\_{kv} \times \lceil n / B\_M \rceil$ fills the device. In a **decode** there is one query per head: the query tile is a single row, no tiling along it is possible, and a kernel that gives each head one thread block launches $b \times H\_{kv}$ blocks, each of which loops over the whole cache $L$.
+One decode step attends with queries of shape $[b, H\_q, 1, d]$ against a cache
+$[b, H\_{kv}, L, d]$. A FlashAttention-style kernel tiles over query and key
+blocks, accumulating through the online softmax of
+[Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale).
+In a **prefill** the query axis supplies $\lceil n / B\_M \rceil$ tiles and the
+grid $b \times H\_{kv} \times \lceil n / B\_M \rceil$ fills the device. In a
+**decode** there is one query per head: no query tiling is possible, and giving
+each head one thread block launches $b \times H\_{kv}$ blocks, each looping over
+all $L$ keys.
 
-At batch one Qwen3-0.6B has $H\_{kv} = 8$, so that grid is eight thread blocks on 128 streaming multiprocessors ([The GPU](05_computational-performance.md#subsec_hw-gpu)): a sixteenth of the device, at most. A single block streams its head's keys and values, $2 L d e$ bytes, at the bandwidth one block can sustain, and a block alone reaches a small part of the device's. The measured 240 GB/s at a short context against 1 TB/s is that ceiling: eight blocks sustain about 30 GB/s each. The rest of the step — the weight matrices — is read by many kernels whose grid covers the output rows and so covers the device, which is why the weights in the same step run near their bandwidth while the cache does not. The fix is to give the length axis back the parallelism the query axis lost.
+At batch one Qwen3-0.6B has $H\_{kv} = 8$: eight blocks on 128 streaming
+multiprocessors ([The GPU](05_computational-performance.md#subsec_hw-gpu)), a
+sixteenth of the device. A single block streams its head's keys and values,
+$2 L d e$ bytes, at the bandwidth one block can sustain — about 30 GB/s each, the
+measured 240 GB/s against 1 TB/s. The weight matrices in the same step have
+grids covering the output rows and run near bandwidth. The fix is to give the
+length axis back the parallelism the query axis lost.
 
 ### Split-KV: The Length Axis as Parallelism <a id="kv-split" name="kv-split"></a>
 
-**Split-KV** (Flash-Decoding) partitions the $L$ axis into $s$ chunks, launches one block per chunk, and merges the results. Each block runs the online-softmax accumulator over its chunk and writes one partial triple per query row: the running maximum $m\_i$, the denominator $l\_i = \sum\_t e^{a\_t - m\_i}$, and the unnormalized output vector $o\_i = \sum\_t e^{a\_t - m\_i} v\_t$ of width $d$. The merge is the same rescaling rule that the online softmax of [Eq. 10.5.2](02_attention-02-positional-information.md#eq_online-softmax) applies across key tiles:
+**Split-KV** (Flash-Decoding) partitions the $L$ axis into $s$ chunks, launches
+one block per chunk and merges. Each block runs the online-softmax accumulator
+over its chunk and writes one partial triple per query row: running maximum
+$m\_i$, denominator $l\_i = \sum\_t e^{a\_t - m\_i}$, and unnormalized output
+$o\_i = \sum\_t e^{a\_t - m\_i} v\_t$ of width $d$. The merge is the rescaling
+rule of [Eq. 10.5.2](02_attention-02-positional-information.md#eq_online-softmax):
 
 $$m = \max\_i m\_i, \qquad w\_i = e^{m\_i - m}, \qquad l = \sum\_i w\_i l\_i, \qquad o = \sum\_i w\_i o\_i, \qquad \text{out} = o / l,$$
 
-and it is associative, so two partial triples merge by the same formula that the full softmax uses. The grid becomes $b \times H\_{kv} \times s$ blocks, and $s$ is chosen so the grid covers the device.
+which is associative. The grid becomes $b \times H\_{kv} \times s$ blocks, with
+$s$ chosen to cover the device.
 
-**The bound.** If one thread block sustains at most $\beta\_1$ bytes per second and the device $\beta$, a grid of $p = b H\_{kv} s$ blocks reads the cache at $\min(p \beta\_1, \beta)$. The cache bytes of one step are $b L k\_{\text{KV}}$ with $k\_{\text{KV}} = 2 H\_{kv} d e$ per token, so the cache read takes
+**The bound.** If one block sustains at most $\beta\_1$ bytes per second and the
+device $\beta$, a grid of $p = b H\_{kv} s$ blocks reads the cache at
+$\min(p \beta\_1, \beta)$. With cache bytes $b L k\_{\text{KV}}$ and
+$k\_{\text{KV}} = 2 H\_{kv} d e$ per token, the read takes
 
 $$t = \frac{b L k\_{\text{KV}}}{\min(b H\_{kv} s \beta\_1,\ \beta)},$$
 
-and the splits that reach the device bandwidth are $s \ge \beta / (b H\_{kv} \beta\_1)$. The smallest case is the opening row: $b = 1$, $H\_{kv} = 8$, 128 SMs and $\beta\_1 \approx \beta / 128$ give $s \ge 16$ splits to fill the device, $8 \times 16 = 128$ blocks. The merge costs extra traffic of $s (d + 2)$ floats per query head per layer: at $d = 128$ and $s = 16$ that is $16 \times 130 \times 4 = 8.3$ KB per head, against $2 L d e = L d \cdot 4$ bytes, or $L d$ floats, of cache read per head — $s(d + 2) / (L d)$, below 0.2 percent at $L = 8{,}192$. The merge is negligible while $s(d + 2) \ll L d$, which is the regime all the splits of this section live in.
+and the splits that reach device bandwidth are $s \ge \beta / (b H\_{kv} \beta\_1)$.
+At $b = 1$, $H\_{kv} = 8$, 128 SMs and $\beta\_1 \approx \beta / 128$, this gives
+$s \ge 16$ splits, $8 \times 16 = 128$ blocks. The merge costs $s(d + 2)$ floats
+per query head per layer: at $d = 128$, $s = 16$ that is 8.3 KB against
+$2 L d e = L d \cdot 4$ bytes of cache per head — ratio $s(d+2)/(L d)$, below 0.2
+percent at $L = 8{,}192$, negligible while $s(d + 2) \ll L d$.
 
-One rule from later in the chapter belongs here: the split count is set by a **fixed split size** (256 tokens in the kernel below), not by a batch-dependent heuristic, so the number of splits for a row depends on its `kv_len` only and its reduction tree is the same in any batch. That is the condition [Section 29.3](#sec_lm_deterministic_inference) needs for a batch-invariant attention kernel; a split count tuned to the batch would make the logits depend on the neighbours.
+The split count is set by a **fixed split size** (256 tokens below), not a
+batch-dependent heuristic, so a row's split count depends on `kv_len` only and
+its reduction tree is the same in any batch — the condition
+[Section 29.3](#sec_lm_deterministic_inference) needs.
 
 ### GQA Packing <a id="kv-gqa" name="kv-gqa"></a>
 
-Grouped-query attention ([Shared Keys and Values](02_attention-01-queries-keys-and-values.md#subsec_kv-head-sharing)) shares one key–value head among $g = H\_q / H\_{kv}$ query heads; Qwen3-0.6B has $g = 2$ (16 query heads, eight KV heads), and models with eight query heads per KV head have $g = 8$. If a kernel gives each query head its own block, the $g$ blocks of a group each read the same KV head's cache: the bytes read grow by $g$ over the cache's size, and a bandwidth fix that ignores it is reading $g$ copies. **Packing** makes the $g$ query heads the row dimension of the tile: one block loads the KV head's keys and values once and multiplies them by the $g$ query rows together. For $g = 2$ the cache traffic halves against per-query-head tiles; at $g = 8$ it falls eightfold and is the difference between a bandwidth-bound kernel and a latency-bound one.
+Grouped-query attention ([Shared Keys and Values](02_attention-01-queries-keys-and-values.md#subsec_kv-head-sharing))
+shares one key–value head among $g = H\_q / H\_{kv}$ query heads (Qwen3-0.6B:
+$g = 2$; wide-group models have $g = 8$). A kernel giving each query head its own
+block reads the same KV cache $g$ times. **Packing** makes the $g$ query heads
+the row dimension of the tile: one block loads the KV head's keys and values once
+and multiplies by all $g$ query rows. Cache traffic falls by $g$ — the difference
+between bandwidth-bound and latency-bound at $g = 8$.
 
-Packing requires the $g$ query heads of a group to be contiguous in memory — heads $h\_g, \dots, h\_g + g - 1$ read KV head $h$ — which the `Qwen3Attention` layout of `d2l.load_qwen3` satisfies. The correctness test checks the head order by comparing the packed kernel against scaled-dot-product attention on a random cache with distinct values per head; a wrong grouping leaves the shapes valid and the outputs wrong.
+Packing requires the $g$ query heads of a group to be contiguous in memory,
+which the `Qwen3Attention` layout of `d2l.load_qwen3` satisfies. The correctness
+test compares the packed kernel against scaled-dot-product attention on a cache
+with distinct per-head values; a wrong grouping passes shapes and fails outputs.
 
 ### The Triton Kernel <a id="kv-kernel" name="kv-kernel"></a>
 
-The kernel below is the one code cell of the section that is allowed to exceed thirty lines, because a kernel is one object: program ids over `(batch, KV head, split)`, the $G$ packed query rows of a group, a loop over key blocks with the running maximum, and a store of the partial `(m, l, o)`. It accumulates `l` and `o` in float32 from BF16 loads; a BF16 accumulator fails the tolerance at long contexts, and the notebook shows that once. Splits that fall entirely past a row's `kv_len` never enter the loop and write $m = -\infty$, $l = 0$, which the merge ignores.
+The one code cell allowed to exceed thirty lines because a kernel is one object:
+program ids over `(batch, KV head, split)`, the $G$ packed query rows, a key-block
+loop with a running maximum, and a store of partial `(m, l, o)`. It accumulates
+`l` and `o` in float32 from BF16 loads; a BF16 accumulator fails the tolerance
+at long context. Splits entirely past a row's `kv_len` write $m = -\infty$,
+$l = 0$, ignored by the merge.
 
 ```python
 %%tab pytorch
@@ -500,21 +526,56 @@ def _split_kv_kernel(Q, K, V, Out, M, L, kv_len,          # kv_len: [batch] int3
     tl.store(L + b * sl_b + h * sl_h + s * sl_s + q_rows, l_i, mask=row_ok)
 ```
 
-The wrapper `d2l.split_kv_attention` allocates the partials of shape $[b, H\_q, s\_{\max}, d]$ and $[b, H\_q, s\_{\max}]$, launches the kernel, and calls `d2l.merge_splits`, one small program per `(batch, query head)` that loads the $s\_{\max}$ triples, forms $m$, $l$ and $o$ by the merge formula above, and writes the output. `BLOCK_M` is 16 to satisfy the dot-product tile while $G = 2$; the fourteen unused rows are masked on load and store. The split count is $s\_{\max} = \lceil \max\_b \text{kv\\_len}\_b / 256 \rceil$, fixed for the launch from the lengths and not from the batch; a row with fewer splits has $m = -\infty$, $l = 0$ in the unused slots and the merge ignores them. Against float32 scaled-dot-product attention on random caches with per-row `kv_len` that is not a multiple of the key block, the kernel's relative error is below $10^{-4}$ at splits 1, 4, 16 and 64, and a ragged-length test with one row ending mid-block catches the off-by-one in the mask. Triton is pinned; the kernel compiles per `(BLOCK_T, D)`, and the first call's compile time is excluded from every timing.
+The wrapper `d2l.split_kv_attention` allocates partials $[b, H\_q, s\_{\max}, d]$
+and $[b, H\_q, s\_{\max}]$, launches the kernel, and calls `d2l.merge_splits`
+(one program per `(batch, query head)`) to form $m$, $l$, $o$ and the output.
+`BLOCK_M` is 16 for the dot tile while $G = 2$; unused rows are masked. The split
+count is $s\_{\max} = \lceil \max\_b \text{kv\\_len}\_b / 256 \rceil$, fixed from
+the lengths, not the batch. Relative error against float32 attention is below
+$10^{-4}$ at splits 1, 4, 16 and 64; a ragged-length test catches the off-by-one
+in the mask. Triton is pinned; compile time is excluded from timings.
 
 ### Reading from Pages <a id="kv-paged" name="kv-paged"></a>
 
-A served cache is not one slab: Chapter 30's [Paged KV Memory](14_serving-01-workloads-and-service-objectives.md#sec_lm_paged_kv) stores a sequence's tokens in fixed-size physical blocks scattered through a pool, with a block table per row mapping logical block $j$ to a physical one. The same kernel reads a paged cache with one indirection: inside the key loop, the physical block of logical position $t$ is `table[row, t // B]` at offset `t % B`, so the inner loop loads one physical block of $B$ tokens at a time rather than a contiguous run. `d2l.paged_decode_attention` is that variant of the kernel, with the block size a parameter and 16 as its default; it is reused by [Section 30.3](14_serving-01-workloads-and-service-objectives.md#sec_lm_paged_kv) as the kernel behind `PagedKV`, while the reference gather `d2l.paged_attention_ref` stays owned by that section. Splits and masking work as before: a physical block past the row's `kv_len` is never read, so unused slots in the trailing block cost nothing.
+A served cache is not one slab: Chapter 30's [Paged KV Memory](14_serving-01-workloads-and-service-objectives.md#sec_lm_paged_kv)
+stores tokens in fixed-size physical blocks with a block table mapping logical
+block $j$ to a physical one. The same kernel reads a paged cache with one
+indirection: inside the key loop, logical position $t$ lives in
+`table[row, t // B]` at offset `t % B`. `d2l.paged_decode_attention` is that
+variant, block size 16 by default, reused by [Section 30.3](14_serving-01-workloads-and-service-objectives.md#sec_lm_paged_kv)
+as the kernel behind `PagedKV`; the reference gather `d2l.paged_attention_ref`
+stays owned by that section. Splits and masking work as before: a physical block
+past a row's `kv_len` is never read.
 
-The indirection's cost is measured against the contiguous kernel at the same context: at 32,768 tokens a block size of 16 costs about 3 percent, a block size of 1 about 19 percent (one address lookup per key), and 256 about 1.5 percent; the exercise sweeps the three.
+The indirection costs about 3 percent at 32,768 tokens and block size 16, 19
+percent at block size 1 (one lookup per key) and 1.5 percent at 256.
 
 ### Production Kernels as Oracle <a id="kv-production" name="kv-production"></a>
 
-`flash_attn_with_kvcache` from flash-attention and FlashInfer are the production references. `flash_attn_with_kvcache` is the correctness oracle for the notebook's kernel on the same cache and the measuring stick for its speed: the kernel of this section is the idea — split the length axis, pack the query group, merge the triples — and the library kernel adds the tile sizes tuned per head width, software pipelining of the key loop, in-kernel group handling and its own split heuristic. FlashInfer's **plan-and-run** interface is the serving relative: the plan fixes the shapes and split configuration for a set of lengths so the run can be captured in a CUDA graph, and its heuristics choose splits from batch, heads and length. Both wheels may be absent on the build image; the notebook imports each in a try/except and silently omits its rows when the import fails, so the table always has the notebook's kernel and SDPA whatever is installed. On an A100 (T2, optional) the same cell runs unchanged, with the bound line recomputed at 1,555 GB/s and the split heuristic using that device's 108 SMs. No speedup from either library is quoted without the model, hardware and batch it was measured on; the notebook's own numbers are stated as measured on this host.
+`flash_attn_with_kvcache` from flash-attention and FlashInfer are the production
+references. `flash_attn_with_kvcache` is the correctness oracle and measuring
+stick: this section's kernel is the idea (split the length axis, pack the query
+group, merge triples), while the library adds tuned tile sizes, software
+pipelining, in-kernel group handling and its own split heuristic. FlashInfer's
+**plan-and-run** interface fixes shapes and splits for a set of lengths so the
+run can be captured in a CUDA graph. Both wheels may be absent; the notebook
+imports each in a try/except and omits its rows on failure. On an A100 (T2,
+optional) the same cell runs with the bound recomputed at 1,555 GB/s and the
+split heuristic using 108 SMs. Speeds are quoted only with model, hardware and
+batch.
 
 ### What the Notebook Measures <a id="kv-notebook" name="kv-notebook"></a>
 
-The notebook asks whether split-KV brings the decode step at a long context to the ledger's bound, and at what batch it stops mattering. The models are Qwen3-0.6B at batch one up to 32,768 tokens and batch eight up to 8,192, and Qwen3-4B at batch one up to 16,384 tokens (8.05 GB of weights plus 2.4 GB of cache, inside the 15 GiB slot; its 144 KiB per token is $2 \times 36 \times 8 \times 128 \times 2$). Correctness comes before timing: the Triton kernel against float32 SDPA on four splits, the ragged-length mask, the GQA head order, and the merge against a direct softmax. Then the variants are timed per layer and per step — `einsum`, PyTorch SDPA, the notebook's kernel at splits 1, 4, 16 and 64, and `flash_attn_with_kvcache` and FlashInfer when importable — with achieved bandwidth computed from the ledger's cache bytes, and the whole decoder runs through 29.1's graphed `FastGenerator` with `attn='split_kv'` against `attn='sdpa'` across contexts. At batch one and 32,768 tokens the attention layer prints:
+The notebook asks whether split-KV brings the decode step at long context to the
+ledger's bound, and at what batch it stops mattering. Models: Qwen3-0.6B at batch
+one to 32,768 tokens and batch eight to 8,192; Qwen3-4B at batch one to 16,384
+(8.05 GB weights plus 2.4 GB cache; 144 KiB per token). Correctness first: the
+kernel against float32 SDPA on four splits, ragged masks, GQA head order, merge
+against direct softmax. Variants timed per layer and per step: `einsum`, SDPA,
+the kernel at splits 1, 4, 16, 64, and the library kernels when importable, with
+bandwidth from ledger cache bytes; the whole decoder runs through 29.1's graphed
+`FastGenerator` with `attn='split_kv'` against `attn='sdpa'`. At batch one and
+32,768 tokens:
 
 | variant | layer time (ms) | cache bandwidth (GB/s) | share of 1 TB/s |
 |---|---|---|---|
@@ -527,107 +588,181 @@ The notebook asks whether split-KV brings the decode step at a long context to t
 | `flash_attn_with_kvcache` | 4.2 | 895 | 90% |
 | FlashInfer | 4.1 | 917 | 92% |
 
-The knee sits at $s = 16$, where $8 \times 16 = 128$ blocks fill 128 SMs, exactly the derivation's smallest case; beyond it the extra splits buy a few percent and then nothing. In the whole decoder the step at 32,768 tokens falls from 15.1 ms with SDPA (66 tokens per second, 33 percent of the 202 bound) to 5.8 ms with split-KV (172 tokens per second, 85 percent of the bound); at 8,192 tokens from 5.3 ms to 2.5 ms (85 percent of 469), and at 512 tokens the step is already at 85 percent and the attention share is small. At batch eight, $b H\_{kv} = 64$ blocks before any split: two splits fill the device and the gain of further splits disappears; at batch 16 the grid has 128 blocks at $s = 1$ and split-KV adds nothing, which is the measured form of "$s \le 1$ once $b H\_{kv} \ge$ the SM count". The paged kernel at block size 16 runs the layer in 4.54 ms against the contiguous 4.40 ms, a 3 percent cost, and the exercise repeats it at block sizes 1 and 256.
-
-The claims that survive the noise are these: at batch one and 32,768 tokens split-KV reaches a stated fraction of the bandwidth bound (854 GB/s, 85 percent, over the run's min–max) where the single-block kernel reaches 27–28 percent, measured, with the direction Flash-Decoding's; the gain disappears once $b H\_{kv}$ approaches the SM count, measured against the derivation's $s$; and the paged read costs a measured few percent at block size 16. The notebook's reused pieces are `d2l.FastGenerator`, `d2l.decode_ledger` and `d2l.bench_decode` from [A Fast Decoder on One GPU](#sec_lm_fast_decoder), the online-softmax accumulator restated from [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale), and `d2l.Benchmark` for the timing rules of the performance chapter. The additions are `d2l.split_kv_attention` (the Triton kernel), `d2l.merge_splits` and `d2l.paged_decode_attention`.
-
+The knee sits at $s = 16$, where $8 \times 16 = 128$ blocks fill 128 SMs — the
+derivation's smallest case. In the whole decoder the step at 32,768 tokens falls
+from 15.1 ms with SDPA (66 tok/s, 33 percent of the 202 bound) to 5.8 ms with
+split-KV (172 tok/s, 85 percent); at 8,192 from 5.3 ms to 2.5 ms (85 percent of
+469). At batch eight, $b H\_{kv} = 64$ before any split, two splits fill the
+device and further splits vanish; at batch 16 the grid has 128 blocks at $s = 1$
+and split-KV adds nothing. The paged kernel at block size 16 runs the layer in
+4.54 ms against 4.40 ms, a 3 percent cost. The reused pieces are
+`d2l.FastGenerator`, `d2l.decode_ledger` and `d2l.bench_decode`; additions are
+`d2l.split_kv_attention`, `d2l.merge_splits` and `d2l.paged_decode_attention`.
 
 ### The Arithmetic of a Split <a id="kv-split-arith" name="kv-split-arith"></a>
 
-The split-KV kernel's schedule is short enough to write down completely. With $L$ cached tokens, a split size $S = 256$ tokens and $s = \lceil \max\_b \text{kv\\_len}\_b / S \rceil$ splits, the grid has $b \times H\_{kv} \times s$ programs. Each program handles $G$ query rows (the group of query heads sharing a KV head) against at most $S$ keys and $S$ values of its KV head: its loop runs $\lceil S / B\_T \rceil$ iterations of a $B\_T = 64$ key-block tile, each iteration loading two tiles of shape $[B\_T, d]$ and computing the score block $[B\_M, B\_T]$ and the output update $[B\_M, d]$ in float32. The bytes a program reads in the ideal case are $2 S d e$ — keys and values of its split, $131$ KiB at $S = 256$, $d = 128$ and two-byte entries — and its arithmetic is $4 G S d$ flops, the two products of the online-softmax tile. The program's end is three stores: the partial output $[B\_M, d]$ and the scalars $m$ and $l$ per row.
+With $L$ cached tokens, split size $S = 256$ and
+$s = \lceil \max\_b \text{kv\\_len}\_b / S \rceil$, the grid is
+$b \times H\_{kv} \times s$. Each program handles $G$ query rows against at most
+$S$ keys and values: its loop runs $\lceil S / B\_T \rceil$ iterations of a
+$B\_T = 64$ tile, loading two $[B\_T, d]$ tiles and computing a $[B\_M, B\_T]$
+score block and a $[B\_M, d]$ output update in float32. A program reads $2 S d e$
+bytes — 131 KiB at $S = 256$, $d = 128$, two-byte entries — and does $4 G S d$
+flops. It ends with three stores: partial output $[B\_M, d]$ and scalars $m$, $l$.
 
-The grid's parallelism is $b H\_{kv} s$. The **splits to reach the device bandwidth** come from the planning model of [Split-KV: The Length Axis as Parallelism](#kv-split): $s \ge \beta / (b H\_{kv} \beta\_1)$ with $\beta\_1$ the per-block sustained bandwidth. Taking the conservative per-SM share $\beta\_1 \approx \beta / N\_{\text{SM}}$ — the share a block would get if all SMs were busy — gives $s \ge N\_{\text{SM}} / (b H\_{kv})$, the smallest case's sixteen splits at $b = 1$, $H\_{kv} = 8$ and $N\_{\text{SM}} = 128$. The measured single-block rate is higher than the share (about 35 GB/s when only eight blocks run) and the per-block rate falls as more blocks contend, so the simple $\min(p \beta\_1, \beta)$ model with a fixed $\beta\_1$ is a planning rule rather than a fit; what the measurements show is that the bandwidth curve saturates at the point where the grid reaches one block per SM, which is the planning rule's prediction. The split count is therefore set by two numbers — the grid target $b H\_{kv} s \approx N\_{\text{SM}}$, and the length, $s \le \lceil L / S \rceil$ — and the kernel's wrapper computes $s$ from the maximum `kv_len` in the launch, never from the batch's composition beyond the grid factor.
+Parallelism is $b H\_{kv} s$. Taking the conservative per-SM share
+$\beta\_1 \approx \beta / N\_{\text{SM}}$ gives $s \ge N\_{\text{SM}} / (b H\_{kv})$,
+sixteen splits at $b = 1$, $H\_{kv} = 8$, $N\_{\text{SM}} = 128$. The measured
+single-block rate is higher (about 35 GB/s with eight blocks) and falls as blocks
+contend, so $\min(p \beta\_1, \beta)$ is a planning rule, but bandwidth saturates
+where the grid reaches one block per SM. Two numbers set $s$: the grid target
+$b H\_{kv} s \approx N\_{\text{SM}}$ and the length cap $s \le \lceil L / S \rceil$;
+the wrapper computes $s$ from the maximum `kv_len`, never from batch composition.
 
-The merge adds its own traffic and its own kernel. Each of the $b H\_q$ query rows stores $s$ triples of $(m, l, o)$: $s(d + 2)$ floats per row, which at $s = 16$ and $d = 128$ is 8.3 KB, against $2 L d e$ bytes of cache read for that head — 0.2 percent at $L = 8{,}192$ and 0.05 percent at $L = 32{,}768$. The merge kernel launches one small program per `(batch, query head)`; it loads the $s$ triples of a row, forms $m = \max\_i m\_i$, scales each partial by $w\_i = e^{m\_i - m}$, sums $l = \sum w\_i l\_i$ and $o = \sum w\_i o\_i$, and divides. Its time is a small fraction of the attention kernel's while $s(d+2) \ll L d$, the condition the planning model checks before choosing $s$. The wrapper also chooses the padding: $B\_M = 16$ rows for a $G$ of 2, with the unused rows masked on load and store, because the dot-product tile wants at least sixteen rows; the masked rows' partial stores write only the $G$ valid rows, so the merge sees exactly $G$ rows per KV head.
+The merge adds $s(d + 2)$ floats per query row — 8.3 KB at $s = 16$, $d = 128$,
+against $2 L d e$ bytes of cache per head, 0.2 percent at $L = 8{,}192$ and 0.05
+percent at 32,768. One small program per `(batch, query head)` forms $m$,
+$w\_i = e^{m\_i - m}$, sums and divides. $B\_M = 16$ rows for $G = 2$, unused rows
+masked; stores write only the $G$ valid rows.
 
 ### The Online Softmax and the Merge Identity <a id="kv-online" name="kv-online"></a>
 
-The accumulation the kernel performs in each split is the blockwise online softmax of [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale), [Eq. 10.5.2](02_attention-02-positional-information.md#eq_online-softmax), with the block axis being the key tile inside the split. For a block of scores $a\_t = q^\top k\_t / \sqrt{d\_h}$, the accumulator keeps a running maximum $m$, a running denominator $l = \sum\_t e^{a\_t - m}$, and a running numerator $o = \sum\_t e^{a\_t - m} v\_t$, and updates them when a new block of scores arrives with maximum $m\_{\text{new}}$:
+Each split's accumulation is the blockwise online softmax of [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale),
+[Eq. 10.5.2](02_attention-02-positional-information.md#eq_online-softmax). For a
+score block $a\_t = q^\top k\_t / \sqrt{d\_h}$, the accumulator keeps running
+maximum $m$, denominator $l = \sum\_t e^{a\_t - m}$ and numerator
+$o = \sum\_t e^{a\_t - m} v\_t$; a new block with maximum $m\_{\text{new}}$ gives
 
 $$m' = \max(m, m\_{\text{new}}), \qquad \alpha = e^{m - m'}, \qquad l' = \alpha l + \sum\_{t \in \text{block}} e^{a\_t - m'}, \qquad o' = \alpha o + \sum\_{t \in \text{block}} e^{a\_t - m'} v\_t.$$
 
-The rescaling by $\alpha = e^{m - m'}$ is the identity that makes the accumulator exact and numerically safe: the old terms were normalized to $e^{-m}$ and are multiplied by $e^{m - m'}$ to be normalized to $e^{-m'}$, and $m' \ge m$ so the factor is at most one (no overflow) while every exponent is at most zero (no overflow in the other direction either). At the end of the split, the triple $(m, l, o)$ is a sufficient statistic for the softmax over its keys: dividing by $l$ would give the split's own normalized output, and keeping the unnormalized $o$ with $m$ and $l$ lets another piece of code merge two splits without knowing either's normalized result.
+Rescaling by $\alpha = e^{m - m'}$ is exact and safe: old terms were normalized
+to $e^{-m}$ and become normalized to $e^{-m'}$; $m' \ge m$ makes the factor at
+most one while every exponent is at most zero. At the split's end, $(m, l, o)$
+is a sufficient statistic; keeping $o$ unnormalized with $m$ and $l$ lets code
+merge splits without either's normalized result.
 
-The **merge** is the same rule applied to whole splits instead of tiles. For two partial triples $(m\_1, l\_1, o\_1)$ and $(m\_2, l\_2, o\_2)$ over disjoint key sets, set $m = \max(m\_1, m\_2)$, $w\_1 = e^{m\_1 - m}$, $w\_2 = e^{m\_2 - m}$; then
+The **merge** applies the same rule to whole splits. For disjoint triples
+$(m\_1, l\_1, o\_1)$, $(m\_2, l\_2, o\_2)$, set $m = \max(m\_1, m\_2)$,
+$w\_1 = e^{m\_1 - m}$, $w\_2 = e^{m\_2 - m}$; then
 
 $$l = w\_1 l\_1 + w\_2 l\_2, \qquad o = w\_1 o\_1 + w\_2 o\_2, \qquad \text{out} = \frac{o}{l},$$
 
-and the output is the softmax over the union of the two key sets, because every summand $e^{a\_t - m\_i} \cdot w\_i$ is $e^{a\_t - m}$ and the denominator collects the same factor. The algebra also proves the merge associative and commutative — merging three splits in any parenthesization gives the triple with $m = \max(m\_1, m\_2, m\_3)$ and weight $e^{m\_i - m}$ on split $i$ — which is why the $s$ partial triples can be reduced in any order by the merge kernel and why an empty split is the identity element of the operation. An empty split — one whose $t\_0$ is already at or past the row's `kv_len` — writes $m = -\infty$, $l = 0$, $o = 0$; then $w\_i = e^{-\infty - m} = 0$, so the empty split contributes zero to $l$ and $o$ and no $e^{\infty - \infty}$ ever appears as long as the merge computes $m$ first and only then the weights. The kernel avoids the undefined arithmetic exactly that way: $m$ is the maximum over the splits before any $w\_i$ is formed, and an all-empty set of splits cannot occur because the launch has at least one split with valid keys for any row with `kv_len > 0`.
+which equals the softmax over the union because every summand
+$e^{a\_t - m\_i} w\_i = e^{a\_t - m}$. The algebra shows the merge associative
+and commutative, so splits reduce in any order and an empty split is the
+identity. An empty split (whose $t\_0$ is at or past `kv_len`) writes
+$m = -\infty$, $l = 0$, $o = 0$; since $m$ is computed first, $w\_i = 0$ and no
+$e^{\infty - \infty}$ appears. At least one non-empty split exists when
+`kv_len > 0`.
 
-Float32 accumulation is part of the identity as written. The kernel loads keys and values in BF16 and casts them into the dot product, but the running $m$, $l$ and $o$ are float32 tensors: $l$ is a sum of many exponentials and $o$ a weighted sum of $d$-vectors, and a BF16 accumulator loses about one bit of mantissa per addition — the notebook's BF16 variant fails the $10^{-4}$ tolerance at long context and is shown once to make the point. The dot products themselves accumulate in float32 by the tensor-core's own accumulation, and the exponential is evaluated in float32. The partial outputs stored by the split kernel are therefore float32 tensors of shape $[b, H\_q, s, d]$, and the merge kernel reads them in float32 and writes the final output cast to the attention's BF16 output type.
+Float32 accumulation is part of the identity. Keys and values load as BF16 but
+$m$, $l$, $o$ are float32: a BF16 accumulator loses mantissa per addition and
+fails the $10^{-4}$ tolerance at long context (shown once). Dot products
+accumulate in float32 on tensor cores and the exponential is float32. Partial
+outputs are float32 $[b, H\_q, s, d]$; the merge writes the final BF16 output.
 
 ### Writing the Kernel: Layout, Masks and Loads <a id="kv-kernel-detail" name="kv-kernel-detail"></a>
 
-The kernel of [The Triton Kernel](#kv-kernel) is written to be read, and its lines group into four blocks. The **program ids** are `(batch, KV head, split)` in that order: `b = tl.program_id(0)` selects the slot, `h = tl.program_id(1)` the KV head, `s = tl.program_id(2)` the split, and the grid is `(b, H_kv, s_max)`. The **row tile** covers the $G$ query heads that share KV head $h$: `rows = tl.arange(0, BLOCK_M)` with `BLOCK_M = 16`, `q_rows = h * G + rows`, and `row_ok = rows < G` masks the unused rows. The query tile is loaded once as `Q[b, q_rows, :]` with a mask that zeroes the invalid rows, and the strides passed in arguments are the row strides of `Q`, `K`, `V`, `Out`, `M` and `L` so that the same kernel reads any layout whose last axis is contiguous. The **key–value loop** runs over `t` from `t0 = s * SPLIT` to `t_end = min(kv_len[b], t0 + SPLIT)` in steps of `BLOCK_T = 64`; each iteration loads the key tile `[BLOCK_T, D]` and value tile from the KV head's contiguous cache, masks columns with `offs_t < t_end` (other = 0), computes the score block with a `tl.dot` of the query tile against the transposed key tile scaled by `1/sqrt(d)`, masks padded score columns to $-\infty$ — which is what makes them contribute $e^{-\infty} = 0$ to $l$ and $o$ rather than a spurious value — and updates `m_i`, `l_i`, `acc` by the running-max rule above. The **store** writes the partial `acc` to `Out[b, q_rows, s, :]`, masked by `row_ok`, and the scalars `m_i` and `l_i` to the partial arrays at the same `(b, q_rows, s)`.
+The kernel groups into four blocks. **Program ids** are `(batch, KV head, split)` on grid `(b, H_kv, s_max)`. The **row tile** covers the $G$ query heads sharing KV head $h$: `rows = tl.arange(0, BLOCK_M)` with `BLOCK_M = 16`, `q_rows = h * G + rows`, `row_ok = rows < G`; the query tile loads once with a mask zeroing invalid rows, and stride arguments let the same kernel read any layout with a contiguous last axis. The **key–value loop** runs $t$ from `t0 = s * SPLIT` to `t_end = min(kv_len[b], t0 + SPLIT)` in steps of `BLOCK_T = 64`; each iteration loads $[B\_T, D]$ key and value tiles, masks columns with `offs_t < t_end`, computes scores by `tl.dot` scaled by $1/\sqrt{d}$, masks padded score columns to $-\infty$, and updates `m_i`, `l_i`, `acc`. The **store** writes partial `acc` to `Out[b, q_rows, s, :]` masked by `row_ok`, and `m_i`, `l_i` at `(b, q_rows, s)`.
 
-Three details of the layout are conventions worth stating because an off-by-one in any of them passes the shape checks and fails the tolerance. First, the row index of the partial arrays is the **query head's global index** $h\_q = h G + r$, not the group-local row $r$: the merge kernel indexes by query head, so the two kernels must agree, and a kernel that stored by $r$ would let one KV head's rows overwrite another's in the partial array. Second, the **stride arguments** include the split axis for `Out`, `M` and `L`, but those partials are written at the split's index $s$ so that split $s$ never touches another split's slice; the cache `K` and `V` have no split stride because a split reads a contiguous token range of the cache. Third, the **launch grid's split count** $s\_{\max}$ is computed on the host from the largest `kv_len` in the batch, and for a batch with ragged lengths the shorter rows' later splits run with `t0 >= t_end`: the loop body executes zero times, `m_i` stays $-\infty$, `l_i` stays 0, and `acc` stays 0 — the empty-split condition above — so the stored triple is the identity and the merge ignores it. A row whose `kv_len` ends mid-block is handled by the score mask alone; the last tile loads with `other=0` for the invalid keys, and no NaN enters because the score mask replaces the padded scores by $-\infty$ before the exponent.
+Three layout conventions matter because an off-by-one passes shapes and fails tolerance. First, partial-array rows use the **global query head index** $h\_q = h G + r$, not the group-local row. Second, **strides** include the split axis for `Out`, `M`, `L` but not for `K`, `V`. Third, $s\_{\max}$ comes from the batch's largest `kv_len`; shorter rows' later splits have `t0 >= t_end`, run zero iterations and store the identity triple. A row ending mid-block is handled by the score mask; `other=0` loads and the $-\infty$ mask keep NaN out.
 
-The wrapper `d2l.split_kv_attention` allocates the partials, launches the split kernel with a fixed `SPLIT = 256`, launches `d2l.merge_splits` with one program per `(b, H_q)` and returns the output. The partial arrays have the shape $[b, H\_q, s\_{\max}, d]$ and $[b, H\_q, s\_{\max}]$; at batch one, $s = 16$, $H\_q = 16$, $d = 128$, the output partials are $16 \times 128 \times 16 \times 4 = 131$ KB, a few hundredths of a percent of the cache read. Triton compiles the kernel per specialization of its `constexpr` arguments — `BLOCK_M`, `BLOCK_T`, `D`, `SPLIT`, and the scalar `scale` passed as a runtime argument — so the first call for a new `(BLOCK_T, D)` compiles for a second or two and later calls reuse the compiled binary; all timings warm the kernel before measuring and exclude the first call, and the notebook pins the Triton version because code generation changes between releases. The choice of `BLOCK_T = 64` and `BLOCK_M = 16` is a tile tuned for the small row count and the 128-wide head; the production kernels of the next subsections add software pipelining and per-shape tile tuning on top of the same schedule.
+The wrapper allocates partials $[b, H\_q, s\_{\max}, d]$ and $[b, H\_q, s\_{\max}]$; at batch one, $s = 16$, $H\_q = 16$, $d = 128$, output partials are 131 KB. Triton specializes on `constexpr` arguments and compiles a new `(BLOCK_T, D)` in a second or two; timings warm the kernel and exclude the first call, and Triton is pinned.
 
 ### Ragged Lengths and Masking <a id="kv-mask" name="kv-mask"></a>
 
-A batch in a serve is ragged: rows hold different numbers of cached tokens. A standard attention kernel handles raggedness with one mask per row, and the split kernel handles it with the same mask plus the empty-split rule. Each row's `kv_len` is loaded per batch row; there is no single length for the launch. In the split kernel the mask of a key block is `offs_t < min(kv_len[b], t0 + SPLIT)`: a split whose start `t0` is below the row's length processes the columns up to the row's own end (or the split's end, whichever first), and a split whose start is at or past the row's length stores the identity triple. The two conditions differ, and the difference is the ragged test: a row whose `kv_len = 270` with `SPLIT = 256` has one full split, a second split of 14 valid keys out of its 256, and the launch's $s\_{\max}$ taken from the longest row in the batched launch (say 4,096 → 16 splits) leaves 14 of the row's splits empty; the empty splits must write $-\infty$ and 0 and never a stride into the cache beyond `kv_len`.
+A served batch is ragged. Each row's `kv_len` loads per batch row; the key-block
+mask is `offs_t < min(kv_len[b], t0 + SPLIT)`. A split starting below the row's
+length processes up to the row's end or the split's end; a split starting at or
+past it stores the identity triple. A row with `kv_len = 270` and `SPLIT = 256`
+has one full split, a second with 14 valid keys, and if the launch's $s\_{\max}$
+comes from a 4,096-token row (16 splits), 14 empty splits that must write
+$-\infty$ and 0 and never read beyond `kv_len`.
 
-The correctness tests cover exactly these boundaries: random caches with `kv_len` drawn per row, the ragged-length test with one row ending in the middle of a key block, the case where a row's `kv_len` is an exact multiple of `SPLIT` (so the last split is full and the next, if launched, is empty), and an all-rows-identical baseline against float32 scaled-dot-product attention. The tolerance is a relative error below $10^{-4}$ with BF16 inputs and float32 accumulation at splits 1, 4, 16 and 64; the BF16-accumulator variant is run once and fails the tolerance at long context, which is the evidence for the float32 accumulator. The test with splits 1 is also the check that the online-softmax loop itself is right independently of the merge: the single-split result is compared with the explicit float32 attention over the same keys, and only then are the multi-split and merge cases compared with the same reference.
+Tests cover these boundaries: random per-row `kv_len`, a row ending mid-block, an
+exact multiple of `SPLIT` (last split full, next empty), and identical rows
+against float32 SDPA. Tolerance is relative error below $10^{-4}$ at splits 1, 4,
+16, 64; the BF16-accumulator variant fails once at long context. Split-1 tests
+the online loop independently of the merge.
 
 ### The Paged Variant in Detail <a id="kv-paged-detail" name="kv-paged-detail"></a>
 
-The paged kernel keeps the split schedule and the online-softmax merge and changes only how the key and value tiles are addressed. The cache is a pool of physical blocks of $B$ tokens each (16 by default), a row's block table is an integer tensor of shape $[b, L\_{\max}/B]$ mapping logical block index $j$ to the physical block holding those tokens, and the slot's logical length is `kv_len`. An inner iteration of the key loop covers one logical block: for logical positions $t \in [jB, (j+1)B)$ the physical address is `table[row, j] * B + (t mod B)`, the block's base moved to the pool and the offset inside it kept by the low bits of the logical index. The Triton kernel reads the table entry once per block and forms the pointer from the block base plus a small offset vector, so the address computation is one integer load and one multiply-add per block rather than per key; the loads themselves are coalesced within a block because a physical block is contiguous. Splits remain chunks of logical positions: a split of 256 tokens covers sixteen logical blocks of 16, which may live in any sixteen physical blocks of the pool. The mask at the `kv_len` boundary still applies and a physical block past a row's `kv_len` is never loaded; the trailing unused slots of a row's last logical block are masked exactly as paged-out columns would be.
+The paged kernel keeps the split schedule and merge and changes only addressing.
+The cache is a pool of physical blocks of $B$ tokens (16 by default); a row's
+block table is an integer tensor $[b, L\_{\max}/B]$ mapping logical block $j$ to
+its physical block; `kv_len` is the logical length. Inside the key loop, for
+logical positions $t \in [jB, (j+1)B)$ the address is
+`table[row, j] * B + (t mod B)`: one table load and one multiply-add per block
+rather than per key, with coalesced loads inside a block. A 256-token split
+covers sixteen logical blocks of 16, possibly scattered. Splits remain logical;
+the `kv_len` mask still applies, a block past `kv_len` is never loaded, and
+trailing unused slots are masked.
 
-The indirection's cost is what the timing measures. A contiguous slab needs no table lookup and reads long runs with no address translation; the paged kernel adds one table load and one integer multiply per logical block of 16 tokens and loses some coalescing at block boundaries whose physical pages are not adjacent. On the notebook's host the paged kernel reads the cache 3.2 percent slower than the contiguous kernel at block size 16 (4.54 ms against 4.40 ms at 32,768 tokens), 19 percent slower at block size 1 (one lookup per key, and no coalescing across a block), and about 1.5 percent slower at block size 256 (a few percent of table lookups against long contiguous runs). The three points are the exercise's sweep: the cost falls with the block size as $1/B$ until the blocks are large enough that the table is negligible, while the memory fragmentation the pager accepts to serve variable-length requests falls with the block size only the other way — block size 16 is the default compromise of [Paged KV Memory](14_serving-01-workloads-and-service-objectives.md#sec_lm_paged_kv), and the kernel takes the block size as a parameter with 16 as its default so the same code serves both the contiguous slab and the paged pool. Chapter 30 reuses `d2l.paged_decode_attention` as the kernel behind its `PagedKV`; the reference gather `d2l.paged_attention_ref` — the straightforward PyTorch version that gathers the selected blocks and runs an explicit attention — stays owned by that chapter as the oracle the paged kernel is tested against.
-
-The kernel's interface is the same as the contiguous one: it takes the query tensor, the pool, the block table, the row's `kv_len`, the block size and the split size, and returns the output of the same shape in the same dtype. `d2l.paged_decode_attention` runs the same partial-triple kernel and merge; the only differences are the pointer arithmetic inside the key loop and the additional arguments for the table and the pool's block count. The correctness test compares the paged kernel on a random block table (a random permutation of the pool's blocks assigned to a row) against the reference gather on the same logical tokens; a table that maps a block twice, or a row whose table has fewer entries than its `kv_len` requires, is a malformed input the wrapper rejects before launch.
+The indirection's cost: 3.2 percent slower at block size 16 (4.54 ms against
+4.40 ms at 32,768 tokens), 19 percent at block size 1 (one lookup per key), and
+about 1.5 percent at 256. Cost falls with block size as metadata shrinks, while
+allocator fragmentation grows; 16 is the default compromise from
+[Paged KV Memory](14_serving-01-workloads-and-service-objectives.md#sec_lm_paged_kv),
+and the kernel takes block size as a parameter. The interface matches the
+contiguous kernel (query, pool, block table, `kv_len`, block size, split size,
+same output shape and dtype). Correctness compares the paged kernel on a random
+block-table permutation against the reference gather; malformed tables are
+rejected by the wrapper.
 
 ### Worked Cases: One Layer at 32,768 Tokens <a id="kv-worked" name="kv-worked"></a>
 
-**The bytes and the flops.** One KV head's cache at $L = 32{,}768$, $d = 128$ and two-byte entries holds $2 L d \times 2 = 16.78$ MB of keys and values; the eight KV heads of one layer hold 134.2 MB, and the 28 layers hold 3.76 GB — the cache the opening table counts. For one query row against that head the attention's arithmetic is the two products with every key: $2 L d$ flops for the scores and $2 L d$ for the weighted values, $4 L d = 16.78$ MFLOP; the bytes read are the same 16.78 MB, so the arithmetic intensity of decode attention is **one flop per byte** (or $G$ flops per byte under GQA packing, since one read of a KV head serves $G$ query rows). The card's ridge is near 165 flops per byte, so decode attention is memory-bound by more than two orders of magnitude; every improvement this section makes is either a better use of bandwidth or a reduction in the bytes one query reads, and none of them makes the arithmetic faster because the arithmetic was never the limit.
+**Bytes and flops.** One KV head's cache at $L = 32{,}768$, $d = 128$, two-byte
+entries is $2 L d \times 2 = 16.78$ MB; eight KV heads of one layer hold 134.2
+MB; 28 layers hold 3.76 GB. One query row does $4 L d = 16.78$ MFLOP against
+16.78 MB — **one flop per byte** (or $G$ flops per byte with GQA packing). The
+ridge is near 165, so decode attention is memory-bound by two orders of
+magnitude.
 
-**The split's numbers.** A split of $S = 256$ tokens carries $2 \times 256 \times 128 \times 2 = 131$ KiB of keys and values per KV head. At the per-SM planning share of $\beta/128 = 7.8$ GB/s that is 16.8 microseconds of ideal memory time per split block; the full 32,768-token split at $s = 16$ has 128 blocks (one per SM), and the measured 4.4 ms for all 28 layers is 4.4 ms divided among the 128 split blocks of each layer — 29 GB/s per block in the steady state, the SMs taking more than their planning share once the grid fills. The merge traffic is 8.3 KB per query head against 16.78 MB of cache read per KV head: the ratio $s(d+2)/(L d) = 16 \times 130 / (32{,}768 \times 128) = 0.05$ percent, and even at $L = 8{,}192$ it is 0.2 percent, so the merge never limits the design. The table's cache-bandwidth column divides the model's 3.76 GB of cache by the attention time of the step across the layers; its first row, the explicit `einsum` path at 22.0 ms, materializes the $[H\_q, L]$ probabilities for every head and layer, which is why it is the slowest and why the module never uses it outside the error-measurement cells.
+**The split's numbers.** A 256-token split carries
+$2 \times 256 \times 128 \times 2 = 131$ KiB of keys and values. At the per-SM
+share $\beta/128 = 7.8$ GB/s that is 16.8 µs per block; 128 blocks at $s = 16$
+measured 4.4 ms for all 28 layers, about 29 GB/s per block in steady state. Merge
+traffic is 8.3 KB per query head against 16.78 MB per KV head:
+$s(d+2)/(L d) = 16 \times 130 / (32{,}768 \times 128) = 0.05$ percent (0.2 percent
+at 8,192). The `einsum` row at 22.0 ms materializes $[H\_q, L]$ probabilities.
 
-**The knee.** At batch one the grid has $8 \times s$ blocks; it reaches one block per SM at $s = 16$, and the measured bandwidth jumps from 278 GB/s at $s = 1$ and 476 at $s = 4$ to 854 GB/s at $s = 16$ and adds only 20 GB/s at $s = 64$. At batch eight the unsplit grid already has $8 \times 8 = 64$ blocks — half the SMs — and $s = 2$ fills the device: the sweep at batch eight shows the gain of all splits beyond two inside the noise. At batch sixteen the grid has 128 blocks before any split and split-KV adds nothing; a serving engine that batches at this size does not pay for splits at all. The same arithmetic in reverse gives the design rule for a different device: on the A100 of the T2 run, 108 SMs and 1,555 GB/s of bandwidth, the knee at batch one is $s = \lceil 108/8 \rceil = 14$ splits and the bound line is redrawn from 1,555 GB/s, with the kernel and the notebook unchanged.
+**The knee.** At batch one the grid has $8s$ blocks; $s = 16$ fills 128 SMs,
+bandwidth jumps 278 → 476 → 854 GB/s at $s = 1, 4, 16$, and $s = 64$ adds 20
+GB/s. At batch eight the unsplit grid has 64 blocks and $s = 2$ fills the device;
+beyond that is noise. At batch sixteen the grid has 128 blocks and split-KV adds
+nothing. On the optional A100 (108 SMs, 1,555 GB/s) the knee is
+$s = \lceil 108/8 \rceil = 14$.
 
-**The paged cost in microseconds.** The 3.2 percent at block size 16 is 0.14 ms of the 4.40 ms contiguous layer-pass: one table load and one integer address per logical block of 16 tokens across 16 × 8 × 128 logical blocks per split-step... the count is small per key and measurable per step, and the block-size sweep attributes it: at $B = 1$ the per-key lookup costs 19 percent, at $B = 256$ the table is a handful of entries per split and the cost falls to 1.5 percent. The notebook prints the ratio at each block size beside the kernel's achieved bandwidth so that the indirection's price is charged to the paged format and not to the split design.
+**The paged cost.** 3.2 percent at block size 16 is 0.14 ms of the 4.40 ms
+layer pass; at $B = 1$ the per-key lookup costs 19 percent and at $B = 256$
+about 1.5 percent. The notebook prints the ratio beside achieved bandwidth.
 
 ### The Evaluation Protocol and Artifacts <a id="kv-protocol" name="kv-protocol"></a>
 
-The section's numbers are produced under the chapter's timing discipline: every variant is warmed up, synchronized before and after, timed in seven interleaved repetitions with the minimum and maximum reported, and the first call's Triton compile time is excluded and printed once. The layer and per-step times are measured on the same tensors and the same cache contents for every variant, and the achieved bandwidth is computed from the ledger's cache bytes divided by the measured time, so the comparison is against the same 3.76 GB for every row. Where a library row (`flash_attn_with_kvcache`, FlashInfer) is absent because its wheel does not import, the row is omitted silently as the chapter's rule for optional libraries; when present, its time is in the same table with the same cache bytes. The A100 row is optional and changes only the two hardware constants — 1,555 GB/s and 108 SMs — the table prints.
-
-The correctness cells come first and are kept with the artifacts: the split kernel against float32 scaled-dot-product attention on random caches with per-row `kv_len`, the ragged-length test, the exact-multiple-of-split test, the splits 1, 4, 16, 64 tolerance below $10^{-4}$, the GQA head-order test, the merge against direct softmax, and the paged kernel against the reference gather on a random block table. The artifacts are the kernel source with `#@save`, the timing table and the correctness log as JSON, and one `d2l.bench_decode` result per variant; the table's claims (85 percent of the device bandwidth at the knee, the gain vanishing at $b H\_{kv} \ge$ the SM count, the paged cost a few percent at block size 16) are read from that artifact, with each stated with the minimum and maximum of its repetitions beside it.
+Every variant is warmed up, synchronized, timed in seven interleaved repetitions with min and max, first-call compile excluded. Layer and step times use the same tensors and cache; bandwidth is ledger cache bytes over measured time. Correctness cells kept: split kernel against float32 SDPA on random per-row `kv_len`, ragged and exact-multiple tests, tolerance below $10^{-4}$ at splits 1, 4, 16, 64, GQA head order, merge against direct softmax, paged kernel against the reference gather. Artifacts: kernel source with `#@save`, logs as JSON, one `d2l.bench_decode` per variant.
 
 ### Related Methods and Contrasts <a id="kv-relations" name="kv-relations"></a>
 
-**Prefill attention** is the same computation with many queries instead of one. A prefill T-token step has $T$ queries per head, so its query axis supplies the parallel tiles and FlashAttention's grid over query and key tiles fills the SMs without splits; the decode kernel of this section is the T = 1 limit of the same online softmax, plus the split over the key axis that replaces the missing query tiles. **Speculative verification** of [Speculative Decoding](13_inference-02-speculative-decoding.md#sec_lm_speculative) and the tree pass of [Drafters and Multi-Token Prediction](13_inference-02-speculative-decoding.md#sec_lm_drafters) run the attention with $T = \gamma + 1$ or a tree's tokens of queries; that is a prefill-like pass over the draft positions against the full cache, and the same `forward(tokens, pos)` primitive and the same kernel handle it with the query tile widened and the mask expanded to the tree's ancestor structure. The one consequence for [Deterministic and Batch-Invariant Inference](#sec_lm_deterministic_inference) is the fixed split **size** rather than count: the split count follows `kv_len` and not the batch, so a row's reduction tree is the same however many rows share the step. **GQA and MQA** change the grid's head factor: fewer KV heads means fewer blocks before splits, so the split is more important for MQA ($H\_{kv} = 1$) than for full multi-head attention, and the packing of $G$ queries per KV head raises the kernel's arithmetic intensity by $G$ while leaving its bandwidth target unchanged. **Paged memory** of [Paged KV Memory](14_serving-01-workloads-and-service-objectives.md#sec_lm_paged_kv) is the serving relative the paged kernel serves; **KV-cache quantization** of [KV-Cache Quantization](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization) changes the bytes read per key and pairs with the split kernel through the int8 exercise of [Exercises](#exercises-2); **sliding windows and attention sinks** of [The KV Cache and Cache Reduction](03_transformers-01-the-transformer-block.md#sec_kv-cache) change which keys a query reads at all; and **latent attention** of [Latent Attention and Cross-Layer KV Sharing](15_architectures-02-latent-attention-and-cross-layer-kv-sharing.md#sec_lm_mla) changes the cache's shape and the head's arithmetic, which the kernel's `D` constexpr and stride arguments would carry as another specialization.
+**Prefill attention** is the same computation with $T$ queries filling the SMs; decode is its $T = 1$ limit plus the key split. **Speculative verification** and tree passes are prefill-like with widened query tiles, and determinism needs the fixed split **size**. **GQA and MQA** change the head factor. **Paged memory**, **KV-cache quantization**, **sliding windows and sinks**, and **latent attention** are the related levers; quantization pairs with the int8 exercise.
 
 ### Limits of the Evidence <a id="kv-limits" name="kv-limits"></a>
 
-The evidence is one kernel, one host and one model family. The kernel is the Triton split-KV of this section, with `BLOCK_M = 16` and `BLOCK_T = 64` fixed; a tuned production kernel (flash-attention, FlashInfer) adds tile sizes, pipelining and split heuristics that the notebook's kernel does not, and its 85-90 percent of device bandwidth at the knee is the ceiling the notebook's 85 percent sits just below. The host is the Ada build box whose measured 1 TB/s is used in every bound; the A100 figures (1,555 GB/s, 108 SMs) are named as the optional T2 constants and not run here, and Hopper and Blackwell have their own ratios. The model is Qwen3-0.6B at batch one and eight and Qwen3-4B at batch one to 16,384 tokens: larger head widths, other GQA ratios (Qwen3-4B has four query heads per KV head rather than two) and latent attention change the tile shapes and the bytes per query; the derivations carry, the measured numbers do not transfer. The paged cost is measured with a random block table, not with a real allocator's fragmentation; the block-size sweep isolates the indirection, and how the table is built is [Paged KV Memory](14_serving-01-workloads-and-service-objectives.md#sec_lm_paged_kv)'s. The accuracy of the kernel is a tolerance against float32 attention, not a model evaluation; the model-level effect of an int8 or FP8 kernel is the exercise's hook and [KV-Cache Quantization](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization)'s subject.
+One kernel, one host, one model family: Triton split-KV with fixed `BLOCK_M = 16`, `BLOCK_T = 64`; production kernels add tuning, pipelining and split heuristics. Host is the Ada build box (1 TB/s); A100 figures are optional constants. Models are Qwen3-0.6B and Qwen3-4B; other head widths or latent attention change tile shapes and bytes per query. Paged cost uses a random block table; accuracy is a tolerance against float32 attention, not a model evaluation.
 
 ### Open Questions <a id="kv-open" name="kv-open"></a>
 
-**An int8 kernel for keys and values.** The exercise asks for the kernel of this section modified to load int8 keys and values with per-token or per-channel scales and dequantize in registers before the dot product; the cache bytes read fall by two, the arithmetic intensity rises by two, and the measured bandwidth and the output difference against the BF16 kernel are the evidence [KV-Cache Quantization](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization) refers to for its decode-speed prediction.
-
-**A split heuristic that is batch-invariant and fast.** The fixed split size of 256 serves both the speed and the determinism of [Deterministic and Batch-Invariant Inference](#sec_lm_deterministic_inference); a heuristic that chooses the split count (like FlashInfer's) gains a little at intermediate batches while making the reduction tree depend on the batch. Whether a shape-polymorphic kernel can have both, and how much the tuned count buys over the fixed size at 8,192 tokens, is not settled by the notebook's fixed-size table.
-
-**Wider heads and latent attention.** The head widths of the chapter's models are 128; a head width of 256 changes the tile's register budget and the `D` constexpr, and latent attention's compressed cache changes the per-token bytes and needs a different decoder kernel entirely. The latency of the split kernel on those shapes is a measurement for the architectures it serves.
-
-**Splits over the query group.** The kernel packs the $G$ query heads of a KV head into the tile's rows; for $G$ larger than the 16-row tile (an MQA group with 32 or 64 query heads) the rows spill into multiple blocks and each block re-reads the same KV head, which the packing does not deduplicate. A kernel that packs a larger row tile, or shares the KV tile across blocks in shared memory or L2, is an open design for MQA models.
+**An int8 kernel for keys and values** dequantizing in registers would halve cache bytes. **A batch-invariant, fast split heuristic**: FlashInfer-style counts gain at intermediate batches but make the tree batch-dependent. **Wider heads and latent attention** need different tiles and kernels. **Splits over the query group** spill rows to blocks that re-read the KV head when $G$ exceeds the tile.
 
 ### A Checklist for a Decode Attention Kernel <a id="kv-checklist" name="kv-checklist"></a>
 
-1. **Compute the grid and the bytes first**: $b \times H\_{kv}$ blocks without splits, the cache bytes per step $2 b L H\_{kv} d e$, the per-block planning share $\beta / N\_{\text{SM}}$, and the splits $s \ge N\_{\text{SM}} / (b H\_{kv})$ with the length cap $s \le \lceil L / S \rceil$. Print the predicted knee.
-2. **Fix the split size for determinism** (256 tokens), compute the count from the maximum `kv_len`, and write the empty split's triple as $m = -\infty$, $l = 0$, $o = 0$; a merge must form $m$ before any weight.
-3. **Use the online-softmax update and the merge identity exactly**: $m' = \max(m, m\_{\text{new}})$, $\alpha = e^{m - m'}$, $l' = \alpha l + \sum e^{a\_t - m'}$, $o' = \alpha o + \sum e^{a\_t - m'} v\_t$; keep $l$ and $o$ in float32 and cast only at the store; subtract the maximum before any exponential.
-4. **Pack the GQA group into the row dimension** with the query heads of a group contiguous in memory, aggregate the rows of a KV head in one block, and test the head order against scaled-dot-product attention on a cache with distinct per-head values.
-5. **Mask ragged lengths at `kv_len[row]`**: padded columns score $-\infty$, splits past a row's length are empty triples, a row whose length is a multiple of the split size has a full last split and empty ones after; run the ragged and exact-multiple tests.
-6. **Test correctness before timing**: splits 1, 4, 16 and 64 against float32 attention below $10^{-4}$ relative error, the merge against direct softmax, the float32 accumulator against a BF16 one at long context, and the paged kernel against the reference gather on a random block table.
-7. **Time the variants under one discipline**: warm up, synchronize, interleave the variants, report min and max, exclude the first-call compile, compute achieved bandwidth from the ledger's cache bytes, and gate the optional library rows behind a try/except that omits them when the wheel is absent.
-8. **Measure the paged cost against the contiguous slab** at the block sizes 1, 16 and 256, state the block-size default 16, and leave the reference gather to [Paged KV Memory](14_serving-01-workloads-and-service-objectives.md#sec_lm_paged_kv).
-9. **Report the A100 and other constants as conditional**: the same cell with 1,555 GB/s and 108 SMs on an A100 if a runner exists; do not mix one host's bandwidth into another's bound.
-10. **Record the artifacts**: the kernel source with `#@save`, the timing and correctness logs as JSON, the variant table with each row's bound, and the claims stated with the min–max interval and the knee where the derivation puts it.
+1. **Compute grid and bytes first**: $b H\_{kv}$ blocks unsplit, cache bytes $2 b L H\_{kv} d e$, per-block share $\beta / N\_{\text{SM}}$, splits $s \ge N\_{\text{SM}} / (b H\_{kv})$ with cap $\lceil L / S \rceil$.
+2. **Fix the split size** at 256 for determinism, count from max `kv_len`, empty split $m = -\infty$, $l = 0$, $o = 0$, $m$ before merge weights, $l$ and $o$ in float32; pack the GQA group in rows and mask ragged lengths.
+3. **Test correctness before timing** (splits 1, 4, 16, 64 below $10^{-4}$, merge against softmax, float32 against BF16 accumulation, paged kernel against the reference gather), then warm up, synchronize, interleave, report min/max, exclude compile, gate optional libraries.
+4. **Measure paged cost** at block sizes 1, 16, 256; state the 16 default; report other hardware constants conditionally; record kernel source, logs, claims with intervals and the knee.
 
 ### What the Section Establishes <a id="kv-closing" name="kv-closing"></a>
 
-Decode attention has one query per head, so a FlashAttention-style grid over queries launches only $b \times H\_{kv}$ blocks — eight at batch one for Qwen3-0.6B, a sixteenth of the SMs, with about a quarter of the device bandwidth reached. Split-KV partitions the length axis into chunks of 256 tokens, each block accumulating a partial $(m, l, o)$ triple by the online softmax of [Eq. 10.5.2](02_attention-02-positional-information.md#eq_online-softmax) and the merge combining the triples by the same rescaling identity; a grid of $p = b H\_{kv} s$ blocks reads at $\min(p \beta\_1, \beta)$ and the splits that fill the device are $s \ge \beta/(b H\_{kv} \beta\_1)$, sixteen at batch one, eight KV heads and 128 SMs, with the merge's $s(d+2)$ floats per head below 0.2 percent of the cache. GQA packing puts the $G$ query heads of a KV head in the tile's row dimension and reads the cache once per group instead of once per query head; the Triton kernel is one object with program ids over (batch, KV head, split), a key-block loop with the running maximum, float32 accumulation, a `kv_len` mask, and the identity triple for empty splits; the paged variant adds `physical = table[row, t // B]` inside the loop at a measured cost of about 3 percent at block size 16 and is Chapter 30's `PagedKV` kernel. On the Ada host at batch one and 32,768 tokens the attention pass falls from 13.7 ms with SDPA (274 GB/s) to 4.4 ms at $s = 16$ (854 GB/s, 85 percent of the device), the step from 15.1 ms to 5.8 ms (33 to 85 percent of the ledger bound), the knee at sixteen splits, and the gain gone by batch sixteen where the unsplit grid already fills the SMs.
+Decode attention has one query per head, so a query-tiled grid launches only $b \times H\_{kv}$ blocks — eight at batch one, a sixteenth of the SMs, about a quarter of device bandwidth. Split-KV partitions the length axis into 256-token chunks accumulating $(m, l, o)$ through the online softmax and merging by the same identity; a grid of $p = b H\_{kv} s$ reads at $\min(p \beta\_1, \beta)$, with $s \ge \beta/(b H\_{kv} \beta\_1)$ — sixteen at batch one — and merge traffic below 0.2 percent of the cache. GQA packing reads the cache once per group. The Triton kernel is one object; the paged variant adds `physical = table[row, t // B]` at about 3 percent at block size 16. At 32,768 tokens the layer falls from 13.7 ms (SDPA, 274 GB/s) to 4.4 ms at $s = 16$ (854 GB/s, 85 percent), the step from 15.1 to 5.8 ms (33 to 85 percent), the knee at sixteen splits, the gain gone by batch sixteen.
 
 ### Notation for This Section <a id="kv-notation" name="kv-notation"></a>
 
@@ -646,66 +781,108 @@ Decode attention has one query per head, so a FlashAttention-style grid over que
 
 ### Reading the Section's Claims <a id="kv-reading" name="kv-reading"></a>
 
-The section makes four kinds of statements. The **identities** — the grid $b \times H\_{kv}$ without splits and $b H\_{kv} s$ with them, the bandwidth model $\min(p \beta\_1, \beta)$ and $s \ge \beta/(b H\_{kv} \beta\_1)$, the online-softmax update and the merge identity (associative, with the empty triple as identity), the merge traffic $s(d + 2)$ floats per head and the ratio $s(d+2)/(Ld)$, and the one-flop-per-byte intensity of decode attention — are derivations, and the worked cases check them on the section's numbers. The **implementation checks** — the Triton kernel against float32 scaled-dot-product attention below $10^{-4}$ at splits 1, 4, 16 and 64, the ragged and exact-multiple masks, the GQA head order, the merge against direct softmax, the float32 against BF16 accumulator, and the paged kernel against the reference gather — are exact to float tolerance and fail loudly. The **model claims** — the variant table's times and achieved bandwidth at batch one and 32,768 tokens, the knee at $s = 16$, the batch-8 and batch-16 crossovers, the whole-decoder steps at 512, 8,192 and 32,768 tokens, and the paged costs at block sizes 1, 16 and 256 — are measured on the Ada host against the ledger's cache bytes, with the optional library rows (flash-attention, FlashInfer) present only when their wheels import. The **directions from the literature** — that splitting the cache across blocks and merging softmax statistics reads it at full bandwidth (Flash-Decoding), that production kernels add tile tuning and pipelining on top of the same schedule (flash-attention, FlashInfer), and that the paged read is the layout PagedAttention needs — are stated where the section's measurement agrees; the magnitudes are the notebook's and the host's.
-
-<!-- Figure slot: fig_lm_split_kv: one query against a cache cut into chunks, each with its (m, l, o), and the merge. -->
-<!-- Figure slot: fig_lm_decode_grid: the grid of thread blocks at batch 1 against 128 SMs, with and without splits. -->
-<!-- Figure slot: fig_lm_decode_context: step time against context for the attention variants with the bandwidth bound. -->
+**Identities** — grid $b H\_{kv}$ and $b H\_{kv} s$, bandwidth model $\min(p \beta\_1, \beta)$, online-softmax update and associative merge with the empty triple as identity, merge traffic $s(d+2)$ floats per head, one-flop-per-byte intensity — are derivations checked in worked cases. **Implementation checks** (kernel below $10^{-4}$ at splits 1, 4, 16, 64, ragged and exact-multiple masks, GQA head order, merge against direct softmax, float32 against BF16 accumulation, paged kernel against the reference gather) fail loudly. **Model claims** (variant table, knee at $s = 16$, batch-8/16 crossovers, whole-decoder steps, paged costs) are measured on the Ada host against ledger cache bytes. **Directions from the literature** (Flash-Decoding, production kernel tuning, paged reads) agree with measurement.
 
 ### Summary <a id="summary-2" name="summary-2"></a>
 
-- A decode step attends with one query per head, so a FlashAttention-style kernel launches $b \times H\_{kv}$ thread blocks; at batch one Qwen3-0.6B's eight KV heads occupy 8 of 128 SMs and reach about a quarter of the device's bandwidth.
-- Split-KV partitions the length axis into $s$ chunks, each writing a partial $(m, l, o)$ triple, and merges them with the online-softmax rescaling identity of [Eq. 10.5.2](02_attention-02-positional-information.md#eq_online-softmax).
-- A grid of $p = b H\_{kv} s$ blocks reads at $\min(p \beta\_1, \beta)$; the splits that fill the device are $s \ge \beta / (b H\_{kv} \beta\_1)$ — sixteen at batch one, eight KV heads and 128 SMs — and the merge's $s(d+2)$ floats per head are below 0.2 percent of the cache at $L = 8{,}192$.
-- GQA packing puts the $g$ query heads of a KV group in the tile's row dimension, reading the cache once per group instead of once per query head: a factor of $g$ (2 for Qwen3-0.6B, 8 for wide-group models); the head order is tested.
-- The Triton kernel is one object: program ids over (batch, KV head, split), a key-block loop with a running maximum, float32 accumulation of `l` and `o`, a `kv_len` mask, and $m = -\infty$, $l = 0$ for empty splits; the split count is fixed by the 256-token split size so it depends on `kv_len` only, which [Section 29.3](#sec_lm_deterministic_inference) needs.
-- The paged variant reads a block table inside the loop (`physical = table[row, t // B]`), costs about 3 percent at block size 16, and is the kernel behind Chapter 30's `PagedKV`; `flash_attn_with_kvcache` and FlashInfer are the oracle and the measuring stick.
-- Measured at batch one and 32,768 tokens: the attention layer falls from 13.7 ms (SDPA, 274 GB/s) to 4.4 ms at $s = 16$ (854 GB/s, 85 percent of the device), the step from 15.1 ms to 5.8 ms (33 to 85 percent of the ledger bound), the knee at $s = 16$, and the gain gone by batch 16.
-- The schedule in numbers: $S = 256$ tokens per split (131 KiB of keys and values per KV head), $s = \lceil \max kv\_len / S \rceil$ splits, grid $b H\_{kv} s$; a split's bytes are $2Sde$, the merge's $s(d+2)$ floats per query head (8.3 KB, 0.05 percent of the cache at 32,768 tokens), and the arithmetic intensity of decode attention is one flop per byte (×$G$ with GQA packing), so the kernel is always memory-bound on the card's ridge of 165.
-- The merge is the online-softmax update applied to whole splits: $m = \max(m\_1, m\_2)$, $w\_i = e^{m\_i - m}$, $l = \sum w\_i l\_i$, $o = \sum w\_i o\_i$, associative and commutative, with the empty split ($m = -\infty$, $l = 0$) as its identity; $l$ and $o$ accumulate in float32 from BF16 loads, and a BF16 accumulator fails the tolerance at long context.
-- The kernel's conventions: program ids over (batch, KV head, split); the $G$ query rows of a KV head packed into a 16-row tile; partials indexed by the global query head $hG + r$; the `kv_len` mask sets padded scores to $-\infty$; splits past a row's length write the identity triple; the split count comes from the batch's maximum length and the fixed split size (the determinism rule).
-- The paged variant replaces the contiguous key loop with `physical = table[row, t // B]` and `t mod B` inside each logical block, costs about 3 percent at block size 16 (19 percent at 1, 1.5 percent at 256), and is the kernel behind Chapter 30's `PagedKV`; the reference gather stays with that chapter, and the optional A100 constants are 1,555 GB/s and 108 SMs.
+- A decode step has one query per head: a query-tiled kernel launches $b \times H\_{kv}$ blocks; at batch one Qwen3-0.6B's eight KV heads occupy 8 of 128 SMs and reach about a quarter of device bandwidth.
+- Split-KV partitions the length axis into $s$ chunks writing partial $(m, l, o)$ triples, merged by the online-softmax rescaling identity of [Eq. 10.5.2](02_attention-02-positional-information.md#eq_online-softmax); splits $s \ge \beta / (b H\_{kv} \beta\_1)$ — sixteen at batch one — and merge traffic is below 0.2 percent of cache at $L = 8{,}192$.
+- GQA packing puts the $g$ query heads in the row dimension (factor 2 for Qwen3-0.6B, 8 for wide groups); the Triton kernel has program ids over (batch, KV head, split), a key-block loop with running maximum, float32 accumulation, a `kv_len` mask, and $m = -\infty$, $l = 0$ for empty splits; the fixed 256-token split size makes the count depend on `kv_len` only.
+- The paged variant reads `physical = table[row, t // B]`, costs about 3 percent at block size 16 (19 percent at 1, 1.5 percent at 256), and is Chapter 30's `PagedKV` kernel.
+- Measured at batch one and 32,768 tokens: the layer falls from 13.7 ms (SDPA, 274 GB/s) to 4.4 ms at $s = 16$ (854 GB/s, 85 percent), the step from 15.1 to 5.8 ms (33 to 85 percent), knee at $s = 16$, gain gone by batch 16; intensity is one flop per byte ($\times G$ with packing), memory-bound against ridge 165.
 
 ### Exercises <a id="exercises-2" name="exercises-2"></a>
 
-1. **(check) Thread blocks without splits.** How many thread blocks does a decode attention kernel launch at batch 4, eight KV heads and no splits, and what fraction of a 132-SM device do they occupy? What does the answer say about batch 4 on that device?
-1. **(derive) Splits that fill the device.** Derive $s \ge \beta / (b H\_{kv} \beta\_1)$ for the splits that reach device bandwidth, and the batch above which a single split suffices, as a function of the SM count and $H\_{kv}$. Evaluate for $H\_{kv} = 8$ on a 128-SM device.
-1. **(derive) Merging two partial triples.** Show that the merge of two partial $(m, l, o)$ triples by $m = \max(m\_1, m\_2)$, $w\_i = e^{m\_i - m}$, $l = \sum w\_i l\_i$, $o = \sum w\_i o\_i$, $\text{out} = o / l$ equals the softmax over the union of the two chunks, and say why the operation is associative.
-1. **(measure) Splits from 1 to 256.** At 32,768 tokens, sweep the split count from 1 to 256 in powers of two against the layer's time and achieved bandwidth; locate the knee and compare it with the splits the derivation predicts for the host's SM count.
-1. **(measure) Block sizes for the paged kernel.** Time `d2l.paged_decode_attention` at block sizes 1, 16 and 256 against the contiguous kernel at 32,768 tokens, and explain the ordering from the number of indirections per key block and the loads per indirection.
-1. **(measure) Batch where split-KV stops mattering.** Sweep the batch from 1 to 32 at 8,192 tokens for $s = 1$ and $s = 16$, and find the batch at which the two times coincide; compare with $b H\_{kv} \ge$ the SM count.
-1. **(open) Int8 keys and values in the kernel.** Change the kernel to load int8 keys and values with per-token scales and dequantize in registers, match its outputs against the BF16 kernel on the same tokens (allowing the quantization error), and time the gain in cache bandwidth at 32,768 tokens; this is the kernel hook that [Section 29.6](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization) builds on.
-
-1. **(derive) The intensity of decode attention.** Show that one query head's attention against a cache of length $L$ reads $4Lde$ bytes and does $4Ld$ flops, so its arithmetic intensity is $2/e$ flops per byte — one for BF16 — independently of $L$ and $d$, and is multiplied by $G$ when the $G$ query heads of a KV head share the read. Evaluate for BF16 and for a 4-bit KIVI cache and say whether decode attention can ever be compute-bound on a card with ridge $\pi/\beta$.
-1. **(measure) The merge's share.** Time the split kernel and the merge kernel separately at 8,192 and 32,768 tokens for $s \in \lbrace 4, 16, 64 \rbrace$; plot the merge's measured share of the attention time against $s(d+2)/(Ld)$ and say at which split count the merge first exceeds one percent of the attention time.
+1. **(check) Thread blocks without splits.** How many blocks at batch 4, eight KV heads and no splits, and what fraction of a 132-SM device?
+1. **(derive) Splits that fill the device.** Derive $s \ge \beta / (b H\_{kv} \beta\_1)$ and the batch above which one split suffices; evaluate for $H\_{kv} = 8$ on 128 SMs.
+1. **(derive) Merging two partial triples.** Show the merge equals the softmax over the union of two chunks and why it is associative.
+1. **(measure) Splits from 1 to 256.** At 32,768 tokens sweep splits in powers of two against time and bandwidth; locate the knee against the host's SM count.
+1. **(measure) Block sizes for the paged kernel.** Time `d2l.paged_decode_attention` at block sizes 1, 16, 256 against the contiguous kernel at 32,768 tokens and explain the ordering.
+1. **(measure) Batch where split-KV stops mattering.** Sweep batch 1 to 32 at 8,192 tokens for $s = 1$ and $s = 16$; find where times coincide and compare with $b H\_{kv} \ge$ the SM count.
+1. **(open) Int8 keys and values in the kernel.** Dequantize int8 keys/values with per-token scales in registers, match BF16 within quantization error, and time the gain at 32,768 tokens.
+1. **(derive) The intensity of decode attention.** Show one query head against length $L$ reads $4Lde$ bytes and does $4Ld$ flops, intensity $2/e$ flops per byte (one for BF16), multiplied by $G$ with sharing; evaluate for BF16 and a 4-bit KIVI cache.
+1. **(measure) The merge's share.** Time split and merge kernels separately at 8,192 and 32,768 tokens for $s \in \lbrace 4, 16, 64 \rbrace$; find where the merge first exceeds one percent.
 
 ## Deterministic and Batch-Invariant Inference <a id="sec_lm_deterministic_inference" name="sec_lm_deterministic_inference"></a>
 
-
-The reader runs a prompt alone and then as one row of a batch of eight on the decoder of [A Fast Decoder on One GPU](#sec_lm_fast_decoder), with temperature zero and the same weights, and gets two different greedy continuations after a few dozen tokens. This is not sampling noise: there is no sampling, the seed is fixed, and nothing in the program reads a clock. The continuation is a deterministic function of the batch the request happened to share. The opening cell counts the effect over 64 prompts from the book corpus (`d2l.book_corpus`), each decoded greedily for 128 tokens alone and as a row of a batch of eight with random co-batched prompts: 49 of the 64 continuations (77 percent) diverge within 128 tokens, the median first divergence is at position 14, and the top-2 logit gap at the divergence is below the 0.012 logit units by which the batch-1 and batch-8 logits differ at the same position. The questions of this section are what in a deterministic program depends on the other rows, and what it costs to remove the dependence.
+The reader runs a prompt alone and then as one row of a batch of eight on the
+decoder of [A Fast Decoder on One GPU](#sec_lm_fast_decoder), with temperature
+zero and the same weights, and gets two different greedy continuations after a
+few dozen tokens. Nothing in the program reads a clock; the continuation is a
+deterministic function of the batch the request happened to share. Over 64 book
+prompts decoded greedily for 128 tokens alone and as a row of a batch of eight,
+49 of 64 (77 percent) diverge within 128 tokens, the median first divergence is
+at position 14, and the top-2 logit gap at divergence is below the 0.012 logit
+units by which batch-1 and batch-8 logits differ. This section asks what depends
+on the other rows and what it costs to remove the dependence.
 
 ### Where the Batch Enters the Logits <a id="det-where" name="det-where"></a>
 
-Every floating-point sum is ordered, and the order is chosen by the kernel from the shapes of its inputs. A matrix multiply with $M$ rows, $K$ inputs and $N$ outputs is tiled; the library picks a tile size and, for large $K$, a **split-K** strategy that sums the $K$ axis in several thread blocks and combines their partial sums, and the pick is a function of $M$ because $M$ is what changes the occupancy of the tile grid. A row's dot product of $K$ terms is therefore reduced in one tree when the row is alone and in a different tree when it is one of eight, and floating-point addition is not associative, so the two sums differ in their last bits. The same happens in the split-KV attention of [Decode Attention Kernels](#sec_lm_decode_kernels) when its split count is chosen from the context and the batch rather than from the length alone, in the reduction of a norm over the hidden dimension, and in the output head's multiply by the vocabulary matrix. Chunked prefill adds a fourth source: a token's query is computed in a step of $T = 7$ or $T = 64$ tokens instead of the whole prompt, so even a single request is batched differently from itself.
+Every floating-point sum is ordered, and kernels choose the order from input
+shapes. A matrix multiply with $M$ rows, $K$ inputs and $N$ outputs is tiled; the
+library picks a tile size and, for large $K$, a **split-K** strategy summing $K$
+across thread blocks and combining partial sums, and the pick depends on $M$
+because $M$ changes tile-grid occupancy. A row's dot product of $K$ terms is
+therefore reduced in one tree alone and another tree in a batch of eight;
+floating-point addition is not associative, so the sums differ in their last
+bits. The same happens in split-KV attention when its split count depends on
+batch or context, in the norm reduction over the hidden dimension, and in the
+output head's vocabulary multiply. Chunked prefill adds a fourth source: a
+query is computed in a step of $T = 7$ or $T = 64$ tokens instead of the whole
+prompt.
 
-The perturbation is small and its size is computable. For a dot product of $K$ terms in floating point with unit roundoff $\varepsilon$, two summation orders differ by at most about $K \varepsilon \max\_i \lvert x\_i w\_i \rvert$, the textbook bound of Higham; the classic example is that $(10^8 + 1) - 10^8 = 0$ in float32 while $(10^8 - 10^8) + 1 = 1$. On the notebook's Qwen3-0.6B runs the largest logit difference between the batch-1 and batch-8 logits at a shared prefix position is 0.012 and the median 0.003.
+The perturbation is small and computable. For a dot product of $K$ terms with
+unit roundoff $\varepsilon$, two orders differ by at most about
+$K \varepsilon \max\_i \lvert x\_i w\_i \rvert$ (Higham's bound); the classic
+example is $(10^8 + 1) - 10^8 = 0$ in float32 while $(10^8 - 10^8) + 1 = 1$. On
+Qwen3-0.6B the largest batch-1/batch-8 logit difference at shared prefixes is
+0.012 and the median 0.003.
 
 ### Why a Small Difference Becomes a Different Token <a id="det-why" name="det-why"></a>
 
-A greedy choice is the arg-max of the logits. Let $g\_t = z\_{(1),t} - z\_{(2),t}$ be the top-2 gap at position $t$, and let $\delta$ be the logit perturbation between two runs of the same prefix. The chosen token flips at position $t$ exactly when $g\_t$ is smaller than the perturbation; the flip changes the token fed to the next step, so from there on the two continuations are different texts and every later comparison is between unrelated prefixes. The rate of flips is therefore the probability that a near-tie falls below the perturbation: with independent gaps, a flip at step $t$ has probability $P(g\_t \lt \delta)$ and the expected position of the first flip is the inverse of that probability.
+A greedy choice is the arg-max. Let $g\_t = z\_{(1),t} - z\_{(2),t}$ be the top-2
+gap at position $t$ and $\delta$ the logit perturbation. The chosen token flips
+exactly when $g\_t < \delta$; the flip changes the next step's token, so later
+comparisons are between unrelated prefixes. Under independent gaps, a flip at
+step $t$ has probability $P(g\_t < \delta)$ and the expected first flip is the
+inverse of that probability.
 
-The empirical numbers make the argument quantitative. On the batch-1 reference continuations of the 64 prompts — $64 \times 128 = 8{,}192$ positions — the fraction whose top-2 gap is below the measured 0.012 is 2.4 percent. Under the independence assumption that predicts an expected first flip at $1 / 0.024 = 42$ positions and a fraction diverging within 128 tokens of $1 - (1 - 0.024)^{128} = 96$ percent. The measurement sees 77 percent diverging and a mean first-divergence position of 24 (median 14): both within a factor under two of the prediction, in the direction the clustering of near-ties implies, since a position with two plausible candidates is followed by more such positions and the flips are not independent. The mechanism check is sharper than the rate: of the 49 first divergences, 47 occur at positions where the batch-1 top-2 gap is below 0.012; the two others sit within a factor of two of the measured perturbation. The smallest case is a three-term sum in BF16: $(1.0 + 0.003) + 0.003$ is $1.0$, because $1.0 + 0.003$ rounds to $1.0$ at seven mantissa bits (the half-ulp at $1.0$ is $0.0039$), while $1.0 + (0.003 + 0.003)$ is $1.0078125$, because the two small terms first add to $0.006$, which clears the half-ulp; the difference is of the same kind as the 0.012.
+On the 64 reference continuations ($8{,}192$ positions), 2.4 percent have
+top-2 gap below the measured 0.012. Independence predicts an expected first flip
+at $1/0.024 = 42$ positions and 96 percent diverging within 128 tokens
+($1 - (1 - 0.024)^{128}$). The measurement is 77 percent diverging and a mean
+first-divergence position of 24 (median 14) — both within a factor under two,
+in the direction clustering of near-ties implies. Of the 49 first divergences,
+47 occur at positions with batch-1 gap below 0.012; the other two sit within a
+factor of two of the perturbation. The smallest case is a three-term BF16 sum:
+$(1.0 + 0.003) + 0.003$ is $1.0$ (half-ulp at 1.0 is 0.0039), while
+$1.0 + (0.003 + 0.003)$ is $1.0078125$ because the small terms clear the half-ulp.
 
 ### Batch-Invariant Kernels and det_mode <a id="det-kernels" name="det-kernels"></a>
 
-Removing the dependence means removing the shape-dependent choice. Four changes do it, and the notebook wraps them in one context manager, `d2l.det_mode(token_pad=None, key_pad=None, fixed_split=256)`:
+Removing the dependence means removing shape-dependent choices. Four changes do
+it, wrapped in one context manager,
+`d2l.det_mode(token_pad=None, key_pad=None, fixed_split=256)`:
 
-- **A fixed-tile GEMM with no split-K.** Every linear layer routes through `d2l.fixed_tile_matmul`, a Triton kernel with one tile configuration ($B\_M = 16$, $B\_N = 64$, $B\_K = 64$) whose grid covers only the output tiles and whose $K$ loop ascends in a fixed order, so every output element's sum is a fixed reduction tree independent of $M$; rows are independent, and masked padding rows never change another row's accumulation. There is no split-K and no atomic addition, so nothing about the reduction depends on the batch. `d2l.det_mode` pads the token axis to a multiple of $B\_M$ and the key axis to a multiple of the key block through `token_pad` and `key_pad`, so a decode step ($T = 1$), a chunked prefill ($T = 7$ or $64$) and a full prefill present the same shapes.
-- **A fixed split size in attention.** [Decode Attention Kernels](#sec_lm_decode_kernels) already fixes the split size at 256 tokens so that the split count depends on a row's `kv_len` only; `det_mode` sets `fixed_split=256` and keeps the key block fixed, so a row's attention reduction tree is the same in any batch and under any chunking of the prefill. (This is the difference between a fixed split *count*, which would change with `kv_len` and batch, and a fixed split *size*.)
-- **The math attention backend** wherever no batch-invariant kernel is available, since a fused kernel may dispatch on shape; the cost is the slower explicit materialization of the probabilities.
-- **The process settings** of [Section 5.8](10_builders-guide.md#sec_repro) and [Deterministic Arithmetic](10_builders-guide.md#subsec_deterministic_arithmetic): `torch.use_deterministic_algorithms(True)` and the cuBLAS workspace setting, TF32 off, and the library autotuner off, so that the tile pick is not re-chosen between calls. Atomics, autotuning and a workspace that changes between runs are the three ways nondeterminism returns beyond the batch; a seed fixes none of them.
-
-The fixed-tile matmul is the kernel of the section, and the only code cell long enough to show: one program per output tile, a $K$ loop in ascending order, float32 accumulation, masked rows and columns.
+- **A fixed-tile GEMM with no split-K.** Every linear routes through
+  `d2l.fixed_tile_matmul`, a Triton kernel with one tile configuration
+  ($B\_M = 16$, $B\_N = 64$, $B\_K = 64$), a grid over output tiles only, and a
+  `K` loop in fixed ascending order, so each output element's reduction tree is
+  independent of $M$; rows are independent and masked padding rows never change
+  another row's accumulation. `det_mode` pads the token axis to a multiple of
+  $B\_M$ and the key axis through `token_pad` and `key_pad`, so decode ($T = 1$),
+  chunked prefill ($T = 7$ or 64) and full prefill present the same shapes.
+- **A fixed split size in attention.** [Decode Attention Kernels](#sec_lm_decode_kernels)
+  fixes the split size at 256 tokens; `fixed_split=256` keeps the count a
+  function of `kv_len` only, with a fixed key block. (A fixed split *count* would
+  vary with length and batch.)
+- **The math attention backend** wherever no batch-invariant kernel exists, at
+  the cost of explicit probability materialization.
+- **Process settings** of [Section 5.8](10_builders-guide.md#sec_repro) and
+  [Deterministic Arithmetic](10_builders-guide.md#subsec_deterministic_arithmetic):
+  `torch.use_deterministic_algorithms(True)`, the cuBLAS workspace setting, TF32
+  off and autotuning off. Atomics, autotuning and a changing workspace are the
+  three ways nondeterminism returns beyond the batch; a seed fixes none.
 
 ```python
 %%tab pytorch
@@ -729,11 +906,29 @@ def _fixed_tile_matmul(A, B, C, M, N, K,                  # C = A @ B, A: [M, K]
              acc.to(C.dtype.element_ty), mask=(rows[:, None] < M) & (cols[None, :] < N))
 ```
 
-**Two levels of claim, and a third.** The strong claim is **engine-internal batch invariance**: under `det_mode`, the logits are bitwise equal (`torch.equal`) at every generated position to the engine's own batch-1 run, across batch sizes, chunk sizes and co-batched requests. The weaker claim is **agreement with a float32 oracle**: the token ids equal the oracle's except at near-ties, which are counted and reported; it does not follow from the first, because a bitwise-invariant engine can still differ from an oracle by its whole numerics. A third claim — agreement between two different engines — follows from neither. The plain-PyTorch path is where the strong claim can fail: cuBLAS may pick different schedules for one shape in different streams or after autotuning, so on that path the cell names the first operation whose output differs and the notebook ships token-id equality plus the maximum logit difference, never silently loosening the test. An external `batch_invariant_ops` library swaps kernels through `torch.Library` and can supply the strong claim without the notebook's own kernel; its commit is pinned, and the fixed-tile Triton matmul remains the path that needs no package. The production comparison is vLLM's batch-invariance mode: its documentation lists compute capability 8.0 and higher (Ada and A100 both qualify), its tested-model list may omit Qwen3-0.6B, so the comparison runs on Qwen3-1.7B and the page is read at the pinned version. One consequence belongs to the next section: the verify pass of [Speculative Decoding](13_inference-02-speculative-decoding.md#sec_lm_speculative) has $T = \gamma + 1$ tokens, a different shape from a decode row, and so a different reduction unless `det_mode` is on or the pass runs in float32.
+**Two levels of claim, and a third.** The strong claim is **engine-internal
+batch invariance**: under `det_mode`, logits are bitwise equal (`torch.equal`)
+at every position to the engine's own batch-1 run across batch sizes, chunk
+sizes and co-batched requests. The weaker claim is **agreement with a float32
+oracle**: token ids equal except at counted near-ties, which does not follow from
+the first. A third — agreement between two engines — follows from neither. The
+plain-PyTorch path can fail the strong claim (cuBLAS may choose different
+schedules), so the cell names the first differing operation and ships token-id
+equality plus maximum logit difference; nothing is silently loosened. The
+external `batch_invariant_ops` library supplies the strong claim without the
+notebook's kernel, with its commit pinned. vLLM's batch-invariance mode is the
+production comparison (compute capability 8.0+; the tested-model list may omit
+Qwen3-0.6B, so the comparison uses Qwen3-1.7B). One consequence: the speculative
+verify pass ($T = \gamma + 1$) has a different reduction shape unless `det_mode`
+is on or the pass runs in float32.
 
 ### The Cost <a id="det-cost" name="det-cost"></a>
 
-A fixed tile is not the fastest tile for every shape, and the price is set by the roofline of [Three Regimes](05_computational-performance.md#subsec_perf-regimes). At batch one, decode reads every weight once and is bandwidth-bound, so the tile's shape barely matters and the padding of one row to sixteen wastes only compute that was not the bottleneck. At batch 32 the GEMM is compute-bound, and a tile configuration chosen to be right for small $M$ runs below the device's rate at large $M$: the fixed-tile path runs at about 0.57 times the fast mode by batch 32 while paying almost nothing at batch 1. The measured tokens per second for Qwen3-0.6B in 29.1's graphed decoder, fast mode against `det_mode`:
+A fixed tile is not fastest for every shape. At batch one decode is
+bandwidth-bound, so padding one row to sixteen wastes only unused compute; at
+batch 32 the GEMM is compute-bound and the small-$M$ tile runs at about 0.57
+times fast mode. Measured tokens per second for Qwen3-0.6B in 29.1's graphed
+decoder:
 
 | batch | fast (tok/s) | det_mode (tok/s) | det / fast |
 |---|---|---|---|
@@ -743,11 +938,22 @@ A fixed tile is not the fastest tile for every shape, and the price is set by th
 | 16 | 2,300 | 1,500 | 0.65 |
 | 32 | 2,750 | 1,580 | 0.57 |
 
-Of the cost, the fixed tile is the dominant term at large batch; the fixed split of the attention kernel is within 2 percent at the contexts measured (its split count was near the tuned one at 8,192 tokens); the math attention fallback was not used on this host because the notebook's own kernel exists, and where it is used it is the most expensive single change at long context. The cost is paid where the property is worth having: reproducible evaluation, a debugging run whose two configurations must see the same tokens, and on-policy reinforcement learning, where the sampler's probabilities and the trainer's must be the same quantity (see below). It is not paid implicitly; the mode is a context manager and the fast path is the default.
+The fixed tile dominates at large batch; the fixed attention split is within 2
+percent at measured contexts; the math fallback was unused on this host and is
+the most expensive single change at long context. The cost is paid where the
+property matters: reproducible evaluation, debugging, and on-policy RL where
+sampler and trainer must compute the same quantity. The mode is a context
+manager; the fast path is the default.
 
 ### What the Notebook Measures <a id="det-notebook" name="det-notebook"></a>
 
-The notebook asks how often batch composition changes a greedy continuation, and whether a batch-invariant mode removes the change at what cost. The model is Qwen3-0.6B in 29.1's `FastGenerator`; the prompts are 64 from `d2l.book_corpus`; the continuations are 128 greedy tokens. Each prompt is decoded alone, as a row of a batch of 8 and of 32 with random co-batched prompts, and after a chunked prefill of 7 and 64 tokens — the primitive of [Section 30.2](14_serving-01-workloads-and-service-objectives.md#sec_lm_continuous_batching) called through `forward` with per-row positions. `d2l.divergence_report(gen, prompts, batches, chunks, n_tokens)` returns the first divergent position per prompt, the top-2 gap there, and the fraction diverging within 128 tokens.
+The notebook asks how often batch composition changes a greedy continuation and
+what a batch-invariant mode costs. Model Qwen3-0.6B in 29.1's `FastGenerator`;
+64 book prompts; 128 greedy tokens; each prompt decoded alone, as a row of a
+batch of 8 and of 32 with random co-batched prompts, and after chunked prefill
+of 7 and 64 tokens through `forward` with per-row positions.
+`d2l.divergence_report(gen, prompts, batches, chunks, n_tokens)` returns first
+divergent positions, top-2 gaps there, and the fraction diverging within 128.
 
 | condition | prompts diverging within 128 | median first divergence | top-2 gap at the first divergence (median) |
 |---|---|---|---|
@@ -757,99 +963,166 @@ The notebook asks how often batch composition changes a greedy continuation, and
 | chunked prefill, 64 tokens | 45 / 64 (70%) | 15 | 0.004 |
 | `det_mode`, any of the above | 0 / 64 | — | logits bitwise equal |
 
-Under `det_mode` with the fixed-tile matmul the logits are bitwise equal at all 128 positions to the engine's batch-1 logits, for every condition in the table; the first-divergence count is zero and the maximum logit difference is exactly zero. On the plain PyTorch path under the same context manager the cell with `batch_invariant_ops` absent finds a first differing operation, the first block's query–key–value projection on the prefill step, and the fallback guarantee is shipped with it: all 64 token-id continuations equal to the batch-1 run and a maximum logit difference of 0.0007. Against a float32 oracle with TF32 off, the deterministic token ids agree on 63 of 64 prompts; the one difference is at a position whose top-2 gap is 0.0004, counted as a near-tie and reported. The claims that survive the noise are these: 49 of 64 (77 percent) diverge within 128 tokens in fast mode, with the prediction from the gap distribution 96 percent and a mean first flip of 42 against the measured 24 — within a factor under two, the direction from the clustering of near-ties; under `det_mode` zero diverge and the logits are bitwise equal on the fixed-tile path, or the first differing operation is named and the weaker token-equality guarantee is shipped; and the throughput cost is reported per batch size with minimum and maximum, 0.97 at batch 1 and 0.57 at batch 32.
+Under `det_mode` with the fixed-tile matmul the logits are bitwise equal at all
+128 positions for every condition; the maximum logit difference is exactly zero.
+On the plain PyTorch path without `batch_invariant_ops`, the cell names the first
+differing operation (the first block's query–key–value projection on the prefill
+step) and ships token-id equality on all 64 prompts with a maximum logit
+difference of 0.0007. Against a float32 oracle with TF32 off, deterministic token
+ids agree on 63 of 64 prompts; the one difference is at a top-2 gap of 0.0004, a
+counted near-tie.
 
-**The RL cell.** On the committed rollouts `lm-rlsys-logs` of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems), the notebook computes the per-token importance ratio $\rho\_t = \pi\_\theta(y\_t \mid s\_t) / \pi\_{\text{sampler}}(y\_t \mid s\_t)$ between a sampler in fast mode and the same weights in the trainer's forward, using `d2l.token_logprobs` of [Section 25.1](09_rl-01-reward-models.md#sec_lm_reward_models). The importance sampling identity and the ratio's role in the on-policy gradient are those of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) and [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems): on-policy reinforcement learning assumes that the sampler's distribution is the trainer's, $\rho\_t = 1$, and the ratio is the correction when it is not. In fast mode the log-ratio has standard deviation 0.004 and maximum magnitude 0.02 over the rollout tokens — the batch-dependent reduction showing up as a nonzero ratio at lag zero, which is then multiplied by every weight of the update; under `det_mode` every per-token log-ratio is exactly zero. The cell runs on the committed rollouts and never trains; it is the quantitative reason the sampler and trainer install the same kernels, and the open exercise takes the next step and runs a GRPO step with each mode.
-
+**The RL cell.** On the committed rollouts of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems),
+the per-token importance ratio
+$\rho\_t = \pi\_\theta(y\_t \mid s\_t) / \pi\_{\text{sampler}}(y\_t \mid s\_t)$
+between a fast-mode sampler and the trainer's forward, using
+`d2l.token_logprobs` of [Section 25.1](09_rl-01-reward-models.md#sec_lm_reward_models),
+has log-ratio standard deviation 0.004 and maximum magnitude 0.02 at lag zero —
+the batch-dependent reduction showing up as a nonzero ratio multiplied by every
+update weight. Under `det_mode` every per-token log-ratio is exactly zero. The
+cell reads committed rollouts and never trains.
 
 ### Ordering of Floating-Point Sums <a id="det-sums" name="det-sums"></a>
 
-Floating-point addition is not associative, and that single fact is the whole mechanism of this section. In the model's arithmetic a weighted sum $\sum\_{i=1}^{K} a\_i b\_i$ is evaluated by a reduction tree — a warp shuffle, a tensor-core tile accumulation, a split-K partial sum — and the tree's shape is chosen by the kernel, not by the mathematics. The standard bound for any summation order of $K$ terms in floating point with unit roundoff $\varepsilon$ is $|\hat s - s| \le \gamma\_K \sum\_{i=1}^{K} \lvert a\_i b\_i \rvert$ with $\gamma\_K = K\varepsilon / (1 - K\varepsilon)$, which is linear in $K$ and proportional to the sum of absolute terms; two trees of the same $K$ therefore differ by at most about $2\gamma\_K \sum |a\_i b\_i|$, and in practice differ by far less when the terms are similar in magnitude. The textbook examples: in float32, $(10^8 + 1) - 10^8 = 0$ while $(10^8 - 10^8) + 1 = 1$, because the $1$ is below the spacing of floats near $10^8$; in BF16, with seven mantissa bits, $(1.0 + 0.003) + 0.003$ rounds $0.003$ away at a half-ulp of $0.0039$ at 1.0 and stays $1.0$, while $1.0 + (0.003 + 0.003)$ first adds the two small terms to $0.006$, which clears the half-ulp, and gives $1.0078125$. A reduction that adds a small term before the large terms is not the same computation as one that adds it after.
+Floating-point addition is not associative, and that single fact is the whole mechanism. A weighted sum $\sum\_{i=1}^{K} a\_i b\_i$ is evaluated by a reduction tree whose shape the kernel chooses. The standard bound for any summation order with unit roundoff $\varepsilon$ is $|\hat s - s| \le \gamma\_K \sum\_{i=1}^{K} \lvert a\_i b\_i \rvert$ with $\gamma\_K = K\varepsilon / (1 - K\varepsilon)$; two trees of the same $K$ differ by at most about $2\gamma\_K \sum |a\_i b\_i|$, and far less when terms are similar in magnitude. In float32, $(10^8 + 1) - 10^8 = 0$ while $(10^8 - 10^8) + 1 = 1$; in BF16, $(1.0 + 0.003) + 0.003$ stays $1.0$ while $1.0 + (0.003 + 0.003) = 1.0078125$.
 
-The size of the effect in the model is set by the *order of magnitude of the terms* and the *number of terms*, not by the depth of the network: a matrix-vector product over $K = 2{,}048$ hidden or $6{,}144$ MLP inputs sums thousands of products whose magnitudes are similar, and the relative error of the sum is a few units in the last place — for float32 accumulation about $10^{-6}$ relative, which on a logit of size 10 to 20 is a perturbation of order $10^{-5}$ to $10^{-4}$ in float32 and, when the products themselves are produced in BF16 tensor-core arithmetic with BF16 inputs, of order $10^{-3}$ to $10^{-2}$ in the exposed logits. That range is exactly what the opening cell measures: the largest logit difference between a batch-1 and a batch-8 run of the same prompt on Qwen3-0.6B is 0.012 and the median is 0.003. The perturbation is not a bug in any kernel; each kernel computes its sum within the tolerance its arithmetic promises, and the two sums are different because the schedules are different.
+The effect's size is set by magnitudes and term count: a product over $K = 2{,}048$ hidden or $6{,}144$ MLP inputs sums thousands of similar products, with a few units in the last place — about $10^{-6}$ relative in float32 accumulation, exposed as $10^{-3}$ to $10^{-2}$ in BF16 logits. That is the measured median 0.003 and maximum 0.012. No kernel is buggy; each sum is within its arithmetic's tolerance, and the schedules differ.
 
-Two remedies follow from the bound. The first is to make the **schedule** the same for every shape, which is what the fixed-tile matmul and the fixed-split attention of [Batch-Invariant Kernels and det_mode](#det-kernels) do: the tree for a given output element is then a function of the layer's dimensions and nothing else, and the logits are bitwise equal across batch compositions. The second is to compute the sensitive sums at **higher precision** — float32 accumulation everywhere, or the explicit float32 attention path — which lowers $\varepsilon$ and hence the perturbation by orders of magnitude, at a large cost in speed and still without making two different trees agree bitwise. The notebook uses the first as its strong claim and the second as the float32 oracle comparison; they answer different questions, as [Batch-Invariant Kernels and det_mode](#det-kernels) explains.
+Two remedies follow: make the **schedule** identical for every shape (the fixed-tile matmul and fixed-split attention), giving bitwise equality across batch compositions; or compute sensitive sums at **higher precision** (float32 accumulation or explicit float32 attention), lowering $\varepsilon$ but never making different trees agree bitwise.
 
 ### Where the Batch Changes the Shape <a id="det-shapes" name="det-shapes"></a>
 
-The batch enters the arithmetic through every kernel that chooses a schedule from the number of rows $M$ in the step. A matrix multiply with $M$ rows, $N$ outputs and $K$ inputs is tiled; the library picks a tile size from a heuristic over $(M, N, K)$, and for small $M$ it may pick a **split-K** kernel that divides the $K$ axis across several thread blocks and combines their partial sums through atomics or a workspace reduction, whose order is fixed for a given split count but whose chosen count depends on $M$. A library with autotuning may re-choose the tile for the same shape between calls, which is a second source of nondeterminism independent of the batch. The attention kernel of [Decode Attention Kernels](#sec_lm_decode_kernels) has the same dependence in its split count when the heuristic chooses from the batch and the context, and a chunked prefill changes $T$ — the number of queries in the step — from the full prompt's $n$ to 7 or 64, which changes the GEMM's $M$ and the attention's grid for the very same request. The reductions inside an RMSNorm (over the hidden dimension) and inside the softmax and the output head's vocabulary multiply are vectorized over the row, and the vector length a library picks for them can depend on how many rows are processed together.
+The batch enters through every kernel choosing a schedule from the row count
+$M$. A GEMM is tiled from a heuristic over $(M, N, K)$; for small $M$ the
+library may pick a **split-K** kernel dividing $K$ across blocks and combining
+partial sums, whose order is fixed for a split count but whose count depends on
+$M$. Autotuning can re-choose the tile between calls, a second source independent
+of batch. Attention's split count can depend on batch and context, and chunked
+prefill changes $T$ from $n$ to 7 or 64, changing the GEMM's $M$ and the
+attention grid. Reductions in RMSNorm, softmax and the vocabulary multiply are
+vectorized over rows whose count can change the vector length a library picks.
 
-For Qwen3-0.6B the affected products in one decode step are the query–key–value projections (each a $1024 \times 1024$ or $2048 \times 1024$ matrix-vector at batch one, a matrix–matrix at batch eight), the output projection, the gate and up projections of the MLP ($3072 \times 1024$), the down projection ($1024 \times 3072$), the final norm and the tied head's $151{,}936 \times 1024$ multiply by the vocabulary matrix, and the attention itself over the cache. Each of these is a sum over thousands of terms with a tree that can differ between the batch-one and the batch-eight execution. The opening cell's measurement selects the two rows whose difference matters for the observation — the prompt alone and the prompt as a row of a batch of eight — and compares logits at the same prefix positions: the difference distribution has median 0.003 and maximum 0.012 over the prefixes before a divergence, and is exactly zero at positions where the two runs have recomputed with the same shapes. Nothing in the program depends on the other rows except through those shape-dependent schedules; the request's tokens, its positions, its cache columns and its sampling settings are identical in the two runs.
-
-The same list explains why the fixes of [Batch-Invariant Kernels and det_mode](#det-kernels) are exactly four. The linears are where tile and split-K choices enter, hence the fixed-tile matmul with no split-K; attention is where the split count enters, hence the fixed split size and the fixed key block; the explicit reductions in the norms and the head are rows of the same fixed-tile kernel under padding, hence the padded token axis; and the library-level nondeterminism (autotuning, TF32, atomics, workspace) is a process setting, hence the context manager's flags. A fix that missed any one of the four leaves a measured difference; the bisection cell names the first operation whose output differs rather than guessing which of the four was missed.
+For Qwen3-0.6B the affected products in one decode step are the QKV projections,
+output projection, gate and up projections ($3072 \times 1024$), down projection
+($1024 \times 3072$), final norm, the tied $151{,}936 \times 1024$ head, and
+attention over the cache. The fixes map one-to-one: fixed-tile no-split-K
+linears; fixed split size and key block in attention; padded token axis for the
+norms and head; process flags for library nondeterminism. Missing any one leaves
+a measured difference, and the bisection cell names the first differing operation.
 
 ### The Gap Distribution and the Flip Rate <a id="det-gap" name="det-gap"></a>
 
-The perturbation becomes a different token through the arg-max's discontinuity. Let $g\_t = z\_{(1),t} - z\_{(2),t}$ be the top-2 gap at position $t$ on the reference continuation, and let the run's perturbation be bounded by $\delta$ (the measured 0.012 for the batch-8 comparison). If the logits of the perturbed run differ from the reference by at most $\delta$ on every top entry, the chosen token can differ only at positions where $g\_t < 2\delta$ — a sufficient condition that the measured distribution refines: 47 of the 49 first divergences of the notebook sit at positions where the batch-1 top-2 gap is below the measured 0.012, and the other two sit within a factor of two of it. The flip probability at a position is therefore $P(g\_t < \delta)$ evaluated on the reference continuation's gaps; the fraction of positions with $g\_t < 0.012$ is 2.4 percent over the 64 prompts and 128 tokens.
+Let $g\_t$ be the top-2 gap on the reference continuation and $\delta$ the
+perturbation bound (0.012 for batch 8). A flip can occur only where
+$g\_t < 2\delta$; the measured distribution refines this: 47 of 49 first
+divergences sit where the batch-1 gap is below 0.012, the other two within a
+factor of two. The per-position flip probability is $P(g\_t < \delta)$, and 2.4
+percent of reference positions have $g\_t < 0.012$.
 
-If the gaps were independent and identically distributed across positions and prompts, the first-flip position would be geometric with mean $1/0.024 = 42$, and the fraction of prompts diverging within 128 tokens would be $1 - (1 - 0.024)^{128} = 96$ percent. The measurement sees 77 percent (49 of 64) diverging within 128 tokens and a mean first-divergence position of 24 (median 14): both within a factor under two of the independent-gap prediction, and the direction of the disagreement is the clustering of near-ties — a prefix that ends in a set of plausible continuations keeps producing plausible continuations, so the conditional flip probability is higher than the unconditional 2.4 percent in the prompts that are close to a tie and lower in the rest. The gap sequence is not stationary: the first positions of a continuation after a heading tend to have a clearer arg-max, and the late positions of a code completion more near-ties; the mean first-divergence position is the better summary than the median when the hazard is time-varying, which is why the notebook reports both and the 95 percent interval bootstraps over the prompts. The mechanism is confirmed by the position of the flips rather than the count.
-
-The distribution is also a diagnostic for any later change in the engine: a new kernel that changes the reduction order at the same magnitude $\delta$ produces the same flip rate, while a change in precision that lowers $\delta$ by a factor of ten lowers the fraction of positions below $\delta$ by roughly the density of the gap distribution at zero times $\delta$ — the gap density at zero is the slope of the fraction curve — and so lowers the divergence rate by about that factor. The notebook's BF16-accumulator counterexample in [Decode Attention Kernels](#sec_lm_decode_kernels) and the deterministic mode's zero count are the two ends of the same curve.
+If gaps were independent and identically distributed, the first-flip position
+would be geometric with mean 42 and 96 percent of prompts would diverge within
+128 tokens. Measured: 77 percent and a mean of 24 (median 14), within a factor
+under two, with the disagreement from clustering — a prefix with plausible
+continuations keeps producing them, so conditional hazard is higher near a tie
+and lower elsewhere. The gap sequence is not stationary (headings start with a
+clearer arg-max, code completions end with more near-ties), so both mean and
+median are reported with a bootstrap over prompts. The distribution is also a
+diagnostic: a precision change lowering $\delta$ by ten lowers the divergence
+rate by roughly the gap density at zero times $\delta$. The BF16-accumulator
+failure in [Decode Attention Kernels](#sec_lm_decode_kernels) and `det_mode`'s
+zero count are the two ends of this curve.
 
 ### Making Matmul and Attention Shape-Invariant <a id="det-kernels-detail" name="det-kernels-detail"></a>
 
-The `d2l.det_mode` context manager wraps four changes, and the kernel of the section is the first of them. `d2l.fixed_tile_matmul` is a Triton kernel with one fixed tile configuration — $B\_M = 16$ rows, $B\_N = 64$ columns, $B\_K = 64$ along the reduction — whose grid covers only the output tiles: `pid_m` and `pid_n` over $\lceil M / B\_M \rceil$ and $\lceil N / B\_N \rceil$, with no third program id and no atomics. Its $K$ loop runs `for k0 in range(0, K, BLOCK_K)` in the same ascending order for every output element, so the sequence of `tl.dot` accumulations and the reduction tree inside each dot are a function of the layer's $(M, N, K)$ — in fact of $(N, K)$ and the element's row, since the output rows are independent — and not of the batch. Rows and columns beyond $M$ and $N$ are masked on load and store and contribute zeros to the accumulator; padding a single row to sixteen rows hence adds fifteen masked rows whose dot products do not touch the first row's accumulation, a property the kernel's structure guarantees rather than the audit of a library. The query, key, value, output, gate, up, down and head products all route through this kernel under `det_mode`; the norms and the softmax use fixed-order row reductions (one program per row over a fixed tile of the hidden or vocabulary axis), and the attention uses the split kernel of [Decode Attention Kernels](#sec_lm_decode_kernels) with `fixed_split = 256` so a row's split count is $\lceil \text{kv\\_len} / 256 \rceil$ and its reduction tree depends on its own length only.
+`d2l.fixed_tile_matmul` has one fixed configuration — $B\_M = 16$ rows,
+$B\_N = 64$ columns, $B\_K = 64$ along the reduction — with a grid over output
+tiles only (`pid_m`, `pid_n`, no third id, no atomics). Its $K$ loop runs in the
+same ascending order for every element, so the reduction tree depends on $(N, K)$
+and the element's row, not on batch. Rows and columns beyond $M$, $N$ are masked
+and contribute zeros; padding one row to sixteen adds fifteen masked rows that
+never touch the first row's accumulation. The QKV, output, gate, up, down and
+head products route through it under `det_mode`; norms and softmax use
+fixed-order row reductions; attention uses the split kernel with
+`fixed_split = 256`, giving a split count $\lceil \text{kv\\_len} / 256 \rceil$.
 
-The padding arguments of the signature, `token_pad=None` and `key_pad=None`, close the last shape leaks. `token_pad` rounds the token axis of every matmul up to a multiple of $B\_M$ (the kernel's mask already handles the remainder; the padding makes the *number* of rows a function of the padded count only), and `key_pad` pads the key axis of the attention to a multiple of the key block so that a chunked prefill of 7 tokens and a full prefill present the same block structure; masked padded columns contribute nothing because their scores are set to $-\infty$. With the padding, a decode step ($T = 1$), a chunked prefill ($T = 7$ or $64$) and a full prefill ($T = n$) all route through the same fixed-tile schedule, and the logits are bitwise equal to the engine's own batch-1 run at every generated position — the strong claim the notebook tests across batch sizes, chunk sizes and co-batched requests.
+`token_pad` and `key_pad` close the remaining shape leaks: the token axis rounds
+up to a multiple of $B\_M$ (the mask handles the remainder), and keys pad to a
+multiple of the key block so a 7-token chunked prefill and a full prefill present
+the same block structure (padded score columns are $-\infty$). With padding,
+decode, chunked prefill and full prefill share the schedule and logits are
+bitwise equal to the batch-1 run.
 
-The remaining sources of nondeterminism are process-level and turned off in the same context manager. TF32 must be off (`torch.backends.cuda.matmul.allow_tf32 = False` and the cuDNN flag), because a TF32 multiply rounds the inputs to ten mantissa bits and produces a different arithmetic from the float32 path; library autotuning must be disabled, because a cached heuristic that re-tunes the tile between calls changes the schedule; `torch.use_deterministic_algorithms(True)` and the cuBLAS workspace setting from [Deterministic Arithmetic](10_builders-guide.md#subsec_deterministic_arithmetic) forbid the kernels that use atomics for their reductions; and the TorchInductor/cuDNN benchmark flags are turned off so that two calls with the same shape get the same code. Even with all of these, the plain PyTorch path can fail the bitwise claim: cuBLAS may pick a different schedule for one shape in different streams or after autotuning, so the notebook's fallback path names the first operation whose output differs — the cell reports the first block's query–key–value projection on the prefill step on the pinned stack — and ships the weaker guarantee of token-id equality plus the maximum logit difference. The external `batch_invariant_ops` library swaps kernels through `torch.Library`, so it can supply the strong claim without the notebook's own matmul; its commit is pinned and its kernels are imported only when present, while the notebook's fixed-tile Triton matmul remains the path that needs no external package. The production comparison is vLLM's batch-invariance mode: its documentation lists compute capability 8.0 and higher (Ada and A100 both qualify) and a tested-model list that may omit Qwen3-0.6B, so the comparison runs on Qwen3-1.7B and the page is read at the pinned version.
-
-One consequence belongs to the next section and to the drafts after it: the verify pass of [Speculative Decoding](13_inference-02-speculative-decoding.md#sec_lm_speculative) has $T = \gamma + 1$ tokens, a different shape from a decode row, and a draft tree's pass has the tree's node count; both get a different reduction tree from a one-token row unless `det_mode` is on (with the token axis padded to the tile multiple) or the pass runs in float32. The greedy-equality check of the speculative section therefore runs in float32 with TF32 off or under `det_mode`, and the tree-verification section states the same condition: the equality being claimed is against the target's own greedy tokens, and without one of the two the comparison would be measuring the near-tie flips of this section rather than the acceptance rule.
+Process-level sources are turned off in the same context manager: TF32
+(`allow_tf32 = False`), library autotuning, `torch.use_deterministic_algorithms(True)`,
+the cuBLAS workspace setting, and TorchInductor/cuDNN benchmark flags. Even then
+cuBLAS may pick different schedules on the plain path, so the fallback names the
+first differing operation (the first block's QKV projection on prefill) and ships
+token-id equality plus maximum logit difference. `batch_invariant_ops` swaps
+kernels through `torch.Library`, pinned; the fixed-tile Triton matmul needs no
+package. A speculative verify pass ($T = \gamma + 1$) or draft tree needs
+`det_mode` or float32 for greedy equality, and those sections' checks state the
+condition.
 
 ### Worked Cases: Bitwise Invariance and Its Cost <a id="det-worked" name="det-worked"></a>
 
-**A four-term BF16 sum in two orders.** Take the terms $1.0$, $0.003$, $0.003$ and $-1.0$. Left to right: $((1.0 + 0.003) + 0.003) + (-1.0)$ rounds the first $0.003$ away against $1.0$ (its half-ulp is $0.0039$) and gives $1.0$, then rounds the second away too, giving $0.0$ after the subtraction. Right to left or with the two small terms first: $0.003 + 0.003 = 0.006$ in BF16, then $1.0 + 0.006$ rounds to $1.0078125$, and the subtraction gives $0.0078125$ — one ulp at $1.0$. The two orders of the same four terms differ by $0.0078$, which is larger than the whole small sum; this is the mechanism that a dot product of $K$ terms exercises when one tile sums a few large products before the small ones. The float32 example $(10^8 + 1) - 10^8 = 0$ against $(10^8 - 10^8) + 1 = 1$ is the same phenomenon at a larger exponent gap; the model's logit perturbations sit between the two illustrations, at an ulp of a sum of thousands of BF16 products and a few float32 accumulation steps.
+**A four-term BF16 sum in two orders.** Terms $1.0$, $0.003$, $0.003$, $-1.0$.
+Left to right: $((1.0 + 0.003) + 0.003) + (-1.0)$ rounds both $0.003$ away
+(half-ulp 0.0039) and gives $0.0$. With the small terms first: $0.003 + 0.003 = 0.006$ in BF16, $1.0 + 0.006 = 1.0078125$, subtraction gives $0.0078125$, one
+ulp at 1.0. The orders differ by more than the whole small sum.
 
-**The measured perturbation in numbers.** For one prompt run alone and as a row of a batch of eight, compare the logits at each shared-prefix position before the first divergence: the absolute difference has median 0.003 and maximum 0.012 over the 64 prompts and their 128-token continuations. At the first divergent position of each of the 49 diverging prompts, the batch-1 top-2 gap is below 0.012 for 47 of them (median gap 0.003; the table of [What the Notebook Measures](#det-notebook) lists the medians by condition) and between 0.012 and 0.024 for the other two. The prediction under independent gaps is a 96 percent divergence rate and a mean first flip at position 42; the measurement is 77 percent and 24. Both gaps are under a factor of two and both sit in the direction the clustering of near-ties implies.
+**The measured perturbation.** For one prompt alone versus in a batch of eight,
+shared-prefix logit difference has median 0.003 and maximum 0.012. At the first
+divergence of the 49 diverging prompts, the batch-1 top-2 gap is below 0.012 for
+47 (median 0.003) and between 0.012 and 0.024 for two. Independent gaps predict
+96 percent and mean 42 against measured 77 percent and 24.
 
-**The cost of the fixed tile.** `d2l.fixed_tile_matmul` computes a row of 16 in a tile even when the batch holds one row: the fifteen masked rows do full dot-product arithmetic whose results are discarded. At batch one that waste is invisible because the step is memory-bound — the weight bytes are read once whatever the row count, and the arithmetic term is about 164 times below the memory term at the zero-context crossing — while at batch 32 the waste is in the compute-bound regime: the tile that fits sixteen rows runs well below the fastest large-$M$ tile, and the measured cost grows from 0.97 of fast throughput at batch one to 0.57 at batch 32. The cost table's monotone decline is the price of shape invariance, not a defect of the kernel: a fixed tile that is right for batch one wastes compute at batch 32, and a tile right for batch 32 wastes nothing at batch one only because nothing in the arithmetic matters there. Of the four changes, the fixed tile accounts for most of the difference at the large batches; the fixed attention split is within 2 percent at the contexts measured (its split count near the tuned one at 8,192 tokens), and the math-attention fallback was not used on this host; the process settings cost nothing measurable inside a step.
+**The cost of the fixed tile.** `d2l.fixed_tile_matmul` computes a 16-row tile
+even for one row; at batch one the waste is invisible because the step is
+memory-bound, while at batch 32 the tile runs well below the fastest large-$M$
+tile: 0.97 of fast throughput at batch 1 to 0.57 at batch 32. Of the four
+changes, the fixed tile accounts for most of the difference at large batch; the
+fixed split is within 2 percent at measured contexts, and process settings cost
+nothing measurable inside a step.
 
-**Two levels of equality in one table.** The same 64 prompts run under `det_mode` give zero divergences and bitwise equal logits against the engine's batch-1 run on the fixed-tile path — `torch.equal` at all 128 positions, for every batch size 1, 8 and 32 and chunked prefill of 7 and 64 tokens. On the plain PyTorch path inside the same context manager the first differing operation is named (the first block's query–key–value projection on the prefill step) and the fallback guarantee is token-id equality on all 64 continuations with a maximum logit difference of 0.0007. Against the float32 oracle with TF32 off, the deterministic token ids agree on 63 of 64 prompts; the one difference is at a position with top-2 gap 0.0004, counted as a near-tie. The three statements compare different pairs of runs — engine against its own batch-1 run, engine against a float32 oracle, engine against an engine — and none implies another; the notebook reports each with its own numbers.
+**Two levels of equality.** Under `det_mode`, zero divergences and bitwise equal
+logits against batch-1 (`torch.equal` at 128 positions, batches 1/8/32, chunks 7
+and 64). On the plain path, the first differing operation is named and the
+fallback gives token-id equality on all 64 with maximum logit difference 0.0007.
+Against the float32 oracle, 63 of 64 agree, the one difference a gap-0.0004
+near-tie. The three claims compare different pairs and none implies another.
 
-**The RL cell's ratio.** On the committed rollouts `lm-rlsys-logs` of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems), the per-token log-ratio $\log \rho\_t$ between the fast-mode sampler and the trainer's forward at the same weights has standard deviation 0.004 and maximum magnitude 0.02, with the sign scattered across tokens; under `det_mode` every per-token log-ratio is exactly zero, so $\rho\_t = 1$ bitwise. The identity of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) assumes the sampler and the trainer are the same distribution; the fast-mode gap is the measured violation at lag zero, and the deterministic mode is the condition that makes the assumption true at the precision of the engine's own arithmetic.
+**The RL ratio.** On committed rollouts, fast-mode sampler versus trainer
+forward has log-ratio standard deviation 0.004 and maximum magnitude 0.02; under
+`det_mode` every per-token log-ratio is exactly zero, so $\rho\_t = 1$ bitwise.
+On-policy RL assumes sampler and trainer are the same distribution; the fast-mode
+gap is the measured violation at lag zero.
 
 ### The Evaluation Protocol and Artifacts <a id="det-protocol" name="det-protocol"></a>
 
-The notebook's quantities are defined once so that the numbers can be compared. The prompts are 64 from `d2l.book_corpus`, each decoded greedily for 128 tokens; a "batch of $b$" is the prompt placed as one row among $b - 1$ random other prompts, with the row's continuations compared position by position against its alone-run until the first difference; a "chunked prefill of $c$" feeds the prompt in chunks of $c$ tokens through `forward` with per-row positions; the first-divergence position, the top-2 gap there, and the fraction diverging within 128 tokens are what `d2l.divergence_report(gen, prompts, batches, chunks, n_tokens)` returns. Greedy decoding is the only sampler, so a divergence is never sampling noise; temperature zero and the same weights are asserted, and the alone-run is the reference. The 0.012 perturbation is the maximum absolute logit difference at shared-prefix positions of the batch-8 run; the 0.0004 near-tie is the top-2 gap at the one position where the deterministic token id differs from the float32 oracle.
-
-The correctness cells are kept with the timing cells. The fixed-tile matmul is compared with a reference PyTorch matmul on padding rows present (the first row's result unchanged by rows 1 to 15 being masked), the padded-token and padded-key options are tested for equality of logits across chunk sizes, the `det_mode` context manager is entered and left with the settings restored (a cell reads the flags back after exit), and the first-differing-operation cell runs on the plain path so that its named operation is part of the report. The cost table is produced with the chapter's timing rules — warm-up, seven interleaved repetitions, minimum and maximum, CUDA graphs for the decode steps — and the throughput of the fast and deterministic modes at each batch is reported with its min–max interval. The artifacts are the divergence reports for each condition, the gap histogram and the predicted-versus-measured table, the throughput table, and the RL cell's log-ratio summary over the committed rollouts; the cell never trains, and the rollouts are read from the artifact of the RL chapter. A claim is stated with its interval and its pair of runs, and a tie is printed where the interval contains zero.
+Prompts are 64 book prompts, 128 greedy tokens; a batch of $b$ places the prompt among $b - 1$ random others and compares position by position against the alone-run; a chunked prefill of $c$ feeds chunks through `forward` with per-row positions. Greedy is the only sampler. Correctness cells: fixed-tile matmul unchanged by masked padding rows, padded axes equal across chunk sizes, `det_mode` flags restored on exit, the first-differing-operation cell on the plain path. Cost table follows the chapter's timing rules with CUDA graphs and min/max. Artifacts: divergence reports, gap histogram, predicted-versus-measured table, throughput table, RL log-ratio summary.
 
 ### Related Methods and Contrasts <a id="det-relations" name="det-relations"></a>
 
-**The fixed split size** of [Decode Attention Kernels](#sec_lm_decode_kernels) is the attention half of this section's fix, and the two sections share one vocabulary: a fixed split *count* would change with the batch or the chunk and reintroduce the dependence; a fixed split *size* makes the split count a function of `kv_len` alone. **Speculative decoding** and the **draft trees** of [Speculative Decoding](13_inference-02-speculative-decoding.md#sec_lm_speculative) and [Drafters and Multi-Token Prediction](13_inference-02-speculative-decoding.md#sec_lm_drafters) run a wider pass ($T = \gamma + 1$ or the tree's node count) whose reduction differs from a decode row's; their greedy-equality checks call on `det_mode` or the float32 path, as the sections state. **The serving engine's deterministic mode** of [Section 30.2](14_serving-01-workloads-and-service-objectives.md#sec_lm_continuous_batching) imports `d2l.det_mode` and checks engine-internal batch invariance of its own scheduler; the notebook's checks here are the single-stream and small-batch version of that contract. **Reproducibility** of [Deterministic Arithmetic](10_builders-guide.md#subsec_deterministic_arithmetic) and [Section 5.8](10_builders-guide.md#sec_repro) is the training-side relative: seeds and `torch.use_deterministic_algorithms` there, shape invariance here, and both rely on the same non-associativity argument. **On-policy reinforcement learning** of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) and [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems) is where the measured ratio at lag zero becomes an algorithmic error rather than a curiosity: the sampler and the trainer must agree for the on-policy gradient to be the gradient the objective names. **Inference engines' determinism modes** (vLLM's batch-invariance mode, the `batch_invariant_ops` kernels) are the production relatives: the same fixed-schedule principle with their own tile choices, tested on a list of models that may not include the smallest models of this book's family, which is why the comparison runs on Qwen3-1.7B.
+The **fixed split size** of [Decode Attention Kernels](#sec_lm_decode_kernels) is the attention half. **Speculative decoding** and **draft trees** run wider passes whose reduction differs from a decode row; their greedy checks need `det_mode` or float32. **Serving deterministic mode** of [Section 30.2](14_serving-01-workloads-and-service-objectives.md#sec_lm_continuous_batching) imports `d2l.det_mode`. **Reproducibility** of [Deterministic Arithmetic](10_builders-guide.md#subsec_deterministic_arithmetic) is the training-side relative. **On-policy RL** is where the lag-zero ratio becomes an algorithmic error; **engine determinism modes** (vLLM, `batch_invariant_ops`) apply the same principle.
 
 ### Limits of the Evidence <a id="det-limits" name="det-limits"></a>
 
-The evidence is one model, one host and one definition of the equality. The model is Qwen3-0.6B in 29.1's decoder, with 64 prompts from the book corpus and greedy decoding; sampled decoding would change the gap distribution (the top-2 gap of the processed distribution, not the raw logits, is what flips a sample), and other model sizes have their own gap distributions. The host is the Ada build box; the strong claim depends on the notebook's own fixed-tile kernel, and the plain PyTorch path can fail it through cuBLAS schedules, so the outcome a reader on another stack obtains — bitwise equality or the named first differing operation — is part of the report and is not assumed. The equality is engine-internal: the deterministic run equals the engine's own batch-1 run, which is neither agreement with a float32 oracle (one near-tie prompt apart here) nor agreement with another engine. The cost table is five batch points on one model with one kernel; the fixed-tile cost at batch 32 is the cost of the notebook's tile sizes, not a lower bound on what a shape-invariant kernel can achieve. The RL cell reads committed rollouts and never trains; it shows the ratio's spread at lag zero in the two modes and says nothing about lag or about a training run's drift, which is the open exercise. The chunk sizes are 7 and 64; other chunk sizes exercise the same token padding and no new mechanism.
+One model, one host, one definition of equality: Qwen3-0.6B, 64 book prompts, greedy decoding; sampled decoding would use processed-distribution gaps. On another stack the outcome — bitwise equality or a named first differing operation — is part of the report. The equality is engine-internal, not agreement with a float32 oracle (one near-tie prompt apart) nor between engines. The cost table is five batch points with one tile configuration; the RL cell reads committed rollouts and never trains.
 
 ### Open Questions <a id="det-open" name="det-open"></a>
 
-**A GRPO step with the two samplers.** The open exercise takes the RL cell one step further: run one GRPO update with a fast-mode sampler and with a deterministic one at matched seeds, on the committed rollouts that the RL chapter already holds, and report the drift of the importance ratio and of the reward over 50 steps. The question is whether the 0.004 log-ratio standard deviation at lag zero accumulates into a measurable optimisation difference or washes out in the minibatch.
-
-**Faster shape-invariant tiles.** The fixed $16 \times 64 \times 64$ tile costs 43 percent of throughput at batch 32. A kernel could be shape-invariant and still efficient if its schedule is a fixed function of $M$ — a pre-registered table of tiles per `(M, N, K)` with no autotuning and identical across runs — rather than one tile for every shape; whether such a table can be both fast and provably invariant across streams is open, and the `batch_invariant_ops` library is one attempt.
-
-**The padding's own cost.** `token_pad` and `key_pad` pad the token and key axes to tile multiples; at small prompt lengths the padded blocks are mostly empty, and a chunked prefill of 7 tokens pays for a 16-row tile. The cost of invariance as a function of the padding and the option to run a request unpadded when its result is not compared cross-batch are design choices not measured here.
-
-**Other precisions and shapes of the fixed-tile matmul.** FP8 and MXFP4 operands, head widths other than 128, and latent-attention cache shapes each have their own reduction structure; the fixed-tile argument is general, but the kernels and their tolerances are not written here.
-
-**Cross-engine agreement.** Agreement between two engines is a third claim that neither the engine-internal bitwise equality nor the float32 oracle implies; what error the vLLM batch-invariance mode and the notebook's kernel have against each other on Qwen3-1.7B is the production comparison the notebook only begins.
+**A GRPO step with two samplers**: run one update with fast and deterministic samplers at matched seeds and report drift of the ratio and reward over 50 steps. **Faster shape-invariant tiles**: the fixed tile costs 43 percent at batch 32; a pre-registered tile table per $(M, N, K)$ might be fast and provably invariant. **The padding's cost** at short prompts is unmeasured. **Other precisions and shapes** (FP8, MXFP4, other widths, latent caches) have their own reduction structures. **Cross-engine agreement** with vLLM's mode is only begun.
 
 ### A Checklist for Deterministic Inference <a id="det-checklist" name="det-checklist"></a>
 
-1. **State the claim level first**: bitwise equality against the engine's own batch-1 run, token-id equality against a float32 oracle with counted near-ties, or cross-engine agreement; test and report each separately, and never let one stand in for another.
-2. **Measure the batch dependence before fixing it**: the divergence report over prompts alone, as batch rows and as chunked prefills; the first-divergence positions and the top-2 gaps there; the perturbation's median and maximum at shared-prefix positions against the gap distribution.
-3. **Fix the linears with a fixed tile and no split-K** (`d2l.fixed_tile_matmul` with one configuration, ascending $K$ loop, masked rows and columns, no atomics); route the norms and the head through fixed-order row reductions.
-4. **Pad the token and key axes** (`token_pad`, `key_pad`) so decode, chunked prefill and full prefill present the same shapes; test that padded rows do not change an unpadded row's output.
-5. **Fix the attention split size** (not count) at 256 so a row's reduction tree is a function of `kv_len` only, and use the math backend where no invariant kernel exists.
-6. **Turn the process settings off** — TF32, library autotuning, nondeterministic algorithms, atomics, benchmark flags — and read the flags back after the context manager exits.
-7. **Run the correctness cells on both paths**: the fixed-tile path must satisfy `torch.equal` against the batch-1 run across batches, chunks and co-batched requests; the plain path names the first differing operation and ships token-id equality plus the maximum logit difference, never loosening the test silently.
-8. **Time both modes with the chapter's rules** and report the cost per batch with min and max; attribute the cost to fixed tiles, fixed splits or math attention rather than lumping them.
-9. **Do not sample to check determinism**: greedy decoding is the test, and sampled decoding's laws are the processed distributions; a seed is not a fix for a shape-dependent schedule.
-10. **Record the artifacts**: the divergence reports, the gap histogram, the throughput table, the first-differing-operation name and the RL cell's ratio summary over committed rollouts; state the pair of runs behind every equality.
+1. **State the claim level first**: bitwise equality against the engine's batch-1 run, token-id equality against a float32 oracle with counted near-ties, or cross-engine agreement.
+2. **Measure batch dependence before fixing it**: divergence reports for alone, batch rows and chunked prefill; first-divergence positions, top-2 gaps, perturbation median and maximum against the gap distribution.
+3. **Fix linears with a fixed tile and no split-K** (`d2l.fixed_tile_matmul`, ascending $K$, masked rows/columns, no atomics), fixed-order row reductions for norms and head, and **pad token and key axes** so decode, chunked prefill and full prefill share shapes.
+4. **Fix the attention split size** at 256, use the math backend where needed, turn process settings off and read flags back on exit; run correctness cells on both paths, time both modes, and record artifacts with the pair of runs behind every equality.
 
 ### What the Section Establishes <a id="det-closing" name="det-closing"></a>
 
-The same request returns different greedy continuations in different batches because floating-point addition is not associative and kernels choose reduction trees from the shapes of the step: a GEMM's tile and split-K strategy depend on $M$, the attention's split count on the batch and the context, a chunked prefill changes the number of queries, and the batch's other rows therefore enter through the last bits of the sums. The perturbation is small — a median of 0.003 and a maximum of 0.012 logit units between a batch-1 and a batch-8 run of Qwen3-0.6B — and becomes a different token only when it exceeds the top-2 gap: 2.4 percent of the reference positions have a gap below 0.012, predicting 96 percent of prompts diverging within 128 tokens and a mean first flip at 42 under independent gaps, against the measured 77 percent and 24, with 47 of the 49 first divergences at positions below the measured perturbation. `d2l.det_mode(token_pad=None, key_pad=None, fixed_split=256)` removes the dependence with the fixed-tile no-split-K matmul, a fixed split size in attention, the math backend where no invariant kernel exists, and the deterministic process settings; under it the logits are bitwise equal to the engine's batch-1 run at every generated position on the fixed-tile path, while the plain path names the first differing operation and ships token-id equality plus a 0.0007 maximum logit difference, and the float32 oracle agrees on 63 of 64 prompts with the one near-tie counted. The cost is the roofline's: 0.97 of fast throughput at batch 1 and 0.57 at batch 32, the fixed tile dominant at the large batches. In the RL cell the fast-mode sampler's per-token log-ratio against the trainer's forward on committed rollouts has standard deviation 0.004 (maximum 0.02) at lag zero; under `det_mode` every ratio is exactly 1.
+The same request returns different greedy continuations in different batches because addition is not associative and kernels choose reduction trees from step shapes: a GEMM's tile and split-K depend on $M$, attention's split count on batch and context, chunked prefill changes the query count. The perturbation — median 0.003, maximum 0.012 logit units between batch-1 and batch-8 Qwen3-0.6B — becomes a different token when it exceeds the top-2 gap: 2.4 percent of reference positions have gap below 0.012, predicting 96 percent diverging and mean first flip 42 under independence, against measured 77 percent and 24, with 47 of 49 divergences below the perturbation. `d2l.det_mode(token_pad=None, key_pad=None, fixed_split=256)` removes the dependence with the fixed-tile no-split-K matmul, fixed split size, math backend and deterministic process settings: logits are bitwise equal to the batch-1 run on the fixed-tile path, the plain path names the first differing operation and ships token-id equality plus a 0.0007 maximum logit difference, and the float32 oracle agrees on 63 of 64 with one near-tie counted. Cost: 0.97 of fast throughput at batch 1 and 0.57 at batch 32; the RL fast-mode log-ratio has standard deviation 0.004 at lag zero, and exactly one under `det_mode`.
 
 ### Notation for This Section <a id="det-notation" name="det-notation"></a>
 
@@ -866,14 +1139,31 @@ The same request returns different greedy continuations in different batches bec
 
 ### Reading the Section's Claims <a id="det-reading" name="det-reading"></a>
 
-The section makes four kinds of statements. The **identities** — the summation error bound $\gamma\_K\sum|a\_i b\_i|$, the worked float32 and BF16 sums in two orders, the flip condition $g\_t < \delta$, the independent-gap prediction $1/P(g < \delta)$ and $1 - (1 - P)^{128}$, and the observation that a fixed $K$ loop and no split-K make each output element's tree depend only on $(N, K)$ — are derivations, and the worked cases check them on the section's numbers. The **implementation checks** — the fixed-tile matmul unchanged by masked rows, padded token and key axes equal across chunk sizes, `torch.equal` on the fixed-tile path across batches and chunks, the plain path naming the first differing operation, the flags restored after `det_mode`, the 47-of-49 mechanism check — are exact where they can be and fail loudly. The **model claims** — the divergence table (49/64 at batch 8, 53/64 at 32, 41/64 and 45/64 for chunked prefill, zero under `det_mode`), the gap distribution's 2.4 percent and its predictions, the throughput cost table, the float32-oracle near-tie, and the RL cell's log-ratio spread — are measured on Qwen3-0.6B through 29.1's `FastGenerator` on this host, with the strong claim carried by the notebook's own Triton matmul and the weaker by the plain path. The **directions from the literature** — that batch composition changes logits deterministically through reduction order, that fixed schedules (Thinking Machines' batch-invariant kernels, vLLM's batch-invariance mode) remove it, and that on-policy RL is where the ratio's violation matters — are stated where the measurement agrees; the magnitudes are the notebook's, and the host, the kernel, the 64 prompts and the greedy decoder are the scope of every number.
+**Identities** — summation bound $\gamma\_K\sum|a\_i b\_i|$, float32 and BF16 sums in two orders, flip condition $g\_t < \delta$, independent-gap prediction, fixed-$K$-loop no-split-K dependence only on $(N, K)$ — are derivations checked in worked cases. **Implementation checks** (fixed-tile matmul unchanged by masked rows, padded axes equal across chunk sizes, `torch.equal` across batches and chunks, the plain path naming its first differing operation, flags restored, the 47-of-49 check) fail loudly. **Model claims** (divergence table, 2.4 percent gap distribution, cost table, float32-oracle near-tie, RL log-ratio spread) are measured on Qwen3-0.6B on this host. **Directions from the literature** (batch composition changes logits deterministically; fixed schedules remove it) agree with measurement.
+
 ### The Fixed-Tile Kernel Line by Line <a id="det-kernel-line" name="det-kernel-line"></a>
 
-The fixed-tile matmul's promise is in its loop bounds, so the cell is read line by line. The launch grid is `(cdiv(M, BLOCK_M), cdiv(N, BLOCK_N))`: two program ids, one for the output row tile and one for the output column tile, and no third id — a split-K kernel would have a third id over the reduction and a partial-sum reduction after it, and their absence is what makes the reduction tree a function of the output tile alone. `rows = pid_m * BLOCK_M + tl.arange(0, BLOCK_M)` and `cols = pid_n * BLOCK_N + tl.arange(0, BLOCK_N)` give the output coordinates; the accumulator `acc = tl.zeros([BLOCK_M, BLOCK_N], tl.float32)` is float32 whatever the input format, and every term added to it is a float32 tensor-core accumulation of BF16 products. The reduction loop `for k0 in range(0, K, BLOCK_K)` is the schedule: for every output element in the tile the terms are grouped in the same consecutive blocks of $B\_K = 64$ hidden inputs, in ascending order from $k = 0$, and the `tl.dot(a, b)` of each iteration accumulates into the same `acc` in the same order whether the tile's rows are all real or fifteen of them are padding. The masks on the loads, `(rows[:, None] < M) & (ks[None, :] < K)` and `(ks[:, None] < K) & (cols[None, :] < N)`, supply zeros outside the matrix. This does two things for the padding argument: a padded row's products are all zero, so its accumulator stays zero and is never stored; and — the point that matters — the padded row contributes nothing to *another* row's accumulator because no program ever combines rows within the reduction. Rows are entirely independent in this kernel, which is why the row's tree depends only on $K$ and $N$, and why a batch of one and a batch of thirty-two give the same row the same sum if the row lands in the same column tile.
+The launch grid is `(cdiv(M, BLOCK_M), cdiv(N, BLOCK_N))`: two program ids, no
+third id over a split-K reduction, which is what makes the tree a function of the
+output tile alone. `rows` and `cols` give output coordinates; `acc` is float32
+whatever the input format, and every term is a float32 accumulation of BF16
+products. The reduction loop `for k0 in range(0, K, BLOCK_K)` groups terms in the
+same consecutive blocks of $B\_K = 64$ inputs in ascending order, accumulating
+into the same `acc` whether rows are real or padding. Masks supply zeros outside
+the matrices: a padded row's products are zero, and no program combines rows
+within the reduction, so padded rows never touch another row's accumulator. The
+row's tree depends only on $K$ and $N$; a row in a batch of one and a batch of
+thirty-two gets the same sum if it lands in the same column tile.
 
-The tile's cost is its waste. At $M = 1$ the grid has one row tile of sixteen rows, fifteen of them masked: the arithmetic is $16/N$ of the columns' flops for one useful row, a 16-fold waste that costs nothing while the step is memory-bound because the weight tile `b` is loaded once and the masked rows' `tl.dot` runs on otherwise idle tensor cores. At $M = 32$ two row tiles are launched and every row is useful; the waste is zero and the tile is simply not the fastest $32 	imes N$ tile the library would pick. The measured cost curve of the section — 0.97 at batch one to 0.57 at batch 32 — is this trade: near-free precision at small $M$ where the arithmetic is free, and a real cost at large $M$ where the arithmetic is not. A second, smaller cost is the casting: Triton's `tl.dot` on BF16 operands is the fast path; a float32 path for the oracle comparison uses a float32 `tl.dot` or disables the tensor cores, which is why the oracle check is not timed.
-
-The kernel is also the oracle for the padding options. The test that compares the first row's output with and without fifteen masked rows present, on a real weight and a random activation, asserts bitwise equality (`torch.equal`) rather than a tolerance, because the masked rows add exact zeros to zero accumulators and touch nothing else; a kernel whose reduction crossed rows — a matrix-multiply implementation that reduced a tile's rows together, or a norm across the batch — would fail this test while passing a tolerance test. That bitwise test on padding is the pattern the section uses for every shape-invariance check: compare the two runs that should be equal *in the same bits*, not within the perturbation the section exists to remove.
+The tile's cost is waste: at $M = 1$, a 16-row tile computes fifteen masked rows,
+a 16-fold arithmetic waste that costs nothing while memory-bound (the weight
+tile loads once and the masked dot runs on idle tensor cores); at $M = 32$ the
+waste is zero but the tile is not the fastest large-$M$ tile — the 0.97 to 0.57
+cost curve. A second, smaller cost is casting: a float32 path for the oracle uses
+a float32 `tl.dot` or disables tensor cores, so the oracle check is not timed.
+The kernel is also the oracle for padding: comparing a row's output with and
+without fifteen masked rows asserts bitwise equality (`torch.equal`), the pattern
+used for every shape-invariance check.
 
 <!-- Figure slot: fig_lm_det_reduction: one row's dot product summed by two tile schedules, the trees side by side, the last bits differing. -->
 <!-- Figure slot: fig_lm_det_divergence: fraction of prompts diverged against position, fast and deterministic. -->
@@ -881,26 +1171,19 @@ The kernel is also the oracle for the padding options. The test that compares th
 
 ### Summary <a id="summary-3" name="summary-3"></a>
 
-- Batch composition changes greedy continuations deterministically, not through sampling: kernels choose tile shapes and split-K strategies from $M$, floating-point addition is not associative, and a flip happens when the top-2 gap is smaller than the perturbation (measured 0.012 logit units).
-- On 64 prompts and 128 greedy tokens, 49 (77%) diverge within 128 tokens as a row of a batch of 8; the gap distribution predicts 96% and a mean first flip at 42 against 77% and 24 measured, within a factor under two; 47 of 49 divergences sit at positions with gap below the measured perturbation.
-- Batch-invariant inference fixes a tile configuration and removes split-K in the GEMM (`d2l.fixed_tile_matmul`), fixes the split **size** (256) not the count in attention, uses math attention where no kernel exists, and turns off TF32, autotuning and nondeterministic algorithms; `d2l.det_mode(token_pad=None, key_pad=None, fixed_split=256)` wraps the four changes and pads the token and key axes.
-- Three claim levels: bitwise equality of logits against the engine's own batch-1 run under `det_mode` (the strong claim, met on the fixed-tile path); token-id equality with a float32 oracle up to counted near-ties; agreement between two engines, implied by neither.
-- The cost is the roofline's: 0.97× the fast throughput at batch 1 (bandwidth-bound) and 0.57× at batch 32 (compute-bound, fixed tile not fastest); fixed splits within 2% at the measured contexts.
-- In the RL cell on the committed rollouts of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems), the fast-mode sampler's per-token log-ratio against the trainer forward has standard deviation 0.004 (maximum 0.02) at lag zero; under `det_mode` every ratio is exactly 1.
-- The batch enters through shapes: a GEMM's tile and split-K strategy are chosen from $M$, attention's split count from the batch and context, a chunked prefill changes $T$; addition is not associative, and the summation bound $\gamma\_K\sum|a\_i b\_i|$ gives a logit perturbation of median 0.003 and maximum 0.012 between batch-1 and batch-8 runs of Qwen3-0.6B.
-- A greedy token flips when the top-2 gap is below the perturbation: 2.4 percent of reference positions have a gap below 0.012, predicting 96 percent diverging within 128 tokens and a mean first flip at 42 under independent gaps, against 77 percent and 24 measured (median 14), with 47 of 49 first divergences below the measured perturbation; the difference is the clustering of near-ties.
-- `d2l.det_mode(token_pad=None, key_pad=None, fixed_split=256)` fixes the tile ($B\_M=16$, $B\_N=64$, $B\_K=64$, ascending $K$, no split-K) for every linear, the split size for attention, the math backend where needed, and the process settings (TF32, autotuning, atomics, deterministic flags); padding the token and key axes makes decode, chunked prefill and full prefill share one schedule.
-- Under `det_mode` the fixed-tile path gives bitwise equal logits (`torch.equal`) against the engine's batch-1 run across batch sizes, chunk sizes and co-batched requests; the plain PyTorch path names the first differing operation (the first block's query–key–value projection) and ships token-id equality with a 0.0007 maximum logit difference; against a float32 oracle 63 of 64 prompts agree, the one difference a gap-0.0004 near-tie; the three claims are separate and none implies another.
-- The cost is the fixed tile's: 0.97 of fast throughput at batch 1, 0.57 at batch 32 (fixed splits within 2 percent at the measured contexts); a verify pass with $T = \gamma + 1$ or a draft tree's node count needs `det_mode` or float32 for greedy equality; the RL cell's fast-mode per-token log-ratio has standard deviation 0.004 (max 0.02) at lag zero and exactly 1 under `det_mode`.
+- Batch composition changes greedy continuations deterministically: kernels choose tiles and split-K from $M$, addition is not associative, and a flip happens when the top-2 gap is below the perturbation (measured 0.012 logit units).
+- On 64 prompts and 128 tokens, 49 (77%) diverge as a batch-8 row; the gap distribution predicts 96% and mean first flip 42 against 77% and 24 measured; 47 of 49 divergences have gap below the perturbation.
+- Batch-invariant inference fixes the tile and removes split-K (`d2l.fixed_tile_matmul`), fixes the split **size** (256) not count, uses math attention where needed, and turns off TF32, autotuning and nondeterministic algorithms; `d2l.det_mode(token_pad=None, key_pad=None, fixed_split=256)` wraps the four changes and pads token and key axes.
+- Three claim levels: bitwise equality against the engine's batch-1 run (met on the fixed-tile path); token-id equality with a float32 oracle up to counted near-ties; cross-engine agreement, implied by neither.
+- Cost: 0.97× fast throughput at batch 1, 0.57× at batch 32; fixed splits within 2%; in the RL cell the fast sampler's log-ratio has standard deviation 0.004 (max 0.02) at lag zero and exactly 1 under `det_mode`; the float32 oracle agrees on 63 of 64 prompts, the one difference a gap-0.0004 near-tie.
 
 ### Exercises <a id="exercises-3" name="exercises-3"></a>
 
-1. **(check) Four-term sums by hand.** Find two reduction orders of a four-term BF16 sum that give different answers: pick magnitudes that round differently when added in the two trees, compute both in BF16 (seven mantissa bits), and explain which term is lost by which order.
-1. **(derive) Expected first divergence.** From an empirical top-2 gap distribution — take the notebook's measured fraction of positions below $\delta$, about 2.4 percent — derive the expected position of the first flip under independent gaps and the fraction of prompts expected to diverge within 128 tokens; compare both with the measured median and mean and say in which direction the failure of independence acts.
-1. **(derive) Fixed split size against fixed split count.** Show why a fixed split **size** makes a row's split-KV attention reduction tree depend only on its own `kv_len`, while a fixed split **count** makes it depend on the batch or the chunk that set the count. What goes wrong with chunked prefill in the second case?
-1. **(measure) The cost of each change.** On the host GPU, time the decoder at batches 1 to 32 in fast mode and under `det_mode`, then enable the four changes one at a time (fixed tiles, fixed splits, math attention where it applies, process settings) and report which single change costs the most at each batch size.
-1. **(measure) The mechanism check.** Using the divergence report, plot the top-2 gap at the first divergence against the measured maximum logit difference between batch-1 and batch-$b$ runs; report the fraction of divergences that occur at positions where the gap is below the perturbation, and compare with the 47 of 49 of the notebook.
-1. **(open) A GRPO step with two samplers.** On the committed rollouts of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems), run one GRPO step with a fast-mode sampler and with a deterministic one at matched seeds, both evaluated by the trainer's forward; report the drift of the importance ratio $\rho\_t$ and the reward over 50 steps.
-
-1. **(derive) The constant-hazard fallacy.** What constant per-position flip probability would produce the measured 77 percent of prompts diverging within 128 tokens? Compute it (about 1.14 percent) and compare it with the observed 2.4 percent of positions whose gap is below the perturbation; explain the gap with two prompt populations, one with high hazard and one with none, and say why the mean first-divergence position is the better summary under a time-varying hazard.
-1. **(measure) The verification pass under det_mode.** Implement the greedy-equality check of speculative decoding — the target's $T = \gamma + 1$ verification pass against its own one-token greedy continuation — with and without `det_mode`, and in float32 with TF32 off; report how many of the 64 prompts differ in each case, and connect the result with the `d2l.spec_greedy_check` condition of [Speculative Decoding](13_inference-02-speculative-decoding.md#sec_lm_speculative).
+1. **(check) Four-term sums by hand.** Find two reduction orders of a four-term BF16 sum with different answers, compute both in BF16, and explain which term is lost by which order.
+1. **(derive) Expected first divergence.** From a top-2 gap distribution (about 2.4 percent below $\delta$), derive the expected first flip and the fraction diverging within 128 tokens under independence; compare with measured mean and median.
+1. **(derive) Fixed split size against fixed split count.** Show why a fixed split **size** makes a row's attention tree depend only on its `kv_len`, while a fixed **count** depends on batch or chunk; what goes wrong with chunked prefill?
+1. **(measure) The cost of each change.** Time the decoder at batches 1 to 32 in fast mode and under `det_mode`, enabling the four changes one at a time, and report which costs most at each batch.
+1. **(measure) The mechanism check.** Plot top-2 gap at first divergence against maximum logit difference between batch-1 and batch-$b$ runs; report the fraction below the perturbation and compare with 47 of 49.
+1. **(open) A GRPO step with two samplers.** On committed rollouts, run one GRPO step with fast and deterministic samplers at matched seeds, both evaluated by the trainer's forward; report drift of $\rho\_t$ and reward over 50 steps.
+1. **(derive) The constant-hazard fallacy.** What constant flip probability produces 77 percent diverging within 128 tokens (about 1.14 percent)? Compare with the observed 2.4 percent; explain with two prompt populations and why mean first-divergence position is better under a time-varying hazard.
+1. **(measure) The verification pass under det_mode.** Implement the speculative greedy-equality check ($T = \gamma + 1$ pass against the one-token greedy continuation) with and without `det_mode` and in float32; report how many of 64 prompts differ.

@@ -110,7 +110,7 @@
   - [Exercises](15_architectures-03-learned-sparse-attention.md#exercises-7)
 
 
-The reader has the transformer of Advanced (RoPE, GQA, RMSNorm, SwiGLU, a mixture of experts, sliding windows and sinks, DeltaNet and hybrid stacks) and a configuration file from [Section 18.1](02_pretrained.md#sec_lm_hf_models) with fields that match none of it: a latent rank, an indexer that keeps 512 of a million keys, a layer type called `linear_attention`, an `hc_mult` of 4, an embedding table with 384 million rows. This chapter teaches those fields, one design axis per section, and for each change asks what it saves, what it costs, and which training and serving setup makes the trade worthwhile.
+The reader has the transformer of Advanced (RoPE, GQA, RMSNorm, SwiGLU, mixture of experts, sliding windows and sinks, DeltaNet and hybrid stacks) and a configuration file from [Section 18.1](02_pretrained.md#sec_lm_hf_models) with fields that match none of it: a latent rank, an indexer keeping 512 of a million keys, a `linear_attention` layer type, `hc_mult` 4, an embedding table with 384 million rows. This chapter teaches those fields, one design axis per section, and for each asks what it saves, what it costs, and which training and serving setup makes the trade worthwhile.
 
 <!-- Author brief, copied verbatim from the Language Models part plan
 (docs/llm/language_models_part_plan.md, "Chapter 14 Advanced Architectures").
