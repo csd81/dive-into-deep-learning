@@ -1273,8 +1273,8 @@ The mean proxy ratio ranks the sites, best to worst, as `down`, `o`,
 `o`, `down`, `gate, up`, `q, k, v`. The rankings agree at the ends and
 disagree in the middle: the proxy loss gives `down` the largest local
 reduction while the swap gives `o` the largest perplexity improvement, and
-the two disagree on the order of `q, k, v` and `gate, up` as well. Under the
-brief's instruction the disagreement is reported, not reconciled. The
+the two disagree on the order of `q, k, v` and `gate, up` as well. The
+disagreement is reported, not reconciled. The
 correlation is positive and loose, which is what a proxy should be: it is
 useful for comparing calibration sets or bit widths at one layer, and it is
 not a substitute for swapping a site and measuring the model.
