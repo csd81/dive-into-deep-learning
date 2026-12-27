@@ -30,7 +30,7 @@ The policy-gradient and verifier material comes from
 [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl), retrieval and the book corpus
 from [Chapter 19](24_chapter_lm-02-encoders.md#chap_lm_encoders), chat
 templates from [Section 18.3](24_chapter_lm-01-pretrained.md#sec_lm_prompting);
-prefix caching for served agents is [Section 30.4](24_chapter_lm-13-serving.md#sec_lm_prefix_caching),
+prefix caching for served agents is [Section 30.4](24_chapter_lm-13-serving-04-prefix-caching-and-shared-prefix-workloads.md#sec_lm_prefix_caching),
 KV-cache compression is [Section 29.6](24_chapter_lm-12-inference-06-kv-cache-quantization.md#sec_lm_kv_quantization)
 and [Section 29.7](24_chapter_lm-12-inference-07-kv-cache-eviction-and-selective-reading.md#sec_lm_kv_eviction), and the
 sharded training state of [Section 27.4](#sec_lm_agentic_rl) rests on
@@ -189,7 +189,7 @@ to $10^{-4}$ relative and token equality of the two renderings) and prints the
 token difference and loss gap for Qwen3-0.6B as the counter-example. The same
 fact shapes the token accounting of [Section 27.3](#sec_lm_agent_loops), the
 append-only rollouts of [Section 27.4](#sec_lm_agentic_rl) and the prefix
-cache reuse of [Section 30.4](24_chapter_lm-13-serving.md#sec_lm_prefix_caching).
+cache reuse of [Section 30.4](24_chapter_lm-13-serving-04-prefix-caching-and-shared-prefix-workloads.md#sec_lm_prefix_caching).
 
 ### The Model Context Protocol <a id="tc-mcp" name="tc-mcp"></a>
 
@@ -781,7 +781,7 @@ with a prefix-stable template the engine's cached prefix for the conversation
 is still valid and the next turn only prefills the new tokens. With an
 unstable template every re-render can change earlier tokens, so the cached
 prefix up to the change is invalid and the engine must prefill again. The
-prefix cache reuse of [Section 30.4](24_chapter_lm-13-serving.md#sec_lm_prefix_caching) therefore depends on the template's stability; the
+prefix cache reuse of [Section 30.4](24_chapter_lm-13-serving-04-prefix-caching-and-shared-prefix-workloads.md#sec_lm_prefix_caching) therefore depends on the template's stability; the
 notebook's cache cell counts the tokens saved per turn for the two templates,
 and the difference is the cache hit rate times the prefix length. The same
 property is what makes the token accounting of [Section 27.3](#sec_lm_agent_loops) simple: the number of
