@@ -4355,7 +4355,7 @@ Unmerged, the forward adds d_out r + r d_in multiply-adds per token per
 adapted layer — small for r = 16 but not zero — and the adapter's tensors stay
 in memory. The merged path is the default for a single adapter; the unmerged
 path is what multiple adapters or quantization need. **Serving many adapters**
-is [Section 30.9](24_chapter_lm-13-serving-09-serving-many-adapters.md#sec_lm_multi_model_serving): several adapters can share one frozen base in the unmerged path, and
+is [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving): several adapters can share one frozen base in the unmerged path, and
 the committed `lm-lora-r1-demo` — a 150-step rank-8 adapter on the book's checkpoint — is
 the demo that section loads. A **quantized base** cannot be merged in bf16;
 `merged_weight` returns the merged tensor for a quantized base without mutating the
@@ -4453,7 +4453,7 @@ learning rate is the sweep's optimum, about ten times the full fine-tuning
 rate.
 
 **The demo adapter.** `lm-lora-r1-demo` is a 150-step rank-8 adapter on the book's Qwen3
-checkpoint, committed for [Section 30.9](24_chapter_lm-13-serving-09-serving-many-adapters.md#sec_lm_multi_model_serving) to load.
+checkpoint, committed for [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving) to load.
 
 ### Evaluation Protocol and Statistics for LoRA <a id="lora-eval-protocol" name="lora-eval-protocol"></a>
 
@@ -4492,7 +4492,7 @@ run shows. Differences count only above twice the across-seed standard
 deviation, and the notebook prints "agrees" or "disagrees" against each
 source's claim. The **reused pieces** are `d2l.sft_train`, `d2l.render_chat`, `d2l.ft_memory` (which gains `lora_r` and
 `lora_targets`) and `d2l.load_qwen3`. A 150-step rank-8 adapter on the book's checkpoint is committed
-as `lm-lora-r1-demo` for [Section 30.9](24_chapter_lm-13-serving-09-serving-many-adapters.md#sec_lm_multi_model_serving).
+as `lm-lora-r1-demo` for [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving).
 
 **The memory slot** is the T1 slot's 12 GiB ceiling: a bf16 base with fp32
 adapters pays for the casts, and bf16 adapters with an fp32 master are not
@@ -4823,7 +4823,7 @@ the rank. Merged, the extra is zero; unmerged, it is the price of switching
 adapters without re-merging.
 
 **The choice** is the deployment's: merged for one adapter, unmerged for
-multiple adapters sharing a base ([Section 30.9](24_chapter_lm-13-serving-09-serving-many-adapters.md#sec_lm_multi_model_serving)), or merged for the memory-constrained
+multiple adapters sharing a base ([Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving)), or merged for the memory-constrained
 path. The notebook's merged/unmerged checks run in evaluation mode; a serving
 stack that merges must do the merge in fp32.
 
@@ -4844,7 +4844,7 @@ uses; the adapter is a small state dict that can be loaded and unloaded; the
 cost is the extra multiply-adds per token. `lora_disabled` gives the base policy at any
 moment.
 
-**Many adapters on one base.** The serving chapter's [Section 30.9](24_chapter_lm-13-serving-09-serving-many-adapters.md#sec_lm_multi_model_serving) is the section for
+**Many adapters on one base.** The serving chapter's [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving) is the section for
 this shape: several adapters share the frozen base in the unmerged path, and
 the batched forward selects the adapter per request. The committed `lm-lora-r1-demo` — a
 150-step rank-8 adapter on the book's checkpoint — is the demo that chapter
@@ -5032,7 +5032,7 @@ deviation, and the notebook prints "agrees" or "disagrees" against each
 source's claim. The reused pieces are `d2l.sft_train`, `d2l.render_chat`,
 `d2l.ft_memory` (which gains `lora_r` and `lora_targets`) and
 `d2l.load_qwen3`. A 150-step rank-8 adapter on the book's checkpoint is
-committed as `lm-lora-r1-demo` for [Section 30.9](24_chapter_lm-13-serving-09-serving-many-adapters.md#sec_lm_multi_model_serving) (Serving Many Adapters). The T1 slot
+committed as `lm-lora-r1-demo` for [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving) (Serving Many Adapters). The T1 slot
 allows at most 12 GiB; a bf16 base with fp32 adapters pays for casts, and bf16
 adapters with an fp32 master are not recommended.
 
@@ -7164,7 +7164,7 @@ configuration difference from a throughput mechanism.
 
 **Against inference serving ([Chapter 29](24_chapter_lm-12-inference.md#chap_lm_inference)).** The QTensor layout is shared, and the
 shard-safe view's byte-level identity is the inference chapters' format's
-precondition; serving many adapters is [Section 30.9](24_chapter_lm-13-serving-09-serving-many-adapters.md#sec_lm_multi_model_serving).
+precondition; serving many adapters is [Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving).
 
 ### Open Questions: Fine-Tuning at Scale <a id="fts-open" name="fts-open"></a>
 
@@ -8322,7 +8322,7 @@ the trims and the election, the mask and the rescale are the literature's
 methods, restated here with the checks and the interference diagnostics; the
 library oracles are mergekit's YAML and PEFT's `add_weighted_adapter`.
 
-**Against the serving chapters ([Section 30.9](24_chapter_lm-13-serving-09-serving-many-adapters.md#sec_lm_multi_model_serving)).** Many adapters on one base can be
+**Against the serving chapters ([Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving)).** Many adapters on one base can be
 served unmerged; composing them into one adapter is the merge's alternative
 for a single served model. The two approaches trade the adapter-shape memory
 for the merge's approximation.
@@ -8385,7 +8385,7 @@ predicts the merge's failure on a different base, is not tested here.
 
 The fourth is **composition versus routing**. Concatenating adapters is exact
 and the rank grows with the task count; serving many adapters unmerged is the
-routing alternative ([Section 30.9](24_chapter_lm-13-serving-09-serving-many-adapters.md#sec_lm_multi_model_serving)); whether a composed adapter beats an unmerged router
+routing alternative ([Section 30.9](24_chapter_lm-13-serving.md#sec_lm_multi_model_serving)); whether a composed adapter beats an unmerged router
 at the same compute, and whether the rank's growth is the composition's price,
 is the deployment question.
 

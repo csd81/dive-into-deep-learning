@@ -3626,7 +3626,7 @@ the correctness of the correction code, and the notebook says that two
 processes on one GPU are not disaggregation.
 
 The reused pieces are `d2l.grpo_train` ([Section 25.4](#sec_lm_rlvr)), `d2l.launch` ([Section 23.1](24_chapter_lm-06-parallelism.md#sec_lm_multinode_jobs)), `d2l.fsdp_wrap` and `d2l.fsdp_train_step` ([Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp)) and `d2l.chip_specs` ([Section 22.1](24_chapter_lm-05-hardware.md#sec_lm_accelerator_design)).
-The engine's own batching is [Section 30.2](24_chapter_lm-13-serving-02-continuous-batching-and-chunked-prefill.md#sec_lm_continuous_batching). A 4B model is the stretch if memory allows,
+The engine's own batching is [Section 30.2](24_chapter_lm-13-serving.md#sec_lm_continuous_batching). A 4B model is the stretch if memory allows,
 with the trainer on at least three GPUs (64.4 GB of training state).
 
 <!-- Figure slot: fig_lm_rls_layouts: both placements with the weight-synchronization path and the versioned batch queue. -->
