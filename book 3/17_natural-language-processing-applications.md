@@ -59,7 +59,7 @@
   - [Summary](#summary-7)
   - [Exercises](#exercises-7)
 
-We have seen how to represent tokens in text sequences and train their representations in [Natural Language Processing: Pretraining](16_chapter_natural-language-processing-pretraining.md#chap_nlp_pretrain).
+We have seen how to represent tokens in text sequences and train their representations in [Natural Language Processing: Pretraining](16_natural-language-processing-pretraining.md#chap_nlp_pretrain).
 Such pretrained text representations can be fed to various models for different downstream natural language processing tasks.
 
 In fact,
@@ -99,7 +99,7 @@ and a token level (text tagging and question answering).
 As a concrete empirical case,
 we will fine-tune BERT for natural language inference.
 
-As we have introduced in [Bidirectional Encoder Representations from Transformers (BERT)](16_chapter_natural-language-processing-pretraining.md#sec_bert),
+As we have introduced in [Bidirectional Encoder Representations from Transformers (BERT)](16_natural-language-processing-pretraining.md#sec_bert),
 BERT requires minimal architecture changes
 for a wide range of natural language processing applications.
 However, this benefit comes at the cost of fine-tuning
@@ -1485,7 +1485,7 @@ These models are helpful when there is space or time constraint,
 however,
 crafting a specific model for every natural language processing task
 is practically infeasible.
-In [Bidirectional Encoder Representations from Transformers (BERT)](16_chapter_natural-language-processing-pretraining.md#sec_bert),
+In [Bidirectional Encoder Representations from Transformers (BERT)](16_natural-language-processing-pretraining.md#sec_bert),
 we introduced a pretraining model, BERT,
 that requires minimal architecture changes
 for a wide range of natural language processing tasks.
@@ -1493,7 +1493,7 @@ On the one hand,
 at the time of its proposal,
 BERT improved the state of the art on various natural language processing tasks.
 On the other hand,
-as noted in [Pretraining BERT](16_chapter_natural-language-processing-pretraining.md#sec_bert-pretraining),
+as noted in [Pretraining BERT](16_natural-language-processing-pretraining.md#sec_bert-pretraining),
 the two versions of the original BERT model
 come with 110 million and 340 million parameters.
 Thus, when there are sufficient computational resources,
@@ -1531,7 +1531,7 @@ For instance, "I should study." is acceptable but "I should studying." is not.
 
 <a id="fig_bert-one-seq" name="fig_bert-one-seq"></a>
 
-[Bidirectional Encoder Representations from Transformers (BERT)](16_chapter_natural-language-processing-pretraining.md#sec_bert) describes the input representation of BERT.
+[Bidirectional Encoder Representations from Transformers (BERT)](16_natural-language-processing-pretraining.md#sec_bert) describes the input representation of BERT.
 The BERT input sequence unambiguously represents both single text and text pairs,
 where the special classification token 
 “&lt;cls&gt;” is used for sequence classification and 
@@ -1664,7 +1664,7 @@ and output the span with the highest score.
     1. Let $p\_i$ and $q\_j$ be the softmax probabilities of start position $i$ and end position $j$ computed from the scores. Show that the predicted span maximizes $p\_i q\_j$ over all valid spans.
     1. A passage of $n$ tokens has $n(n+1)/2$ valid spans. Give an algorithm that finds the best span in $O(n)$ time.
     1. Answers are usually short, so systems also require $j - i \lt  L$. Extend your algorithm to this constraint while keeping $O(n)$ time, and count the spans that a search over all valid spans evaluates for $n = 384$ and $L = 30$, with and without the constraint.
-1. Let's design a search engine algorithm for news articles. When the system receives a query (e.g., "oil industry during the coronavirus outbreak"), it should return a ranked list of news articles that are most relevant to the query. Suppose that we have a huge pool of news articles and a large number of queries. To simplify the problem, suppose that the most relevant article has been labeled for each query. How can we apply negative sampling (see [Negative Sampling](16_chapter_natural-language-processing-pretraining.md#subsec_negative-sampling)) and BERT in the algorithm design?
+1. Let's design a search engine algorithm for news articles. When the system receives a query (e.g., "oil industry during the coronavirus outbreak"), it should return a ranked list of news articles that are most relevant to the query. Suppose that we have a huge pool of news articles and a large number of queries. To simplify the problem, suppose that the most relevant article has been labeled for each query. How can we apply negative sampling (see [Negative Sampling](16_natural-language-processing-pretraining.md#subsec_negative-sampling)) and BERT in the algorithm design?
 1. How can we leverage BERT in training language models?
 1. Can we leverage BERT in machine translation?
 
@@ -1714,9 +1714,9 @@ import os
 ### Loading Pretrained BERT <a id="loading-pretrained-bert" name="loading-pretrained-bert"></a>
 
 We have explained how to pretrain BERT on the WikiText-2 dataset in
-[The Dataset for Pretraining BERT](16_chapter_natural-language-processing-pretraining.md#sec_bert-dataset) and [Pretraining BERT](16_chapter_natural-language-processing-pretraining.md#sec_bert-pretraining)
+[The Dataset for Pretraining BERT](16_natural-language-processing-pretraining.md#sec_bert-dataset) and [Pretraining BERT](16_natural-language-processing-pretraining.md#sec_bert-pretraining)
 (note that the original BERT model is pretrained on much bigger corpora).
-As discussed in [Pretraining BERT](16_chapter_natural-language-processing-pretraining.md#sec_bert-pretraining),
+As discussed in [Pretraining BERT](16_natural-language-processing-pretraining.md#sec_bert-pretraining),
 the original BERT model has hundreds of millions of parameters.
 In the following,
 we provide two versions of pretrained BERT:
@@ -1777,7 +1777,7 @@ we define a customized dataset class `SNLIBERTDataset`.
 In each example,
 the premise and hypothesis form a pair of text sequence
 and is packed into one BERT input sequence as depicted in Figure: Fine-tuning BERT for text pair classification or regression….
-Recall [Input Representation](16_chapter_natural-language-processing-pretraining.md#subsec_bert_input_rep) that segment IDs
+Recall [Input Representation](16_natural-language-processing-pretraining.md#subsec_bert_input_rep) that segment IDs
 are used to distinguish the premise and the hypothesis in a BERT input sequence.
 With the predefined maximum length of a BERT input sequence (`max_len`),
 the last token of the longer of the input text pair keeps getting removed until
@@ -1906,7 +1906,7 @@ net = BERTClassifier(bert)
 ```
 
 Recall that
-in [Bidirectional Encoder Representations from Transformers (BERT)](16_chapter_natural-language-processing-pretraining.md#sec_bert)
+in [Bidirectional Encoder Representations from Transformers (BERT)](16_natural-language-processing-pretraining.md#sec_bert)
 both the `MaskLM` class and the `NextSentencePred` class
 have parameters in their employed MLPs.
 These parameters are part of those in the pretrained BERT model

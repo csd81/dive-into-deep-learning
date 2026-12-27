@@ -138,9 +138,9 @@
 The last language model that we trained from nothing was the small GPT of
 [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt). It read a single text file on one GPU, and its training
 was over before anything had the time to go wrong. Since then we have
-measured models that others trained ([Chapter 18](02_chapter_lm-01-pretrained.md#chap_lm_pretrained)) and
+measured models that others trained ([Chapter 18](02_pretrained.md#chap_lm_pretrained)) and
 prepared the text that such models learn from, down to the token files on
-disk ([Chapter 20](04_chapter_lm-03-data.md#chap_lm_data)). The step from those files to a checkpoint we
+disk ([Chapter 20](04_data.md#chap_lm_data)). The step from those files to a checkpoint we
 have not yet taken. What is there in a pretraining run that so short a run
 never shows, and how would we know that each part of it works?
 
@@ -156,7 +156,7 @@ checkpoints, so that it can now be taught from evidence.
 
 We teach it on one run that a single machine can hold. The *reference
 model* of this chapter is a decoder with 138 million parameters that reads
-three billion tokens of the corpus of [Chapter 20](04_chapter_lm-03-data.md#chap_lm_data). We build this
+three billion tokens of the corpus of [Chapter 20](04_data.md#chap_lm_data). We build this
 run and then change one thing at a time. Every section meets the same
 difficulty: almost nothing that goes wrong in such a run raises an error. A
 faulty run still trains, and it still reports a loss. So we work out what a
@@ -187,12 +187,12 @@ schedule of its learning rate ([Decoupled Weight Decay (AdamW)](15_chapter_optim
 ([Section 13.4](19_chapter_computational-performance.md#sec_memory_precision)) and rotary positions
 ([Rotary Position Embeddings](16_chapter_attention-02-positional-information.md#subsec_pos-rope)). We also assume the rule for dividing a
 training budget between parameters and tokens ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws))
-and paired error bars ([Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites)). Each is restated in a
+and paired error bars ([Section 18.5](02_pretrained.md#sec_lm_eval_suites)). Each is restated in a
 clause where it is used. Everything here happens on one machine:
-[Chapter 22](06_chapter_lm-05-hardware.md#chap_lm_hardware) looks at what the machine contributes to the
-cost of a token, and [Parallelism Beyond One Node](07_chapter_lm-06-parallelism.md#chap_lm_parallelism) at runs that span many.
-Fine-tuning waits for [Fine-Tuning](08_chapter_lm-07-finetuning.md#chap_lm_finetuning), and rounding a finished
-model for inference for [Model Compression](12_chapter_lm-11-compression.md#chap_lm_compression).
+[Chapter 22](06_hardware.md#chap_lm_hardware) looks at what the machine contributes to the
+cost of a token, and [Parallelism Beyond One Node](07_parallelism.md#chap_lm_parallelism) at runs that span many.
+Fine-tuning waits for [Fine-Tuning](08_finetuning.md#chap_lm_finetuning), and rounding a finished
+model for inference for [Model Compression](12_compression.md#chap_lm_compression).
 
 The machine has four GPUs of 24 GB. The longest job, the reference run,
 held all four for an evening, and most of the others took minutes to hours
@@ -268,7 +268,7 @@ its step and removed.
 
 We begin with two of the failures, in cases small enough to print. Then we
 build the path in four parts: the windows that are cut from the token files
-of [Chapter 20](04_chapter_lm-03-data.md#chap_lm_data), attention within a window, the loss, and the
+of [Chapter 20](04_data.md#chap_lm_data), attention within a window, the loss, and the
 stream that delivers the windows and can be stopped at any step. Measurements
 of what all this costs come last.
 
@@ -389,11 +389,11 @@ Three levels of exactness for a training run.
 
 | Level | Guarantee | Provided by |
 |---|---|---|
-| Same data | the same tokens in the same order on disk | token files with a hash per file ([The Reference Tokenizer and Its Shards](04_chapter_lm-03-data.md#subsec_lm_tok_reference)) |
+| Same data | the same tokens in the same order on disk | token files with a hash per file ([The Reference Tokenizer and Its Shards](04_data.md#subsec_lm_tok_reference)) |
 | Same batches | the batch at step $t$ depends on the files, the seed and $t$ only, and its loss does not depend on how the batch is packed or divided | this section |
 | Same arithmetic | the same bits in every weight after every step | deterministic kernels ([Deterministic Arithmetic](10_chapter_builders-guide.md#subsec_deterministic_arithmetic)), at a cost in speed |
 
-The first level was reached in [Chapter 20](04_chapter_lm-03-data.md#chap_lm_data), and the second is the
+The first level was reached in [Chapter 20](04_data.md#chap_lm_data), and the second is the
 work of this section. The third is more than a data path can give. Seeds fix
 which numbers a run draws, not the order in which a GPU kernel adds them
 ([Section 5.8](10_chapter_builders-guide.md#sec_repro)), so two runs on identical batches can still differ in
@@ -408,7 +408,7 @@ this order and then count what packing does to the documents.
 #### The Corpus as Shards <a id="the-corpus-as-shards" name="the-corpus-as-shards"></a>
 
 Nothing is new on disk. The data path reads the token files that
-[The Reference Tokenizer and Its Shards](04_chapter_lm-03-data.md#subsec_lm_tok_reference) wrote: every document was tokenized once,
+[The Reference Tokenizer and Its Shards](04_data.md#subsec_lm_tok_reference) wrote: every document was tokenized once,
 with the reference tokenizer of 32,768 pieces, and stored as its token ids
 followed by one EOS, which has id 0. A *shard* is one file of consecutive
 documents, a flat array of ids. Beside it lie an index of where each document
@@ -468,7 +468,7 @@ Conventions for packed windows.
 | Which document owns an EOS? | the document that it ends | the model must learn where documents end, so the EOS is a target like any other token |
 | What is predicted from an EOS? | nothing: the target at that position is ignored | the next token begins an unrelated document, and nothing in view predicts it |
 | Where do positions start? | at 0 at every document start and at the start of every window | a document then has the same positions in a window as alone, which a learned position table needs and RoPE does not (shown below); a document that a window boundary cut continues as a fragment with positions of its own |
-| What if a page contains the name of the EOS token as text? | it is encoded as ordinary text ([The Reference Tokenizer and Its Shards](04_chapter_lm-03-data.md#subsec_lm_tok_reference)) | id 0 occurs only where a document ends |
+| What if a page contains the name of the EOS token as text? | it is encoded as ordinary text ([The Reference Tokenizer and Its Shards](04_data.md#subsec_lm_tok_reference)) | id 0 occurs only where a document ends |
 
 `doc_ids_from_eos` computes both quantities in a few vectorized lines. The
 document index of a token is the number of EOS tokens strictly before it: a
@@ -537,7 +537,7 @@ is there because a mask that is written out in full is easy to check, and a
 rule about correctness should have one form that anybody can inspect.
 
 The class inherits everything else from the `Qwen3Attention` of
-[Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint), its rotary position encoding (RoPE)
+[Section 18.2](02_pretrained.md#sec_lm_d2l_checkpoint), its rotary position encoding (RoPE)
 included. Its one new argument is `ctx`, the pair of `doc_ids` and `pos_ids`,
 and given none the class behaves like its parent. FlexAttention is compiled
 for the shapes that it is given. A pretraining stream delivers the same
@@ -1637,13 +1637,13 @@ passed through it: its size, its arithmetic and its first loss.
 #### The Configuration <a id="the-configuration" name="the-configuration"></a>
 
 The reference model is a decoder of the kind that
-[Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint) ported from a released checkpoint: pre-norm
+[Section 18.2](02_pretrained.md#sec_lm_d2l_checkpoint) ported from a released checkpoint: pre-norm
 blocks with RMSNorm, rotary positions, SwiGLU feed-forward layers, and
 grouped-query attention, in which several query heads share one key head and
 one value head. It has $L = 18$ blocks of width $d = 768$. Each block has
 $H = 12$ query heads of width $d\_h = 64$, which share $H\_{kv} = 4$ key-value
 heads, and a feed-forward layer of width $f = 2{,}048$. The vocabulary is
-that of the reference tokenizer of [The Reference Tokenizer and Its Shards](04_chapter_lm-03-data.md#subsec_lm_tok_reference),
+that of the reference tokenizer of [The Reference Tokenizer and Its Shards](04_data.md#subsec_lm_tok_reference),
 $V = 32{,}768$ tokens, and the input embedding and the output layer share one
 matrix. A training window holds $T = 4{,}096$ tokens, which we abbreviate as
 4K. The size is a compromise: large enough that a window of 4K tokens and
@@ -2274,7 +2274,7 @@ print(f'spread (max − min): {t1_spread:.3f}')
 The three runs end within 0.012 nats of each other. This *seed spread*, the
 largest final loss minus the smallest, is the yardstick for the rest of the
 chapter. We call a difference between two runs *resolved* when its 95%
-interval excludes zero ([Paired Differences](02_chapter_lm-01-pretrained.md#subsec_lm_eval_paired)). Where we have no
+interval excludes zero ([Paired Differences](02_pretrained.md#subsec_lm_eval_paired)). Where we have no
 interval, a difference counts only if it is several times the seed spread,
 and anything less is noise.
 
@@ -2288,7 +2288,7 @@ times larger.
 
 The other columns of the table are quickly read. The third expresses the
 loss in bits per byte of text, which does not depend on the tokenizer
-([Section 18.4](02_chapter_lm-01-pretrained.md#sec_lm_scoring)). The last two say how fast the small model
+([Section 18.4](02_pretrained.md#sec_lm_scoring)). The last two say how fast the small model
 trains: about 170,000 tokens per second, at an MFU of 0.19. Four fifths of
 the arithmetic that the GPU offers goes unused. We return to this number as
 soon as we have its counterpart for the reference run.
@@ -2653,7 +2653,7 @@ The loss is what we can optimize, not what we want from a language model.
 Eleven checkpoints of the run were therefore scored twice: on the
 validation loss, also expressed in bits per byte, and on five
 multiple-choice tasks with all their items, using the evaluation suite of
-[Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites). The tasks ask for the plausible continuation
+[Section 18.5](02_pretrained.md#sec_lm_eval_suites). The tasks ask for the plausible continuation
 of a short scene (HellaSwag), answers to school science questions (ARC-Easy
 and SciQ), everyday physical reasoning (PIQA) and the referent of a pronoun
 (Winogrande). They were chosen because a model of this size can be above
@@ -2700,7 +2700,7 @@ Is the checkpoint at step 6,000 better on the suite than the one at step
 5,700? Their accuracies differ by fractions of a point, and each is
 measured on a finite set of items. Both checkpoints answer the same items,
 so the right tool is the paired bootstrap of
-[Paired Differences](02_chapter_lm-01-pretrained.md#subsec_lm_eval_paired), which resamples items and looks at the
+[Paired Differences](02_pretrained.md#subsec_lm_eval_paired), which resamples items and looks at the
 difference of the two scores on each resample.
 
 <a id="reference-model-adjacent" name="reference-model-adjacent"></a>
@@ -2740,7 +2740,7 @@ it. The validation documents of the training corpus are web pages, and we
 group them by the kind of site they came from: Wikipedia, universities
 (`edu`), government (`gov`), other sites under `.org`, and the rest. One
 text is added that is not from the corpus at all: held-out sections of this
-book, the collection that [The Book as a Corpus](03_chapter_lm-02-encoders.md#subsec_lm_book_corpus) assembled.
+book, the collection that [The Book as a Corpus](03_encoders.md#subsec_lm_book_corpus) assembled.
 
 <a id="reference-model-domains" name="reference-model-domains"></a>
 
@@ -3962,7 +3962,7 @@ if k:
 Six windows in a hundred thousand, and the example is a row of bullets,
 which is formatting and not a degenerate document. The training set is
 FineWeb-Edu as released, and the pipeline behind it has already applied the
-repetition rules of [Section 20.2](04_chapter_lm-03-data.md#sec_lm_quality_filtering), which leave this
+repetition rules of [Section 20.2](04_data.md#sec_lm_quality_filtering), which leave this
 rule next to nothing to find. The count also places our replays. With six
 flagged windows in 97,656, a batch of 64 windows contains one of them about
 once in 250 batches, and one bad sequence in a batch is the case that we
@@ -5497,7 +5497,7 @@ The other is what four-bit products gain in time, since none ran here, and
 this section has given reasons not to take that number from a datasheet.
 Both are questions about training. Once training is over the weights no
 longer change and can be rounded once, with more care than a training step
-can afford, and [Model Compression](12_chapter_lm-11-compression.md#chap_lm_compression) takes the same formats up
+can afford, and [Model Compression](12_compression.md#chap_lm_compression) takes the same formats up
 from there. But training is not always over when a run ends. A finished
 model can be loaded again and trained on new text, and what it then loses
 of what it knew is the next question.
@@ -5664,7 +5664,7 @@ weights and test it on four continued runs of a released model. Then we
 look at the same operation at full size, in the stages of a production
 recipe whose intermediate checkpoints are public. Training on
 instructions and on rewards, which follows such stages, is the subject of
-[Fine-Tuning](08_chapter_lm-07-finetuning.md#chap_lm_finetuning). Here the loss is next-token prediction on
+[Fine-Tuning](08_finetuning.md#chap_lm_finetuning). Here the loss is next-token prediction on
 whole documents throughout.
 
 <a id="continued-pretraining-imports" name="continued-pretraining-imports"></a>
@@ -5687,12 +5687,12 @@ import pandas as pd
 ```
 
 Let us see the effect once before we study it. The base model is
-Qwen3-0.6B-Base, which [Section 18.1](02_chapter_lm-01-pretrained.md#sec_lm_hf_models) loaded and
-[Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites) evaluated. The new domain is *reasoning
+Qwen3-0.6B-Base, which [Section 18.1](02_pretrained.md#sec_lm_hf_models) loaded and
+[Section 18.5](02_pretrained.md#sec_lm_eval_suites) evaluated. The new domain is *reasoning
 traces*. A trace is a question followed by the long think-aloud solution
 of a larger model, written as a conversation between chat markers, the
 strings `<|im_start|>` and `<|im_end|>` that open and close each turn
-([Chat Templates](02_chapter_lm-01-pretrained.md#subsec_lm_templates)). The cell reads an early evaluation of
+([Chat Templates](02_pretrained.md#subsec_lm_templates)). The cell reads an early evaluation of
 one of this section's runs, 15 steps and 3.9 million tokens after its
 start. It prints the loss on traces that the run has not trained on, the
 loss on general web text, and the mean accuracy on a suite of six
@@ -5927,7 +5927,7 @@ replay.
 #### Replay as a Seeded Mixture <a id="replay-as-a-seeded-mixture" name="replay-as-a-seeded-mixture"></a>
 
 In the data, replay is a mixture of two streams
-([Section 20.4](04_chapter_lm-03-data.md#sec_lm_data_mixtures)): a share $r$ of the windows comes from
+([Section 20.4](04_data.md#sec_lm_data_mixtures)): a share $r$ of the windows comes from
 general text. The obvious implementation flips a biased coin for every
 window, and it destroys a property that [Section 21.1](#sec_lm_data_path) took
 pains to establish, namely that the batch of a step is a function of the
@@ -6045,7 +6045,7 @@ continued model, and the forgetting is the loss of the continued model on
 a general set minus that of the base. Each loss is a sum over tokens
 divided by their number, and the tokens of one document are not
 independent, so an interval has to resample whole documents, as the
-clustered bootstrap of [Clustered Items](02_chapter_lm-01-pretrained.md#subsec_lm_eval_clustered) does. The base
+clustered bootstrap of [Clustered Items](02_pretrained.md#subsec_lm_eval_clustered) does. The base
 and all arms are scored on the same documents, and the function below
 applies the same resamples to all of them, which makes every difference a
 paired one.
@@ -6219,7 +6219,7 @@ general set is validation text of FineWeb-Edu
 (Penedo et al., 2024), web pages from the same corpus
 as the replay stream and from a different file of it. A third set is
 neither old nor new domain: the held-out sections of this book
-([The Book as a Corpus](03_chapter_lm-02-encoders.md#subsec_lm_book_corpus)), technical prose on which no arm
+([The Book as a Corpus](03_encoders.md#subsec_lm_book_corpus)), technical prose on which no arm
 trains. The cell prints the five streams, with their sizes in tokens of
 the Qwen3 tokenizer.
 
@@ -6329,14 +6329,14 @@ cannot wait. A lower loss on held-out traces is not yet a skill. The
 traces are solutions of problems, so the direct question is whether the
 arms solve problems better, and for this we take a test set: 500 problems
 of GSM8K, the grade-school word problems of
-[Generated Answers](02_chapter_lm-01-pretrained.md#subsec_lm_generative), the same 500 for every model. We ask in
+[Generated Answers](02_pretrained.md#subsec_lm_generative), the same 500 for every model. We ask in
 two formats, because the format of the traces is not the one in which a
 base model is normally asked.
 
 The *completion* format is the way to ask a base model. The prompt holds
 eight worked examples, each a line `Q:` with a question and a line `A:`
 with a short solution, then the new question, and the model continues
-after the last `A:` ([Example: A Published GSM8K Score](02_chapter_lm-01-pretrained.md#subsec_lm_protocol_example)). Decoding is
+after the last `A:` ([Example: A Published GSM8K Score](02_pretrained.md#subsec_lm_protocol_example)). Decoding is
 greedy, with at most 256 new tokens. The *chat* format is that of the
 traces: one user turn with the question and nothing else, after which the
 model may think. Here a reply may take 16,384 new tokens, and it is
@@ -6381,7 +6381,7 @@ harnesses implement the first two.
    lm-evaluation-harness stop at the delimiter, at the end-of-document
    token and at `<|im_end|>`
    (Biderman et al., 2024), and OLMES, the
-   evaluation standard of [Section 18.4](02_chapter_lm-01-pretrained.md#sec_lm_scoring), adds a blank line
+   evaluation standard of [Section 18.4](02_pretrained.md#sec_lm_scoring), adds a blank line
    (Gu et al., 2025). We add the start-of-turn marker
    `<|im_start|>` and the two think markers.
 2. Score only the text before the stop.
@@ -6406,7 +6406,7 @@ answers. Its last three columns are the share of chat replies cut at the
 budget, the share that never close their think block, and the share of
 completion replies that ended at a chat marker. The second gives each
 arm's change against the base in points, with a 95% interval from
-resampling the problems in pairs ([Paired Differences](02_chapter_lm-01-pretrained.md#subsec_lm_eval_paired)). The
+resampling the problems in pairs ([Paired Differences](02_pretrained.md#subsec_lm_eval_paired)). The
 third is the check of part 3: per arm the number of replies that ended at
 a chat marker, which it calls leaked, and the change against the base on
 those problems and on the others.
@@ -6683,7 +6683,7 @@ The six tasks of the opening are multiple-choice tasks scored by
 likelihood. The model never writes. Each option is offered in turn as the
 continuation of the question, and we take the one to which the model
 gives the highest probability. This is the *cloze* format of
-[Likelihood Scores](02_chapter_lm-01-pretrained.md#subsec_lm_loglik), and we call the six tasks the cloze suite.
+[Likelihood Scores](02_pretrained.md#subsec_lm_loglik), and we call the six tasks the cloze suite.
 They test general knowledge, none of it about reasoning traces, and are
 thus a third instrument for forgetting beside the two losses. The cell
 gives each arm's change of the mean accuracy against the base, every task
@@ -6883,7 +6883,7 @@ Each checkpoint is read with the instruments of the arms.
   those of the arms, and MMLU takes the place of SciQ.
 - GSM8K is asked in the two formats, with the columns of the arms. The
   chat budget is 4,096 new tokens here, a quarter of the arms'.
-- Bits per byte ([Likelihood of Running Text](02_chapter_lm-01-pretrained.md#subsec_lm_bpb)) are the loss in bits divided by
+- Bits per byte ([Likelihood of Running Text](02_pretrained.md#subsec_lm_bpb)) are the loss in bits divided by
   the bytes of the text, a unit that does not depend on the tokenizer.
   They are measured on web text, on scientific papers, on the held-out
   sections of the book, and on the first 2,048 tokens of each of our 500
@@ -6899,7 +6899,7 @@ saw, are training documents of the last checkpoint. The plot therefore
 labels them "traces (seen)". For that checkpoint the column measures the
 fit to its own training data. What it has learned must be judged on
 GSM8K and MATH-500, which are test sets, with the reservation that both
-have been public for years ([Contamination and Perturbed Variants](02_chapter_lm-01-pretrained.md#subsec_lm_eval_contamination)).
+have been public for years ([Contamination and Perturbed Variants](02_pretrained.md#subsec_lm_eval_contamination)).
 
 The column `tokens` is reconstructed from the published configurations,
 as steps times the 2.36 million tokens of a step, plus the 140 billion of
@@ -7046,7 +7046,7 @@ so much probability on its first choice that every miss is costly. The
 two call for different repairs, and they can be told apart without any
 training.
 
-The tool is the temperature of [Tokenizers and Generation](02_chapter_lm-01-pretrained.md#subsec_lm_hf_generate), a
+The tool is the temperature of [Tokenizers and Generation](02_pretrained.md#subsec_lm_hf_generate), a
 constant by which the logits are divided before the softmax. A
 temperature above one flattens every prediction, and a temperature below
 one sharpens it. No temperature changes the order of the tokens, so it can
@@ -7133,7 +7133,7 @@ answers the first 32 of the 500 GSM8K problems in both formats under the
 stored settings. The 32 are answered in one batch, as they were in the
 stored run, and this matters. In bf16 the logits of a reply depend
 slightly on the replies that share its batch
-([Batch Size as Part of the Convention](02_chapter_lm-01-pretrained.md#subsec_lm_nondeterminism)), and although every problem has its
+([Batch Size as Part of the Convention](02_pretrained.md#subsec_lm_nondeterminism)), and although every problem has its
 own sampling seed, a seed fixes the random numbers and not the logits.
 One near-tie that falls the other way changes the rest of a reply. The
 cell prints the live accuracy with a 95% interval, the stored accuracy on
@@ -7442,7 +7442,7 @@ print(f'reading: loss {"rising" if rising else "flat"} beyond 4K; recall '
 
 The first line is about the model as it was trained. Its brackets are 95%
 Wilson intervals, the confidence intervals for a proportion that we used
-in [Chapter 20](04_chapter_lm-03-data.md#chap_lm_data). A value a few hundred tokens back is found
+in [Chapter 20](04_data.md#chap_lm_data). A value a few hundred tokens back is found
 about four times in five. A value in the far half of the window is found
 less than once in five, not far above the one in eight of a guess. The
 model does not retrieve across the window on which it was trained, so the
@@ -8204,7 +8204,7 @@ half of each window as a function of the context they are given. A
 context of $c$ tokens is again a window that slides by half its length, so
 that each target sees its last $c/2$ to $c$ tokens, and the curve is drawn
 relative to its value at $c = 256$. Its unit is bits per byte
-([Likelihood of Running Text](02_chapter_lm-01-pretrained.md#subsec_lm_bpb)), so that Qwen3-0.6B-Base with its own tokenizer
+([Likelihood of Running Text](02_pretrained.md#subsec_lm_bpb)), so that Qwen3-0.6B-Base with its own tokenizer
 can be drawn in the same panel. A model that accepts context without using
 it gives a flat line on the right. The legend, in which *zero-shot* means
 without training, has the colours of the right panel. In the left panel
@@ -8515,7 +8515,7 @@ the reference model caches for one sequence ([Section 11.3](17_chapter_transform
 18,432 bytes per token, which makes about 18 GB at that length. Models
 with such windows do not compute dense attention over all of it, and
 sparse and linear forms of attention are a subject of
-[Advanced Architectures](15_chapter_lm-14-architectures.md#chap_lm_architectures).
+[Advanced Architectures](15_architectures.md#chap_lm_architectures).
 
 The measurement has to grow as well. A needle is the easiest long-context
 task there is. Suites such as HELMET (Yen et al., 2025) test
@@ -9327,7 +9327,7 @@ step in three ways. *Eager* is the measurement of the previous cell.
 element-wise operations into single kernels ([Section 13.3](19_chapter_computational-performance.md#sec_compilation)),
 before the graph is recorded. *Dedicated* is a serving engine written for
 decoding. We use vLLM (Kwon et al., 2023), the engine that ran
-the judge model in [Section 19.5](03_chapter_lm-02-encoders.md#sec_lm_rag), in the version that the output
+the judge model in [Section 19.5](03_encoders.md#sec_lm_rag), in the version that the output
 names. It stands here as one example of its kind, and the column is not a
 ranking of engines.
 
@@ -9522,16 +9522,16 @@ further toward small models than a count of FLOPs does. The size of the
 shift belongs to this card, this batch, this context and this decoder. On
 another accelerator the bandwidth, the peak and their ratio are different,
 and a large model is spread over several devices. What the rates depend on
-is the subject of [Chapter 22](06_chapter_lm-05-hardware.md#chap_lm_hardware).
+is the subject of [Chapter 22](06_hardware.md#chap_lm_hardware).
 
 ### Repeated Data <a id="repeated-data" name="repeated-data"></a>
 
 Every optimum of this section asks for more tokens than the rule did: 600
 per parameter in place of 79 in the worked case under Hoffmann's constants,
 and thousands in Table: Training budgets of released models, from their reports and model…. Where do they come from?
-Good text is finite ([Chapter 20](04_chapter_lm-03-data.md#chap_lm_data)), and a run that needs more
+Good text is finite ([Chapter 20](04_data.md#chap_lm_data)), and a run that needs more
 tokens than it has must read some of them again.
-[Temperature Sampling and Repetition](04_chapter_lm-03-data.md#subsec_lm_mix_temperature) introduced the estimate of
+[Temperature Sampling and Repetition](04_data.md#subsec_lm_mix_temperature) introduced the estimate of
 Muennighoff et al. (2023) for what a repeated token is worth.
 If $U$ unique tokens are read for $E$ epochs, that is, with $R = E - 1$
 repetitions, the model learns about as much as from
@@ -9546,13 +9546,13 @@ $$
 
 fresh tokens, where $R^\ast \approx 15.4$ is a constant that the authors
 fitted to their runs. (The $E$ of this subsection counts epochs, as in
-[Temperature Sampling and Repetition](04_chapter_lm-03-data.md#subsec_lm_mix_temperature). It is not the `E` of the code, which
+[Temperature Sampling and Repetition](04_data.md#subsec_lm_mix_temperature). It is not the `E` of the code, which
 is the floor $L\_\infty$.) The form is a summary of experiments and has no
 derivation. Its derivative is what a planner needs. One more epoch at
 epoch $E$ adds $dD'/dE = U e^{-(E-1)/R^\ast}$ effective tokens, so the worth
 of an epoch, measured in epochs of fresh text, decays exponentially on a
 scale of $R^\ast$ epochs. The cell checks `d2l.effective_tokens`, the function
-of [Temperature Sampling and Repetition](04_chapter_lm-03-data.md#subsec_lm_mix_temperature), in two ways: one epoch must be
+of [Temperature Sampling and Repetition](04_data.md#subsec_lm_mix_temperature), in two ways: one epoch must be
 worth $U$, and the derivative must agree with finite differences. Then it
 evaluates the derivative at the 4th, the 16th and the 40th epoch.
 
@@ -9593,7 +9593,7 @@ epochs of repeated text.
 When does this bite? Suppose that a budget like the largest of
 Table: Training budgets of released models, from their reports and model…, 36 trillion tokens, had to be drawn from a
 pool of 9 trillion, about the size of the pool described in
-[Curricula of Two Released Models](04_chapter_lm-03-data.md#subsec_lm_mix_cases). (The pairing is ours: the budget is one
+[Curricula of Two Released Models](04_data.md#subsec_lm_mix_cases). (The pairing is ours: the budget is one
 model's and the pool another's.) That is four epochs, and by
 [Eq. 21.6.6](#eq_lm_bud_effective) they are worth 3.7 epochs of fresh text. A
 loss of some 7% will cost no planner any sleep. The warning concerns runs

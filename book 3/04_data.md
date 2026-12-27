@@ -87,7 +87,7 @@ no further-reading notebook. Rights: Common Crawl text is never committed or
 hosted, only pins, manifests and hashes. -->
 
 By now you can download a pretrained model and measure what it does
-([Chapter 18](02_chapter_lm-01-pretrained.md#chap_lm_pretrained)). The text it learned from was prepared by
+([Chapter 18](02_pretrained.md#chap_lm_pretrained)). The text it learned from was prepared by
 someone else and, for many released models, never published; yet preparing
 it is a large part of the work of training a language model. It starts from
 billions of web pages, and every decision made before the first batch
@@ -114,18 +114,18 @@ kind of text, and there the measure is a model: small proxy runs choose the
 domain weights ([Section 20.4](#sec_lm_data_mixtures)) and test whether text
 rewritten by a model can stretch a source that has run short
 ([Section 20.5](#sec_lm_synthetic_data)). The third cuts the text into tokens and
-writes the files on which [Chapter 21](05_chapter_lm-04-pretraining.md#chap_lm_pretraining) trains the book's
+writes the files on which [Chapter 21](05_pretraining.md#chap_lm_pretraining) trains the book's
 reference model ([Section 20.6](#sec_lm_tokenizers)). The second and third steps start from
 FineWeb-Edu as released, which holds far more text.
 
 Streaming the token files into training batches belongs to the next chapter,
 and the data that teach a model to follow instructions and preferences
-belong to [Fine-Tuning](08_chapter_lm-07-finetuning.md#chap_lm_finetuning) and [Preference Optimization and Reinforcement Learning](09_chapter_lm-08-rl.md#chap_lm_rl). We assume
+belong to [Fine-Tuning](08_finetuning.md#chap_lm_finetuning) and [Preference Optimization and Reinforcement Learning](09_rl.md#chap_lm_rl). We assume
 you know byte-level BPE ([Section 8.2](13_chapter_recurrent-neural-networks.md#sec_text-sequence)), why bits per byte can
-compare models with different tokenizers ([Likelihood of Running Text](02_chapter_lm-01-pretrained.md#subsec_lm_bpb)), how a
+compare models with different tokenizers ([Likelihood of Running Text](02_pretrained.md#subsec_lm_bpb)), how a
 paired comparison puts an error bar on a difference
-([Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites)), and what a text embedding is
-([Section 19.3](03_chapter_lm-02-encoders.md#sec_lm_text_embeddings)).
+([Section 18.5](02_pretrained.md#sec_lm_eval_suites)), and what a text embedding is
+([Section 19.3](03_encoders.md#sec_lm_text_embeddings)).
 
 The long computations, labelling pages with a model of 27 billion parameters
 and training dozens of small language models, ran once on four 24 GB GPUs,
@@ -177,7 +177,7 @@ further reading.
 Open a news article in a browser and you see the article. The page the
 server sent holds more: a navigation menu, a cookie banner, a column of
 related links, a footer of legal notices, and perhaps a table or a block of
-code inside the article itself. The models of [Chapter 18](02_chapter_lm-01-pretrained.md#chap_lm_pretrained)
+code inside the article itself. The models of [Chapter 18](02_pretrained.md#chap_lm_pretrained)
 were trained mostly on such pages, and the web does not arrive as text.
 Something has to decide which part of each page is the document.
 
@@ -908,7 +908,7 @@ least 0.65. Choosing them by the language of trafilatura's output, as the
 corpus will later do, would drop exactly the pages on which trafilatura
 returns nothing. A missing or empty output scores 0 on every measure. Many
 pages come from one site and share its template, so the intervals come from
-the clustered bootstrap of [Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites) with the registered
+the clustered bootstrap of [Section 18.5](02_pretrained.md#sec_lm_eval_suites) with the registered
 domain as the cluster: a site's hundred templated pages count as one draw,
 not a hundred. A class with fewer than 30 pages or 30 domains gets no
 interval. Since the extractors are deterministic, the bootstrap over pages
@@ -2996,7 +2996,7 @@ Qwen3.8-27B that second path holds about 15% of the probability, and ignoring
 it would change about one label in a hundred.
 
 The labeller is Qwen3.8-27B in RedHat's W4A16 build, with weights stored in 4
-bits and activations computed in 16 ([Reconstruction-Based Quantization](12_chapter_lm-11-compression.md#sec_lm_gptq)), which fits on
+bits and activations computed in 16 ([Reconstruction-Based Quantization](12_compression.md#sec_lm_gptq)), which fits on
 one 24 GB RTX 4090 where the 54 GB of its bf16 weights would not. A vLLM
 server holds one copy per GPU, and `edu_label_scores_served` sends it the same
 token ids that `edu_label_scores` would feed a local model. Each server takes
@@ -3006,7 +3006,7 @@ floating-point additions with the batch, so the probabilities of a prompt
 depend on which other prompts share its batch, and a near tie can flip its
 label. One request at a time, every server returns the same bits for the same
 prompt
-([Deterministic and Batch-Invariant Inference](13_chapter_lm-12-inference.md#sec_lm_deterministic_inference) explains why). A build reads the
+([Deterministic and Batch-Invariant Inference](13_inference.md#sec_lm_deterministic_inference) explains why). A build reads the
 labels, checks the provenance stored with them, and prints the pilot's check:
 32 prompts scored again on another server, in reverse order.
 
@@ -3327,7 +3327,7 @@ print({k: len(v) for k, v in SPLIT.items()})
 
 The small model is a frozen embedder with a linear head. `embed_docs` encodes
 each document's first 512 tokens with Qwen3-Embedding-0.6B and pools as in
-[Section 19.3](03_chapter_lm-02-encoders.md#sec_lm_text_embeddings): it takes the vector of the last token, pads
+[Section 19.3](03_encoders.md#sec_lm_text_embeddings): it takes the vector of the last token, pads
 on the left so that the last token is always a real one, and adds no
 instruction, which Qwen's embedders reserve for queries. The vectors have unit
 length and are stored in 16 bits.
@@ -3902,7 +3902,7 @@ weighs precision and recall alike. Read through
 fraction, and the retained fraction is what a pretraining run cares about:
 multiplied by the size of the crawl, it gives the tokens left to train on. A
 run limited by data, which would otherwise repeat its tokens
-([Section 21.6](05_chapter_lm-04-pretraining.md#sec_lm_budgets)), should keep more and accept a lower precision. A
+([Section 21.6](05_pretraining.md#sec_lm_budgets)), should keep more and accept a lower precision. A
 run limited by compute, which will never read all of its data anyway, can
 afford a high threshold and spend its steps on the best documents. The cell
 plots precision, recall and F1 against the retained fraction on the test
@@ -5926,7 +5926,7 @@ that the result depends neither on the order of the pairs nor on a random
 draw. Keeping the document with the highest quality score or the longest one
 is also reasonable, and whichever rule is used belongs in the manifest. The
 function `near_dedup` wraps shingling, signatures, banding and clusters in one
-call, and [Instruction Data](08_chapter_lm-07-finetuning.md#sec_lm_instruction_data) uses it on instruction data.
+call, and [Instruction Data](08_finetuning.md#sec_lm_instruction_data) uses it on instruction data.
 
 Deduplication also needs a scope. FineWeb deduplicates each Common Crawl dump
 on its own (Penedo et al., 2024). Its authors tried
@@ -6178,8 +6178,8 @@ pass costs $O(n^2/k)$ instead of $O(n^2)$ for $k$ clusters. The one difference
 from MinHash is the similarity. Two texts close in embedding space can share
 few words, and this is the point of the method. We use the Qwen3-Embedding
 vectors that [Section 20.2](#sec_lm_quality_filtering) registered for the whole
-stream ([Section 19.3](03_chapter_lm-02-encoders.md#sec_lm_text_embeddings) describes what such vectors encode),
-the k-means of [Section 19.4](03_chapter_lm-02-encoders.md#sec_lm_retrieval) with 64 clusters, and remove a
+stream ([Section 19.3](03_encoders.md#sec_lm_text_embeddings) describes what such vectors encode),
+the k-means of [Section 19.4](03_encoders.md#sec_lm_retrieval) with 64 clusters, and remove a
 document when an earlier member of its cluster is closer than the threshold.
 
 <a id="dedup-semantic" name="dedup-semantic"></a>
@@ -6247,7 +6247,7 @@ training runs.
 ### Decontamination <a id="subsec_lm_dedup_decontam" name="subsec_lm_dedup_decontam"></a>
 
 The duplicates that matter most are not pages copied from each other but test
-items copied into training data. [Contamination and Perturbed Variants](02_chapter_lm-01-pretrained.md#subsec_lm_eval_contamination) looked
+items copied into training data. [Contamination and Perturbed Variants](02_pretrained.md#subsec_lm_eval_contamination) looked
 at this from the model's side, comparing accuracy on GSM8K problems with
 accuracy on variants of them. Here we look from the data's side:
 *decontamination* removes training text that overlaps evaluation items before
@@ -6400,11 +6400,11 @@ model reproduces grows with the model's size, with the number of copies of a
 sequence and with the length of the prompt. Lee and colleagues found that
 models trained on their deduplicated corpora emit memorized text about ten
 times less often. Deduplication is a privacy measure as well as a quality
-measure, and [Safety Evaluation and Red-Teaming](09_chapter_lm-08-rl.md#sec_lm_safety) measures extraction on a model whose
+measure, and [Safety Evaluation and Red-Teaming](09_rl.md#sec_lm_safety) measures extraction on a model whose
 training data is known. An overlap, however, is evidence of leakage and not of
 memorization: a model can see an item once and not learn it, and what a leak
 did to a score can only be measured on the model, as in
-[Contamination and Perturbed Variants](02_chapter_lm-01-pretrained.md#subsec_lm_eval_contamination).
+[Contamination and Perturbed Variants](02_pretrained.md#subsec_lm_eval_contamination).
 
 A paraphrase keeps the meaning of an item, and meaning is what embeddings
 measure. The second detector cuts every document into windows of 128 words
@@ -6655,7 +6655,7 @@ showed that test items rephrased by a language model pass n-gram
 decontamination and that a 13B model trained on them reaches scores on the
 original benchmarks far above its ability. The perturbed variants of
 GSM-Symbolic (Mirzadeh et al., 2025), used in
-[Contamination and Perturbed Variants](02_chapter_lm-01-pretrained.md#subsec_lm_eval_contamination), attack the problem from the other end,
+[Contamination and Perturbed Variants](02_pretrained.md#subsec_lm_eval_contamination), attack the problem from the other end,
 with problems that a model cannot have seen.
 
 #### The Version-1 Manifest <a id="subsec_lm_dedup_manifest" name="subsec_lm_dedup_manifest"></a>
@@ -7179,7 +7179,7 @@ The losses must be comparable across domains, and losses per token are not.
 A token of web prose stands for about 4.5 bytes of text under our tokenizer
 and a token of Python for about 2.4, so a model can have a lower loss per
 token on code and still predict code worse. We therefore report *bits per
-byte*, as in [Likelihood of Running Text](02_chapter_lm-01-pretrained.md#subsec_lm_bpb): the summed negative
+byte*, as in [Likelihood of Running Text](02_pretrained.md#subsec_lm_bpb): the summed negative
 log-likelihood in nats, divided by $\ln 2$ times the number of UTF-8 bytes
 the scored tokens stand for (`bpb_from_nll`). Bits per byte do not depend on
 the tokenizer, so a gain measured in them is a gain in prediction and not in
@@ -8719,7 +8719,7 @@ mixture. It combines the highest-quality pretraining data with mathematics,
 code, question answering, instruction following and reasoning traces, the
 annealing of the previous paragraphs at scale. Candidate data for it are
 tested by short anneals of 10 billion tokens, half candidate, half web.
-[Section 21.4](05_chapter_lm-04-pretraining.md#sec_lm_continued_pretraining) takes up that stage.
+[Section 21.4](05_pretraining.md#sec_lm_continued_pretraining) takes up that stage.
 
 SmolLM2 shows the other common pattern, a curriculum of four stages with
 fixed weights inside each. The first 6 trillion tokens are web text and at
@@ -9235,7 +9235,7 @@ Transformers' `generate` and records for each reply whether the model ended
 its turn or ran out of tokens. A reply that ran out stops mid-sentence and is
 dropped. One more detail matters for a Qwen model. Its chat template, not its
 weights, decides whether the model first reasons in a `<think>` block
-([Section 18.1](02_chapter_lm-01-pretrained.md#sec_lm_hf_models)). Reasoning text has no place in a pretraining
+([Section 18.1](02_pretrained.md#sec_lm_hf_models)). Reasoning text has no place in a pretraining
 corpus, so the template is called with `enable_thinking=False`, and the
 function asserts that no reply contains a thinking tag.
 
@@ -10833,7 +10833,7 @@ asks that a model trained with the help of Llama outputs carry "Llama" at
 the start of its name, and the card of Nemotron-CC-v2 warns that models
 trained on it may be subject to the terms of the Qwen and DeepSeek models
 that wrote parts of it. Hosted models add a second document. As
-[Section 18.7](02_chapter_lm-01-pretrained.md#sec_lm_api) found, the licence of the weights can permit training
+[Section 18.7](02_pretrained.md#sec_lm_api) found, the licence of the weights can permit training
 on outputs while the terms of the service that ran them forbid it, so both
 are read before an API model writes a single training example. These
 statements describe licences and are not legal advice; the legal status of
@@ -10889,7 +10889,7 @@ say(f'Contains synthetic text: {share:.0%} of its tokens were written by '
 Of the archive's tokens, 48% were written by the model, the rewrites of the
 three splits beside their sources. The card carries that number so that
 anyone who trains on the data knows it. The same checks return in
-[Instruction Data](08_chapter_lm-07-finetuning.md#sec_lm_instruction_data), where a model writes the instructions and
+[Instruction Data](08_finetuning.md#sec_lm_instruction_data), where a model writes the instructions and
 answers for post-training and generated text becomes the main ingredient
 rather than a supplement. For pretraining one question stays open at our
 scale: whether a stronger rephraser, or a style that adds structure rather
@@ -12031,7 +12031,7 @@ text into each token makes each prediction harder, and a model could lose
 per token what it saves in tokens. To compare tokenizers, we need a
 measure of how well a model predicts the text that does not depend on how
 the text was cut. Perplexity per token is not such a measure, because
-longer tokens carry more surprise each. [Likelihood of Running Text](02_chapter_lm-01-pretrained.md#subsec_lm_bpb) and the
+longer tokens carry more surprise each. [Likelihood of Running Text](02_pretrained.md#subsec_lm_bpb) and the
 mixtures of [Section 20.4](#sec_lm_data_mixtures) used *bits per byte* instead: the
 total surprisal of a text in bits divided by its length in UTF-8 bytes. If $L$ is the mean loss per token in nats and
 $\bar b$ the mean number of bytes per token, then
@@ -12283,7 +12283,7 @@ three tokenizers of one language. The tables add the range over the two
 seeds, which is the noise against which differences are read: a
 difference smaller than the larger of two seed ranges is not interpreted.
 The average over languages is compared between tokenizers with the paired
-bootstrap of [Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites), which resamples the 488
+bootstrap of [Section 18.5](02_pretrained.md#sec_lm_eval_suites), which resamples the 488
 passages.
 
 <a id="tokenizers-bpb-premium" name="tokenizers-bpb-premium"></a>
@@ -12697,7 +12697,7 @@ old one instead?
 
 Adding pieces to a tokenizer is easy. The hard question is what to put in
 their rows of the embedding matrix, which in Qwen3-0.6B are shared between
-input and output. [Section 19.1](03_chapter_lm-02-encoders.md#sec_lm_word_embeddings) showed that training
+input and output. [Section 19.1](03_encoders.md#sec_lm_word_embeddings) showed that training
 places the row of a token near the rows of tokens used in similar
 contexts. An initialization decides where in that space a new row starts.
 We compare three simple choices. *Random* rows are drawn from the model's
@@ -13794,7 +13794,7 @@ else:
         assert max(diff.values()) < 0.01
 ```
 
-These shards are what [Section 21.1](05_chapter_lm-04-pretraining.md#sec_lm_data_path) streams into the
+These shards are what [Section 21.1](05_pretraining.md#sec_lm_data_path) streams into the
 training of the reference model. The tokenizer they were cut with is now
 frozen, with its strengths on English prose and its costs on Hindi and on
 code, and the extension experiment showed how slowly a trained model

@@ -194,10 +194,10 @@ hold at all, and [Section 18.7](#sec_lm_api) asks what can still be measured whe
 only text comes back.
 
 Every model in this chapter keeps the weights it was released with.
-Fine-tuning has to wait for [Fine-Tuning](08_chapter_lm-07-finetuning.md#chap_lm_finetuning), architectures
-beyond what a configuration file shows for [Advanced Architectures](15_chapter_lm-14-architectures.md#chap_lm_architectures),
-and serving engines for [Serving Systems](14_chapter_lm-13-serving.md#chap_lm_serving). Models that turn text
-into vectors, and retrieval, follow directly in [Chapter 19](03_chapter_lm-02-encoders.md#chap_lm_encoders).
+Fine-tuning has to wait for [Fine-Tuning](08_finetuning.md#chap_lm_finetuning), architectures
+beyond what a configuration file shows for [Advanced Architectures](15_architectures.md#chap_lm_architectures),
+and serving engines for [Serving Systems](14_serving.md#chap_lm_serving). Models that turn text
+into vectors, and retrieval, follow directly in [Chapter 19](03_encoders.md#chap_lm_encoders).
 For licenses, version pins and the choice of hardware we point to the Tools
 appendix ([Section 39.5](37_chapter_appendix-tools-for-deep-learning.md#sec_software_ecosystem), [Section 39.4](37_chapter_appendix-tools-for-deep-learning.md#sec_hardware_buyers)).
 
@@ -2587,7 +2587,7 @@ its weights, and compare the result with Transformers in its logits, in the
 text it generates, and layer by layer. We port Qwen3 and not the Qwen3.5 of
 the previous section because Qwen3.5 mixes attention layers with the linear
 recurrences of [Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn);
-[Hybrid Models at Scale](15_chapter_lm-14-architectures.md#sec_lm_hybrids_at_scale) ports those. The section ends with a
+[Hybrid Models at Scale](15_architectures.md#sec_lm_hybrids_at_scale) ports those. The section ends with a
 porting bug that a comparison of half-precision logits accepts, although
 half precision is how the weights are shipped and usually run. A reader who
 only wants to use the model can stop once the weights are loaded, at the end
@@ -8929,7 +8929,7 @@ samples commit to an answer, against 7.6 for Qwen3-0.6B. Voting helps, and
 it uses nothing but the samples themselves. It also stays 16 to 22 points
 below pass@8: on that many problems a correct solution was in the pool and
 the vote did not find it. How to select better among samples is a subject of
-[Distillation and Reasoning](10_chapter_lm-09-reasoning.md#chap_lm_reasoning). As for the two models, this pool cannot tell
+[Distillation and Reasoning](10_reasoning.md#chap_lm_reasoning). As for the two models, this pool cannot tell
 them apart, and we recall that more than a fifth of the samples of
 Qwen3.5-0.8B were cut off and count as wrong.
 
@@ -11818,7 +11818,7 @@ seen the questions, and the accuracy test asks whether seeing them helped. For
 this model the first question gets a tentative yes and the second gets no
 answer at all. A test that can only question the model can go no further. The
 other approach, a search of the training data for the test items by their
-n-grams, is a topic of [Section 20.3](04_chapter_lm-03-data.md#sec_lm_dedup).
+n-grams, is a topic of [Section 20.3](04_data.md#sec_lm_dedup).
 
 ### Model Judges <a id="subsec_lm_judges" name="subsec_lm_judges"></a>
 
@@ -12696,7 +12696,7 @@ single draw.
 
 Everything measured in this part comes back when a model is no longer ranked
 by a judge but trained against one: a reward model is a judge whose biases
-the optimizer will find ([Reward Models](09_chapter_lm-08-rl.md#sec_lm_reward_models)).
+the optimizer will find ([Reward Models](09_rl.md#sec_lm_reward_models)).
 
 ### Reproducible Reports <a id="subsec_lm_reproduce_protocol" name="subsec_lm_reproduce_protocol"></a>
 
@@ -16565,7 +16565,7 @@ of the newer Qwen3.5 family that earlier sections used. Transformers'
 continuous batching has no cache for the recurrent layers that Qwen3.5
 mixes with its attention layers ([Section 18.1](#sec_lm_hf_models)), and the
 server would run such a model one request at a time. Programs that
-serve models are called serving engines, and [Serving Systems](14_chapter_lm-13-serving.md#chap_lm_serving)
+serve models are called serving engines, and [Serving Systems](14_serving.md#chap_lm_serving)
 treats them in their own right. Here the server is only an object to
 measure.
 
@@ -17931,7 +17931,7 @@ floor for the flagship only.
 
 A seed promises reproducibility only for a sampler and kernels that we
 control, and behind an API we control neither.
-[Deterministic and Batch-Invariant Inference](13_chapter_lm-12-inference.md#sec_lm_deterministic_inference) shows what it takes to make
+[Deterministic and Batch-Invariant Inference](13_inference.md#sec_lm_deterministic_inference) shows what it takes to make
 inference repeatable. Note also what would not have been evidence. Had all
 60 hosted replies been identical, that would not have shown determinism,
 only that no near-tie happened to flip.
@@ -18123,7 +18123,7 @@ For those we need the weights, and so the rest of this part works with
 models that we hold. The first thing that we shall ask of them is something
 that no chat endpoint returns at all: a vector for each text, which a system
 that retrieves documents needs. That is the subject of
-[Chapter 19](03_chapter_lm-02-encoders.md#chap_lm_encoders).
+[Chapter 19](03_encoders.md#chap_lm_encoders).
 
 ### Summary <a id="summary-7" name="summary-7"></a>
 

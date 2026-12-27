@@ -1169,7 +1169,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
 1. <a id="ex_cloud-instances-peak-memory" name="ex_cloud-instances-peak-memory"></a>[code] **Peak memory and batch size.** Most of the book's notebooks stay
    below 8 GB of GPU memory, so a 24 GB card in Table: GPU rental snapshot, on-demand, per GPU (November 2026)
    leaves room for a larger batch. Run the encoder fine-tuning of
-   [Natural Language Inference: Fine-Tuning BERT](17_chapter_natural-language-processing-applications.md#sec_natural-language-inference-bert) on a GPU, for example in a hosted
+   [Natural Language Inference: Fine-Tuning BERT](17_natural-language-processing-applications.md#sec_natural-language-inference-bert) on a GPU, for example in a hosted
    notebook ([Section 39.2](#sec_hosted_notebooks)), once with its batch size and
    once with half of it. Record the peak of
    each of the three views of GPU memory in Figure: The three memory views nest: the driver's allocation to the process… for

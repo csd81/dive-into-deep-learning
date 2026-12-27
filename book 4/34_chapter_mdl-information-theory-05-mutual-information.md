@@ -372,7 +372,7 @@ at $-1.11$ nats, occurring roughly three times less often than independence
 would predict. The mutual information of the table, $0.41$ nats, summarizes how
 strongly the first word constrains the second on average. This same marginal
 correction reappears in learned word embeddings
-([Word Embedding (word2vec)](16_chapter_natural-language-processing-pretraining.md#sec_word2vec)): by training a skip-gram model to
+([Word Embedding (word2vec)](16_natural-language-processing-pretraining.md#sec_word2vec)): by training a skip-gram model to
 distinguish observed pairs of neighboring words from $K$ random pairs, we
 implicitly factorize the matrix of shifted pointwise mutual informations,
 $\textrm{pmi}(x,y)-\log K$ (Levy & Goldberg, 2014), as Exercise

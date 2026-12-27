@@ -125,9 +125,9 @@ this chapter is "none", so the chapter has no further-reading notebook.
 Assignment A6a of the plan is deferred and is not referenced. -->
 
 We have trained a language model on four GPUs and put a price on the tokens
-that it will generate ([Chapter 21](05_chapter_lm-04-pretraining.md#chap_lm_pretraining)). Both numbers belonged
+that it will generate ([Chapter 21](05_pretraining.md#chap_lm_pretraining)). Both numbers belonged
 to one machine: the reference model trained on the four consumer cards of
-our own server, and [Section 21.6](05_chapter_lm-04-pretraining.md#sec_lm_budgets) timed a generated token on one
+our own server, and [Section 21.6](05_pretraining.md#sec_lm_budgets) timed a generated token on one
 of them. Suppose that a colleague offers us a week on a server with eight
 data-center GPUs. Would the run finish sooner? Would a token cost less?
 Would a model ten times the size run there at all? Nothing that we have
@@ -168,8 +168,8 @@ The roofline, number formats, compilation and the ring all-reduce belong to
 cache ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)); we restate what we need in a sentence and do
 not teach it again. The algorithms that divide a model among chips, and what
 becomes of utilization and of failures on a large cluster, are the subject
-of [Parallelism Beyond One Node](07_chapter_lm-06-parallelism.md#chap_lm_parallelism). Kernels for decoding and serving systems
-follow in [Efficient Inference](13_chapter_lm-12-inference.md#chap_lm_inference) and [Serving Systems](14_chapter_lm-13-serving.md#chap_lm_serving), and for
+of [Parallelism Beyond One Node](07_parallelism.md#chap_lm_parallelism). Kernels for decoding and serving systems
+follow in [Efficient Inference](13_inference.md#chap_lm_inference) and [Serving Systems](14_serving.md#chap_lm_serving), and for
 buying and renting we point to the Tools appendix
 ([Section 39.4](37_chapter_appendix-tools-for-deep-learning.md#sec_hardware_buyers), [Section 39.3](37_chapter_appendix-tools-for-deep-learning.md#sec_cloud_instances)).
 
@@ -305,7 +305,7 @@ Decoding for one user reads every weight once per token, so by the
 single-stream bound of [Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads) a token takes at
 least $W / \beta$, where $W$ is the size of the weights in bytes.
 `hw_config` fetches the model's configuration without its weights, and
-`config_memory` of [Memory and Speed](02_chapter_lm-01-pretrained.md#subsec_lm_hf_memory) turns it into bytes. The
+`config_memory` of [Memory and Speed](02_pretrained.md#subsec_lm_hf_memory) turns it into bytes. The
 column "chips, at least" is the smallest number of chips whose memory holds
 the weights. Ignore the "sweep" column for now. It gets a subsection of its
 own.
@@ -635,7 +635,7 @@ not read all of its weights in every step, such as the mixture of experts
 of exercise [The floor of a mixture of experts](#ex_lm_hw_accel-moe-floor). A fourth remedy leaves the
 floor where it is and gets more out of each step: a step that checks several
 drafted tokens at once can hand a user several tokens per sweep. This is the
-idea of speculative decoding ([Speculative Decoding](13_chapter_lm-12-inference.md#sec_lm_speculative)).
+idea of speculative decoding ([Speculative Decoding](13_inference.md#sec_lm_speculative)).
 
 `sweep_floor` computes the bound for a table of chips. A server leaves
 headroom for activations and for the allocator, so the function fills only a
@@ -901,7 +901,7 @@ fp8 needs one extra step. Its E4M3 format has a sign, 4 exponent bits and 3
 mantissa bits, and its largest value is 448. Each matrix is therefore
 divided by a scale that puts its largest entry near 448 before it is
 rounded, and the product is multiplied by both scales afterwards. We take
-the quantizer from [Section 21.3](05_chapter_lm-04-pretraining.md#sec_lm_low_precision) and let `torch._scaled_mm`
+the quantizer from [Section 21.3](05_pretraining.md#sec_lm_low_precision) and let `torch._scaled_mm`
 apply the scales. Tensor cores for fp8 exist on this card's generation and
 on later ones. On an older GPU `hw_matmul_op` refuses the format, and
 `hw_dtype_ladder` skips it and records why.
@@ -982,7 +982,7 @@ clock readings would not prove it. Together these effects account for about
 five of the eight points. We have not measured where the rest goes.
 
 One format is missing from the table. Blackwell cards have tensor cores for
-4-bit formats. This card has none, and [Section 21.3](05_chapter_lm-04-pretraining.md#sec_lm_low_precision)
+4-bit formats. This card has none, and [Section 21.3](05_pretraining.md#sec_lm_low_precision)
 simulates those formats on it. The next cell times a native 4-bit product
 where the hardware exists, on a branch that we have not been able to run on
 such a card ourselves. On the box it measures nothing and prints two lines
@@ -1230,7 +1230,7 @@ with a softmax between them. Does it keep the 97%? And what does code that
 keeps it look like?
 
 Let us take one attention layer of the reference model of
-[Section 21.2](05_chapter_lm-04-pretraining.md#sec_lm_reference_model), a decoder with 138 million parameters, on
+[Section 21.2](05_pretraining.md#sec_lm_reference_model), a decoder with 138 million parameters, on
 sequences of 4,096 tokens, and compute it three ways: with our loop, with
 the same loop handed to `torch.compile`, and with the library's fused
 kernel. All three perform the same arithmetic and return the same numbers up
@@ -2297,7 +2297,7 @@ per byte, and for 64 users it is about 64: the only reuse in a decode step
 is the reuse across users, and no tile, cache or compiler can add reuse that
 the workload does not contain. What sets the speed then is the subject of
 the next section, and the kernels that serve decoding, which
-[Decode Attention Kernels](13_chapter_lm-12-inference.md#sec_lm_decode_kernels) writes in the vocabulary of this section,
+[Decode Attention Kernels](13_inference.md#sec_lm_decode_kernels) writes in the vocabulary of this section,
 start from that fact.
 
 ### Summary <a id="summary-2" name="summary-2"></a>
@@ -2778,7 +2778,7 @@ chip.
 The FLOPs are familiar: about $6N$ per token for $N$ matrix parameters,
 $2N$ in the forward and $4N$ in the backward pass
 ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), plus attention. We take the count from
-`flops_per_token` of [Section 21.2](05_chapter_lm-04-pretraining.md#sec_lm_reference_model), with causal attention
+`flops_per_token` of [Section 21.2](05_pretraining.md#sec_lm_reference_model), with causal attention
 counted at half, and correct it in two places for what our benchmark runs:
 an untied input embedding is a lookup, and the chunked loss computes the
 forward pass of the head twice.
@@ -3166,9 +3166,9 @@ def moe_expert_coverage(E, K, b):  #@save
 
 Real routers are not uniform, so we recorded one. The router of
 Qwen3-30B-A3B, a model of 48 layers, read 1,536 documents from the
-validation split of FineWeb-Edu, the corpus of [Chapter 20](04_chapter_lm-03-data.md#chap_lm_data), and
+validation split of FineWeb-Edu, the corpus of [Chapter 20](04_data.md#chap_lm_data), and
 64 windows of the source code among the held-out texts of
-[Section 18.4](02_chapter_lm-01-pretrained.md#sec_lm_scoring), each cut to 256 tokens. For every sequence and
+[Section 18.4](02_pretrained.md#sec_lm_scoring), each cut to 256 tokens. For every sequence and
 layer we keep the eight experts chosen at the last position, the position
 that a decode step computes. The coverage at batch $b$ is the number of
 distinct experts in the union of $b$ sequences drawn at random, averaged
@@ -3321,7 +3321,7 @@ def hw_decode_bench(model, b, L, steps=64):  #@save
 
 The prefill benchmark runs one prompt of random tokens through the forward
 pass and keeps the logits of the last position only, with `hf_prefill` of
-[Section 18.1](02_chapter_lm-01-pretrained.md#sec_lm_hf_models). The interval ends when those logits exist. We
+[Section 18.1](02_pretrained.md#sec_lm_hf_models). The interval ends when those logits exist. We
 call this quantity the *prefill time*. The time to first token of a service
 is longer, by tokenization and by the time that a request waits in a queue.
 
@@ -3348,7 +3348,7 @@ def hw_prefill_bench(model, n, b=1, repeats=5):  #@save
 
 The training benchmark runs a forward pass, a backward pass and a fused
 AdamW step in pure bf16 on random tokens. The loss is computed chunk by
-chunk with `chunked_lm_loss` of [Section 21.1](05_chapter_lm-04-pretraining.md#sec_lm_data_path), because the
+chunk with `chunked_lm_loss` of [Section 21.1](05_pretraining.md#sec_lm_data_path), because the
 logits of 4,096 tokens alone would occupy 1.2 GB in bf16 and twice that in
 fp32. Since the full training state does not fit the card, the Qwen3-8B
 series keeps the full width and one, two or three of the 36 layers. The time
@@ -4549,7 +4549,7 @@ nearly twenty thousand times that of the host link. Slow storage wants
 large files because it is far away. Its slowness, if anything, makes them
 smaller. This is why datasets are stored in *shards*, files of many
 megabytes that each hold many examples, and why
-[The Reference Tokenizer and Its Shards](04_chapter_lm-03-data.md#subsec_lm_tok_reference) wrote our corpus as large files of token
+[The Reference Tokenizer and Its Shards](04_data.md#subsec_lm_tok_reference) wrote our corpus as large files of token
 ids and not as one file per document.
 
 ### Placement of State <a id="subsec_lm_hw_placement" name="subsec_lm_hw_placement"></a>
@@ -4595,7 +4595,7 @@ share, and fetch them back when the conversation continues
 (Qin et al., 2024). Datasets and checkpoints live on drives and in
 object stores already. For a checkpoint the question is how long its write
 stalls training. It is a question about the bandwidths of this section, and
-[Checkpoints at Scale](07_chapter_lm-06-parallelism.md#sec_lm_checkpoints) will answer it.
+[Checkpoints at Scale](07_parallelism.md#sec_lm_checkpoints) will answer it.
 
 "Once per step" and "if a step is long" are not yet a rule. The next part of
 the section makes them one.
@@ -5006,11 +5006,11 @@ We have not yet asked the oldest question about storage in machine
 learning: can the drives feed the GPUs? For images the answer is often no,
 unless one takes care. For a language model one multiplication settles it.
 Our corpus is stored as token ids of two bytes each
-([The Reference Tokenizer and Its Shards](04_chapter_lm-03-data.md#subsec_lm_tok_reference)). A server that trains at a million
+([The Reference Tokenizer and Its Shards](04_data.md#subsec_lm_tok_reference)). A server that trains at a million
 tokens per second, a generous rate for one machine, reads two megabytes per
 second. The cell measures what the drives deliver for such a file, read
 once with `O_DIRECT`, and how fast `PackedStream`, the loader of
-[Section 21.1](05_chapter_lm-04-pretraining.md#sec_lm_data_path), turns it into batches on a single core.
+[Section 21.1](05_pretraining.md#sec_lm_data_path), turns it into batches on a single core.
 
 <a id="memory-tiers-data-rate" name="memory-tiers-data-rate"></a>
 
@@ -5034,7 +5034,7 @@ the box.
 
 What is bound by storage lies around the training loop. The preparation of
 a corpus reads and writes the raw text many times over
-([Chapter 20](04_chapter_lm-03-data.md#chap_lm_data)). Images, audio and video bring megabytes per
+([Chapter 20](04_data.md#chap_lm_data)). Images, audio and video bring megabytes per
 example where text brings bytes per token. And a checkpoint writes the
 whole state at once.
 
@@ -6169,7 +6169,7 @@ run where. And we have yet to meet a machine with a fast link.
 #### Parallel Axes inside a Server <a id="subsec_lm_hw_axes_in_node" name="subsec_lm_hw_axes_in_node"></a>
 
 The ways of dividing a model among GPUs are its *parallel axes*, which
-[Parallelism Beyond One Node](07_chapter_lm-06-parallelism.md#chap_lm_parallelism) develops, and the wiring of a server decides
+[Parallelism Beyond One Node](07_parallelism.md#chap_lm_parallelism) develops, and the wiring of a server decides
 which of them it can carry. Take the most demanding one first. Under tensor
 parallelism every GPU holds a slice of each weight matrix
 ([The Sweep-Time Floor](#subsec_lm_hw_sweep_floor)), and the partial results of the slices
@@ -8121,7 +8121,7 @@ rail. The detour through a neighbor is the shorter way. On either route a
 NIC carries $(1 - g/G)\\,S$ bytes in each direction, which on a large cluster
 is nearly the whole message, and `d2l.a2a_inter_node_time` turns this count
 into a time. With the ring and the hierarchical forms above, it is what
-[Parallelism Beyond One Node](07_chapter_lm-06-parallelism.md#chap_lm_parallelism) uses to compute the communication time of
+[Parallelism Beyond One Node](07_parallelism.md#chap_lm_parallelism) uses to compute the communication time of
 each parallel axis.
 
 #### Simulation of the Closed Forms <a id="subsec_lm_hw_coll_sim" name="subsec_lm_hw_coll_sim"></a>
@@ -8387,7 +8387,7 @@ per second. They also take SMs and memory bandwidth away from whatever else
 the GPU is doing, which during training is the backward pass. We saw the
 effect in [Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise), where the computation slowed down
 while an all-reduce ran beside it, and it is the reason why
-[Parallelism Beyond One Node](07_chapter_lm-06-parallelism.md#chap_lm_parallelism) cannot treat communication that overlaps with
+[Parallelism Beyond One Node](07_parallelism.md#chap_lm_parallelism) cannot treat communication that overlaps with
 computation as free. NCCL is accordingly sparing with channels: a small
 message gets few of them, and only a large one gets them all.
 
@@ -9306,7 +9306,7 @@ as in the sweep. A *power cap* lowers the power limit, with
 `nvidia-smi -pl`, and leaves the choice of clock to the limiter. Do the two
 cost the same? The sweep ran two more workloads to find out. One is a
 training step of 8,192 tokens on the reference model of
-[Section 21.2](05_chapter_lm-04-pretraining.md#sec_lm_reference_model), a decoder with 138 million parameters. The
+[Section 21.2](05_pretraining.md#sec_lm_reference_model), a decoder with 138 million parameters. The
 other is the decode step of Qwen3-0.6B for a single user that we met in the
 first table.
 
@@ -9988,7 +9988,7 @@ numbers that we did not measure: the MFU that a model reaches when its work
 is divided among many chips, and the fraction of the wall time that advances
 it. On a single card the first is measured in a minute and the second is
 close to one. What becomes of both when thousands of chips must agree on
-every step is the subject of [Parallelism Beyond One Node](07_chapter_lm-06-parallelism.md#chap_lm_parallelism).
+every step is the subject of [Parallelism Beyond One Node](07_parallelism.md#chap_lm_parallelism).
 
 ### Summary <a id="summary-8" name="summary-8"></a>
 
