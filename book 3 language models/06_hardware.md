@@ -635,7 +635,7 @@ not read all of its weights in every step, such as the mixture of experts
 of exercise [The floor of a mixture of experts](#ex_lm_hw_accel-moe-floor). A fourth remedy leaves the
 floor where it is and gets more out of each step: a step that checks several
 drafted tokens at once can hand a user several tokens per sweep. This is the
-idea of speculative decoding ([Speculative Decoding](13_inference.md#sec_lm_speculative)).
+idea of speculative decoding ([Speculative Decoding](13_inference-02-speculative-decoding.md#sec_lm_speculative)).
 
 `sweep_floor` computes the bound for a table of chips. A server leaves
 headroom for activations and for the allocator, so the function fills only a
@@ -2297,7 +2297,7 @@ per byte, and for 64 users it is about 64: the only reuse in a decode step
 is the reuse across users, and no tile, cache or compiler can add reuse that
 the workload does not contain. What sets the speed then is the subject of
 the next section, and the kernels that serve decoding, which
-[Decode Attention Kernels](13_inference.md#sec_lm_decode_kernels) writes in the vocabulary of this section,
+[Decode Attention Kernels](13_inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_decode_kernels) writes in the vocabulary of this section,
 start from that fact.
 
 ### Summary <a id="summary-2" name="summary-2"></a>
@@ -4595,7 +4595,7 @@ share, and fetch them back when the conversation continues
 (Qin et al., 2024). Datasets and checkpoints live on drives and in
 object stores already. For a checkpoint the question is how long its write
 stalls training. It is a question about the bandwidths of this section, and
-[Checkpoints at Scale](07_parallelism.md#sec_lm_checkpoints) will answer it.
+[Checkpoints at Scale](07_parallelism-04-profiling-and-performance-debugging.md#sec_lm_checkpoints) will answer it.
 
 "Once per step" and "if a step is long" are not yet a rule. The next part of
 the section makes them one.

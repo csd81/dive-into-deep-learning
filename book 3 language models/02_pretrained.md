@@ -2587,7 +2587,7 @@ its weights, and compare the result with Transformers in its logits, in the
 text it generates, and layer by layer. We port Qwen3 and not the Qwen3.5 of
 the previous section because Qwen3.5 mixes attention layers with the linear
 recurrences of [Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn);
-[Hybrid Models at Scale](15_architectures.md#sec_lm_hybrids_at_scale) ports those. The section ends with a
+[Hybrid Models at Scale](15_architectures-03-learned-sparse-attention.md#sec_lm_hybrids_at_scale) ports those. The section ends with a
 porting bug that a comparison of half-precision logits accepts, although
 half precision is how the weights are shipped and usually run. A reader who
 only wants to use the model can stop once the weights are loaded, at the end
@@ -12696,7 +12696,7 @@ single draw.
 
 Everything measured in this part comes back when a model is no longer ranked
 by a judge but trained against one: a reward model is a judge whose biases
-the optimizer will find ([Reward Models](09_rl.md#sec_lm_reward_models)).
+the optimizer will find ([Reward Models](09_rl-01-reward-models.md#sec_lm_reward_models)).
 
 ### Reproducible Reports <a id="subsec_lm_reproduce_protocol" name="subsec_lm_reproduce_protocol"></a>
 
@@ -17931,7 +17931,7 @@ floor for the flagship only.
 
 A seed promises reproducibility only for a sampler and kernels that we
 control, and behind an API we control neither.
-[Deterministic and Batch-Invariant Inference](13_inference.md#sec_lm_deterministic_inference) shows what it takes to make
+[Deterministic and Batch-Invariant Inference](13_inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_deterministic_inference) shows what it takes to make
 inference repeatable. Note also what would not have been evidence. Had all
 60 hosted replies been identical, that would not have shown determinism,
 only that no near-tie happened to flip.

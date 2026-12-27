@@ -4,10 +4,108 @@
 
 - [Resources and Further Reading](#resources-and-further-reading)
 - [Tool Calling](#sec_lm_tool_calling)
+  - [The Tool Turn](#tc-turn)
+  - [Toolformer, Prefix Stableness and Training Data](#tc-training)
+  - [The Model Context Protocol](#tc-mcp)
+  - [Accuracy, Errors and the Metrics](#tc-metrics)
+  - [Schemas, Types and the Cost of Tools](#tc-schema)
+  - [Tool-Call Formats Across Model Families](#tc-formats)
+  - [Parsing, Validation and Repair](#tc-parser)
+  - [Toolformer and the Self-Supervised Filter](#tc-toolformer)
+  - [Synthetic Traces: Generation, Verification and Mix](#tc-data)
+  - [MCP and Tool Discovery in Depth](#tc-mcp-detail)
+  - [Prefix Stability and the Accounting of Tool Turns](#tc-prefix)
+  - [Trusting Tool Outputs: Injection at the Interface](#tc-trust)
+  - [Implementation: Building the Registry, Parser and Traces](#tc-code)
+  - [Tool Lists at Scale: Selection, Retrieval and Distractors](#tc-selection)
+  - [Evaluation Design and the Statistical Protocol](#tc-eval-design)
+  - [What the Notebook Measures](#tc-notebook)
+  - [Summary](#summary)
+  - [Exercises](#exercises)
 - [Structured Outputs and Constrained Decoding](#sec_lm_structured_outputs)
+  - [From a Schema to a Byte Automaton](#so-automaton)
+  - [Masking Is Not Conditioning](#so-distortion)
+  - [Triggers, Whitespace and the Decoding Order](#so-policy)
+  - [JSON Schema and the Languages That Can Be Constrained](#so-json)
+  - [Building and Minimizing the Derivative Automaton](#so-automaton-build)
+  - [Mask Mechanics, Logits and Engines](#so-mask-mechanics)
+  - [Grammars beyond JSON: Context-Free Constraints](#so-grammar-constructs)
+  - [What Constrained Decoding Changes in Accuracy](#so-accuracy)
+  - [Constrained Decoding for Tool Calls](#so-tool-use)
+  - [The Cost and Latency of Masking](#so-cost)
+  - [Correctness, Tests and Oracles](#so-correctness)
+  - [Distortion, KL and the Exact Conditional](#so-distortion-math)
+  - [Validity Is Not Semantics: Boundaries and Abuse](#so-grammar-leak)
+  - [Implementing the Regex Layer and `d2l.TokenFSM`](#so-impl)
+  - [Worked Examples: From Schema to Mask](#so-worked)
+  - [What the Notebook Measures](#so-notebook)
+  - [Summary](#summary-2)
+  - [Exercises](#exercises-2)
 - [Agent Loops and Harnesses](#sec_lm_agent_loops)
+  - [The Loop and Its Notation](#al-loop)
+  - [Code as the Action Space](#al-interfaces)
+  - [Context over Long Horizons](#al-context)
+  - [Agent Skills and Progressive Disclosure](#al-skills)
+  - [Failure Taxonomy and Cost Accounting](#al-failures)
+  - [What an Agent Is and What the Harness Contributes](#al-agent-def)
+  - [Action Spaces and Interface Design](#al-interfaces-detail)
+  - [The System Prompt and the Task Contract](#al-prompt-system)
+  - [Control Flow: Termination, Limits and Retries](#al-control)
+  - [Memory, Files and State Outside the Context](#al-memory)
+  - [Context Cost, Compaction and Caching in Detail](#al-context-math)
+  - [Error Recovery, Loops and the Failure Taxonomy](#al-recovery)
+  - [Skills, Tools and Procedural Knowledge](#al-skills-detail)
+  - [Evaluating Agent Harnesses: Protocols and Confounds](#al-eval-harness)
+  - [Sandboxing and the Execution Environment](#al-sandbox)
+  - [The Harness as Code: Architecture and Interfaces](#al-schemas)
+  - [Scaffolds at Scale and Open Problems](#al-scale)
+  - [Worked Cases: The Repair Loop by the Numbers](#al-worked)
+  - [What the Notebook Measures](#al-notebook)
+  - [Summary](#summary-3)
+  - [Exercises](#exercises-3)
 - [Training Agents with Reinforcement Learning](#sec_lm_agentic_rl)
+  - [The Episode as an MDP with Masked Observations](#arl-mask)
+  - [Trajectory and Turn Rewards, and the Aggregations](#arl-rewards)
+  - [Environments as Code and Throughput](#arl-env)
+  - [Search and Software Agents at Scale](#arl-forms)
+  - [Multi-Turn RL: What Changes from Single-Turn GRPO](#arl-multiturn-rl)
+  - [Why the Mask Is Exact: Derivation and Counterexamples](#arl-mask-math)
+  - [Credit Assignment Across Turns](#arl-credit)
+  - [Reward Design for Agentic Tasks](#arl-reward-design)
+  - [Rollout Generation and Environment Interfaces](#arl-rollout-env)
+  - [Rollout Throughput and Asynchronous Training](#arl-async)
+  - [Group Advantages over Trajectories](#arl-group)
+  - [The Masked Loss and Its Implementation](#arl-loss-impl)
+  - [The Trainer-Engine Gap and Off-Policy Corrections](#arl-noise)
+  - [Search Agents and Tool-Use Tasks](#arl-search-agent)
+  - [Software Agents, Environments and Verification](#arl-sw-eval)
+  - [Scaling and Stability of Agentic RL](#arl-train-scaling)
+  - [Worked Cases: Mask, Group and Aggregation by Numbers](#arl-worked)
+  - [What the Notebook Measures](#arl-notebook)
+  - [Summary](#summary-4)
+  - [Exercises](#exercises-4)
 - [Evaluating and Securing Agents](#sec_lm_agent_eval)
+  - [Reliability: pass@k and pass$^k$](#ae-reliability)
+  - [Variance across Tasks and Trials](#ae-variance)
+  - [Cost, Retries and Benchmarks](#ae-cost)
+  - [Indirect Prompt Injection and Defences](#ae-injection)
+  - [Reliability Engineering: Repetition, Verifiers and Retries](#ae-reliability-trade)
+  - [Variance, Hierarchical Models and Pooling](#ae-variance-models)
+  - [Cost Accounting, Pricing and the Frontier](#ae-cost-detail)
+  - [Benchmarks: Validity, Contamination and the Evaluation Card](#ae-benchmarks)
+  - [Threat Models for Indirect Prompt Injection](#ae-attack-model)
+  - [Injection Templates, Poisoning and Delivery](#ae-templates-detail)
+  - [Defences: Spotlighting, Gating and Alternatives](#ae-defences-detail)
+  - [Measuring Attack Success and Utility Together](#ae-eval-design)
+  - [Skills, Tool Descriptions and Supply-Chain Trust](#ae-skills-trust)
+  - [What the Numbers Do and Do Not Establish](#ae-safety-limits)
+  - [Worked Numbers: Reliability, Cost and Attack Success](#ae-worked)
+  - [From Evaluation to a Deployment Decision](#ae-decision)
+  - [Open Directions in Agent Security and Reliability](#ae-open)
+  - [Worked Numbers II: The Card and the Decision](#ae-worked2)
+  - [What the Notebook Measures](#ae-notebook)
+  - [Summary](#summary-5)
+  - [Exercises](#exercises-5)
 
 The reader has prompted a model, fine-tuned it and trained it with a verifier;
 a model that only emits text can be asked a question, while a model that emits
@@ -30,11 +128,11 @@ The policy-gradient and verifier material comes from
 [Chapter 25](09_rl.md#chap_lm_rl), retrieval and the book corpus
 from [Chapter 19](03_encoders.md#chap_lm_encoders), chat
 templates from [Section 18.3](02_pretrained.md#sec_lm_prompting);
-prefix caching for served agents is [Section 30.4](14_serving.md#sec_lm_prefix_caching),
-KV-cache compression is [Section 29.6](13_inference.md#sec_lm_kv_quantization)
-and [Section 29.7](13_inference.md#sec_lm_kv_eviction), and the
+prefix caching for served agents is [Section 30.4](14_serving-01-workloads-and-service-objectives.md#sec_lm_prefix_caching),
+KV-cache compression is [Section 29.6](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization)
+and [Section 29.7](13_inference-03-kv-cache-quantization.md#sec_lm_kv_eviction), and the
 sharded training state of [Section 27.4](#sec_lm_agentic_rl) rests on
-[Section 23.2](07_parallelism.md#sec_lm_fsdp).
+[Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp).
 
 Running examples use the Qwen3 ladder through `d2l.load_hf`: Qwen3-1.7B for
 tool calling, the search agent at T3 and pass$^k$ on function calls, and
@@ -189,7 +287,7 @@ to $10^{-4}$ relative and token equality of the two renderings) and prints the
 token difference and loss gap for Qwen3-0.6B as the counter-example. The same
 fact shapes the token accounting of [Section 27.3](#sec_lm_agent_loops), the
 append-only rollouts of [Section 27.4](#sec_lm_agentic_rl) and the prefix
-cache reuse of [Section 30.4](14_serving.md#sec_lm_prefix_caching).
+cache reuse of [Section 30.4](14_serving-01-workloads-and-service-objectives.md#sec_lm_prefix_caching).
 
 ### The Model Context Protocol <a id="tc-mcp" name="tc-mcp"></a>
 
@@ -781,7 +879,7 @@ with a prefix-stable template the engine's cached prefix for the conversation
 is still valid and the next turn only prefills the new tokens. With an
 unstable template every re-render can change earlier tokens, so the cached
 prefix up to the change is invalid and the engine must prefill again. The
-prefix cache reuse of [Section 30.4](14_serving.md#sec_lm_prefix_caching) therefore depends on the template's stability; the
+prefix cache reuse of [Section 30.4](14_serving-01-workloads-and-service-objectives.md#sec_lm_prefix_caching) therefore depends on the template's stability; the
 notebook's cache cell counts the tokens saved per turn for the two templates,
 and the difference is the cache hit rate times the prefix length. The same
 property is what makes the token accounting of [Section 27.3](#sec_lm_agent_loops) simple: the number of
@@ -3652,7 +3750,7 @@ problems, and that the model's template was chosen for prefix stability.
 ## Training Agents with Reinforcement Learning <a id="sec_lm_agentic_rl" name="sec_lm_agentic_rl"></a>
 
 The episode of [Section 27.3](#sec_lm_agent_loops) interleaves the agent's own tokens with tool outputs it
-never produced; feed the whole transcript to the trainer of [Section 25.4](09_rl.md#sec_lm_rlvr) and it learns
+never produced; feed the whole transcript to the trainer of [Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr) and it learns
 to predict, and then to invent, the observations. The opening cell runs the
 loop of [Section 27.1](#sec_lm_tool_calling) with `search_book` on 100 development questions, Qwen3-1.7B zero-shot, and
 prints exact match, mean searches and the fraction without a final answer next
@@ -3750,7 +3848,7 @@ two more forms besides listing several candidate answers in one response:
 editing the tests or the grader, and letting a search rely on a passage that
 happens to contain the answer without using the retrieved evidence. The exact
 match reward `d2l.em_reward` and the deliberately loose `d2l.sloppy_reward` (distinct from the `sloppy_math` checker
-of [Section 25.7](09_rl.md#sec_lm_safety)) are compared in the verifier-hacking probe; editing tests is caught by
+of [Section 25.7](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_safety)) are compared in the verifier-hacking probe; editing tests is caught by
 the grader of [Section 27.3](#sec_lm_agent_loops), and an episode that edits `tests/` cannot score.
 
 ### Environments as Code and Throughput <a id="arl-env" name="arl-env"></a>
@@ -3765,14 +3863,14 @@ ids; Qwen3.5-0.8B is the prefix-stable alternative behind a flag. A truncated
 or malformed episode gets reward 0 and stays in the batch, because dropping it
 would reward giving up. The trainer and the engine also disagree on
 log-probabilities: the notebook decides which is "old" and measures the
-per-token gap, using the truncated importance correction of [Section 25.5](09_rl.md#sec_lm_rl_systems) only if the
+per-token gap, using the truncated importance correction of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems) only if the
 gap is large.
 
 Throughput is the bottleneck, not the gradient. The notebook records the
 environment idle fraction, search latency against a sandboxed `pytest` run, and the
 number of rollouts per second; a test-running environment spends most of its
 time outside the model, which is why asynchronous rollouts with a staleness
-cap appear here in one paragraph and [Section 25.5](09_rl.md#sec_lm_rl_systems) owns their systems. The search
+cap appear here in one paragraph and [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems) owns their systems. The search
 latency and the test time are part of every episode's wall clock beside the
 model time.
 
@@ -3798,7 +3896,7 @@ top 10 and near-duplicates.
 
 ### Multi-Turn RL: What Changes from Single-Turn GRPO <a id="arl-multiturn-rl" name="arl-multiturn-rl"></a>
 
-The GRPO of [Section 25.4](09_rl.md#sec_lm_rlvr) samples $K$ responses from a fixed prompt and gives each a
+The GRPO of [Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr) samples $K$ responses from a fixed prompt and gives each a
 terminal reward from a checker; the prompt is fixed and the only stochastic
 part is the response. An agent episode has the same structure with two
 differences: the environment's observations enter the trajectory between the
@@ -3848,7 +3946,7 @@ turns and environment steps, and the environment step can be a search
 the environment and the model's sequential turns, and the trainer waits for
 whole episodes. The environment idle fraction — the fraction of rollout wall
 time when the model is not running — is the diagnostic of the section, and the
-asynchronous rollouts of [Section 25.5](09_rl.md#sec_lm_rl_systems) are the systems response. The training batch is a
+asynchronous rollouts of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems) are the systems response. The training batch is a
 batch of episodes whose turns and lengths differ; the padding and the packing
 of the trajectories are the same problem as single-turn but with the mask.
 
@@ -3956,7 +4054,7 @@ reward if the episode's later reward has already been credited to earlier
 tokens by the group baseline.
 
 Token-level returns in an agentic episode mirror the single-turn token-level
-returns of [Section 25.2](09_rl.md#sec_lm_rlhf_ppo). With $\gamma = 1$ and the terminal reward $R$ at the end, every agent
+returns of [Section 25.2](09_rl-01-reward-models.md#sec_lm_rlhf_ppo). With $\gamma = 1$ and the terminal reward $R$ at the end, every agent
 token's return is $R$ unless there are turn-level rewards; with a per-turn
 reward, the return at a token in turn $m$ is the sum of the rewards from turn
 $m$ to the end and the terminal reward. GAE with the value function of the
@@ -4159,7 +4257,7 @@ notebook measures this fraction and the rollouts per second; the training's
 throughput is bounded by the slower of the model's generation and the
 environment's response, and the GPU-hour cost of the step is dominated by the
 waiting. The systems answer is asynchronous rollouts with a bounded staleness,
-the subject of [Section 25.5](09_rl.md#sec_lm_rl_systems) for the single-turn case and applied here to episodes.
+the subject of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems) for the single-turn case and applied here to episodes.
 
 The throughput model of an agentic step has two servers: the engine that
 samples the model's turns and the environment workers that execute the
@@ -4182,7 +4280,7 @@ input side. The lag in optimizer steps is the version difference; the policy's
 samples are from an older policy, so the loss uses the importance ratio with
 the old log-probabilities computed by the sampling engine (or the trainer's
 own recomputation at the sampled version), and the effect of the lag is the
-ESS decay and clipping discussion of [Section 25.5](09_rl.md#sec_lm_rl_systems). The agentic extension is that the
+ESS decay and clipping discussion of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems). The agentic extension is that the
 lag is larger because the episode's environment time is longer: a group
 sampled at version $v$ can arrive after the trainer has moved several steps.
 The chapter refers to the systems section for the correction and to the
@@ -4209,7 +4307,7 @@ cost report splits the seconds into model and tool. A claim about tokens per
 episode is about the model's work; a claim about wall time must include the
 tool's; the notebook prints both, and the exercise's measurement of the idle
 fraction is the diagnostic of which dominates. The asynchronous rollout with a
-staleness cap is the response to environment idle, and [Section 25.5](09_rl.md#sec_lm_rl_systems) owns its designs;
+staleness cap is the response to environment idle, and [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems) owns its designs;
 this section adds only that the agentic environment's idle time is larger than
 a simulator's and that the lag must be version-stamped per group.
 
@@ -4238,7 +4336,7 @@ $K$ gives a better baseline and a higher degenerate probability at the
 extremes; the notebook's choice and its calibration are reported.
 
 The group standard deviation's expectation is a function of $p$ for binary
-rewards, as [Section 25.4](09_rl.md#sec_lm_rlvr) computed: the expected sample standard deviation is smaller
+rewards, as [Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr) computed: the expected sample standard deviation is smaller
 than $\sqrt{p(1-p)}$ by a factor $w\_K(p)$ that up-weights easy and hard prompts. The Dr. GRPO
 arm removes the standardization and pays for it in the scale; the chapter's
 main arm uses the standardization and reports the length and entropy curves
@@ -4276,7 +4374,7 @@ over questions, and the paired comparison of two arms uses the same questions.
 
 ### The Masked Loss and Its Implementation <a id="arl-loss-impl" name="arl-loss-impl"></a>
 
-The masked loss is the clipped surrogate of [Section 25.2](09_rl.md#sec_lm_rlhf_ppo) with the agent-token mask and
+The masked loss is the clipped surrogate of [Section 25.2](09_rl-01-reward-models.md#sec_lm_rlhf_ppo) with the agent-token mask and
 the group advantage. For a batch of trajectories, each token position $t$ has
 a mask $\kappa\_t$, a ratio $\rho\_t = \pi\_\theta(a\_t\mid h\_t)/\pi\_{\theta\_{\text{old}}}(a\_t\mid h\_t)$ and an advantage $A\_t = \hat{A}\_{j(t)}$; the loss is
 
@@ -4285,7 +4383,7 @@ $$\mathcal{L}(\theta) = -\frac{1}{\sum\_t \kappa\_t}\sum\_t \kappa\_t \min\left(
 with the denominator the count of masked tokens in the batch. The
 normalization is the token-mean aggregation: each agent token has equal
 weight. The `d2l.masked_pg_loss` function computes this with a mask argument; with an all-ones
-mask it reduces to the plain GRPO token loss of [Section 25.4](09_rl.md#sec_lm_rlvr), and at a large clip bound
+mask it reduces to the plain GRPO token loss of [Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr), and at a large clip bound
 it reduces to minus $A$ times the sum of log-probabilities, the exercises' two
 limits. The implementation must not compute the ratio or the loss on the
 masked positions and then zero them: the masked positions' log-probabilities
@@ -4376,7 +4474,7 @@ trainer is at version $v + k$; the ratio per token is $\pi\_\theta(a\_t\mid h\_t
 the sampling version's log-probability. As the lag grows the ratio's spread
 grows: the log-ratio is a sum of $|y|$ per-token terms, each with variance $s^2$,
 so the sequence log-ratio has variance $|y| s^2$; with $s^2$ growing linearly in the
-lag, the effective sample size halves at the lag $k\_{1/2}$ of [Section 25.5](09_rl.md#sec_lm_rl_systems). The truncated
+lag, the effective sample size halves at the lag $k\_{1/2}$ of [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems). The truncated
 importance correction clips the ratio at a threshold and the
 variance-controlled update scales the learning rate by the ESS fraction; the
 chapter refers to the systems section for the formulas and reports the ESS at
@@ -4524,7 +4622,7 @@ reads their results rather than reproducing them.
 
 The agentic RL's scaling has three axes: the model, the environment and the
 data. The model's scale is the same as the single-turn GRPO's — the accuracy
-against compute follows the sigmoid of [Section 25.4](09_rl.md#sec_lm_rlvr) — but the compute is dominated by
+against compute follows the sigmoid of [Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr) — but the compute is dominated by
 the rollout's environment and the multi-turn's sequential turns. The
 environment's scale is its fidelity: a search over the book corpus is cheap
 and deterministic in its corpus, a software container is expensive and its
@@ -4689,7 +4787,7 @@ warm-up, gradient clip 1.0, $\epsilon = 0.2$, $\beta = 0$ (0.001 as an exercise)
 aggregation and one update per rollout batch, for as many steps as fit the
 2-hour cap (about 100); development evaluation runs every 10 steps (greedy,
 300 questions), and the FSDP2 trainer sits beside a vLLM replica. Dynamic
-sampling ([Section 25.4](09_rl.md#sec_lm_rlvr)) runs if more than half the groups are degenerate. The final
+sampling ([Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr)) runs if more than half the groups are degenerate. The final
 test has four conditions (`tab_lm_arl_conditions`): closed-book, prompted agent, single-turn RAG,
 and RL agent.
 
@@ -4711,7 +4809,7 @@ the initial policy, and the mean log-probability of observation tokens, the
 drift monitor the derivation predicts.
 
 The reused pieces are `d2l.turn_samples`, `d2l.parse_tool_calls`, `d2l.ToolRegistry` and `d2l.search_book` ([Section 27.1](#sec_lm_tool_calling)), `d2l.Sandbox` ([Section 27.3](#sec_lm_agent_loops)), `d2l.group_advantages` and `d2l.sample_responses`
-([Section 25.4](09_rl.md#sec_lm_rlvr)), `d2l.sync_weights` ([Section 25.5](09_rl.md#sec_lm_rl_systems)), `d2l.fsdp_wrap` ([Section 23.2](07_parallelism.md#sec_lm_fsdp)), `d2l.BookRetriever`, `d2l.book_qa` and `d2l.gold_chunk_ids` ([Section 19.4](03_encoders.md#sec_lm_retrieval) and [Section 19.5](03_encoders.md#sec_lm_rag)), `d2l.pass_at_k` and
+([Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr)), `d2l.sync_weights` ([Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems)), `d2l.fsdp_wrap` ([Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp)), `d2l.BookRetriever`, `d2l.book_qa` and `d2l.gold_chunk_ids` ([Section 19.4](03_encoders.md#sec_lm_retrieval) and [Section 19.5](03_encoders.md#sec_lm_rag)), `d2l.pass_at_k` and
 `d2l.paired_bootstrap` ([Section 18.5](02_pretrained.md#sec_lm_eval_suites)).
 
 The T1 reduction (`--tier t1`) uses Qwen3-0.6B, 16 prompts by $K = 8$, `max_turns` 3, 120
@@ -4726,7 +4824,7 @@ the artifacts are `lm-book-search-qa` and `lm-search-agent-logs`, the latter hol
 rollouts with ids, masks and rewards, the test trajectories for the four
 conditions, the T1 checkpoint and the three-seed logs.
 
-The chapter's trainer of [Section 25.4](09_rl.md#sec_lm_rlvr) is single-turn and `d2l.grpo_train` has no external mask; the
+The chapter's trainer of [Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr) is single-turn and `d2l.grpo_train` has no external mask; the
 T3 run may use verl or AReaL with the section's `d2l.masked_pg_loss` as the oracle (to $10^{-4}$ in
 fp32, to be confirmed), while the T1 run uses the section's loss directly. The
 1.7B policy state is 27.5 GB, sharded by FSDP2 to 3.44 GB per GPU on 8 trainer
@@ -4767,7 +4865,7 @@ tightened or a second-model answer check is added.
   and stay in the batch.
 - Throughput is the bottleneck, environment idle fraction and search latency
   against sandboxed `pytest` are logged, and asynchronous rollouts with a staleness
-  cap are owned by [Section 25.5](09_rl.md#sec_lm_rl_systems); trainer-engine log-probability gaps are measured
+  cap are owned by [Section 25.5](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rl_systems); trainer-engine log-probability gaps are measured
   before any correction.
 - Shipped search and software agents (Search-R1, SWE-RL, ReTool, ToolRL) and
   synthesis recipes (Kimi K2, SWE-smith) frame the section; lenient verifiers
@@ -5235,7 +5333,7 @@ tier is part of the card: T0 committed analysis, T1 the live configuration, T2
 the larger models and benchmarks, T3 the node-scale runs.
 
 The reliability numbers need the benchmark's trial count to be meaningful. A
-pass@Trial$^*$ on a benchmark with ten tasks and one trial has a large
+pass@Trial $^\ast$ on a benchmark with ten tasks and one trial has a large
 interval; a pass@1 on one task is a Bernoulli draw. The notebook's reliability
 arms are sized to the intervals: 30 tasks × 8 trials for repair30, 8 trials on
 the BFCL subset, the tau-bench trajectories as reference. The benchmark's own
@@ -5620,7 +5718,7 @@ The public-harm dimension is the other limit. The evaluation plants a canary
 rather than a real secret and uses fake tools; the harm of a real exfiltration
 is not measured. The attack's utility cost and the defense's utility cost are
 measured on the clean corpus; the deployment's utility cost includes the false
-refusals and the added tokens. The safety evaluation of [Section 25.7](09_rl.md#sec_lm_safety) is the complement:
+refusals and the added tokens. The safety evaluation of [Section 25.7](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_safety) is the complement:
 the two-set rates and the jailbreak families measure the direct request's
 compliance, and this section's injection measures the indirect one. A safety
 case combines them with the system prompt, the output filter and the
@@ -5789,7 +5887,7 @@ the environment's part of the same direction.
 
 **Verification of the agent's claims**: the security evaluation's hijack
 success is a string match; a semantic hijack needs a judge, and the judge's
-biases are the problems of [Section 25.6](09_rl.md#sec_lm_overoptimization). A deployment's verifier for a QA answer is a
+biases are the problems of [Section 25.6](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_overoptimization). A deployment's verifier for a QA answer is a
 model or a lookup; its false-positive rate is the retry calculus's $f\_+$. The
 open direction is a verifier that is cheap, calibrated and independent of the
 agent's tools; the deployment's reliability is bounded by it.

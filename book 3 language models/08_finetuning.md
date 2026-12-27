@@ -4,16 +4,217 @@
 
 - [Resources and Further Reading](#resources-and-further-reading)
 - [Full Fine-Tuning](#sec_lm_full_finetuning)
+  - [Unfreezing Depth and Layer-Wise Learning Rates](#ft-unfreezing)
+  - [A Task Head or a Generative Answer](#ft-head-vs-gen)
+  - [The Memory Ledger](#ft-ledger)
+  - [bf16 Absorption](#ft-absorption)
+  - [Forgetting and Retention](#ft-forgetting)
+  - [What Fine-Tuning Changes](#ft-why-finetune)
+  - [Unfreezing Depth in Detail](#ft-depth-detail)
+  - [The Task Head in Detail](#ft-head-detail)
+  - [Generative Answering in Detail](#ft-gen-detail)
+  - [The Memory Ledger in Detail](#ft-ledger-detail)
+  - [Logits, Chunking and the Loss Computation](#ft-logits-chunking)
+  - [bf16 Arithmetic, the Master Copy and Stochastic Rounding](#ft-bf16-math)
+  - [Forgetting, Replay and Retention in Detail](#ft-forgetting-detail)
+  - [Worked Cases: Ledger, Absorption and Depth by Numbers](#ft-worked)
+  - [Evaluation Protocol and Statistics for Fine-Tuning](#ft-eval-protocol)
+  - [Related Methods and Contrasts](#ft-relations)
+  - [Limits of the Evidence](#ft-limits)
+  - [Open Questions: Full Fine-Tuning](#ft-open)
+  - [A Checklist for a Fine-Tuning Run](#ft-checklist)
+  - [What the Section Establishes](#ft-closing)
+  - [An Annotated Example: A Top-4 Fine-Tuning Step by the Numbers](#ft-example)
+  - [Notation for This Section](#ft-notation)
+  - [What the Notebook Measures](#ft-notebook)
+  - [Summary](#summary)
+  - [Exercises](#exercises)
 - [Supervised Instruction Tuning](#sec_lm_sft)
+  - [The Template as Part of the Model](#sft-template)
+  - [Completion-Only Masks](#sft-mask)
+  - [Loss Normalization over the Effective Batch](#sft-loss)
+  - [Packing and the Block-Diagonal Mask](#sft-packing)
+  - [Chat Templates and Tokenization in Detail](#sft-chat-template-detail)
+  - [Rendering, Fixtures and the Prefix Invariant in Detail](#sft-render-detail)
+  - [Building the Mask from Offsets in Detail](#sft-mask-detail)
+  - [Loss Normalization Math in Detail](#sft-loss-math)
+  - [Packing, Masks and Kernels in Detail](#sft-packing-detail)
+  - [Special Tokens, Embedding Initialization and Stop Behaviour](#sft-special-tokens)
+  - [Behaviour Cloning and Compounding Error](#sft-behavior-cloning)
+  - [Worked Cases: Masks, Loss and Packing by Numbers](#sft-worked)
+  - [Evaluation Protocol and Statistics for SFT](#sft-eval-protocol)
+  - [Related Methods and Contrasts](#sft-relations)
+  - [Limits of the Evidence](#sft-limits)
+  - [Open Questions: Supervised Instruction Tuning](#sft-open)
+  - [A Checklist for an SFT Run](#sft-checklist)
+  - [What the Section Establishes](#sft-closing)
+  - [An Annotated Example: One Conversation through the Mask](#sft-example)
+  - [Notation for This Section](#sft-notation)
+  - [Multi-Turn Conversations, Turn Boundaries and the Loss Shape](#sft-multiturn)
+  - [The Training Loop, the Data Loader and the Effective Batch](#sft-dataloader)
+  - [Template Variations: Think Blocks, System Prompts and Role Strings](#sft-template-variations)
+  - [What the Notebook Measures](#sft-notebook)
+  - [Summary](#summary-2)
+  - [Exercises](#exercises-2)
 - [Instruction Data](#sec_lm_instruction_data)
+  - [Sources, Licences and Generators](#instr-sources)
+  - [Rating, Selection and the Length Control](#instr-select)
+  - [Decontamination by Hashed n-grams](#instr-decontam)
+  - [Magpie and Model-Written Data](#instr-magpie)
+  - [The Kinds of Instruction Data in Detail](#instr-data-kinds)
+  - [Licences, Provenance and the Terms of Generated Data](#instr-licences)
+  - [Rating Models, Expected Ratings and the Scorer](#instr-rating)
+  - [Selection, Complexity and Length Control in Detail](#instr-selection-math)
+  - [Farthest-First, k-Center and Diversity in Detail](#instr-farthest)
+  - [Decontamination, n-Grams and Paraphrase Detection in Detail](#instr-decontam-math)
+  - [Magpie, Self-Instruct and Model-Written Data in Detail](#instr-magpie-detail)
+  - [Synthetic Data, Collapse and the Model's Own Output](#instr-collapse)
+  - [Worked Cases: Ratings, Detection and Length by Numbers](#instr-worked)
+  - [Evaluation Protocol and Statistics for Instruction Data](#instr-eval-protocol)
+  - [Related Methods and Contrasts](#instr-relations)
+  - [Limits of the Evidence](#instr-limits)
+  - [Open Questions: Instruction Data](#instr-open)
+  - [A Checklist for Building an Instruction Mixture](#instr-checklist)
+  - [What the Section Establishes](#instr-closing)
+  - [The Selection Funnel, Stage by Stage](#instr-funnel)
+  - [An Annotated Example: Scoring and Selecting a Small Pool](#instr-example)
+  - [The Data Card in Practice](#instr-datacard)
+  - [Notation for This Section](#instr-notation)
+  - [Source-by-Source: What Each Mixture Contributes](#instr-sources-detail)
+  - [Costs, Budgets and the Precompute Ledger](#instr-costs)
+  - [Reading the Section's Claims](#instr-reading)
+  - [What the Section Establishes, Continued](#instr-closing2)
+  - [The Decomposition in Practice](#instr-decomp)
+  - [What the Notebook Measures](#instr-notebook)
+  - [Summary](#summary-3)
+  - [Exercises](#exercises-3)
 - [Low-Rank Adaptation](#sec_lm_lora)
+  - [The Low-Rank Layer](#lora-layer)
+  - [Scale, Rank and Learning Rate](#lora-scale)
+  - [Merging and Precision](#lora-merge)
+  - [The PEFT Relatives](#lora-relatives)
+  - [Why Low-Rank Updates Work](#lora-why)
+  - [The Low-Rank Layer in Detail](#lora-layer-detail)
+  - [Initialization: Zero B, Uniform A and PiSSA](#lora-init)
+  - [Scaling and Optimizer Interaction in Detail](#lora-scale-math)
+  - [LoRA+, Factor Learning Rates and the Ratio](#lora-plus)
+  - [Target Modules and Parameter Accounting in Detail](#lora-targets)
+  - [Merging, Precision and Serving in Detail](#lora-merge-detail)
+  - [DoRA, VeRA, IA³ and the Adapter Family in Detail](#lora-variants-detail)
+  - [Worked Cases: Rank, Scaling and Merge by Numbers](#lora-worked)
+  - [Evaluation Protocol and Statistics for LoRA](#lora-eval-protocol)
+  - [Related Methods and Contrasts](#lora-relations)
+  - [Limits of the Evidence](#lora-limits)
+  - [Open Questions: Low-Rank Adaptation](#lora-open)
+  - [A Checklist for a LoRA Run](#lora-checklist)
+  - [What the Section Establishes](#lora-closing)
+  - [An Annotated Example: One LoRA Layer by Numbers](#lora-example)
+  - [Notation for This Section](#lora-notation)
+  - [The Sweep Grid and Its Reading](#lora-sweeps-detail)
+  - [Memory and Throughput of Adapters in Detail](#lora-memory-detail)
+  - [Deploying Adapters: Merged, Unmerged and Multiple](#lora-deploy)
+  - [Reading the Section's Claims](#lora-reading)
+  - [What the Section Establishes, Continued](#lora-closing2)
+  - [Rank, Data and the Intrinsic Dimension](#lora-rank-data)
+  - [What the Notebook Measures](#lora-notebook)
+  - [Summary](#summary-4)
+  - [Exercises](#exercises-4)
 - [Quantized Fine-Tuning](#sec_lm_qlora)
+  - [Integer Grids and the QTensor Layout](#qlora-grids)
+  - [NF4 and Double Quantization](#qlora-nf4)
+  - [Dequantize inside the Matmul](#qlora-kernel)
+  - [LoftQ and the Three Deployments](#qlora-loftq)
+  - [Quantization Basics: Grids, Blockwise and Error](#qlora-quant-basics)
+  - [NF4, Lloyd-Max and Entropy in Detail](#qlora-nf4-detail)
+  - [Scales, Double Quantization and the Bit Accounting in Detail](#qlora-scales)
+  - [Fused Dequantization and Autograd in Detail](#qlora-kernel-detail)
+  - [LoftQ, Residual Initialization and Optimizer States in Detail](#qlora-loftq-detail)
+  - [Three Deployments, Merge and Precision in Detail](#qlora-deploy)
+  - [Worked Cases: Error, Bits and Memory by Numbers](#qlora-worked)
+  - [Evaluation Protocol and Statistics for QLoRA](#qlora-eval-protocol)
+  - [Related Methods and Contrasts](#qlora-relations)
+  - [Limits of the Evidence](#qlora-limits)
+  - [Open Questions: Quantized Fine-Tuning](#qlora-open)
+  - [A Checklist for a QLoRA Run](#qlora-checklist)
+  - [What the Section Establishes](#qlora-closing)
+  - [An Annotated Example: One Block through the Quantizer](#qlora-example)
+  - [The Memory Ledger for QLoRA in Detail](#qlora-memory-detail)
+  - [The Error Table and the Block-Size Trade](#qlora-blocktrade)
+  - [Reading the Section's Claims](#qlora-reading)
+  - [The Libraries, Oracles and the Layout Contract](#qlora-libraries)
+  - [Notation for This Section](#qlora-notation)
+  - [What the Section Establishes, Continued](#qlora-closing2)
+  - [The 8B Run's Recipe by Numbers](#qlora-recipe)
+  - [What the Section Establishes, Continued (II)](#qlora-closing3)
+  - [Choosing a Quantizer: A Short Decision Table](#qlora-choose)
+  - [What the Notebook Measures](#qlora-notebook)
+  - [Summary](#summary-5)
+  - [Exercises](#exercises-5)
 - [Fine-Tuning at Scale and Toolchains](#sec_lm_ft_multi_gpu)
+  - [Sharding Frozen Weights and Adapters](#ft-scale-ledger)
+  - [Quantized Codes under Sharding](#ft-scale-quant)
+  - [Full Fine-Tuning and Offload Arithmetic](#ft-scale-full)
+  - [Toolchains as Configuration](#ft-scale-tools)
+  - [Past One Node: A Mixture of Experts](#ft-scale-moe)
+  - [FSDP2, ZeRO-3 and the Sharded Frozen State](#fts-sharding-basics)
+  - [The Per-GPU Ledger in Detail](#fts-ledger-detail)
+  - [Communication, Topology and the All-Gather](#fts-comm-detail)
+  - [Sharding Quantized Codes and the Shard-Safe View](#fts-quant-shard-detail)
+  - [Full Fine-Tuning, Offload and the Node Counts](#fts-full-offload)
+  - [Toolchains, Defaults and the Bisection](#fts-tools-detail)
+  - [FLOPs, MFU and the 4:6:6:8 Pattern](#fts-flops-detail)
+  - [Mixture-of-Experts at Scale and the Header Ledger](#fts-moe-detail)
+  - [Worked Cases: Ledger, Node Counts and Communication by Numbers](#fts-worked)
+  - [Evaluation Protocol and Statistics for the Scale Runs](#fts-eval-protocol)
+  - [Related Methods and Contrasts](#fts-relations)
+  - [Open Questions: Fine-Tuning at Scale](#fts-open)
+  - [A Checklist for a Multi-GPU Fine-Tuning Run](#fts-checklist)
+  - [What the Section Establishes](#fts-closing)
+  - [An Annotated Example: A 27B LoRA Step through the Ledger](#fts-example)
+  - [Notation for This Section](#fts-notation)
+  - [Reading the Section's Claims](#fts-reading)
+  - [Topology, Bandwidth and the Exposed Time by Numbers](#fts-topo)
+  - [What the Section Establishes, Continued](#fts-closing2)
+  - [The Shard Sizes at N = 1, 2, 4 and 8](#fts-shards)
+  - [What the Notebook Measures](#ft-scale-notebook)
+  - [Summary](#summary-6)
+  - [Exercises](#exercises-6)
 - [Merging and Retaining Capabilities](#sec_lm_merging)
+  - [Task Vectors and the Linearization Residual](#merge-vectors)
+  - [TIES, DARE and SLERP](#merge-methods)
+  - [Soups, Composition and Forgetting](#merge-soups)
+  - [Task Vectors and Task Arithmetic in Detail](#merge-task-vectors-detail)
+  - [The Linearization Residual and Cross-Curvature in Detail](#merge-residual-detail)
+  - [Ancestry, Tokenizers and the Loss Barrier in Detail](#merge-ancestry-detail)
+  - [TIES: Trimming, Election and Agreement in Detail](#merge-ties-detail)
+  - [DARE: Drop, Rescale and the Variance in Detail](#merge-dare-detail)
+  - [SLERP and the Geometry of Averaging in Detail](#merge-slerp-detail)
+  - [Soups, Interpolation and Replay in Detail](#merge-soups-detail)
+  - [Composing LoRA Adapters and Exact Concatenation](#merge-lora-compose)
+  - [Worked Cases: Vectors, Variance and Conflicts by Numbers](#merge-worked)
+  - [Evaluation Protocol and Statistics for Merging](#merge-eval-protocol)
+  - [Related Methods and Contrasts](#merge-relations)
+  - [Limits of the Evidence](#merge-limits)
+  - [Open Questions: Merging and Retaining Capabilities](#merge-open)
+  - [A Checklist for a Merge Experiment](#merge-checklist)
+  - [What the Section Establishes](#merge-closing)
+  - [An Annotated Example: Two Task Vectors by Numbers](#merge-example)
+  - [Notation for This Section](#merge-notation)
+  - [Reading the Section's Claims](#merge-reading)
+  - [Weights or Passages: Retrieval against Fine-Tuning in Detail](#merge-rag)
+  - [Additivity, Sparsity and the Energy Observation](#merge-additivity)
+  - [What the Section Establishes, Continued](#merge-closing2)
+  - [Notation for This Section, Continued](#merge-notation2)
+  - [The Merge Arms Read Across One Table](#merge-arms-demo)
+  - [What the Section Establishes, Continued (II)](#merge-closing3)
+  - [The Chapter in One Page](#merge-chapter-summary)
+  - [What the Notebook Measures](#merge-notebook)
+  - [Summary](#summary-7)
+  - [Exercises](#exercises-7)
 
 The reader has a pretrained model that continues text and a task it should do instead: follow an instruction, keep to a format, stop when the answer is complete, classify a message. Changing some weights on a few thousand examples is the oldest route, and the questions that remain are which weights may move, in what precision, on which examples, and what the base model forgets while they move.
 
-The sections follow the choices a reader makes in order. [Section 24.1](#sec_lm_full_finetuning) asks how much of the model should move and what each unfrozen block costs in memory and forgetting; [Section 24.2](#sec_lm_sft) makes a training prefix equal to the inference prompt token for token; [Section 24.3](#sec_lm_instruction_data) asks what makes an example worth training on at a fixed token budget; [Section 24.4](#sec_lm_lora) writes the update as two thin factors, and [Section 24.5](#sec_lm_qlora) stores the frozen weights in four bits while the adapters train in sixteen; [Section 24.6](#sec_lm_ft_multi_gpu) carries the recipe to one node of eight GPUs; and [Section 24.7](#sec_lm_merging) adds adapters together and measures what the sum forgets. Reward-based training is [Chapter 25](09_rl.md#chap_lm_rl) and quantization for inference begins in [Chapter 28](12_compression.md#chap_lm_compression); [Section 23.2](07_parallelism.md#sec_lm_fsdp) derives the sharded training state that [Section 24.6](#sec_lm_ft_multi_gpu) runs without re-deriving.
+The sections follow the choices a reader makes in order. [Section 24.1](#sec_lm_full_finetuning) asks how much of the model should move and what each unfrozen block costs in memory and forgetting; [Section 24.2](#sec_lm_sft) makes a training prefix equal to the inference prompt token for token; [Section 24.3](#sec_lm_instruction_data) asks what makes an example worth training on at a fixed token budget; [Section 24.4](#sec_lm_lora) writes the update as two thin factors, and [Section 24.5](#sec_lm_qlora) stores the frozen weights in four bits while the adapters train in sixteen; [Section 24.6](#sec_lm_ft_multi_gpu) carries the recipe to one node of eight GPUs; and [Section 24.7](#sec_lm_merging) adds adapters together and measures what the sum forgets. Reward-based training is [Chapter 25](09_rl.md#chap_lm_rl) and quantization for inference begins in [Chapter 28](12_compression.md#chap_lm_compression); [Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp) derives the sharded training state that [Section 24.6](#sec_lm_ft_multi_gpu) runs without re-deriving.
 
 Running examples use the Qwen3 dense ladder through `d2l.load_hf`: Qwen3-0.6B-Base for every T1 notebook, Qwen3-1.7B-Base for the comparison at T2 in [Section 24.1](#sec_lm_full_finetuning) and in [Section 24.5](#sec_lm_qlora), Qwen3-8B-Base for the QLoRA headline within 15 GiB, and Qwen3.8-27B on a node of eight 40 GB GPUs for [Section 24.6](#sec_lm_ft_multi_gpu), with Qwen3-32B as the dense fallback. The book's own checkpoint `d2l.load_qwen3` and the reference model `d2l.load_reference_model` are the non-Qwen oracles, and every notebook commits its logs, adapters and queries to `DATA_HUB` so the analysis cells run without a GPU.
 
@@ -162,7 +363,7 @@ Qwen3-8B's $8{,}190{,}735{,}360$ parameters are 131 GB and fit no single card.
 The 8-bit AdamW arm of `bitsandbytes.optim.AdamW8bit` lowers the two moments to
 two bytes in total, about 10 bytes per parameter, and brings 1.7B to 17.2 GB.
 The `d2l.ft_memory` function returns the ledger for any shape and scheme, with
-arguments for sharding and quantization reserved for [Section 23.2](07_parallelism.md#sec_lm_fsdp) and [Section 24.5](#sec_lm_qlora) and with its
+arguments for sharding and quantization reserved for [Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp) and [Section 24.5](#sec_lm_qlora) and with its
 defaults unchanged.
 
 The logits term is often the term that surprises a reader. For a micro-batch of
@@ -831,7 +1032,7 @@ fine-tuning as the middle of the three: it can change the mapping, it costs
 weights and forgetting, and it is chosen when prompting's error is a mapping
 error.
 
-**Against memory-efficient training.** [Section 23.2](07_parallelism.md#sec_lm_fsdp) derives the sharded training state
+**Against memory-efficient training.** [Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp) derives the sharded training state
 that [Section 24.6](#sec_lm_ft_multi_gpu) runs without re-deriving: ZeRO-3 shards the parameters, gradients and
 optimizer states across ranks, and the ledger's columns are divided by the
 shard count for the sharded case. The offload arithmetic of [Section 24.6](#sec_lm_ft_multi_gpu) is the same
@@ -1527,7 +1728,12 @@ The completion-only mask is a boolean tensor over the conversation's tokens,
 true where the loss is computed. It is built from the template offsets, not
 from a string search:
 
-```python mask = torch.zeros_like(ids, dtype=torch.bool) for start, end in assistant_spans: # assistant content plus <|im_end|> mask[start:end] = True labels = torch.where(mask, ids, -100) ```
+```python
+mask = torch.zeros_like(ids, dtype=torch.bool)
+for start, end in assistant_spans:  # assistant content plus <|im_end|>
+    mask[start:end] = True
+labels = torch.where(mask, ids, -100)
+```
 
 The spans cover the assistant's content tokens and the single `<|im_end|>` token that
 closes the turn, and nothing else: not the `<|im_start|>assistant` header, not the newline after
@@ -4355,7 +4561,7 @@ Unmerged, the forward adds d_out r + r d_in multiply-adds per token per
 adapted layer — small for r = 16 but not zero — and the adapter's tensors stay
 in memory. The merged path is the default for a single adapter; the unmerged
 path is what multiple adapters or quantization need. **Serving many adapters**
-is [Section 30.9](14_serving.md#sec_lm_multi_model_serving): several adapters can share one frozen base in the unmerged path, and
+is [Section 30.9](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving): several adapters can share one frozen base in the unmerged path, and
 the committed `lm-lora-r1-demo` — a 150-step rank-8 adapter on the book's checkpoint — is
 the demo that section loads. A **quantized base** cannot be merged in bf16;
 `merged_weight` returns the merged tensor for a quantized base without mutating the
@@ -4453,7 +4659,7 @@ learning rate is the sweep's optimum, about ten times the full fine-tuning
 rate.
 
 **The demo adapter.** `lm-lora-r1-demo` is a 150-step rank-8 adapter on the book's Qwen3
-checkpoint, committed for [Section 30.9](14_serving.md#sec_lm_multi_model_serving) to load.
+checkpoint, committed for [Section 30.9](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving) to load.
 
 ### Evaluation Protocol and Statistics for LoRA <a id="lora-eval-protocol" name="lora-eval-protocol"></a>
 
@@ -4492,7 +4698,7 @@ run shows. Differences count only above twice the across-seed standard
 deviation, and the notebook prints "agrees" or "disagrees" against each
 source's claim. The **reused pieces** are `d2l.sft_train`, `d2l.render_chat`, `d2l.ft_memory` (which gains `lora_r` and
 `lora_targets`) and `d2l.load_qwen3`. A 150-step rank-8 adapter on the book's checkpoint is committed
-as `lm-lora-r1-demo` for [Section 30.9](14_serving.md#sec_lm_multi_model_serving).
+as `lm-lora-r1-demo` for [Section 30.9](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving).
 
 **The memory slot** is the T1 slot's 12 GiB ceiling: a bf16 base with fp32
 adapters pays for the casts, and bf16 adapters with an fp32 master are not
@@ -4823,7 +5029,7 @@ the rank. Merged, the extra is zero; unmerged, it is the price of switching
 adapters without re-merging.
 
 **The choice** is the deployment's: merged for one adapter, unmerged for
-multiple adapters sharing a base ([Section 30.9](14_serving.md#sec_lm_multi_model_serving)), or merged for the memory-constrained
+multiple adapters sharing a base ([Section 30.9](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving)), or merged for the memory-constrained
 path. The notebook's merged/unmerged checks run in evaluation mode; a serving
 stack that merges must do the merge in fp32.
 
@@ -4844,7 +5050,7 @@ uses; the adapter is a small state dict that can be loaded and unloaded; the
 cost is the extra multiply-adds per token. `lora_disabled` gives the base policy at any
 moment.
 
-**Many adapters on one base.** The serving chapter's [Section 30.9](14_serving.md#sec_lm_multi_model_serving) is the section for
+**Many adapters on one base.** The serving chapter's [Section 30.9](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving) is the section for
 this shape: several adapters share the frozen base in the unmerged path, and
 the batched forward selects the adapter per request. The committed `lm-lora-r1-demo` — a
 150-step rank-8 adapter on the book's checkpoint — is the demo that chapter
@@ -5032,7 +5238,7 @@ deviation, and the notebook prints "agrees" or "disagrees" against each
 source's claim. The reused pieces are `d2l.sft_train`, `d2l.render_chat`,
 `d2l.ft_memory` (which gains `lora_r` and `lora_targets`) and
 `d2l.load_qwen3`. A 150-step rank-8 adapter on the book's checkpoint is
-committed as `lm-lora-r1-demo` for [Section 30.9](14_serving.md#sec_lm_multi_model_serving) (Serving Many Adapters). The T1 slot
+committed as `lm-lora-r1-demo` for [Section 30.9](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving) (Serving Many Adapters). The T1 slot
 allows at most 12 GiB; a bf16 base with fp32 adapters pays for casts, and bf16
 adapters with an fp32 master are not recommended.
 
@@ -6505,7 +6711,7 @@ state where LoftQ's first-iteration gain stops growing.
 A 27B model is 54 GB of bf16 weights. Sharded over eight 40 GB cards, LoRA
 fits with room to spare and full fine-tuning does not fit at all, and a ledger
 says so before any GPU is rented. The reader derived ZeRO-3's bytes per rank in [Section 13.7](19_chapter_computational-performance.md#sec_sharding) and ran FSDP in
-[Section 23.2](07_parallelism.md#sec_lm_fsdp);
+[Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp);
 here the state being sharded is the frozen weights, the quantized codes of
 [Section 24.5](#sec_lm_qlora) and the adapters, not a dense training
 state. The closing question is what changes when the model fits no node, which
@@ -6597,7 +6803,7 @@ fine-tuning with checkpointing within 5% of `FlopCounterMode` on one layer.
 
 When the model fits no node, the same ledger is read from a released
 configuration. Qwen3.5-397B-A17B is analogous to the mixture of
-[Section 23.6](07_parallelism.md#sec_lm_expert_parallel):
+[Section 23.6](07_parallelism-03-expert-parallelism.md#sec_lm_expert_parallel):
 attention, shared experts and routed experts are the three groups that could
 carry adapters. Adapters on the attention and shared experts are sharded over
 FSDP ranks, but adapters on the routed experts multiply adapter memory by the
@@ -6613,7 +6819,7 @@ request (no weights are downloaded; about 403B parameters; Apache-2.0), groups
 it by module and sums the element counts, and evaluates LoRA on attention only,
 on attention plus shared experts, and on every expert, each in bf16 and NF4.
 `d2l.min_gpus` gives the 40 GB cards needed for each, and `d2l.fsdp_comm_time`
-with the dispatch model of [Section 23.6](07_parallelism.md#sec_lm_expert_parallel) gives the per-step communication. The result is a
+with the dispatch model of [Section 23.6](07_parallelism-03-expert-parallelism.md#sec_lm_expert_parallel) gives the per-step communication. The result is a
 table, not a run.
 
 ### FSDP2, ZeRO-3 and the Sharded Frozen State <a id="fts-sharding-basics" name="fts-sharding-basics"></a>
@@ -6669,7 +6875,7 @@ an adapter-only checkpoint saved from rank 0 reloads into a single-GPU model
 with logits within bf16, and the parameter counts equal `sum(numel)` on the meta
 device.
 
-**The dense-state derivation** is [Section 23.2](07_parallelism.md#sec_lm_fsdp)'s: ZeRO-3's bytes per rank divide the
+**The dense-state derivation** is [Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp)'s: ZeRO-3's bytes per rank divide the
 parameter, gradient and optimizer state by N. The section's state is the same
 arithmetic with the frozen weights at their storage format — bf16 or NF4 — and
 the adapters' state (16 bytes per adapter parameter) as the only trainable
@@ -6965,7 +7171,7 @@ counts; and the GPU-hours is the product.
 
 When the model fits no node, the same ledger is read from a released
 configuration. **Qwen3.5-397B-A17B** — about 403 billion parameters,
-Apache-2.0 — is analogous to the mixture of [Section 23.6](07_parallelism.md#sec_lm_expert_parallel): attention, shared experts and
+Apache-2.0 — is analogous to the mixture of [Section 23.6](07_parallelism-03-expert-parallelism.md#sec_lm_expert_parallel): attention, shared experts and
 routed experts are the three groups that could carry adapters. Adapters on the
 attention and shared experts are sharded over FSDP ranks; adapters on the
 routed experts multiply adapter memory by the expert count while each token
@@ -6992,7 +7198,7 @@ of Qwen3.5-397B-A17B by range request — no weights are downloaded, about 403
 billion parameters, Apache-2.0 — groups it by module and sums the element
 counts, and evaluates LoRA on attention only, on attention plus shared
 experts, and on every expert, each in bf16 and NF4. `d2l.min_gpus` gives the 40 GB cards
-needed for each; `d2l.fsdp_comm_time` with the dispatch model of [Section 23.6](07_parallelism.md#sec_lm_expert_parallel) gives the per-step
+needed for each; `d2l.fsdp_comm_time` with the dispatch model of [Section 23.6](07_parallelism-03-expert-parallelism.md#sec_lm_expert_parallel) gives the per-step
 communication.
 
 **The result is a table, not a run**: the header's element counts give the
@@ -7123,7 +7329,7 @@ different masks or batches; one `nvidia-smi` reading instead of `max_memory_allo
 the topology; and merging a 27B LoRA, which needs about 54 GB of host RAM out
 of band.
 
-**The reused pieces** are `d2l.launch` ([Section 23.1](07_parallelism.md#sec_lm_multinode_jobs)), `d2l.fsdp_wrap` and `d2l.fsdp_train_step` ([Section 23.2](07_parallelism.md#sec_lm_fsdp)), `d2l.flops_per_token` and `d2l.mfu` ([Section 21.2](05_pretraining.md#sec_lm_reference_model), with
+**The reused pieces** are `d2l.launch` ([Section 23.1](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_multinode_jobs)), `d2l.fsdp_wrap` and `d2l.fsdp_train_step` ([Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp)), `d2l.flops_per_token` and `d2l.mfu` ([Section 21.2](05_pretraining.md#sec_lm_reference_model), with
 MFU labelled "matmul-only" because the delta-rule kernels are invisible to the
 FLOP counter), `d2l.chip_specs` ([Section 22.1](06_hardware.md#sec_lm_accelerator_design)) and `d2l.safetensors_header` ([Section 18.1](02_pretrained.md#sec_lm_hf_models)).
 
@@ -7133,13 +7339,13 @@ The scale section sits on the parallelism chapter's machinery and the
 chapter's three fine-tuning methods, and its neighbours differ in what is
 sharded.
 
-**Against FSDP's dense state ([Section 23.2](07_parallelism.md#sec_lm_fsdp)).** The dense-state derivation shards
+**Against FSDP's dense state ([Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp)).** The dense-state derivation shards
 parameters, gradients and optimizer state of a fully trainable model; the
 scale section shards the frozen weights at their storage format and the
 adapters' small state. The formula is the same, the terms are the chapter's
 ledger's with the frozen weights' bytes and the adapters' 16.
 
-**Against expert parallelism ([Section 23.6](07_parallelism.md#sec_lm_expert_parallel)).** The mixture's routed experts are placed
+**Against expert parallelism ([Section 23.6](07_parallelism-03-expert-parallelism.md#sec_lm_expert_parallel)).** The mixture's routed experts are placed
 by expert parallelism; the section's header ledger prices adapters on
 attention, shared experts and every expert. The dispatch model of that section
 gives the per-step communication the `d2l.fsdp_comm_time` calls.
@@ -7164,7 +7370,7 @@ configuration difference from a throughput mechanism.
 
 **Against inference serving ([Chapter 29](13_inference.md#chap_lm_inference)).** The QTensor layout is shared, and the
 shard-safe view's byte-level identity is the inference chapters' format's
-precondition; serving many adapters is [Section 30.9](14_serving.md#sec_lm_multi_model_serving).
+precondition; serving many adapters is [Section 30.9](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving).
 
 ### Open Questions: Fine-Tuning at Scale <a id="fts-open" name="fts-open"></a>
 
@@ -7622,8 +7828,8 @@ logits returning if the loss is not chunked; mixed dtypes in one FSDP unit,
 which the shard-safe view exists for; comparing arms with different masks or
 batches; one `nvidia-smi` reading instead of `max_memory_allocated`, the
 snapshot and the topology; and merging a 27B LoRA, which needs about 54 GB of
-host RAM out of band. The reused pieces are `d2l.launch` ([Section 23.1](07_parallelism.md#sec_lm_multinode_jobs)),
-`d2l.fsdp_wrap` and `d2l.fsdp_train_step` ([Section 23.2](07_parallelism.md#sec_lm_fsdp)), `d2l.flops_per_token` and
+host RAM out of band. The reused pieces are `d2l.launch` ([Section 23.1](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_multinode_jobs)),
+`d2l.fsdp_wrap` and `d2l.fsdp_train_step` ([Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp)), `d2l.flops_per_token` and
 `d2l.mfu` ([Section 21.2](05_pretraining.md#sec_lm_reference_model), with MFU labelled "matmul-only" because the delta-rule kernels
 are invisible to the FLOP counter), `d2l.chip_specs` ([Section 22.1](06_hardware.md#sec_lm_accelerator_design)) and
 `d2l.safetensors_header` ([Section 18.1](02_pretrained.md#sec_lm_hf_models)).
@@ -8322,7 +8528,7 @@ the trims and the election, the mask and the rescale are the literature's
 methods, restated here with the checks and the interference diagnostics; the
 library oracles are mergekit's YAML and PEFT's `add_weighted_adapter`.
 
-**Against the serving chapters ([Section 30.9](14_serving.md#sec_lm_multi_model_serving)).** Many adapters on one base can be
+**Against the serving chapters ([Section 30.9](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving)).** Many adapters on one base can be
 served unmerged; composing them into one adapter is the merge's alternative
 for a single served model. The two approaches trade the adapter-shape memory
 for the merge's approximation.
@@ -8385,7 +8591,7 @@ predicts the merge's failure on a different base, is not tested here.
 
 The fourth is **composition versus routing**. Concatenating adapters is exact
 and the rank grows with the task count; serving many adapters unmerged is the
-routing alternative ([Section 30.9](14_serving.md#sec_lm_multi_model_serving)); whether a composed adapter beats an unmerged router
+routing alternative ([Section 30.9](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving)); whether a composed adapter beats an unmerged router
 at the same compute, and whether the rank's growth is the composition's price,
 is the deployment question.
 

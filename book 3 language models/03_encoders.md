@@ -3,6 +3,17 @@
 ## Table of Contents
 
 - [Resources and Further Reading](#resources-and-further-reading)
+  - [Representations of Passages](#representations-of-passages)
+    - [Learned Sparse Vectors](#learned-sparse-vectors)
+    - [Late Interaction](#late-interaction)
+    - [From a Decoder to an Embedder](#from-a-decoder-to-an-embedder)
+    - [Context around a Chunk](#context-around-a-chunk)
+    - [Limits of a Single Vector](#limits-of-a-single-vector)
+  - [Retrieval and Generation](#retrieval-and-generation)
+    - [Training for Retrieval-Augmented Generation](#training-for-retrieval-augmented-generation)
+    - [Long Context and Retrieval](#long-context-and-retrieval)
+    - [Improving the Pipeline](#improving-the-pipeline)
+    - [Evaluating the Pipeline](#evaluating-the-pipeline)
 - [Word Embeddings](#sec_lm_word_embeddings)
   - [Co-occurrence Counts and Human Ratings](#subsec_lm_cooccurrence)
     - [A Slice of WikiText-103](#a-slice-of-wikitext-103)
@@ -108,17 +119,6 @@
   - [Cost and Long Context](#cost-and-long-context)
   - [Summary](#summary-6)
   - [Exercises](#exercises-6)
-  - [Representations of Passages](#representations-of-passages)
-    - [Learned Sparse Vectors](#learned-sparse-vectors)
-    - [Late Interaction](#late-interaction)
-    - [From a Decoder to an Embedder](#from-a-decoder-to-an-embedder)
-    - [Context around a Chunk](#context-around-a-chunk)
-    - [Limits of a Single Vector](#limits-of-a-single-vector)
-  - [Retrieval and Generation](#retrieval-and-generation)
-    - [Training for Retrieval-Augmented Generation](#training-for-retrieval-augmented-generation)
-    - [Long Context and Retrieval](#long-context-and-retrieval)
-    - [Improving the Pipeline](#improving-the-pipeline)
-    - [Evaluating the Pipeline](#evaluating-the-pipeline)
 
 The previous chapter left us able to do a good deal with a released
 language model. We can load one, check that it computes on our machine what

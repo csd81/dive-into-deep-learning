@@ -2996,7 +2996,7 @@ Qwen3.8-27B that second path holds about 15% of the probability, and ignoring
 it would change about one label in a hundred.
 
 The labeller is Qwen3.8-27B in RedHat's W4A16 build, with weights stored in 4
-bits and activations computed in 16 ([Reconstruction-Based Quantization](12_compression.md#sec_lm_gptq)), which fits on
+bits and activations computed in 16 ([Reconstruction-Based Quantization](12_compression-01-quantization-for-inference.md#sec_lm_gptq)), which fits on
 one 24 GB RTX 4090 where the 54 GB of its bf16 weights would not. A vLLM
 server holds one copy per GPU, and `edu_label_scores_served` sends it the same
 token ids that `edu_label_scores` would feed a local model. Each server takes
@@ -3006,7 +3006,7 @@ floating-point additions with the batch, so the probabilities of a prompt
 depend on which other prompts share its batch, and a near tie can flip its
 label. One request at a time, every server returns the same bits for the same
 prompt
-([Deterministic and Batch-Invariant Inference](13_inference.md#sec_lm_deterministic_inference) explains why). A build reads the
+([Deterministic and Batch-Invariant Inference](13_inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_deterministic_inference) explains why). A build reads the
 labels, checks the provenance stored with them, and prints the pilot's check:
 32 prompts scored again on another server, in reverse order.
 
@@ -6400,7 +6400,7 @@ model reproduces grows with the model's size, with the number of copies of a
 sequence and with the length of the prompt. Lee and colleagues found that
 models trained on their deduplicated corpora emit memorized text about ten
 times less often. Deduplication is a privacy measure as well as a quality
-measure, and [Safety Evaluation and Red-Teaming](09_rl.md#sec_lm_safety) measures extraction on a model whose
+measure, and [Safety Evaluation and Red-Teaming](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_safety) measures extraction on a model whose
 training data is known. An overlap, however, is evidence of leakage and not of
 memorization: a model can see an item once and not learn it, and what a leak
 did to a score can only be measured on the model, as in
