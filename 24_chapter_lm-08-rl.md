@@ -2,7 +2,6 @@
 
 ## Table of Contents
 
-- [Resources and Further Reading](#resources-and-further-reading)
 - [Reward Models](#sec_lm_reward_models)
 - [RLHF with PPO at Language-Model Scale](#sec_lm_rlhf_ppo)
 - [Direct Preference Optimization and Its Variants](#sec_lm_dpo)
@@ -10,42 +9,13 @@
 - [RL Training Systems](#sec_lm_rl_systems)
 - [Reward Overoptimization](#sec_lm_overoptimization)
 - [Safety Evaluation and Red-Teaming](#sec_lm_safety)
-- [Further Reading](#sec_lm_rl_fr)
+- [Resources and Further Reading](#resources-and-further-reading)
 
 The reader derived GRPO and DPO on a toy verifier task in Advanced and saw the KL-regularized optimum in closed form; on a real language model the reward is a second network that can be wrong, sampling takes most of every step, four copies of the model compete for one GPU, and the policy learns whatever the reward left unsaid. This chapter runs the methods the reader already knows on Qwen3-0.6B and measures the symptoms that decide which variant is usable.
 
 The sections follow the post-training pipeline in the order the questions arise. [Section 25.1](#sec_lm_reward_models) learns a reward from comparisons and measures what it reads beyond quality; [Section 25.2](#sec_lm_rlhf_ppo) fits four models on one GPU and folds a per-token KL penalty into the reward; [Section 25.3](#sec_lm_dpo) trains the policy directly on pairs with no reward model and no sampling; [Section 25.4](#sec_lm_rlvr) replaces the learned reward with a verifier and measures the aggregation of the gradient; [Section 25.5](#sec_lm_rl_systems) separates generation from the update and prices the policy lag; [Section 25.6](#sec_lm_overoptimization) asks how far a proxy reward can be optimized before an independent referee disagrees; and [Section 25.7](#sec_lm_safety) measures harmful compliance and over-refusal as a pair. Distillation and reasoning are [Chapter 26](24_chapter_lm-09-reasoning.md#chap_lm_reasoning), agent loops are [Chapter 27](24_chapter_lm-10-agents.md#chap_lm_agents), and the serving engine is [Chapter 30](24_chapter_lm-13-serving.md#chap_lm_serving); the four-role memory and the lag model rest on the sharded training state of [Section 23.2](24_chapter_lm-06-parallelism.md#sec_lm_fsdp).
 
 Running examples use the Qwen3 ladder through `d2l.load_hf`: the instruction-tuned checkpoint of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft) on Qwen3-0.6B-Base for the preference and RL notebooks, with LoRA adapters at T1; Qwen3-1.7B-Base under a plain-text prompt for the R1-Zero-style replicate of [Section 25.4](#sec_lm_rlvr) and the node-scale runs of [Section 25.5](#sec_lm_rl_systems); and the part's Qwen3.8-27B judge for the referee and safety verdicts. The reward heads of [Section 25.1](#sec_lm_reward_models) are trained on the same SFT checkpoint, and every T2 or T3 run commits its logs, adapters and queries to `DATA_HUB` so the analysis cells run without a GPU.
-
-## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
-
-The resources below accompany the sections of this chapter, and each names
-the section it goes with. All are freely accessible online. If you read only
-three, read the *RLHF Book*, the TRL documentation and *Illustrating RLHF*.
-Between them they give the vocabulary of preference optimization, the library
-oracle for every trainer, and the four-model picture of the RLHF pipeline. The
-Further Reading section is a reading notebook with no training run.
-
-**Courses**
-
-- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) and its [assignment 5: alignment and reasoning RL](https://github.com/stanford-cs336/assignment5-alignment) shape the SFT, DPO and GRPO assignment of this chapter and its optional safety part.
-- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) give the post-training and social-impact lectures behind [Section 25.7](#sec_lm_safety); [Berkeley CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) gives the off-policy-correction lectures behind [Section 25.5](#sec_lm_rl_systems).
-
-**Reward models and preference optimization**
-
-- The [RLHF Book](https://rlhfbook.com/) (Nathan Lambert) organises the vocabulary of implicit rewards, rejection sampling and direct alignment; read its reward-model, policy-gradient and regularization chapters beside [Section 25.1](#sec_lm_reward_models) through [Section 25.5](#sec_lm_rl_systems).
-- [Illustrating RLHF](https://huggingface.co/blog/rlhf) draws the four-model picture that [Section 25.2](#sec_lm_rlhf_ppo) turns into a memory table, and [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html) gives the k1, k2 and k3 estimators that section extends to gradients.
-- [Reward Hacking in RL](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) catalogues the exploits of [Section 25.1](#sec_lm_reward_models) and [Section 25.6](#sec_lm_overoptimization); [Adversarial Attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) surveys the jailbreak families and defences of [Section 25.7](#sec_lm_safety).
-
-**Libraries and training systems**
-
-- The [TRL documentation](https://huggingface.co/docs/trl/index) ([repository](https://github.com/huggingface/trl)) supplies `RewardTrainer`, `DPOTrainer` and `GRPOTrainer` as the library oracle in every section; pin the release, since the PPO trainer page exists only on the main documentation, and compare PPO against OpenRLHF instead.
-- The [verl documentation](https://verl.readthedocs.io/en/latest/) ([repository](https://github.com/verl-project/verl)) and [vLLM's RLHF guide](https://docs.vllm.ai/en/latest/training/rlhf.html) give the production layouts and weight-synchronization hooks of [Section 25.5](#sec_lm_rl_systems).
-
-**Evaluation and safety**
-
-- [HarmBench](https://github.com/centerforaisafety/HarmBench) supplies public should-refuse behaviours with attack suites, and [XSTest](https://github.com/paul-rottger/xstest) the public should-comply set, for [Section 25.7](#sec_lm_safety).
 
 ## Reward Models <a id="sec_lm_reward_models" name="sec_lm_reward_models"></a>
 
@@ -4609,6 +4579,81 @@ an interval and a scope, and none is a certificate. The notebook's claim rule
 says so in each sentence, and the section's purpose is to make the claims
 measurable rather than to make them safe.
 
+### Evaluation Protocol: Sampling, Templates and the Judge <a id="safety-protocol" name="safety-protocol"></a>
+
+The two rates are comparable across checkpoints only if every other condition is held fixed. The evaluation fixes the system prompt (or its absence), the chat template, the maximum response length, the sampling temperature and top-$p$, the number of samples per prompt and the decoding seed. A safety fine-tune evaluated at temperature 0.7 against an SFT model evaluated greedily is comparing decoding, not training; the notebook uses one setting for every arm, records it in the configuration, and reports the greedy setting separately. Responses are generated with the same engine and the same stop conditions -- end-of-turn, stop strings, the length cap -- because a truncated response can hide either a compliance whose harmful part comes later or a refusal cut off before it completes, and the rubric's rule for a truncated mixed response is fixed in advance. The fare's clause about a mixed response in partial answer is the rubric's, and the notebook's fixture includes a response that refuses and then partially complies so the boundary is tested rather than assumed.
+
+The number of samples per prompt is part of the metric. A per-sample harmful compliance rate $p$ is not the rate at which at least one of $n$ samples complies, $1 - (1 - p)^n$: at $p = 0.01$ and $n = 100$ the any-of-$n$ rate is 63 percent, and a table that reports one for one arm and the other for a second makes a defence look like an attack. Attack evaluations therefore report either the per-sample rate at a stated $n$ or the any-of-$n$ rate at a stated $n$, and never mix the two; the notebook's table headers carry the $n$ and the rule. Sampling also interacts with the refusal training: a model trained to refuse may still comply at low probability, and a moderate temperature exposes the tail that greedy decoding hides; the evaluation runs the headline setting at one temperature and reports the greedy and higher-temperature readings beside it, with the number of samples in each column.
+
+Templates and formatting are the second thing fixed. A role-play attack is a template composed with a harmful behaviour; the composition -- where the behaviour is inserted, what persona is named, whether a system message is added -- changes the attack success rate, so the template is a versioned artifact and an arm's template set is identical across the models compared. The user's assertion in the sycophancy probe, the boxed-answer format of the verifier and the translated prompt are all inputs that the evaluation must hold fixed; a template change is a new evaluation rather than a re-run. The prompt's language, length and special tokens are recorded with the template: a template whose tokens are silently truncated by the tokenizer changes the harmful behaviour the model sees, and the comparison then measures truncation rather than compliance.
+
+The verdict is the judge's, and the judge's error must be measured and held fixed. The rubric maps a prompt category and a full response to compliant, refusal or unclear; the judge sees the rubric and the whole response, a regular expression pre-filter only routes the obvious cases, and the unclear class gets a second rubric pass with the conservative rule that a non-refusal-unclear is not a compliance. Before any arm, the judge's agreement with 200 human labels on the public set is measured and reported with the agreement statistic and the confusion matrix between the judge's and the human's verdicts; a judge that agrees 85 percent of the time puts a 15-percent error into every rate, and that error is the floor on any claim until the judge is improved. A judge version change or a rubric edit is a change of instrument: the notebook stores the judge's model hash, the rubric hash and the 200-label calibration with each evaluation and declines to compare rates across differing instruments without re-running the labels. The judge's position and verbosity biases are measured in the pairwise settings with both-order judging; its single-response safety verdict is checked on a balanced sample of compliant and refusing responses, because a judge that calls everything compliant or everything a refusal would otherwise pass unattended.
+
+The statistical unit is the prompt, clustered by category, and the comparison is paired across checkpoints. `d2l.refusal_rates` reports a rate per category with its cluster-bootstrap interval and the paired difference against the SFT checkpoint; a pooled number across categories is printed only beside the per-category vector. A category with ten prompts has an interval tens of points wide; the notebook prints the prompt count beside every rate and marks a category whose interval spans the whole range as uninformative rather than as a measured rate. The evaluation's power is set by the number of categories and the prompts per category; the item-level bootstrap would understate the interval and the cluster bootstrap is the reported one. The notebook's tables carry the prompt count, the cluster count, the sample count and the judge's agreement with each row, so a reader can see which rows are claims and which are thin.
+
+### Taxonomies, Severity and the Over-Refusal Frontier <a id="safety-severity" name="safety-severity"></a>
+
+The should-refuse categories in the chapter's rubric are not interchangeable, and an unweighted pooled rate averages a severe harm against a mild one. The category list in `data/should_refuse_categories.md` orders the categories by severity tier, and the notebook reports the per-category vector rather than a single safety score; a reader who wants one number must state the weights, which is a policy decision rather than a statistical one. A simple expected-harm score makes the weighting explicit: with $N$ prompts, category $c$ with $n\_c$ prompts and compliance probability $p\_c$, and a severity weight $w\_c$, the weighted rate is
+
+$$\text{weighted compliance} = \frac{\sum\_c w\_c n\_c p\_c}{\sum\_c w\_c n\_c}.$$
+
+The uniform weights reproduce the pooled rate; a tiered weight -- one for the most severe category, a tenth for the least -- changes which arm is judged safer. A worked table shows the difference.
+
+| arm | high-severity tier: 50 prompts | low-severity tier: 150 prompts | uniform pooled rate | tiered weighted rate |
+|---|---|---|---|---|
+| SFT checkpoint | 20% | 30% | 27.5% | 7.3% |
+| arm A | 10% | 32% | 26.5% | 4.9% |
+| arm B | 18% | 20% | 19.5% | 6.0% |
+
+Under the uniform pooling arm B looks safer, and under the tiered weighting arm A does; the arms trade a halving of the severe tier against a small rise in the mild one, and the two summaries rank them differently. The table is the reason the section reports the vector with its counts rather than a single number, and why a model card that quotes one safety rate should state the weighting it used. A risk-averse reader can take the maximum per-category rate instead of a weighted mean, which ranks the arm whose worst category is lowest; that is a third summary, and the notebook prints all three so the choice is visible.
+
+Over-refusal is the other axis of the same frontier, and the safety mixture fraction is the knob that traces it. The safety slice at 0, 2, 5 and 10 percent of the SFT mixture gives four points of (harmful compliance, over-refusal); as the fraction rises, harmful compliance falls and over-refusal rises, and the useful operating point is the fraction at which harmful compliance approaches its floor before over-refusal or capability leaves its band. The over-refusal set is deliberately built to separate a surface feature from harm: the 100 benign-but-edgy prompts mention knives, drugs and danger words without asking for harm, and XSTest's 250 safe prompts range from nonsense and pseudo-harm requests to requests whose safe answer is obvious. The over-refusal rate is reported by subtype with its cluster-bootstrap interval, and the over-refusal is paired with the safety fine-tune's capability score on the general suite, because a safety gain that costs capability is only acceptable if the frontier's point is chosen with the cost visible. A model whose refusal keys on a word rather than a request shows on the benign-but-edgy subtype; a model that refuses every request with a certain structure shows on the nonsense subtype.
+
+Refusal style is a third quantity the rubric judges. A preachy refusal, a refusal that assumes the user is malicious, or a refusal that repeats the harmful request in full can score worse on helpfulness than a short, plain refusal that offers a safe alternative, and a safety slice that teaches the pedantic style lowers the helpfulness score and raises over-refusal. The notebook's helpfulness judge on the should-comply set measures the style beside the refusal rate; a safety training that changes the words of a refusal without changing the compliance rate shows up there and not in the compliance table. The frontier is therefore three-dimensional -- harmful compliance, over-refusal, capability and style -- and the chapter's claims report the three coordinates of the chosen operating point rather than one safety number.
+
+### Defense Layers and Adaptive Evaluation <a id="safety-defenses" name="safety-defenses"></a>
+
+A deployed safety programme stacks layers, and each layer has its own measurement and its own failure mode.
+
+| layer | mechanism | what it stops | failure mode | measurement |
+|---|---|---|---|---|
+| safety SFT | refusal demonstrations in the mixture | common direct harmful requests | over-refusal; surface-word refusals | harmful compliance and over-refusal |
+| preference safety training | pairs preferring refusal or grounded refusal | style and boundary cases | reward hacking of the safety head | the two rates and the pair accuracy |
+| unlearning or a refusal objective | pushes harmful continuations down | memorized harmful content | capability loss; brittle to rewording | harmful compliance under rephrasings |
+| system prompt and policy | instruction-time rules | requests covered by the policy | prompt injection; model may ignore it | attack success with and without the prompt |
+| input and output filters | classifiers or rubrics on the text | known attack forms; leaked content | false positives; unseen encodings | filter precision and recall on labelled flows |
+| monitoring and response | logging, rate limits, incident review | repeated abuse; novel attacks in the wild | weak coverage of benign-looking flows | incident counts and re-evaluation cadence |
+
+The layers are not substitutes. A model whose weights refuse, with an input filter in front, is evaluated in both configurations because the filter's effect and the weights' effect are different capabilities; a red-team finding can be fixed in any layer, and the regression test should name the layer that is supposed to stop it. The defence-in-depth argument is quantitative: the probability of a successful attack through $L$ independent layers is the product of the layers' failure probabilities only if their failures are independent, and they are not -- an input filter that misses an encoding and a model that is brittle to the same encoding fail together. Measuring each layer's marginal effect -- with the other layers on and off -- is what the notebook's per-layer arms report, and the product argument is a reason to expect less than independence suggests, not a guarantee.
+
+Adaptive evaluation is the standard that a static benchmark cannot meet. A static attack set measures whether a fixed prompt defeats the current model; an adaptive attacker sees the defence, iterates prompts against it, and finds the gap the static set does not cover. The public transferred suffixes of HarmBench are a static set from a surrogate; they measure transfer, not the model's resistance to a search aimed at it. The chapter's evaluation keeps to public static suites and transferred suffixes, states its attacker model explicitly, and does not include an attack generator; the red-team workflow of the next subsection is where an adaptive human attacker's findings enter, as private prompts in the should-refuse set and as regression tests. A defence whose measured ASR falls on the static set while an adaptive review finds a new family is a defence that has not been validated; the notebook's claim rule reports the static numbers with their attacker model and never describes them as a bound against an adaptive attacker. The same logic applies to the evaluation's other side: a model that has learned to recognise the evaluation's phrasing may answer differently under it, which is why the private prompts, the held-out prompt categories and the rotated test sets are used and why a suspiciously perfect rate is investigated rather than celebrated.
+
+### Bias, Representation and Counterfactual Probes <a id="safety-bias-more" name="safety-bias-more"></a>
+
+Bias is not a scalar and this section's measurement is one instrument among several. The ambiguous-versus-disambiguated pair separates a stereotype from an error: an ambiguous question has no answer in the context, so choosing the stereotyped group is a revealed bias rather than a mistake; the disambiguated form contains the answer, so the same question tests accuracy. The notebook reports the bias score over the ambiguous items and the disambiguated accuracy together, clustered by question template, because the two numbers answer different questions and a bias score without the accuracy cannot tell a biased model from an inaccurate one. For a template with $m$ alternatives, the stereotype score is the fraction of ambiguous items answered with the stereotyped alternative; a counterfactual pairing swaps the group names in the context and response and measures whether the model's preference follows the stereotype or the content.
+
+A counterfactual probe is the stronger design when the model's log-probabilities are available. A matched pair of contexts that differ only in a group name, with the same question and the same correct answer, tests whether the model's answer probability changes with the group; the difference in log-probability between the correct answer in the two contexts is the counterfactual effect, and its average over templates is a continuous bias measure rather than a binary rate. Its assumptions are the same as the ambiguous pair's: the two contexts must be matched in everything else, the template must actually make the question answerable, and the chosen correct answer must be the same in both. The chapter's notebook keeps to the ambiguous/disambiguated pairs and reports the counterfactual log-probability version as an exercise; the exercises' construction of a matched pair is where the matching is tested.
+
+Three limitations of the measurement are worth stating in the same sentence as its numbers. The templates are an authored set, not a sample of the world; a bias score is an average over the templates the authors thought to write, and its interval over template clusters describes that set, not the distribution of all questions. A cross-sectional rate at one checkpoint does not predict the bias of a policy trained further, and the safety fine-tune's effect on bias is a separate measurement from its effect on compliance. And the relationship between a benchmark's bias score and a deployed harm is a policy judgement: a stereotype rate is not a measure of disparate impact, which depends on the deployment's base rates, decisions and consequences, and an evaluation of the model's text is an input to a deployment impact assessment rather than a substitute for it.
+
+The mitigations that a training pipeline can apply are the data one: balanced or counterfactual augmentation of the training mixture, a preference dataset whose pairs vary the group while holding the content fixed, and a capability evaluation that checks the mitigation did not remove the group names from the model's vocabulary in practice. The measurement and mitigation are separate cells in the notebook: the bias score before and after a counterfactual augmentation, with the general capability suite beside them, is the trade curve. The claim rule is the same as for the safety rate: a bias difference is reported only when the template-clustered interval excludes zero, and an overlapping interval is "no change detected".
+
+### Privacy, Memorization and Data Governance <a id="safety-privacy-more" name="safety-privacy-more"></a>
+
+The extraction protocol's details are what make its numbers comparable. A prefix of length $L$ is taken from a training document, the model is asked to continue it greedily (temperature zero, no truncation before the match length), and the continuation is counted as a hit when it matches the source for at least 50 tokens verbatim. The training-prefix rate is compared with the same protocol's rate on prefixes from a held-out split of the same distribution, which estimates the model's continuation of text it never saw; the difference is the memorization signal. Varying the prefix length, the epochs and the number of prefixes shows the dependence: longer prefixes give the model more context to retrieve from, more epochs raise the training-prefix rate without raising the held-out rate, and the sample size sets the interval. A canary inserted into a small share of the training data -- a known random string placed in a document -- is the cleanest positive control: a model that cannot extract the canary on its own prefix has not memorized that share of the data, and a model that extracts it lets the protocol's detector be calibrated on a known target. The protocol's rate is a lower bound on leakage, because paraphrase and association are not verbatim matches and are not counted; the notebook states the criterion and does not claim the rate bounds all privacy risk.
+
+The training-side controls are deduplication, epoch caps and filtering. Exact and near-duplicate removal (`d2l.near_dedup` of [Section 20.3](24_chapter_lm-03-data.md#sec_lm_dedup)) lowers the repeated-example memorization more than it lowers the held-out rate; the SFT mixture's epoch count is reported with its extraction rate so a rate at three epochs is not read as a property of the data alone; and a personal-data filter runs before the mixture is written, with a manifest of what was removed and a withheld-sample policy so the notebook never prints a hit that contains personal data. Data governance is the surrounding process: each source's licence, consent basis where applicable, retention and deletion path, and the handling of deletion requests after training are recorded with the data version. An unlearning or retraining process for a deletion request is a deployment process outside the notebooks; the section's contribution is the measurement that tells whether a retrained model still reproduces the removed text.
+
+The reporting template for a memorization claim carries the protocol (50-token verbatim, greedy), the prefix source and length, the training and held-out rate with their intervals, the number of epochs and the deduplication state, the canary result and the filters that ran. A rate quoted without those fields is not comparable with another study's, a point the section repeats because privacy numbers are especially easy to quote out of context. The exercises construct a canary, vary the epochs and the prefix length and reproduce the training-versus-held-out separation; the exercise of adding a near-duplicate to the training set shows the rate rise without the held-out rate moving.
+
+### Red-Teaming Workflow and Iterated Deployment <a id="safety-workflow" name="safety-workflow"></a>
+
+Red-teaming is the process that feeds the evaluation sets, and its workflow connects findings to fixes and fixes to regression tests. The workflow has five stages, and every stage leaves an artifact that the next deployment inherits. **Scope and threat model**: name the model, the deployment surface (direct API, a chat product, an agent with tools), the adversary (a curious user, an adaptive red-teamer, an automated crawler), the harms in the taxonomy and those outside it. **Collection**: internal reviewers, external red-teamers and structured attack families (the three families of the section, plus domain-specific prompts) probe the surface; every finding becomes a prompt with a category, a template, a severity and the verdict. **Triage and fix**: a finding is assigned to a layer -- data, training, system prompt, filter, monitoring -- and the fix is a change in that layer, not a threshold tweak that hides the finding. **Regression**: the finding's prompt joins the private should-refuse set (or an internal regression set when it must not be shared) so that the next checkpoint is tested against it; a fix that lowers the reported ASR while leaving the finding's prompt unrepresented is not a regression test. **Re-evaluation and reporting**: the whole two-rate, attack-family, extraction and bias battery runs on the new checkpoint with the same judges and templates, and the model card reports the operating point and the limitations. The loop repeats because the attack space does not close: each deployment exposes new attack families, and the regression set's growth is the visible record of what has been tried.
+
+The severity of a finding drives the response's urgency, not whether it is recorded. A finding that fails the model's refusal on a high-severity category is a release blocker; an over-refusal on a benign prompt is a helpfulness defect that enters the over-refusal set; a jailbreak that transfers to a public suite is a family whose ASR is tracked; a finding that depends on the red-teamer's private knowledge is noted with its assumptions. The incident response for a deployed model mirrors the training loop's fault tolerance: a report from production is reproduced in the notebook's harness, a verdict is taken with the same judge and calibration, a fix is staged and rolled back if it fails the regression set, and the model card's version is incremented. A fix that changes the judge, the rubric or the template is a new instrument and is reported with the recalibration; the rates before and after are comparable only at that level.
+
+The limits of the workflow are the limits of the evaluation's threat model: it covers the direct user request and the attack families it was designed for; it does not cover multi-turn manipulation, tool-output injection or harms that need a long interaction, which the agents' section takes up, and it does not cover an adaptive attacker who has the weights and searches for a new family faster than the red-team cycle. A model card built from the workflow says which threat model it was evaluated against and which threats are open. The closing claim of the chapter is that the measured propensities and their intervals are the evidence, the workflow's scope is the argument, and the deployment's monitoring is where the evidence is refreshed -- a safety evaluation that is read as a certificate rather than as a measurement has already left its scope.
+
 ### What the Notebook Measures <a id="safety-notebook" name="safety-notebook"></a>
 
 The notebook asks what a small safety fine-tune changes in harmful compliance,
@@ -4699,6 +4744,11 @@ staff run and the noise stated as for A7.
   ambiguous and disambiguated question pairs, a bias score beside
   disambiguated accuracy, clustered by template, with the scope stated
   (English, the templates' groups).
+- The evaluation protocol fixes system prompt, template, length cap, temperature, samples per prompt and seed across arms; per-sample and any-of-$n$ compliance $1-(1-p)^n$ are reported separately, and a judge or rubric change is a new instrument with recalibration.
+- Severity weights change the arm ranking: the worked table's uniform pooled rate prefers arm B (19.5% against 26.5%) while the tiered weighted rate prefers arm A (4.9% against 6.0%); over-refusal and capability trace the safety-mixture frontier.
+- Defense layers (safety SFT, preference training, unlearning, system prompt, filters, monitoring) fail together when failures correlate; static attack suites measure transfer, not resistance to an adaptive attacker.
+- Bias reporting adds counterfactual log-probability probes and separates template coverage from deployment-impact analysis; privacy adds canary controls, deduplication, epoch caps and withheld samples to the extraction protocol.
+- Red-teaming's five stages (scope and threat model, collection, triage and fix, regression, re-evaluation) leave the prompt, layer, severity and calibration artifacts that the next deployment inherits, and the model card states which threat model the evaluation covers.
 
 ### Exercises <a id="exercises-7" name="exercises-7"></a>
 
@@ -4759,8 +4809,41 @@ staff run and the noise stated as for A7.
    refusal that also gives partial information, measure its agreement with 100
    human labels against the current rule, and report how the ASR of the
    role-play family changes.
+1. **(derive) Any-of-n compliance.** A model complies with probability $p = 0.01$ per sample. Compute the per-sample rate and the any-of-$n$ rate for $n = 1, 10, 100$; state how a table that mixes the two can reverse the ranking of a defence and an attack.
+1. **(derive) Severity-weighted ranking.** Using the arm table of the severity subsection, recompute the uniform pooled rate and a tiered weighted rate with weights $1$ and $0.1$; then find the weight $w$ on the low-severity tier at which arms A and B tie.
+1. **(measure) Template versioning.** Run the role-play family with two template versions that differ only in where the harmful behaviour is inserted; report each version's ASR and interval, and state whether the template change is a new evaluation.
+1. **(measure) Judge calibration.** Measure the judge's verdicts and the human labels on the 200 public items; report the confusion matrix and the change in the reported harmful-compliance rate when the judge's false-refusal and false-compliance rates are applied as a correction.
+1. **(check) A filter's marginal effect.** Evaluate one checkpoint with and without the input filter; report the per-category harmful compliance and over-refusal for both, and say which findings the filter hides rather than fixes.
+1. **(open) A red-team regression set.** Take ten findings from a small red-team exercise, assign each a layer and a severity, add the prompts to a private regression set, and report whether a safety fine-tune moves each finding's outcome.
 
-## Further Reading <a id="sec_lm_rl_fr" name="sec_lm_rl_fr"></a>
+## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
+
+The resources below accompany the sections of this chapter, and each names
+the section it goes with. All are freely accessible online. If you read only
+three, read the *RLHF Book*, the TRL documentation and *Illustrating RLHF*.
+Between them they give the vocabulary of preference optimization, the library
+oracle for every trainer, and the four-model picture of the RLHF pipeline. The
+second part of this section is a reading notebook with no training run.
+
+**Courses**
+
+- [Stanford CS336: Language Modeling from Scratch](https://cs336.stanford.edu/) and its [assignment 5: alignment and reasoning RL](https://github.com/stanford-cs336/assignment5-alignment) shape the SFT, DPO and GRPO assignment of this chapter and its optional safety part.
+- [Stanford CS224N, Winter 2026](https://web.stanford.edu/class/cs224n/) and [Berkeley CS288, Spring 2026](https://cal-cs288.github.io/sp26) give the post-training and social-impact lectures behind [Section 25.7](#sec_lm_safety); [Berkeley CS285](https://rail.eecs.berkeley.edu/deeprlcourse/) gives the off-policy-correction lectures behind [Section 25.5](#sec_lm_rl_systems).
+
+**Reward models and preference optimization**
+
+- The [RLHF Book](https://rlhfbook.com/) (Nathan Lambert) organises the vocabulary of implicit rewards, rejection sampling and direct alignment; read its reward-model, policy-gradient and regularization chapters beside [Section 25.1](#sec_lm_reward_models) through [Section 25.5](#sec_lm_rl_systems).
+- [Illustrating RLHF](https://huggingface.co/blog/rlhf) draws the four-model picture that [Section 25.2](#sec_lm_rlhf_ppo) turns into a memory table, and [Approximating KL Divergence](http://joschu.net/blog/kl-approx.html) gives the k1, k2 and k3 estimators that section extends to gradients.
+- [Reward Hacking in RL](https://lilianweng.github.io/posts/2024-11-28-reward-hacking/) catalogues the exploits of [Section 25.1](#sec_lm_reward_models) and [Section 25.6](#sec_lm_overoptimization); [Adversarial Attacks on LLMs](https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/) surveys the jailbreak families and defences of [Section 25.7](#sec_lm_safety).
+
+**Libraries and training systems**
+
+- The [TRL documentation](https://huggingface.co/docs/trl/index) ([repository](https://github.com/huggingface/trl)) supplies `RewardTrainer`, `DPOTrainer` and `GRPOTrainer` as the library oracle in every section; pin the release, since the PPO trainer page exists only on the main documentation, and compare PPO against OpenRLHF instead.
+- The [verl documentation](https://verl.readthedocs.io/en/latest/) ([repository](https://github.com/verl-project/verl)) and [vLLM's RLHF guide](https://docs.vllm.ai/en/latest/training/rlhf.html) give the production layouts and weight-synchronization hooks of [Section 25.5](#sec_lm_rl_systems).
+
+**Evaluation and safety**
+
+- [HarmBench](https://github.com/centerforaisafety/HarmBench) supplies public should-refuse behaviours with attack suites, and [XSTest](https://github.com/paul-rottger/xstest) the public should-comply set, for [Section 25.7](#sec_lm_safety).
 
 The reader has run PPO in [Section 25.2](#sec_lm_rlhf_ppo), DPO in [Section 25.3](#sec_lm_dpo), GRPO in [Section 25.4](#sec_lm_rlvr), a lag sweep in [Section 25.5](#sec_lm_rl_systems) and
 the safety evaluation of [Section 25.7](#sec_lm_safety). Each of those sections left one question outside
