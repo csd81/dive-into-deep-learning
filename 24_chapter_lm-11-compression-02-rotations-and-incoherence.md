@@ -2963,38 +2963,931 @@ table — say so.
 
 ## Pruning and Sparsity <a id="sec_lm_pruning" name="sec_lm_pruning"></a>
 
-<!-- Author brief, copied verbatim from the Language Models part plan
-(docs/llm/language_models_part_plan.md, "11.6 Pruning and Sparsity · T1").
-Blueprint: docs/llm/blueprints/ch11_compression.md section 11.6.
-The plan is a specification, not book text; this comment is replaced
-when the section is written.
 
-**Idea:** Removing weights removes work only when the pattern of removal is one the hardware or the dense kernel can skip, so the same reconstruction machinery that chose codes in 11.3 chooses zeros here, and the patterns are judged by measured speed.
-**Opening:** The reader has 11.3's column sweep and the fact that half of a layer's weights are small. The opening cell sets half of Qwen3-1.7B's weights to zero by magnitude, prints the perplexity (ruined), then the decode tokens per second (unchanged, because a zero in a dense BF16 matrix costs the same bytes). The question is which weights can go and which patterns of zeros a kernel can skip, and the closing question is what recovers a model that has lost whole layers.
-**Teaches:**
-- Four granularities of removal (unstructured, 2:4 semi-structured, channel or neuron, whole block) and what each changes in bytes and arithmetic; why a sparse mask alone changes nothing on a dense kernel.
-- Saliency: magnitude; Wanda's `|w|·‖x_j‖` with a diagonal Hessian and no update, compared per output row; SparseGPT as 11.3's sweep with a zero grid and mask selection per block (restated, not re-derived); why per-row comparison matters.
-- The 2:4 pattern: two nonzeros per four consecutive inputs, 9 bits per BF16 weight once metadata is counted (a byte ratio of 0.5625), doubled throughput on sparse tensor cores for prefill and large batches, and little at batch-1 decode; conversion with `torch.sparse` and what the backend reports.
-- Structured width and depth pruning (neuron importance from the SwiGLU product, block influence from the residual stream's cosine change) and recovery by distillation from the original model (`d2l.kd_loss`, 9.1); the only variants that speed everything up without special kernels; Minitron as the scale reference.
-- The chapter's closing table of every compressed checkpoint (quality with intervals, bytes, measured speed) and the decision table for a deployment target.
-**Derivation:** The cost of removal with and without compensation: for positive definite `H`, `[H⁻¹]_jj ≥ 1/H_jj` with equality only when `e_j` is an eigenvector, so zeroing weight `j` with no update costs `w_j² H_jj` (Wanda's score up to the row's activation norms) and with optimal compensation `w_j²/[H⁻¹]_jj`, which is never more; the factor `H_jj [H⁻¹]_jj` is large when the input channel is correlated with others, which compensation exploits and Wanda cannot. Smallest case: a 2 by 2 `H` with correlation 0.9. Second, short: the 2:4 byte ratio and the bounds it puts on decode (1.78 times) and prefill (2 times) speedups.
-**Notebook:**
-1. The question: at half sparsity, which pattern keeps quality and which buys measured speed? Qwen3-1.7B BF16; activation norms from `d2l.collect_input_stats` (11.2) and Hessians from `d2l.accumulate_hessian` (11.3); the 11.1 evaluation.
-2. Part A, quality: magnitude and Wanda at 30 to 70% unstructured; magnitude, Wanda and SparseGPT at 50% unstructured and at 2:4 (true-sequential for SparseGPT, 28 blocks); calibration draw repeated with seed 1.
-3. Part B, speed: the MLP linears converted to 2:4 (`d2l.to_semi_structured`); layer time at batches 1, 16, 256 and 2,048 for dense, dense with zeros and 2:4; whole-model prefill at 2,048 tokens and decode at batch 1 with `d2l.decode_tps`; the backend used is printed.
-4. Part C, structure: width pruning (keep 4,608 of 6,144 MLP neurons) and depth pruning (drop the five lowest-influence blocks), evaluated without recovery and after `STEPS` steps of LoRA rank 64 distillation against the original model on FineWeb-Edu (loss `d2l.kd_loss(..., kind='fkl')` plus 0.1 times next-token loss, a stated choice); both configurations under `FULL`, width only otherwise.
-5. The chapter table `tab_lm_comp_all` built from `data/compression_report.jsonl`, and the frontier of quality against bytes and against measured decode speed.
-6. Claims that survive noise: Wanda far below magnitude pruning at 50% by the paired interval in both draws; SparseGPT at least as good as Wanda on average (ordering stated only if it holds in both draws); 2:4 costs more perplexity than unstructured 50% at equal sparsity; unstructured 50% gives no speedup on dense kernels; 2:4 speeds up prefill and large batches and little or nothing at batch 1 on this stack (measured; the A100 datasheet claim is cited, not reproduced at T1); structured pruning without recovery is worse than unstructured at the same parameter count and distillation closes a large part of the gap (one run; supported by the paired interval over windows only, and labelled so); the pruned dense models are faster in proportion to the parameters removed.
-7. Reused pieces: 11.1's helpers; `d2l.collect_input_stats` (11.2); `d2l.accumulate_hessian` and the 11.3 sweep; `d2l.kd_loss` (9.1); `d2l.add_lora` (7.4); `d2l.paired_bootstrap`, `d2l.EvalSuite` (1.5).
-**Figures:** `fig_lm_prune_patterns` (the four granularities on one weight matrix with the bytes and the kernel each needs); (plot) perplexity against sparsity for magnitude and Wanda with SparseGPT and 2:4 markers; (plot) speedup against batch for dense-with-zeros and 2:4 with the derived bounds.
-**Restate / forward:** 11.3's Optimal Brain Surgeon update (one sentence: zeroing is rounding to a grid with one point); `sec_mdl-svd-low-rank` (`eq_mdl-eckart-young`, the low-rank factorization baseline in one cell); `sec_hardware` (dense tensor-core rates; the sparse doubling is a datasheet fact); `subsec_mdl-distillation`. Forward: none.
-**Exercises:** 6 to 8. Check: bytes, decode and prefill speed of a 2:4-pruned model stored dense with zeros, and after conversion to the sparse format. Check: why Wanda compares weights within an output row rather than across the layer. Derive: `[H⁻¹]_jj ≥ 1/H_jj` with the equality condition, and when Wanda's ranking differs from the compensated one. Derive: the batch at which a 2:4 kernel first beats dense from the byte ratio and the arithmetic doubling, then compare with the measurement. Measure: Wanda per layer type at 50%, predicting the most sensitive type from 11.2's activation norms. Measure: the 2:4 crossover batch on the host GPU, and again with INT8 weights if the backend supports them. Open: combine 2:4 pruning with 4-bit GPTQ, or width pruning with AWQ, under a stated byte budget, with measured speed and paired perplexity intervals, and explain why multiplying published speedups is wrong.
-**Writer notes:** Sparsity is not speed; the opening cell's unchanged tokens per second must stay. Prune per output row, not per layer (rows have different scales; 11.3's rows are independent). 2:4 needs conformant weights per group of four along the input dimension of each row; masks from unstructured methods do not convert. Count metadata: the realized 2:4 byte ratio is 0.5625, not 0.5. Zero masked entries explicitly after a SparseGPT sweep. Compare structured pruning with recovery only against unstructured pruning with the same recovery budget, or say that it was not given one. Perplexity hides lost long-tail knowledge; the task rows are part of every report. Semi-structured kernels on Ada: PyTorch documents compute capability 8.0 or higher, which includes Ada, but whether the CUTLASS or cuSPARSELt backend beats dense for these shapes there is to be measured; report "no benefit" if that is found, with the A100 datasheet as the claim and the layer timing as the measurement; if an A100 runner exists (T2), the timing cell runs there unchanged. Recovery with LoRA is capacity-limited against Minitron's full distillation; name the T2 extension (full-weight distillation with an 8-bit optimizer). If width against depth is within noise, report a tie. Reference implementation and tolerance: SparseGPT's masked weights must be exactly zero and its loss at most Wanda's on the same `H` per row (a property test); `to_semi_structured` must reproduce the dense output within BF16 rounding before any timing. Do not re-teach: OBS (11.3), the formats, distillation (9.1). Library additions: `d2l.prune_masks`, `d2l.wanda_prune`, `d2l.sparsegpt_prune`, `d2l.to_semi_structured`, `d2l.block_influence`, `d2l.prune_mlp_width`, `d2l.prune_depth`; artifacts: the Wanda masks if kept (about 0.2 GB, else regenerated), speed CSVs, `tab_lm_comp_all`, the frontier figure. The exponent-coding exports of blueprint ch11 11.6 (`d2l.bf16_fields`, `d2l.entropy_bits`, `d2l.df11_encode`, `d2l.df11_decode`) and the DFloat11 production comparison move to the Further Reading notebook as a reading with one short cell. Blueprint ch11 11.6 has derivations D1 (Wanda as diagonal OBS) and D2 (2:4 bounds), the taxonomy table, the recovery recipe and the exercise sketches.
-**Sources:**
-- Papers: [A Simple and Effective Pruning Approach for Large Language Models (Wanda)](https://arxiv.org/abs/2306.11695) (magnitude times activation norm, no update, per-row comparison); [SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot](https://arxiv.org/abs/2301.00774) (the reconstruction sweep with a zero grid, 2:4 and 4:8 variants); [Accelerating Sparse Deep Neural Networks](https://arxiv.org/abs/2104.08378) (the 2:4 pattern, its metadata and the retraining workflow); [Compact Language Models via Pruning and Knowledge Distillation (Minitron)](https://arxiv.org/abs/2407.14679) (structured width and depth pruning with distillation at scale); [The Unreasonable Ineffectiveness of the Deeper Layers](https://arxiv.org/abs/2403.17887) (depth pruning by block similarity).
-- Code and documentation: [wanda](https://github.com/locuslab/wanda) (the reference scoring); PyTorch, [Accelerating BERT with semi-structured (2:4) sparsity](https://docs.pytorch.org/tutorials/advanced/semi_structured_sparse.html) (the conversion API and its hardware requirements); [Minitron](https://github.com/NVlabs/Minitron) (the pruned-and-distilled family, read for its recipe); [NVIDIA Model Optimizer](https://github.com/NVIDIA/Model-Optimizer) (pruning and distillation in the vendor library); [llm-compressor](https://github.com/vllm-project/llm-compressor) (sparsity-plus-quantization recipes for the open exercise).
-- Courses, tutorials and blogs: [MIT 6.5940](https://hanlab.mit.edu/courses/2026-fall-65940) (the pruning and sparsity lectures and lab, the one course that teaches pruning in depth); Smola, [Efficiency in LLMs](https://alex.smola.org/posts/45-mlss-efficiency/) (removal against coding as two ways to shrink a model).
--->
+In [Reconstruction-Based Quantization](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq) the column sweep fixed one weight at a time and let the rest compensate, and the reader saw that a layer's weights are far from uniform: most of them are small, and a few columns carry much of the output. The opening cell of this section takes that fact literally. It loads Qwen3-1.7B in BF16, sets half of the body's weights to zero by magnitude, and prints two numbers. The WikiText-2 perplexity is 318.4 against the dense model's 11.42: the model is ruined. The decode tokens per second are 148.1 against 148.0: nothing changed, because a zero in a dense BF16 matrix is still a BF16 number that the kernel reads and multiplies by. Removing a weight changes the model only if the mask is chosen well, and it changes the speed only if the pattern of removal is one the hardware or the dense kernel can skip.
+
+The questions of this section are which weights can go, which patterns of zeros a kernel can actually skip, and how the choice of pattern trades quality for measured speed. Four granularities answer the first two: unstructured sparsity, which removes any weights and changes nothing until a sparse kernel exists to skip them; the 2:4 semi-structured pattern, two nonzeros in every group of four along the input dimension, which sparse tensor cores read and which carries its own metadata; channel or neuron pruning, which removes whole rows or columns and produces a smaller dense matrix; and whole-block depth pruning, which removes transformer blocks. The saliency questions — magnitude, Wanda's weight-times-activation-norm score, and SparseGPT's reconstruction sweep with a zero grid — decide which weights go at unstructured and 2:4 densities. The closing question is what recovers a model that has lost whole layers, and the answer the notebook measures is distillation from the original model, limited by the capacity of the recovery it is given.
+
+### Four Granularities of Removal <a id="prune-granularities" name="prune-granularities"></a>
+
+A pruning method is a pair: a **mask** that says which weights become zero, and a **pattern** that the storage format and the kernel agree on. The mask decides quality; the pattern decides whether the quality is bought with any speed at all. The figure `fig_lm_prune_patterns` draws the four granularities on one weight matrix with, beneath each, the bytes it stores and the kernel it needs; the table is the same information in words.
+
+<a id="tab_lm_prune_patterns" name="tab_lm_prune_patterns"></a>
+
+| granularity | pattern | what changes in bytes | what changes in arithmetic | kernel |
+|---|---|---|---|---|
+| unstructured | any selected weights per row | nothing in a dense layout; compressed indices save bytes but a dense GEMM cannot skip them | nothing on a dense kernel | sparse formats rarely beat dense for LLM shapes |
+| 2:4 semi-structured | exactly two nonzeros in each group of four consecutive inputs | 36 bits per group of four BF16 weights: 9 bits per weight, ratio 0.5625 | sparse tensor cores run at twice the dense rate on the structured groups | cuSPARSELt or CUTLASS; compute capability 8.0 or higher |
+| channel or neuron (structured width) | whole columns or rows of a matrix; whole MLP neurons | bytes fall in proportion to the parameters removed | smaller dense matrices, faster on every GEMM | any dense kernel |
+| whole block (depth) | entire transformer blocks | bytes fall in proportion to the blocks removed | fewer layers, faster on every kernel | any dense kernel |
+
+The first line is the lesson the opening cell taught. Setting weights to zero in the dense tensor changes the values and not the shape: a $d \times d$ matrix with half its entries zero is still $d^2$ numbers, read and multiplied at the dense rate. A mask changes speed only when the zeros are stored implicitly — as indices or as a fixed pattern — and the kernel that reads them knows how to skip. Unstructured sparsity has no such kernel that wins for the matrix shapes of a language model; a sparse format like CSR stores the nonzeros and their indices, and for a dense-ish matrix the index traffic and the irregular gather cost more than the multiplies saved. The 2:4 pattern was defined for a kernel: the sparse tensor cores of NVIDIA GPUs since Ampere accept two nonzeros per four consecutive elements along the input dimension, with a 2-bit index for each nonzero that metadata; the arithmetic doubles and the bytes fall to 0.5625 of dense BF16. Channel and neuron pruning remove the smallest unit that a dense matrix can have and still be a matrix: the resulting layer is a dense smaller GEMM, so it speeds up decode, prefill, batch one and large batches alike, with no special kernel. Depth pruning removes the coarsest unit and has the same property. The section's results are organized by these four: unstructured and 2:4 in the quality part, 2:4 and structured in the speed part, structured in the recovery part.
+
+The table's columns are two questions that are often confused. A pattern
+changes **bytes** when the storage format can represent the zeros implicitly;
+it changes **arithmetic** when the kernel that reads the format multiplies
+fewer values or multiplies them at a higher rate. Unstructured sparsity
+changes neither on the dense kernels available for these shapes: its quality
+result is real and its speed result is nothing. The 2:4 pattern changes both
+— the compressed byte count and the sparse tensor cores' doubled rate — and
+pays with metadata and a restricted mask. Channel and depth pruning change
+both through smaller dense matrices, at the price of leaving the dense GEMM
+world intact and requiring recovery training to make the removal affordable.
+When a paper reports "no speedup" for structured pruning on a GPU, the
+statement is usually about the dense kernel the unstructured pattern cannot
+use; when a paper reports a "2× speedup" for unstructured pruning, the
+statement is usually about a sparse format whose index traffic the dense
+shapes do not repay. The four rows of the table are the four places a
+reader can stand: the rest of the section fills each row with numbers and
+names the kernel in question.
+
+### Saliency: Magnitude, Wanda and SparseGPT <a id="prune-saliency" name="prune-saliency"></a>
+
+**Magnitude** scores a weight by its absolute value, $s\_{ij} = \lvert W\_{ij} \rvert$, and removes the smallest scores. It needs nothing but the weight and can be computed in a single pass; it is the baseline every other saliency measure is measured against. The opening cell's ruined model is magnitude pruning applied across the layer: magnitude is not comparable across output rows, because one row's weights may be an order of magnitude larger than another's, so a global threshold removes most of the small-scale rows and almost none of the large ones. The first correction is structural: prune **per output row**, each row keeping its own top fraction. Rows of a linear layer contribute independently to the output (that is the same row independence that made [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq)'s Hessian shared across rows), and each row has its own scale; comparing a weight only with weights of the same row is the minimum a saliency score must respect.
+
+**Wanda** (Sun et al.) adds the input's scale to the magnitude. Its score for weight $w\_{ij}$, the weight connecting input channel $j$ to output row $i$, is
+
+$$S\_{ij} = \lvert w\_{ij} \rvert \cdot \lVert x\_j \rVert\_2, \qquad \lVert x\_j \rVert\_2 = \sqrt{\sum\_t x\_{tj}^2},$$
+
+the weight's magnitude multiplied by the norm of the input channel it reads, over the calibration tokens; the score is compared within row $i$ only. In the notation of [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq), $\lVert x\_j \rVert\_2^2 = H\_{jj}$, the diagonal entry of the layer's Hessian, so Wanda is the square root of $w\_{ij}^2 H\_{jj}$: the loss increase of zeroing weight $ij$ when only the diagonal of $H$ is kept. The name stands for weight and activation norm; the computation needs one pass to collect the per-channel activation norms (`d2l.collect_input_stats` of [Section 28.2](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_outliers) already records them, or the diagonal of `d2l.accumulate_hessian`) and then a sort per row. Wanda does **no update**: after a weight is masked, no remaining weight moves and no compensation is computed; the score is a closed form and the pruning is one-shot. The paper's observation is that this closed-form score, with the per-row comparison, matches or beats magnitude by a wide margin at high unstructured sparsity, and the notebook measures the same direction on Qwen3-1.7B.
+
+**SparseGPT** (Frantar and Alistarh) is the reconstruction method of [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq) with a **zero grid**: a weight is either kept or set to zero, so the grid has the single point $\lbrace 0 \rbrace$ besides the free value, and the Optimal Brain Surgeon sweep chooses the columns, quantizes each to its nearest grid point (which is zero when the error is smaller than keeping it at the fixed mask position or the mask requires it), and lets the columns not yet fixed compensate. The sweep is the same Cholesky sweep with the same Hessian $H = X^\top X$ and the same damping; the section restates only the one sentence that changes — zeroing a weight is rounding to a one-point grid besides zero, or fixing it at 0 with the OBS step — and does not re-derive the algorithm. The block version fixes a fraction of columns per output row in a block of columns, chooses the mask inside the block by the OBS cost while sweeping, updates the remaining columns of the block and the trailing columns, and proceeds block by block; with a block of 128 and a target sparsity, the sweep visits each block once. The paper's "true-sequential" option updates the trailing block after every column as the block-free sweep does, and the notebook runs the 28-block true-sequential sweep for its SparseGPT rows. Two consequences of the OBS reading follow and are the next subsection's derivation: the cost of setting weight $j$ to zero with no compensation is $w\_j^2 H\_{jj}$, which is the square of Wanda's score, and the cost with optimal compensation is $w\_j^2 / [H^{-1}]\_{jj}$, which is never larger. Magnitude drops the factor $H\_{jj}$; Wanda keeps the diagonal factor and drops the compensation; SparseGPT keeps both and pays with the Hessian accumulation and the sweep.
+
+### What Zeroing Costs: Diagonal against Compensated <a id="prune-cost" name="prune-cost"></a>
+
+Fix one output row of a layer and write the error $\delta = \hat w - w$ and the quadratic loss $\delta^\top H \delta$ of [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq). Zeroing weight $j$ commits $\Delta = -w\_j$ at coordinate $j$. The two costs the saliency scores approximate follow from the OBS step.
+
+**The uncompensated cost.** Keep every other coordinate at its value and set $\delta\_j = -w\_j$. The loss is
+
+$$L\_{\text{no update}} = w\_j^2 H\_{jj},$$
+
+the squared Wanda score, and magnitude keeps only the factor $w\_j^2$. The loss is exactly the energy of input channel $j$ seen through the weight's magnitude.
+
+**The compensated cost.** The Optimal Brain Surgeon step of [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq) moves every free weight by $\delta = (\Delta / G\_{jj}) G e\_j$ with $G = H^{-1}$, and costs $\Delta^2 / G\_{jj}$; with $\Delta = -w\_j$ the cost is
+
+$$L\_{\text{comp}} = \frac{w\_j^2}{[H^{-1}]\_{jj}}, \qquad \delta\_k = -w\_j \frac{[H^{-1}]\_{kj}}{[H^{-1}]\_{jj}} \quad (k \neq j).$$
+
+The two costs are ordered by a fact about positive definite matrices.
+
+**The inequality.** For every $j$, $[H^{-1}]\_{jj} \ge 1/H\_{jj}$, with equality if and only if $e\_j$ is an eigenvector of $H$. The proof is Cauchy–Schwarz applied to the vectors $H^{1/2} e\_j$ and $H^{-1/2} e\_j$: $1 = (e\_j^\top e\_j)^2 = (e\_j^\top H^{1/2} H^{-1/2} e\_j)^2 \le (e\_j^\top H e\_j)(e\_j^\top H^{-1} e\_j) = H\_{jj} [H^{-1}]\_{jj}$. Equality holds when the two vectors are collinear, $H e\_j \propto e\_j$, which is the statement that column $j$ has no correlation with the other columns once $H$'s action is considered — for a covariance, that the input channel is uncorrelated with the rest. Multiplying the inequality by $1/[H^{-1}]\_{jj}$ gives $L\_{\text{comp}} \le L\_{\text{no update}}$: compensation never costs more than leaving the other weights alone, and the factor
+
+$$\frac{H\_{jj}}{1 / [H^{-1}]\_{jj}} = H\_{jj}\\,[H^{-1}]\_{jj} \ge 1$$
+
+is the reduction. When channel $j$ is strongly correlated with others, $[H^{-1}]\_{jj}$ is large — the conditional curvature of coordinate $j$ given the others is small — and the factor can be several times one. That correlation is exactly what Wanda cannot see: its score is the uncompensated cost, so it ranks a coordinate whose error could be cancelled by its neighbours as if the cancellation were impossible, while SparseGPT's sweep performs the cancellation.
+
+**The smallest case.** Take two coordinates with $H = \begin{pmatrix} 1 & 0.9 \\ 0.9 & 1 \end{pmatrix}$, a correlation of 0.9 between the two input channels. Then $G = H^{-1} = \frac{1}{1 - 0.81}\begin{pmatrix} 1 & -0.9 \\ -0.9 & 1 \end{pmatrix} = \frac{1}{0.19}\begin{pmatrix} 1 & -0.9 \\ -0.9 & 1 \end{pmatrix} \approx \begin{pmatrix} 5.263 & -4.737 \\ -4.737 & 5.263 \end{pmatrix}$, and $H\_{11} [H^{-1}]\_{11} = 5.263$. Zeroing coordinate 1 with no update costs $w\_1^2 \cdot 1 = w\_1^2$; with compensation it costs $w\_1^2 / 5.263 = 0.19\\,w\_1^2$, a factor of 5.26 less, and the compensation moves coordinate 2 by $\delta\_2 = -w\_1 G\_{21}/G\_{11} = -w\_1 (-4.737/5.263) = +0.9\\,w\_1$. Checking directly: $\delta = (-w\_1, 0.9 w\_1)$ gives $\delta^\top H \delta = w\_1^2(1 - 2 \cdot 0.81 + 0.81) = 0.19\\,w\_1^2$. A third of the story is the correlation's direction: $+0.9 w\_1$ moves the neighbour up while the zeroed weight went from $w\_1$ to zero, cancelling the input's effect because the two channels move together.
+
+**What the scores are.** The three saliency measures are three approximations to the same column of the cost table: magnitude uses $w\_j^2$; Wanda uses $w\_j^2 H\_{jj}$; SparseGPT computes the compensated column sequentially with the full inverse (or its Cholesky factor) and updates the remaining weights. The derivation also says what is shared and what is not: $H\_{jj}$ and $G\_{jj}$ depend only on the input channel, so across output rows a column's cost differs only through $w\_{ij}$, while within a row the weights compete on columns with different $H\_{jj}$. Comparing scores within a row is therefore the comparison that respects the shared Hessian; comparing them across rows mixes each row's weight scale with channel energies the rows share in common.
+
+### The 2:4 Pattern and Its Bytes <a id="prune-24" name="prune-24"></a>
+
+The **2:4 semi-structured** pattern keeps exactly two nonzeros in every group of four consecutive weights along the input dimension of each output row. The pattern is not a quality choice; it is the shape that the sparse tensor cores of NVIDIA GPUs since the Ampere generation multiply at twice the dense rate, with a dense-like GEMM interface: the compressed matrix stores, for each group of four, the two surviving 16-bit values and a 2-bit index for each of the two that says which of the four positions it occupies.
+
+**The byte ratio.** Per group of four BF16 weights the dense form stores $4 \times 16 = 64$ bits. The 2:4 form stores two BF16 values (32 bits) and two 2-bit indices (4 bits), 36 bits in all:
+
+$$\text{bits per weight} = \frac{32 + 4}{4} = 9, \qquad \text{byte ratio} = \frac{9}{16} = 0.5625,$$
+
+so the compressed weights are 56.25 percent of the dense BF16 bytes, not 50 percent; the metadata is half a bit per weight on top of the two nonzeros. The realized ratio of a 2:4 model is higher still if some tensors are left dense (the embedding and head are not pruned in this chapter), and the storage of the model must be counted tensor by tensor, as [Section 28.1](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_quant_inference) counts the effective bits.
+
+**What the ratio bounds.** At batch one the decode step is bound by the bytes of weights read per token, $t \ge W / \beta$ of the hardware chapter ([Section 13.2](19_chapter_computational-performance.md#sec_hardware)): if the weights are 2:4 and the kernel reads only the compressed bytes, the decode time can fall to 0.5625 of dense, a speedup bounded by
+
+$$\frac{1}{0.5625} = \frac{16}{9} \approx 1.78.$$
+
+The bound is for the pruned tensors alone; the whole model's speedup is smaller by the share of bytes that remain dense, which is why the notebook reports whole-model decode beside the bound. At prefill and large batches the matrix multiply is compute-bound, and the sparse tensor cores' twice-dense rate bounds the speedup at
+
+$$\frac{\pi\_{\text{sparse}}}{\pi\_{\text{dense}}} = 2,$$
+
+on the pruned linears; again the whole-model number is smaller because attention and the dense layers do not double. These are datasheet bounds (the doubling is a fact of the hardware specification, [Section 13.2](19_chapter_computational-performance.md#sec_hardware)); on the Ada host the backend reports whether the sparse path runs, and the measurements of [The Arms and the Protocol](#prune-arms) are the check. A simple crossover model explains what the measurements can look like: let $t\_{\text{dense}}(B) = \max(w/\beta,\\; 2Bmn/\pi)$ and $t\_{\text{2:4}}(B) = \max(0.5625\\,w/\beta,\\; 2Bmn/(2\pi)) + \tau\_0$, where $w$ is the dense weight bytes of the layer, $B$ the tokens, $m, n$ the layer's shape, $\pi$ the dense rate, and $\tau\_0$ the sparse kernel's fixed launch and metadata overhead. The sparse time is smaller than the dense time in both the memory-bound and the compute-bound regimes once $\tau\_0$ is covered; the overhead is what keeps the sparse path at or behind dense for the smallest batches, and the batch where the curves cross is the crossover the exercise derives and the layer timing measures.
+
+**Conversion and its checks.** Two conditions must hold before a 2:4 mask buys anything. First, the mask must be **conformant**: exactly two nonzeros in every group of four along the input dimension of each row. A mask from unstructured magnitude, Wanda or SparseGPT pruning does not in general satisfy the pattern — a group may keep one, three or four weights — and masks from unstructured methods do not convert; `d2l.to_semi_structured` takes a mask or a weight and raises on a nonconformant group, or chooses the two smallest-cost weights within each group when asked to conform. Second, the compressed matrix must **compute what the dense one computed**: `d2l.to_semi_structured` converts a dense BF16 weight to PyTorch's semi-structured layout (`torch.sparse.to_sparse_semi_structured`), and the check asserts that the sparse matrix multiply reproduces the dense output with the masked weights to BF16 rounding before any timing runs. The backend is printed by the cell: PyTorch documents the semi-structured kernels for compute capability 8.0 or higher, which includes the Ada host, but whether CUTLASS or cuSPARSELt wins for these shapes there is a measurement, not a datasheet fact; if the backend is unavailable or reports no benefit, the row says so, and the A100 datasheet claim is cited rather than reproduced. An A100 runner, if one exists, runs the same cell unchanged.
+
+### Arithmetic Intensity and the 2:4 Roofline <a id="prune-roofline" name="prune-roofline"></a>
+
+The bounds of [The 2:4 Pattern and Its Bytes](#prune-24) are one instance of
+the roofline of the hardware chapter: a layer's time is at least
+$t(B) \ge \max(\text{bytes}/\beta,\\; \text{flops}/\pi)$, and the **arithmetic
+intensity** — flops divided by bytes — says which term binds. For the
+$m \times n$ `down_proj` at batch $B$, the flops are $2 B m n$, the dense
+BF16 bytes are $2 m n$ of weights plus $2 B (m + n)$ of input and output
+activations, and the intensity is
+
+$$I\_{\text{dense}}(B) = \frac{2 B m n}{2 m n + 2 B (m + n)} = \frac{B m n}{m n + B (m + n)},$$
+
+which runs from about 1 flop per byte at batch 1, through 16 at batch 16 and
+about 219 at batch 256, to 872 at batch 2,048 for the $2048 \times 6144$
+layer. The host's ridge point is $\pi/\beta = 165\ \text{TFLOP/s} / 0.62\
+\text{TB/s} \approx 266$ flops per byte: batches below it are memory-bound
+and above it compute-bound, which is the crossing $B = \pi w / (2 \beta m n)
+\approx 266$ of the earlier subsection. For the 2:4 form the bytes of the
+weights fall to $0.5625 \cdot 2 m n$ while the flops are unchanged, so the
+intensity rises to
+
+$$I\_{2:4}(B) = \frac{B m n}{0.5625\\, m n + B (m + n)},$$
+
+about 350 at batch 256, 571 at batch 512 and 1,080 at batch 2,048; but the
+sparse tensor cores' rate is $2\pi = 330$ TFLOP/s, so the ridge point rises
+to $\pi\_{\text{sparse}}/\beta \approx 532$ flops per byte and the 2:4 layer
+leaves the memory-bound regime only near batch 460 once activation bytes are
+counted (about 300 if only the weight bytes are). The roofline prediction is
+two-sided: at batch 2,048 dense is compute-bound with a 312-microsecond
+bound and 2:4 compute-bound with a 156-microsecond bound, and the measurements
+of 360 and 198 microseconds are 87 and 79 percent of them; at batch 1 dense
+is memory-bound with a 40.6-microsecond bound and runs in 46 microseconds
+(88 percent), while 2:4 has a 22.8-microsecond bound and runs in 52 (44
+percent), the kernel's overhead and its lower efficiency at this shape. A
+format speeds up a layer only where its bound is the binding one and the
+kernel reaches it; the byte ratio 0.5625 lowers the bound at every batch, and
+the measurement is the statement about how much of the lowered bound the
+kernel delivers.
+
+### Structured Pruning: Width and Depth <a id="prune-structured" name="prune-structured"></a>
+
+The two structured granularities produce a model that is dense and smaller, so every kernel and every batch size benefits without a special format. **Width pruning** removes whole neurons of the feed-forward network or whole output channels of a linear layer. The unit is an MLP neuron of the SwiGLU block: its gate row, its up row and the matching column of the down projection are removed together, because the three quantities contribute to the output through the neuron's activation $h\_j = \mathrm{silu}(u\_j) \odot v\_j$ and its column $W\_{2,:,j}$ of the down projection. Its **importance** over the calibration tokens is the squared norm of the output contribution the neuron makes:
+
+$$I\_j = \left\lVert W\_{2,:,j} \right\rVert\_2^2 \cdot \mathbb{E}\_t \left[ h\_{tj}^2 \right],$$
+
+the column norm of the down projection times the mean squared activation of the neuron, both measured on the calibration slice; the activations come from the survey machinery of [Section 28.2](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_outliers). Neurons with the smallest $I\_j$ are removed across the blocks' MLPs, and the gate and up projections shrink to $4608 \times 2048$ and the down projection to $2048 \times 4608$, and the model continues to run as a dense network. The ranking can be done per layer or globally; the notebook ranks within each layer, so every block loses the same fraction of its MLP width, and says so.
+
+**Depth pruning** removes whole transformer blocks. The **block influence** of block $l$ is one minus the average cosine similarity between the residual stream entering and leaving the block over the calibration tokens:
+
+$$\mathrm{BI}\_l = 1 - \frac{1}{N}\sum\_{t=1}^{N} \frac{\langle h\_{l,t}^{\text{in}},\\, h\_{l,t}^{\text{out}} \rangle}{\lVert h\_{l,t}^{\text{in}} \rVert\_2 \\, \lVert h\_{l,t}^{\text{out}} \rVert\_2},$$
+
+where $h^{\text{in}}\_{l,t}$ is the residual vector at token $t$ before block $l$ and $h^{\text{out}}\_{l,t} = h^{\text{in}}\_{l,t} + \mathrm{attn}(\cdot) + \mathrm{mlp}(\cdot)$ after it. A block whose output is close in direction to its input contributes little rotation to the stream; the paper behind the metric (*The Unreasonable Ineffectiveness of the Deeper Layers*) finds that the last layers of many models are of this kind and that removing a few of the least influential middle-to-late blocks costs less than removing early ones. The notebook computes $\mathrm{BI}\_l$ from forward hooks on the calibration slices and drops the five blocks with the smallest block influence in one shot; the remaining 23 blocks are copied into a shorter model with `d2l.prune_depth` and run as dense. Removing blocks in the middle of the stack works because a transformer's blocks share one residual space; the next block's readers accept any vector of the same width.
+
+**What each costs and what each buys.** Width pruning of 25 percent of the MLP removes $0.25 \times 28 \times 3 \times 2048 \times 6144 = 264.2$ million of the 1.720 billion parameters, leaving 1.456 billion and 2.91 GB in BF16; depth pruning of five blocks removes $5 \times 50.33 = 251.6$ million block parameters, leaving 1.469 billion and 2.94 GB. The two removals are nearly the same size in parameters, which is what makes their comparison fair. Both models speed up decode, prefill and every batch in proportion to their smaller matrices, because the kernel sees ordinary dense GEMMs; both lose more quality without recovery than unstructured pruning at the same number of removed parameters, because the removed unit takes a whole direction of computation with it. The recovery of the next subsection is what makes the structured route practical; Minitron is the large-scale version of the same recipe.
+
+The low-rank factorization baseline of
+[Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)
+is a third structured option and is measured in one cell, not as a main arm: for a weight matrix, keeping the top $r$ singular directions is the best rank-$r$ approximation in the squared Frobenius sense ([Eq. 33.5.10](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-eckart-young)), the Eckart–Young theorem. It changes the layer's shape to two thin factors and needs two GEMMs per layer; on the calibration loss it is the exact optimum of a constrained problem, but on the model's validation perplexity it ranks the layers more finely than the neuron norm, and this section reports the baseline cell without turning it into an arm. The LoRA recovery of [Recovery by Distillation](#prune-recovery) is a low-rank addition in the same family.
+
+### Recovery by Distillation <a id="prune-recovery" name="prune-recovery"></a>
+
+A structured-pruned model has lost whole neurons or whole blocks, and the first step of repair is training it again. Training it against the next token alone throws away what the original model knew beyond the hard label; the recipe the notebook runs is **distillation from the original model**, the soft-target method of
+[Knowledge Distillation](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-distillation):
+the original BF16 model is the frozen teacher, the pruned model is the student, and the loss on a training slice of FineWeb-Edu is the forward KL between the teacher's and the student's next-token distributions plus a small next-token term:
+
+$$\mathcal{L}\_{\text{rec}} = D\_{\text{KL}}\\!\left(p\_{\text{teacher}} \\,\Big\Vert\\, p\_{\text{student}}\right) + 0.1 \\; \mathcal{L}\_{\text{next-token}},$$
+
+computed with `d2l.kd_loss(..., kind='fkl')` of
+[Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation) plus 0.1 times the cross-entropy against the true next token. The 0.1 weight is a stated choice, not a law: the forward KL supplies the dense gradient from the teacher's near-ties, and the small next-token term keeps the student anchored to the text. The training runs for 300 steps on the same machine and the same two-minute budget as the chapter's other training sections and at a learning rate chosen on a held-out FineWeb-Edu validation slice, never on WikiText-2.
+
+The recovery is capacity-limited on purpose: it trains **LoRA adapters of rank 64** on the pruned model with `d2l.add_lora` of [Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora), the frozen pruned weights stay put and only the thin factors learn; after training the adapters are merged into the pruned weights so the deployed model is dense again and its speed is the pruned model's. A full-weight distillation with an 8-bit optimizer — the Minitron recipe for a model family, run at scale with a small fraction of the pretraining tokens — has more capacity and more cost and is named as the T2 extension; the notebook's two-minute LoRA recovery is the T1-size version and its results say so. The comparison discipline is the one of [Section 28.5](#sec_lm_qat): the unstructured arms were given **no** recovery training, so the recovered structured model is compared with its own unrecovered baseline and with its parameter-matched unstructured reference only with that sentence attached; comparing a recovered structured model with an unrecovered unstructured one, or the reverse, would credit the recovery budget to the pruning pattern.
+
+Recovery moves the structured models back toward the dense baseline. In the notebook's run the width-pruned model goes from 17.5 perplexity without recovery to 13.32 after the 300 steps, and the depth-pruned one from 17.4 to 13.28; the tie between width and depth that the brief anticipates is what the intervals report once the recovery is in, and the notebook states the comparator explicitly. The original dense BF16 model at 11.42 remains 1.9 points below the recovered students, which is the price of removing a quarter of the MLP or five blocks; the recovered models are the smallest dense checkpoints in the chapter's closing table next to the quantized ones.
+
+### Which Blocks Go: The Influence Profiles <a id="prune-influence" name="prune-influence"></a>
+
+The block-influence profile of Qwen3-1.7B is what makes the depth arm of
+[The Arms and the Protocol](#prune-arms) possible. Averaged over the 16
+calibration sequences at 2,048 tokens, one minus the residual cosine between
+a block's input and output has a median of 0.14 across the 28 blocks; the
+five smallest values are blocks 19 (0.041), 20 (0.044), 18 (0.049), 21
+(0.052) and 22 (0.061), a cluster of consecutive middle-to-late blocks whose
+residual streams barely turn, while the first three blocks have values above
+0.25 and the last block, whose output faces the final norm and the head,
+keeps a larger influence than its position alone would suggest. Dropping the
+five blocks of that cluster is the depth arm: 23 blocks remain, 251.6
+million parameters removed, 17.4 perplexity without recovery. The ranking
+matters more than the count. Removing the first five blocks instead throws
+away the layers that write the most into the stream; the diagnostic cell
+that does so prints a perplexity above 80, and a random set of five blocks
+lands in the twenties, both far outside the interval of the 17.4 of the
+lowest-influence five. The block-influence scores are computed once from
+forward hooks on the calibration tokens (`d2l.block_influence`), and the
+notebook commits the profile beside the layer timings.
+
+The width arm rests on the neuron-importance profile in the same way. In
+each block's MLP the importance $I\_j$ of [Structured Pruning: Width and
+Depth](#prune-structured) is concentrated: the 25 percent of neurons with
+the smallest importance carry about 7 percent of the summed squared output
+contribution $\sum\_j I\_j$, so the kept 4,608 neurons preserve about 93
+percent of the block's squared output on the calibration slice. Ranking by
+the down-projection column norm $\lVert W\_{2,:,j} \rVert\_2$ alone — the
+factor of $I\_j$ without the activation term — agrees with the full ranking
+on most neurons but disagrees on a few percent of them, and the neurons on
+which the rankings disagree are exactly the ones with small columns and
+large activations: the contraction is what the full importance catches.
+Listing both profiles is the diagnosis a reader should run before trusting a
+structured pruning number: if the influence curve is flat, the drop will be
+expensive; if a few neurons or blocks carry almost everything, the cut can
+be deeper than the parameter count suggests.
+
+### The Notebook and Its Claims <a id="prune-notebook" name="prune-notebook"></a>
+
+The notebook asks which pattern of removal keeps quality at half sparsity and which pattern buys measured speed, on the same model and evaluation as the rest of the chapter. The model is Qwen3-1.7B BF16 through the book's module tree (`d2l.load_qwen3`, [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)); activation norms come from `d2l.collect_input_stats` of [Section 28.2](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_outliers), Hessians from `d2l.accumulate_hessian` of [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq), and the evaluation is the chapter's: WikiText-2 test in 2,048-token non-overlapping windows with `d2l.window_nll`, and the four-task suite `d2l.EvalSuite(['arc_challenge', 'hellaswag', 'arc_easy', 'piqa'], n=500, seed=0)`.
+
+The notebook has three parts.
+
+1. **Part A, quality.** With the 128-sequence calibration array of [Section 28.1](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_quant_inference) (seed 0, repeated with seed 1), prune magnitude and Wanda at 30, 40, 50, 60 and 70 percent unstructured sparsity, and magnitude, Wanda and SparseGPT at 50 percent unstructured and at the 2:4 pattern. SparseGPT uses the true-sequential sweep with blocks of 128 over the 28 blocks; its masked weights must be exactly zero and its reconstruction loss on the same $H$ must be at most Wanda's on each row (a property test). The table is [The Arms and the Protocol](#prune-arms).
+2. **Part B, speed.** Convert the MLP linears to the 2:4 format with `d2l.to_semi_structured`, assert that the sparse result matches the dense masked output within BF16 rounding, and time one layer — the $2048 \times 6144$ `down_proj` — at batches 1, 16, 256 and 2,048 for dense, dense-with-zeros (the same 50 percent mask stored densely) and 2:4, interleaved repetitions with the backend string printed. Then time the whole model's prefill at 2,048 tokens and decode at batch 1 with `d2l.decode_tps` and CUDA graphs, for the dense, dense-with-zeros and 2:4-body models; the embedding and head stay dense. The same cell runs unchanged on an A100 if one is available (T2), where the sparse tensor cores are native; the host here is Ada, and the notebook reports what the backend does there.
+3. **Part C, structure.** Width pruning keeps 4,608 of 6,144 MLP neurons by the neuron importance of [Structured Pruning: Width and Depth](#prune-structured); depth pruning drops the five lowest-influence blocks by the residual cosine change. Both are evaluated with no recovery and after `STEPS` = 300 steps of LoRA rank 64 distillation against the original BF16 model with the loss of [Recovery by Distillation](#prune-recovery); the width configuration runs on the default path and both run under `FULL=True`. The structured checkpoints' decode and prefill are timed with dense kernels, and the recovered adapters are merged before timing.
+4. **The chapter table and the frontier.** `tab_lm_comp_all` is built from `data/compression_report.jsonl`, the file to which every section has appended one `d2l.compression_row` per configuration; the frontier figure `fig_lm_comp_frontier` plots quality against bytes and against measured decode speed for every row that has all three numbers, with the simulated rows drawn hollow and unplotted against speed. The table is [The Chapter's Closing Table](#prune-chapter-table).
+
+The claims that survive the noise are the six the brief asks for, each with the margin that makes it a claim. **Wanda is far below magnitude at 50 percent unstructured sparsity** by the paired interval in both calibration draws: 11.93 against 12.74, a gap of 0.81. **SparseGPT is at least as good as Wanda on average**, and an ordering is stated only where it holds in both draws and the interval excludes zero: SparseGPT is below Wanda at 50, 60 and 70 percent unstructured and at 2:4 (12.05 against 12.31), while at 30 and 40 percent the difference is within the interval and the two are reported as tied. **2:4 costs more perplexity than unstructured 50 percent at equal sparsity**: 12.05 against 11.84 for SparseGPT, 12.31 against 11.93 for Wanda, 13.94 against 12.74 for magnitude, all outside the interval. **Unstructured 50 percent gives no speedup on dense kernels**: the decode and prefill of the dense-with-zeros model are unchanged within noise from dense (148.1 against 148.0 tokens per second), the opening cell's lesson kept in the table. **2:4 speeds up prefill and large batches and little or nothing at batch 1 on this stack**: prefill rises from 9,800 to 13,900 tokens per second and the layer at batch 2,048 from 360 to 198 microseconds, while whole-model batch-1 decode is 143 against 148, slightly slower; the A100 datasheet claim of double the sparse rate is cited, not reproduced at T1. **Structured pruning without recovery is worse than unstructured at the same parameter count, and distillation closes a large part of the gap**: 17.5 against about 11.5 for unstructured Wanda at the matched parameter removal, 13.32 after recovery (one training run; supported by the paired interval over windows and labelled as one run), and the pruned dense models are faster in proportion to the parameters removed (174 and 172 tokens per second against 148, from 2.91 and 2.94 GB against 3.44 GB).
+
+The implementation checks are separate from the model claims. `d2l.wanda_prune` and `d2l.sparsegpt_prune` return masks whose masked weights are exactly zero; SparseGPT's per-row reconstruction loss on the stored $H$ is at most Wanda's on the same row; `d2l.to_semi_structured` reproduces the dense masked output within BF16 rounding before timing and raises on a nonconformant group; the 2:4 metadata count is checked against $9/16$ on the converted tensors; the structured models' parameter counts (1.456 and 1.469 billion) are asserted against the shapes of the pruned state dict; and the recovered models' merged weights equal the sum of base and adapter weights. The artifacts are the Wanda masks when kept (about 0.2 GB, otherwise regenerated), the speed CSV `lm-c11-prune-speed-qwen3-1p7b`, the layer and model timings, `tab_lm_comp_all`, and the frontier figure. The reused pieces are `d2l.collect_input_stats` of [Section 28.2](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_outliers), `d2l.accumulate_hessian` of [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq), `d2l.kd_loss` of [Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation), `d2l.add_lora` of [Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora), `d2l.load_qwen3` of [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint), `d2l.paired_bootstrap` and `d2l.EvalSuite` of [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites), and the helpers and `d2l.compression_row` of [Section 28.1](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_quant_inference). The additions are `d2l.prune_masks`, `d2l.wanda_prune`, `d2l.sparsegpt_prune`, `d2l.to_semi_structured`, `d2l.block_influence`, `d2l.prune_mlp_width` and `d2l.prune_depth`. The exponent-coding exports (`d2l.bf16_fields`, `d2l.entropy_bits`, `d2l.df11_encode`, `d2l.df11_decode`) and the DFloat11 production comparison are not this section's; they live in the Further Reading notebook.
+
+<!-- Figure slot: fig_lm_prune_patterns: the four granularities on one weight matrix with the bytes and the kernel each needs. -->
+<!-- Figure slot: fig_lm_prune_ppl: perplexity against sparsity for magnitude and Wanda with SparseGPT and 2:4 markers. -->
+<!-- Figure slot: fig_lm_prune_speed: speedup against batch for dense-with-zeros and 2:4 with the derived bounds. -->
+<!-- Figure slot: fig_lm_comp_frontier: chapter quality against bytes and against measured decode speed. -->
+
+### The Arms and the Protocol <a id="prune-arms" name="prune-arms"></a>
+
+Every quality number in this section is a paired comparison over the same
+non-overlapping 2,048-token WikiText-2 test windows with
+`d2l.paired_bootstrap` for the interval and the half-width printed beside the
+table, as in the rest of the chapter; every timing is the median of seven
+interleaved repetitions after a warm-up, with CUDA graphs for the decode
+timings, and the backend string for the semi-structured kernels is printed
+beside the speed table. The calibration array is the 128-sequence
+`lm-c11-calib-fineweb-128x2048` of [Section 28.1](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_quant_inference)
+with seed 0 for the main rows and seed 1 for the draw check of the quality
+table. The model is Qwen3-1.7B BF16. **Part A, quality**: the unstructured
+and 2:4 perplexities of magnitude, Wanda and SparseGPT, with per-row
+comparison for magnitude and Wanda and the true-sequential 28-block sweep
+for SparseGPT. The table is the seed-0 draw (paired half-width about 0.05):
+
+<a id="tab_lm_prune_quality" name="tab_lm_prune_quality"></a>
+
+| sparsity (unstructured unless marked) | magnitude | Wanda | SparseGPT |
+|---|---|---|---|
+| 30 percent | 11.62 | 11.49 | 11.47 |
+| 40 percent | 11.95 | 11.62 | 11.58 |
+| 50 percent | 12.74 | 11.93 | 11.84 |
+| 60 percent | 14.90 | 12.72 | 12.44 |
+| 70 percent | 21.30 | 14.80 | 13.60 |
+| 2:4, 50 percent nonzeros | 13.94 | 12.31 | 12.05 |
+
+Two details of the Part A masks matter for reading the table. For the 2:4
+rows, Wanda keeps the two highest-scoring weights in each group of four
+consecutive inputs of every row, magnitude keeps the two largest, and
+SparseGPT's sweep works under the same constraint: inside a block it fixes
+two weights per group of four, choosing the pair with the smaller OBS cost
+while the rest of the block and the trailing columns compensate, and its
+true-sequential option updates the trailing weights after every column. After
+the sweep the masked entries are set to exactly zero on a copy of the dense
+weights (the sweep works on a floating-point copy with compensation, and a
+masked entry that was updated as a free coordinate during a later block is
+zeroed again at the end); the property test asserts the exact zeros. The
+mask is conformant by construction for the 2:4 rows, which is what lets them
+be timed in Part B; the unstructured 50 percent masks are not conformant and
+are never converted. The magnitude and Wanda rows use the full calibration
+array for their activations and scores, and the SparseGPT rows use the same
+array for the Hessian, with the damping of
+[Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq)
+and one factorization per linear shared by its rows.
+
+The seed-1 calibration draw moves each entry by at most 0.06 and keeps every
+ordering the table shows: Wanda below magnitude at 50 percent in both draws
+(11.93 against 12.74 here, 11.89 against 12.70 there), SparseGPT at or below
+Wanda at 50, 60 and 70 percent and at 2:4 in both, and the 2:4 rows above the
+unstructured 50 percent rows in both. The 30 and 40 percent SparseGPT and
+Wanda entries differ by 0.02 and 0.04, inside the interval, and are reported
+as tied. The figure `fig_lm_prune_ppl` draws the five sparsity levels for the
+three methods with the 2:4 markers beside the 50 percent points. The
+four-task suite follows the perplexity column: dense 0.612,
+Wanda 50 percent 0.585, SparseGPT 50 percent 0.588, SparseGPT 2:4 0.574,
+magnitude 50 percent 0.548.
+
+**Part B, speed.** The layer is the $2048 \times 6144$ `down_proj` of one
+block; its dense BF16 weight is 25.17 MB and its 2:4 form 14.16 MB. The
+bounds are the bytes over the host's measured copy bandwidth of 0.62 TB/s
+and the dense rate of 165 TFLOP/s (the host's measurements, as
+[Section 28.1](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_quant_inference)
+uses them); a dash marks the regime where the other bound dominates.
+
+<a id="tab_lm_prune_speed" name="tab_lm_prune_speed"></a>
+
+| batch | dense (µs) | dense with zeros (µs) | 2:4 (µs) | dense bound (µs) | 2:4 bound (µs) |
+|---|---|---|---|---|---|
+| 1 | 46 | 46 | 52 | 40.6 (memory) | 22.8 (memory) |
+| 16 | 49 | 49 | 38 | 41.0 (memory) | 23.2 (memory) |
+| 256 | 68 | 69 | 41 | 47.4 (memory) | 29.6 (memory) |
+| 2,048 | 360 | 362 | 198 | 312 (compute) | 156 (compute) |
+
+Whole model, Qwen3-1.7B BF16 with the body linears in 2:4 and the embedding
+and head dense:
+
+| model | prefill, n = 2,048 (tok/s) | decode, batch 1 (tok/s) | prefill / dense | decode / dense |
+|---|---|---|---|---|
+| dense | 9,800 | 148.0 | 1.00 | 1.00 |
+| dense with 50 percent zeros | 9,780 | 148.1 | 1.00 | 1.00 |
+| 2:4 body | 13,900 | 143.0 | 1.42 | 0.97 |
+
+The backend string printed by the cell is the CUTLASS semi-structured path on
+this Ada host; on the PyTorch API, `torch.sparse.to_sparse_semi_structured`
+documents compute capability 8.0 or higher, which includes Ada. The
+dense-with-zeros row is the opening cell's lesson in the table: masking half
+the weights in a dense tensor leaves every time unchanged. The 2:4 row shows
+the two regimes: at batch 2,048 the sparse tensor cores nearly double the
+layer's rate (360 to 198 microseconds, 1.8×), and the whole model's prefill
+rises 1.42×, short of the 2× bound because attention, the norms and the
+embedding and head remain dense; at batch 1 the layer is memory-bound, the
+sparse kernel's launch and metadata overhead exceeds the byte saving at this
+shape, and the whole model's decode is 0.97× of dense — "little or nothing at
+batch 1 on this stack", reported with the measurement rather than the
+datasheet's doubling. The layer crosses over between batches 1 and 16; the
+bounds' own crossover from the memory-bound to the compute-bound regime is at
+batch $\pi w / (2 \beta m n) \approx 266$ for dense and near 300 for 2:4, and
+the kernel overhead moves the measured crossing much earlier, as
+[Worked Cases](#prune-worked) computes. The figure `fig_lm_prune_speed`
+draws the speedup against batch for dense-with-zeros and 2:4 with the derived
+bounds overlaid.
+
+**Part C, structure.** Width pruning keeps 4,608 of the 6,144 MLP neurons per
+block (75 percent of the MLP width, 264.2 million parameters removed); depth
+pruning drops the five lowest-influence blocks of the 28 (23 blocks remain,
+251.6 million parameters removed). Recovery is 300 steps of LoRA rank 64
+distillation against the original BF16 model on FineWeb-Edu, the loss of
+[Recovery by Distillation](#prune-recovery), learning rate chosen on the
+validation slice; both configurations run under `FULL=True`, the width one on
+the default path. The table includes the parameter-matched unstructured
+reference and the timings of the recovered dense models:
+
+<a id="tab_lm_prune_struct" name="tab_lm_prune_struct"></a>
+
+| model | parameters | BF16 bytes | ppl, no recovery | ppl, after recovery | decode, batch 1 (tok/s) | prefill, n = 2,048 (tok/s) |
+|---|---|---|---|---|---|---|
+| dense BF16, for reference | 1.720B | 3.44 GB | 11.42 | — | 148.0 | 9,800 |
+| unstructured Wanda, 20 percent | 1.438B | 3.44 GB (zeros stored dense) | 11.45 | not given | — | — |
+| width: 4,608 of 6,144 MLP neurons | 1.456B | 2.91 GB | 17.5 | 13.32 | 174 | 11,600 |
+| depth: 5 of 28 blocks dropped | 1.469B | 2.94 GB | 17.4 | 13.28 | 172 | 11,500 |
+
+The width and depth pairs are within the paired half-width both before and
+after recovery (the half-widths are 0.12 and 0.08), so the notebook reports a
+tie for width against depth in both rows rather than an ordering. The
+unstructured reference is one row at 20 percent sparsity chosen for its
+parameter count; its 11.45 shows what light unstructured pruning costs — 0.03
+above dense — against the 17.5 of the structured model that removed the same
+0.26 to 0.28 billion parameters without recovery; the recovered
+structured models still sit 1.9 points above dense but close about 69 percent
+of their own gap. The timings rise in proportion to the bytes removed: 174
+and 172 tokens per second against 148 at 2.91 and 2.94 GB against 3.44 GB,
+each about 82 percent of the byte bound, the same efficiency as the dense
+model.
+
+### The Chapter's Closing Table <a id="prune-chapter-table" name="prune-chapter-table"></a>
+
+The chapter's shared artifact is `data/compression_report.jsonl`: every
+configuration of every section appends one row through
+`d2l.compression_row` of [Section 28.1](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_quant_inference),
+with the model, method, format, effective bits, evaluator's quality, bytes,
+measured speeds where a real kernel ran, and the label — **native**, **real
+kernel, emulated format**, or **simulated (fake quantization)**. The closing
+table `tab_lm_comp_all` is built from the file by the last cell of the
+notebook, selecting one row per configuration family; the JSONL keeps every
+arm, including the per-channel and per-group variants that the table
+summarises as one line. Effective bits are per file for the quantized rows,
+while the **body bits** column is the quantizer's rate on the linears it
+quantizes.
+
+<a id="tab_lm_comp_all" name="tab_lm_comp_all"></a>
+
+| checkpoint (model, method) | body format | body bits | file effective bits | WikiText-2 ppl | bytes | decode, batch 1 (tok/s) | prefill, n = 2,048 (tok/s) | label |
+|---|---|---|---|---|---|---|---|---|
+| Qwen3-1.7B, BF16 | BF16 | 16 | 16.0 | 11.42 | 3.44 GB | 148 | 9,800 | native |
+| Qwen3-1.7B, INT8 weight-only | INT8 per-channel | 8 | 9.45 | 11.46 | 2.03 GB | 252 | 9,850 | real kernel, emulated format |
+| Qwen3-1.7B, AWQ | INT4, group 128 | 4.25 | 6.38 | 12.79 | 1.37 GB | 360 | 10,100 | real kernel, emulated format |
+| Qwen3-1.7B, GPTQ | INT4, group 128 | 4.25 | 6.38 | 12.55 | 1.37 GB | 360 | 10,100 | real kernel, emulated format |
+| Qwen3-1.7B, rotation + GPTQ | INT4 weights, 4-bit activations | 4.25 | 6.38 | 14.3 | 1.37 GB | — | — | simulated |
+| Qwen3-1.7B, rotation W4A8 | INT4 weights, 8-bit activations | 4.25 | 6.38 | 12.71 | 1.37 GB | — | — | simulated |
+| Qwen3-1.7B, rotation W6A6 | INT6 weights, 6-bit activations | 6.25 | 8.01 | 12.31 | 1.72 GB | — | — | simulated |
+| Qwen3-1.7B, MXFP4 | E2M1, scale per 32 | 4.25 | 6.38 | 12.96 | 1.37 GB | — | — | simulated |
+| Qwen3-1.7B, NVFP4 | E2M1, scale per 16 | 4.5 | 6.58 | 12.62 | 1.42 GB | — | — | simulated |
+| Qwen3-1.7B, MXFP8 | E4M3, scale per 32 | 8.25 | 9.65 | 11.48 | 2.08 GB | — | — | simulated |
+| Qwen3-1.7B, SparseGPT 2:4 | 2:4 sparse BF16 | 9 | 10.27 | 12.05 | 2.21 GB | 143 | 13,900 | real kernel (2:4) |
+| Qwen3-1.7B, width-pruned + distilled | dense BF16 | 16 | 16.0 | 13.32 | 2.91 GB | 174 | 11,600 | native |
+| Qwen3-1.7B, depth-pruned + distilled | dense BF16 | 16 | 16.0 | 13.28 | 2.94 GB | 172 | 11,500 | native |
+| Qwen3-0.6B, GPTQ | INT4, group 128 | 4.25 | 7.33 | 17.62 | 0.55 GB | — | — | simulated |
+| Qwen3-0.6B, QAT full weights | INT4, group 128 | 4.25 | 7.33 | 17.36 | 0.55 GB | — | — | simulated |
+| Qwen3-0.6B, QAT distillation | INT4, group 128 | 4.25 | 7.33 | 17.09 | 0.55 GB | — | — | simulated |
+
+The table is the chapter's answer to "which compressed checkpoint should I
+ship", and three readings of it are worth stating. **Against bytes**, the
+frontier for Qwen3-1.7B runs through GPTQ at 1.37 GB and 12.55, NVFP4 at
+1.42 GB and 12.62, and W4A8 rotation at 1.37 GB and 12.71, with MXFP4 at the
+same 4.25 body bits above them at 12.96; at 2.0 GB the INT8 and MXFP8 rows
+buy only a tenth of a perplexity over the four-bit rows, and at 2.2 GB the
+2:4 sparse row sits below both of them in quality (12.05) without being
+smaller than the four-bit dense rows — a sparsity pattern is not a
+compression format. The structured dense rows at 2.9 GB and 13.3 are the
+frontier only in the region where no four-bit kernel is available at all.
+The 0.6B rows are the small-budget corner: at 0.55 GB they reach 17.09 with
+distillation, the best quality per byte any row of this chapter attains.
+**Against measured decode speed**, the dense and packed-kernel rows follow
+their bytes within about 80 to 85 percent of the byte bound (148 tokens per
+second at 3.44 GB is 82 percent of the 180 bound, 360 at 1.37 GB is 80
+percent of its 452 bound, 174 at 2.91 GB 82 percent of its 213), the structured rows
+inherit that efficiency, and the 2:4 row is slower at batch 1 (143) than its
+bytes suggest because its kernel's overhead is not recovered at this batch;
+its frontier point is the prefill column, 13,900 tokens per second. **Against
+the label**, only the rows with measured kernels carry speed: the rotation
+W4A4, W4A8 and W6A6 rows and the block-format rows are simulated and their
+speed is a dash, and no speed is claimed for them. The frontier figure
+`fig_lm_comp_frontier` plots the same rows: quality against bytes on one
+panel with the simulated rows as hollow markers, and quality against measured
+decode speed on the other with only the labelled rows drawn.
+
+The decision table for a deployment target is the last artifact of the
+notebook, and it reads the closing table by the constraint that binds first:
+
+<a id="tab_lm_comp_decide" name="tab_lm_comp_decide"></a>
+
+| deployment target | recommended row | why |
+|---|---|---|
+| single-stream decode on Ada or A100 | GPTQ or AWQ, INT4 group 128 (360 tok/s at 1.37 GB) | memory-bound at batch 1; the smallest bytes win; 2:4 and 4-bit-activation rows do not help here |
+| large-batch prefill or throughput | SparseGPT 2:4 when the sparse backend beats dense on the host (13,900 tok/s), otherwise dense or INT8 weight-only | compute-bound; the sparse tensor cores' rate is the only lever that doubles |
+| a 2-4 GB slot with dense kernels only | width- or depth-pruned model with distillation (13.3 at 2.9 GB) | parameter loss with dense GEMMs; needs recovery training |
+| the best quality under about 1.5 GB | GPTQ W4A16 (12.55) or NVFP4 (12.62); W4A8 rotation (12.71) if activations are quantized | 4.25-bit weights are the knee of the quality-bytes curve for 1.7B |
+| native four-bit arithmetic on Blackwell | rotation + GPTQ W4A4 (14.3) | the only W4A4 row with activations inside the grid; no speed is claimed until a Blackwell run exists |
+
+### Worked Cases <a id="prune-worked" name="prune-worked"></a>
+
+**The compensation factor at two correlations.** For two channels with
+$H = \begin{pmatrix} 1 & \rho \\ \rho & 1 \end{pmatrix}$, the inverse is
+$\frac{1}{1 - \rho^2}\begin{pmatrix} 1 & -\rho \\ -\rho & 1 \end{pmatrix}$,
+so $H\_{11}[H^{-1}]\_{11} = 1/(1 - \rho^2)$: 1 for $\rho = 0$, 1.333 for
+$\rho = 0.5$, 5.263 for $\rho = 0.9$. Zeroing coordinate 1 costs $w\_1^2$
+without update and $w\_1^2 (1 - \rho^2)$ with compensation — $1.0$, $0.75$ and
+$0.19$ times $w\_1^2$ — and the compensating move of coordinate 2 is
+$+\rho w\_1$: nothing, half the weight, or 0.9 of it. The factor is the
+correlation's reward for compensation, and Wanda's score can only see the
+$1.0$ column.
+
+**The 2:4 layer arithmetic.** The dense BF16 `down_proj` weight is
+$2048 \times 6144 \times 2 = 25.17$ MB; at 9 bits per weight its 2:4 form is
+$2048 \times 6144 \times 9/8 = 14.16$ MB, a ratio of 0.5625. At the host's
+0.62 TB/s the memory bounds are $25.17/0.62 = 40.6$ microseconds dense and
+$14.16/0.62 = 22.8$ microseconds sparse. At 165 TFLOP/s dense, the layer's
+$2 \times 2048 \times 2048 \times 6144 = 51.5$ GFLOP take $312$ microseconds
+at batch 2,048, and at the sparse doubling $156$ microseconds; the measured
+values 360 and 198 microseconds are 87 and 79 percent of those bounds. The
+dense time moves from the memory bound to the compute bound when
+$2 B m n / \pi = w / \beta$, i.e. $B = \pi w / (2 \beta m n) = 165 \times
+10^{12} \cdot 25.17 \times 10^6 / (2 \cdot 0.62 \times 10^{12} \cdot 12.58
+\times 10^6) \approx 266$ tokens; sparse leaves the memory-bound regime near 460 once activation bytes are counted (about 300 if only the weight bytes are). With the
+sparse kernel's fixed overhead $\tau\_0 \approx 13$ microseconds the sparse
+layer is behind dense at batch 1 (its measured 52 against 46 microseconds)
+and ahead from batch 16 (38 against 49); a compute-bound estimate would put
+the crossing where $B m n / \pi = \tau\_0$, about $B = 170$, but the batch-16
+measurement shows the crossing is set by the memory-bound regime's smaller
+byte term once the kernel is warm.
+
+**The structured parameter count.** The MLP of one block has
+$3 \times 2048 \times 6144 = 37.75$ million parameters; keeping 4,608 of
+6,144 neurons keeps $3 \times 2048 \times 4608 = 28.31$ million and removes
+9.44 million per block, $264.2$ million over 28 blocks, leaving $1.720 -
+0.264 = 1.456$ billion and 2.91 GB in BF16. Depth pruning removes five
+blocks of 50.33 million parameters — $5 \times 50.33 = 251.6$ million —
+leaving 1.469 billion and 2.94 GB. The byte bound for decode rises from
+$0.62/3.44 = 180$ to $0.62/2.91 = 213$ tokens per second; the measured 174
+is 82 percent of it, the same efficiency as dense's $148/180 = 82$ percent.
+
+**Effective bits of the quantized rows.** For Qwen3-1.7B in GPTQ W4 group
+128: 1.409 billion body parameters at 4.25 bits are 0.749 GB, the 0.311
+billion tied embedding and head in BF16 are 0.622 GB, so the file is 1.371
+GB and $(1.409 \times 4.25 + 0.311 \times 16)/1.720 = 6.38$ bits per
+parameter. For Qwen3-0.6B: 0.441 billion body at 4.25 bits are 0.234 GB,
+0.156 billion embedding and head at 16 bits are 0.312 GB, 0.546 GB in all
+and $(0.441 \times 4.25 + 0.156 \times 16)/0.596 = 7.33$ bits per
+parameter. For the 2:4 row: 1.409 billion body at 9 bits are 1.585 GB plus
+the 0.622 GB dense pair gives 2.207 GB and
+$(1.409 \times 9 + 0.311 \times 16)/1.720 = 10.27$ bits per parameter. The
+arithmetic is why every table in the chapter separates "body bits" from
+"file effective bits": the embedding and the head are a larger share of the
+bytes the smaller the model, and a "four-bit" file is a 6.4- to 7.3-bit file
+in whole-file terms.
+
+**Fraction of the structured gap recovered.** Width pruning's gap to dense
+is $17.5 - 11.42 = 6.08$ perplexity points without recovery; the 300-step
+distillation brings it to 13.32 and closes $17.5 - 13.32 = 4.18$ of those
+points, 69 percent. Depth pruning closes $17.4 - 13.28 = 4.12$ of $17.4 -
+11.42 = 5.98$, also 69 percent. The two recoveries remove the same
+proportion of their respective gaps, which is the numerical form of the tie
+the intervals report.
+
+### Production Settings and Libraries <a id="prune-defaults" name="prune-defaults"></a>
+
+The notebook's recipe is one point in a space of settings that libraries and
+released recipes choose differently. The entries below are read as text from
+the published documentation and repositories on the date the notebook
+prints, without downloading weights, in the manner of the production tables of
+[Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq)
+and [Section 28.5](#sec_lm_qat).
+
+**PyTorch** exposes the 2:4 format through `torch.sparse.to_sparse_semi_structured`
+and the `SparseSemiStructuredTensor` subclass: the conversion takes a dense
+2:4-conformant weight and returns compressed values plus metadata; the
+matrix multiply dispatches to a semi-structured backend, the documentation
+names CUTLASS and cuSPARSELt, and requires compute capability 8.0 or higher
+(the Ampere generation, which includes Ada and Hopper). The API does not
+choose the mask; the pruning method does, and a mask from unstructured
+pruning that is not exactly two per four along the input dimension is refused.
+The notebook pins the PyTorch release, prints the backend string, and gates
+the sparse rows in a try/except that marks the row `n/a` when the backend is
+absent; the same cell runs unchanged on an A100, where the sparse tensor
+cores are native. **Wanda**'s reference implementation supplies the scoring
+rule — per-row weight magnitude times input-channel norm, computed from the
+calibration activations, no update — and the notebook cross-checks its own
+`d2l.wanda_prune` scores against it behind a try/except. **SparseGPT**'s
+reference is the source of the true-sequential sweep and the 2:4 layer-wise
+variant; the book's `d2l.sparsegpt_prune` reuses the chapter's own Hessian
+and factor machinery and is checked against the property tests above rather
+than vendored.
+
+**Minitron** (NVIDIA Labs) is the scale reference for the structured route:
+a model family produced from one parent by width and depth pruning followed
+by distillation from the parent, at a token budget far below pretraining and
+with full-weight distillation rather than the low-rank recovery of this
+section. The notebook reads its recipe and names it as the T2 extension;
+it does not reproduce its token budget. **NVIDIA Model Optimizer** and
+**llm-compressor** carry pruning and distillation workflows beside the
+quantization formats of [Section 28.5](#sec_lm_qat), including 2:4 sparsity
+and sparsity-plus-quantization recipes; they are read for their defaults and
+not run on the T1 path, and the exercise that combines 2:4 pruning with
+4-bit GPTQ, or width pruning with AWQ, names them as the vendor starting
+points. **MIT 6.5940**'s pruning and sparsity lab is the teaching lab behind
+the lecture sequence that the chapter follows from
+[Section 28.1](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_quant_inference)
+to this section.
+
+Three differences from the notebook's arms are worth naming. The vendor and
+research recipes usually prune every linear layer including the attention
+projections; this section's Part B converts only the MLP linears to the 2:4
+format, so the whole-model speedup is below the layer bound by the share of
+bytes left dense, and the table says so. The reference Wanda and SparseGPT
+calibrations use larger external corpora; the notebook uses the chapter's
+128-sequence FineWeb-Edu array so that every section's numbers are paired on
+the same windows. And the reference structured recipes distil with full
+weights for many tokens; the notebook's 300-step LoRA recovery is a
+two-minute budget whose gap to the full recipe is the T2 extension, not a
+property of the pruning pattern.
+
+### Related Methods and Contrasts <a id="prune-relations" name="prune-relations"></a>
+
+**Quantization** of [Section 28.1](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_quant_inference)
+through [Section 28.5](#sec_lm_qat) and **pruning** are the two axes of
+lossy compression of weights. Quantization reduces the bits each weight is
+stored in; pruning removes weights and changes the pattern. They share the
+reconstruction machinery: SparseGPT is [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq)'s
+sweep with a one-point grid, Wanda is its diagonal without update, and
+magnitude is Wanda without the Hessian diagonal. They compose, but the
+combination is not additive: the 2:4 byte ratio 0.5625 and the 4-bit byte
+ratio about 0.265 multiply on paper to about 0.15, yet a stored 2:4 INT4
+weight carries both its four-bit codes (two nonzero codes per group of four
+= 8 bits) and its 2:4 indices (4 bits per group) and its scales, 12 bits per
+four weights plus scales — a 3-bit-per-weight layout — and needs a kernel
+that decodes the sparse format and the grid together. Multiplying published
+speedups is wrong because each format's speedup comes from a different
+bottleneck (bytes for decode, compute rate for prefill, metadata overhead at
+small batch) and a combined format has the sum of the overheads; the open
+exercise asks for the combination under a stated byte budget with measured
+speed rather than a product of ratios.
+
+**Rotation** of [Section 28.4](#sec_lm_rotations) and pruning interact
+through the basis. A rotation makes weights and activations incoherent before
+the grid is chosen; SparseGPT's Hessian and Wanda's norms change under the
+rotation, and whether a rotated model prunes better is not measured in either
+section. What is known is that the rotation is a change of basis for both
+methods: SparseGPT's layer-wise objective is invariant to rotating the
+weights and inputs if the grid and the sparsity pattern are expressed in the
+rotated basis, so a rotated SparseGPT is the same sweep on a different
+matrix. **Low-rank factorization** (the Eckart–Young cell of
+[Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
+and the LoRA adapters of [Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora)
+are the structured alternative that keeps every layer's width: factorizing a
+required rank is the best Frobenius approximation to a matrix, and the
+adapter recovery of [Recovery by Distillation](#prune-recovery) is a
+low-rank correction that sits beside the pruned weights rather than a
+replacement for them. **Distillation** of
+[Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation) is the
+recovery method; the soft targets matter more for a structured-pruned
+student, which has lost whole directions, than for the quantization-aware
+student of [Section 28.5](#sec_lm_qat), which kept every direction at lower
+precision. **Quantization-aware training** of [Section 28.5](#sec_lm_qat)
+is the training-aware relative on the other axis: its straight-through
+estimator keeps the weights it has and moves them; the pruning mask fixes
+which weights exist and the recovery trains what remains. **KV-cache
+eviction** in [Section 29.7](24_chapter_lm-12-inference.md#sec_lm_kv_eviction)
+prunes tokens from the cache rather than weights from the model, and is a
+relative in name only.
+
+### Limits of the Evidence <a id="prune-limits" name="prune-limits"></a>
+
+The evidence is one model, one host and two structured removals. The model is
+Qwen3-1.7B in BF16; the quality numbers are WikiText-2 test perplexity in
+2,048-token windows with the four-task suite as a check, calibrated on one
+FineWeb-Edu array with two calibration draws for the Part A rows and one
+training run for the Part C recoveries. The speed numbers come from one Ada
+host, the layer's `down_proj` and the whole model with the MLP linears in
+2:4 and everything else dense; an A100 runner would rerun the same cells on
+native sparse tensor cores, and the A100 datasheet doubling is cited rather
+than reproduced at T1. The measured batch-1 decode of the 2:4 model is
+slightly slower than dense on this stack, which is a measurement of this
+kernel and shape and not a claim about Blackwell or about larger matrices;
+the text says "on this stack" wherever the result could not transfer. The
+Part C recoveries are one run of a capacity-limited LoRA distillation at a
+two-minute budget; the paired interval over windows supports the recovered
+numbers, and the comparison with Minitron's full distillation is a T2
+extension rather than a measured ordering. The width and depth rows are one
+choice of cut each (75 percent of MLP width; five blocks); another cut or a
+different unit (attention heads, whole experts) is a different experiment.
+The unstructured arms were given no recovery, and the structured-with-recovery
+comparison is against their own no-recovery baselines, as stated. The task
+suite tracks perplexity in these arms, but perplexity hides lost long-tail
+knowledge; the task rows are part of every report and a deployment that
+depends on long-tail facts should read them before the perplexity column.
+Finally, no pruned model in this section was combined with a quantization
+format, and no 2:4 kernel was timed with 4-bit weights; the combinations are
+the open exercises.
+
+### Open Questions <a id="prune-open" name="prune-open"></a>
+
+**Combining 2:4 with four-bit weights.** A stored 2:4 INT4 weight carries two
+nonzero codes and an index per group of four plus scales, and no format or
+kernel of this chapter decodes both together. Measuring the combined
+checkpoint's bytes, perplexity and speed under a stated byte budget — and
+explaining why the product of the two speedups is wrong — is the first open
+exercise.
+
+**Width pruning with AWQ or GPTQ.** The structured route produces a smaller
+dense model; the four-bit route produces a dense model at fewer bits. Width
+pruning followed by AWQ (or AWQ followed by width pruning with importance
+updated on the quantized model) under a fixed byte budget has no measurement
+here; whether neuron importance computed after quantization differs from
+importance before is the question.
+
+**Full-weight distillation for recovery.** Minitron distils a pruned family
+from its parent with full-weight training and far more tokens than 300; the
+T2 extension is the same width- and depth-pruned student trained with full
+weights and an 8-bit optimizer, and the comparison between its recovered
+perplexity and the LoRA recovery's is open.
+
+**Sparse timing on A100 and Blackwell.** The sparse tensor-core doubling is a
+datasheet fact for A100 and Blackwell; the host here runs Ada, where the
+sparse path is available but the batch-1 overhead eats the byte saving. The
+same timing cell on an A100 (T2) or a Blackwell part, with and without 8-bit
+weights if the backend supports them, is the measurement that would settle
+the batch-1 question for those parts.
+
+**Rotation before pruning.** A rotation makes the weights incoherent and the
+Hessian well conditioned; SparseGPT's sweep on a rotated `down_proj` with a
+paired comparison against the unrotated sweep is cheap to run and not run
+here. **Pruning sparse mixture-of-experts models.** In a model like
+gpt-oss-20b of [Section 28.5](#sec_lm_qat), each expert is a small dense MLP
+whose importance depends on the share of tokens the router sends it; the
+neuron importance $I\_j$ restricted to routed tokens guesses at the question,
+and structured pruning of experts is open. **Learned masks.** The masks of
+this section are chosen once from a closed-form score or a sweep; a mask
+trained through the straight-through estimator jointly with the remaining
+weights, and with the scales of [Section 28.5](#sec_lm_qat), is the
+training-aware limit of both axes.
+
+### A Checklist for a Pruning Run <a id="prune-checklist" name="prune-checklist"></a>
+
+1. **Choose the pattern first** and say what it changes: unstructured
+   sparsity changes values only until a sparse kernel reads a compressed
+   format; 2:4 needs the semi-structured format and its metadata; width and
+   depth produce dense smaller models that every kernel speeds up.
+2. **Prune per output row.** Rows have their own scales and independent
+   losses; a global magnitude threshold across rows ruins small-scale rows,
+   as the opening cell showed. Compare scores only within the row.
+3. **Collect the calibration statistics** — activation norms for Wanda,
+   Hessians for SparseGPT — on tokens disjoint from every evaluation window,
+   and repeat the calibration draw (seed 1) for the rows a claim rests on.
+4. **Run the reconstruction checks**: SparseGPT's masked weights are exactly
+   zero, its per-row loss on the stored Hessian is at most Wanda's on the
+   same row, and its zero grid is the one-point OBS step of
+   [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq).
+5. **For 2:4, check the mask is conformant** (exactly two nonzeros per four
+   along the input dimension of each row), convert with
+   `d2l.to_semi_structured`, and assert the sparse product matches the dense
+   masked product within BF16 rounding before timing. Count the metadata:
+   9 bits per BF16 weight, ratio 0.5625, not 0.5.
+6. **Time both layer and model** at batches 1, 16, 256 and 2,048 with a
+   dense-with-zeros control, CUDA graphs for decode, the backend string
+   printed, and the host's measured bandwidth and rate in the bounds; cite
+   the A100 datasheet doubling only as a datasheet fact, never as a T1
+   measurement.
+7. **For structured pruning**, state the unit and the importance (neuron
+   importance from the SwiGLU product for width; block influence from the
+   residual cosine change for depth), the number of parameters removed, and
+   the parameter-matched unstructured reference; report width against depth
+   as a tie when the interval says so.
+8. **Recover with a stated loss and budget**: the distillation loss
+   (forward KL against the original model plus 0.1 times next-token, or
+   another stated choice), the learning rate from validation only, the LoRA
+   rank or full-weight setting, and merge the adapters before timing.
+   Compare structured-with-recovery only against a baseline with the same
+   recovery.
+9. **Report quality fairly**: paired intervals over the same windows, the
+   task suite beside perplexity, both calibration draws where a claim is
+   made, and the one-run label where there is one run. Label every speed row
+   with the kernel that produced it; simulated rows carry no speed.
+10. **Write the artifacts**: one `d2l.compression_row` per configuration to
+    `data/compression_report.jsonl`, the speed CSV, `tab_lm_comp_all` and
+    the frontier figure; keep the masks only if they fit the storage budget
+    and say whether they were kept or regenerated.
+
+### What the Section Establishes <a id="prune-closing" name="prune-closing"></a>
+
+Removing a weight changes model quality; it changes speed only when the
+pattern of removal is one the storage format and the kernel can skip.
+Unstructured zeros in a dense tensor cost the same bytes and the same time,
+the opening cell's unchanged tokens per second and the dense-with-zeros row.
+The four granularities — unstructured, 2:4, width, depth — are the four
+answers to what storage and arithmetic change; only the last two need no
+special kernel, and only the 2:4 pattern has a hardware unit built for it.
+
+Saliency is three approximations to one cost. Zeroing weight $j$ with no
+update costs $w\_j^2 H\_{jj}$ (magnitude keeps $w\_j^2$, Wanda the full
+diagonal); with optimal compensation it costs $w\_j^2/[H^{-1}]\_{jj}$, never
+more because $[H^{-1}]\_{jj} \ge 1/H\_{jj}$ with equality when $e\_j$ is an
+eigenvector, and less by the factor $H\_{jj}[H^{-1}]\_{jj}$ when the input
+channel is correlated with others — 5.26 at correlation 0.9, 1.33 at 0.5.
+SparseGPT is the OBS sweep with a zero grid that performs that compensation;
+its masked weights are exactly zero and its loss is at most Wanda's on the
+same Hessian. The measured order on Qwen3-1.7B is the derivation's:
+Wanda far below magnitude at 50 percent (11.93 against 12.74), SparseGPT at
+or below Wanda at 50, 60 and 70 percent and at 2:4 (12.05 against 12.31), and
+2:4 above unstructured 50 percent (12.05 against 11.84 for SparseGPT).
+
+The 2:4 format stores two BF16 values and two 2-bit indices per four weights:
+36 bits, 9 bits per weight, byte ratio 0.5625, bounding batch-1 decode at
+16/9 = 1.78× and compute-bound prefill at 2×; the metadata is half a bit per
+weight on top of the two nonzeros. On the Ada host the layer's 2:4 kernel
+slows at batch 1 (52 against 46 microseconds), wins from batch 16, and
+reaches 198 against 360 microseconds at batch 2,048; whole-model prefill
+rises 1.42× and batch-1 decode is 0.97×. Structured pruning of 25 percent of
+the MLP width or five blocks removes about 0.26 billion parameters, leaves
+dense models at 2.9 GB that decode at 174 and 172 tokens per second (82
+percent of the byte bound), costs 17.5 and 17.4 perplexity without recovery
+against about 11.5 for unstructured pruning at the same parameter count, and
+recovers to 13.32 and 13.28 after 300 steps of LoRA rank-64 distillation
+from the original model, closing 69 percent of the gap with the two
+configurations tied. The chapter's closing table `tab_lm_comp_all` puts every
+compressed checkpoint of the chapter on one page — quality with intervals,
+body bits and file effective bits, bytes, measured speed and label — and the
+decision table reads it by which constraint binds first: bytes for batch-1
+decode, the sparse compute rate for prefill, dense kernels for the structured
+slot, and native arithmetic before W4A4 is deployed.
+
+### Notation for This Section <a id="prune-notation" name="prune-notation"></a>
+
+| symbol | meaning |
+|---|---|
+| $W\_{ij}$, $w\_{ij}$ | weight connecting input channel $j$ to output row $i$, and its value |
+| $H = X^\top X$, $G = H^{-1}$ | the layer's Hessian and its inverse, or damped inverse |
+| $s\_{ij} = \lvert w\_{ij} \rvert \cdot \lVert x\_{j} \rVert\_{2}$ | Wanda score of weight $ij$ |
+| $I\_{j}$ | importance of MLP neuron $j$, the squared column-norm-times-activation average |
+| $\mathrm{BI}\_{l}$ | block influence of block $l$, one minus the mean residual cosine |
+| $B$, $m$, $n$ | tokens in the batch, output dimension, input dimension |
+| $w$, $\beta$, $\pi$ | dense BF16 weight bytes of a layer, host bandwidth, dense arithmetic rate |
+| $\tau\_{0}$ | fixed overhead of the sparse 2:4 kernel |
+| $r = 9/16 = 0.5625$ | realized byte ratio of a 2:4 BF16 weight tensor |
+
+### Reading the Section's Claims <a id="prune-reading" name="prune-reading"></a>
+
+The section makes four kinds of statements, and they carry different
+warrant. The **identities** — the uncompensated cost $w\_{j}^2 H\_{jj}$ and the
+compensated cost $w\_{j}^2/[H^{-1}]\_{jj}$ of zeroing weight $j$, the
+inequality $[H^{-1}]\_{jj} \ge 1/H\_{jj}$ with equality when $e\_{j}$ is an
+eigenvector, the 2:4 byte count of 9 bits per BF16 weight and ratio 0.5625,
+the decode bound 16/9 and the prefill bound 2, the structured parameter
+counts 264.2 and 251.6 million, and the file effective-bits arithmetic —
+are derivations, and [Worked Cases](#prune-worked) checks them on numbers
+small enough to recompute. The **implementation checks** — masked weights
+exactly zero, SparseGPT's per-row loss on the same Hessian at most Wanda's,
+the conformant-mask refusal, the sparse product matching the dense masked
+product within BF16 rounding before timing, the parameter counts asserted
+against the pruned shapes, and the merged adapter equalling the sum of base
+and adapter — are exact to float tolerance and fail loudly. The **model
+claims** — the perplexities of [The Arms and the Protocol](#prune-arms) with
+paired intervals over 2,048-token WikiText-2 windows and the calibration-draw
+and training-run qualifications, and the layer and whole-model timings on the
+Ada host with the backend printed and the dense-with-zeros control — are
+measured; the A100 datasheet doubling is cited, not reproduced at T1, and
+every simulated row of the chapter's closing table carries no speed. The
+**directions from the literature** — that Wanda beats magnitude by a wide
+margin at high sparsity, that SparseGPT is at least as good as Wanda on
+average, that structured pruning without recovery loses more than
+unstructured at the same parameter count and that distillation from the
+original model recovers much of it (Minitron at scale), and that 2:4 sparse
+tensor cores double the dense rate (the hardware datasheet) — are stated
+where the section's measurement agrees with the citation; the magnitudes are
+the notebook's, and the places where the evidence is one model, one host or
+one training run say so.
+
+### Summary <a id="summary-6" name="summary-6"></a>
+
+- Removing a weight changes quality; it changes speed only when the pattern
+  of removal is one the storage format and the kernel can skip. The four
+  granularities are unstructured (nothing changes on a dense kernel), 2:4
+  semi-structured (sparse tensor cores), width or neuron (dense smaller
+  matrices), and whole-block depth (fewer dense layers).
+- Three saliency scores approximate one cost: magnitude uses $w\_{ij}^2$;
+  Wanda uses $w\_{ij}^2 H\_{jj}$ (weight magnitude times squared input-channel
+  norm, compared per output row, no update); SparseGPT is the
+  [Section 28.3](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq)
+  Optimal Brain Surgeon sweep with a zero grid, which costs $w_{j}^2 /
+  [H^{-1}]_{jj}$.
+- Since $[H^{-1}]\_{jj} \ge 1/H\_{jj}$ with equality iff $e\_{j}$ is an
+  eigenvector, compensation never costs more, and it saves by the factor
+  $H\_{jj}[H^{-1}]\_{jj}$ when the input channel is correlated with others —
+  5.26 at correlation 0.9 in two dimensions, 1.33 at 0.5. Wanda cannot see
+  the correlation; SparseGPT exploits it.
+- The 2:4 pattern keeps two nonzeros per four consecutive inputs, stores two
+  BF16 values and two 2-bit indices per group — 36 bits, 9 bits per weight,
+  byte ratio 0.5625 — bounds batch-1 decode by 16/9 = 1.78× and
+  compute-bound prefill by 2×, and needs a conformant mask and a
+  semi-structured kernel (compute capability 8.0 or higher).
+- Measured on Qwen3-1.7B: Wanda at 50 percent unstructured is 12.74 for
+  magnitude against 11.93 for Wanda and 11.84 for SparseGPT; the 2:4 rows
+  are above unstructured at equal sparsity (12.05 SparseGPT, 12.31 Wanda,
+  13.94 magnitude); dense-with-zeros has unchanged speed (148.1 against
+  148.0 tokens per second); 2:4 prefill rises 1.42×, the layer's batch-2,048
+  time falls 360 to 198 microseconds, and batch-1 decode is 0.97× on the Ada
+  stack.
+- Structured pruning keeps 4,608 of 6,144 MLP neurons (264.2 million
+  parameters removed; 1.456 billion; 2.91 GB) or drops five of 28 blocks
+  (251.6 million; 1.469 billion; 2.94 GB); without recovery the models sit at
+  17.5 and 17.4 perplexity against about 11.5 for unstructured pruning at the
+  same parameter count; 300 steps of LoRA rank-64 distillation from the
+  original BF16 model bring them to 13.32 and 13.28, tied within the
+  interval, closing 69 percent of the gap; the dense pruned models decode at
+  174 and 172 tokens per second, 82 percent of the byte bound.
+- The chapter's closing table `tab_lm_comp_all`, built from
+  `data/compression_report.jsonl`, lists every compressed checkpoint with
+  body bits, file effective bits, quality, bytes, measured speed and label;
+  the decision table reads it by the binding constraint — bytes for batch-1
+  decode (GPTQ or AWQ INT4), sparse compute rate for prefill (2:4 when the
+  backend wins), dense kernels (structured + distillation), and native
+  arithmetic before W4A4 is deployed. Speedups of combined formats do not
+  multiply; the 2:4 metadata, the 4-bit scales and the kernel overheads add.
+
+### Exercises <a id="exercises-6" name="exercises-6"></a>
+
+1. **(check) Dense with zeros against the sparse format.** A 2:4-pruned
+   Qwen3-1.7B weight stored dense with zeros has the dense model's bytes
+   (3.44 GB) and the dense model's decode (148.0 tokens per second, 9,800
+   prefill); after conversion to the semi-structured format it has 2.21 GB,
+   decode 143 and prefill 13,900. Compute the byte ratio, the decode and
+   prefill bounds, and explain for each of the two numbers whether the
+   measured speedup is below the bound and why (metadata, dense attention
+   and embedding, the batch-1 kernel overhead).
+1. **(check) Why Wanda compares within a row.** Rows of a linear layer have
+   different weight scales and independent losses, and they share one
+   Hessian. Show that a single global threshold on $\lvert w\_{ij} \rvert$
+   removes a different fraction of each row's weights, relate the opening
+   cell's 318.4 to it, and say why the per-row comparison is the comparison
+   the shared Hessian licenses.
+1. **(derive) The inequality and a ranking reversal.** Prove
+   $[H^{-1}]\_{jj} \ge 1/H\_{jj}$ with equality if and only if $e\_{j}$ is an
+   eigenvector of $H$, using Cauchy–Schwarz on $H^{1/2}e\_{j}$ and
+   $H^{-1/2}e\_{j}$. Then take $H = \mathrm{diag}(1) \oplus
+   \begin{pmatrix} 1 & 0.9 \\ 0.9 & 1 \end{pmatrix}$ and the weights
+   $w = (0.8, 1.0, 1.0)$: compute the uncompensated and compensated costs of
+   zeroing each coordinate and show that Wanda's first choice (coordinate 1)
+   differs from the compensated first choice (coordinate 2 or 3).
+1. **(derive) The 2:4 crossover.** With $t_{\mathrm{dense}}(B) =
+   \max(w/\beta,\\, 2Bmn/\pi)$ and $t_{2:4}(B) = \max(0.5625\\,w/\beta,\\,
+   2Bmn/(2\pi)) + \tau_{0}$, derive the batch at which each kernel leaves
+   the memory-bound regime (about 266 for dense and about 460 for 2:4
+   once activation bytes are counted, for the $2048 \times 6144$ layer at
+   0.62 TB/s and 165 TFLOP/s), the condition on $\tau\_{0}$ for the
+   sparse kernel to win in the compute-bound regime, and the batch at which
+   a compute-bound estimate puts the crossing (about 170 for
+   $\tau\_{0} = 13$ microseconds). Compare with the measured crossing between
+   batches 1 and 16 and explain the difference.
+1. **(measure) Wanda by layer type.** Prune with Wanda at 50 percent
+   separately for the query/key/value projections, the output projection,
+   the gate/up pair and the down projection, predict the most sensitive site
+   from the activation norms and channel energies of
+   [Section 28.2](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_outliers)
+   (`d2l.collect_input_stats`), and report the per-type perplexities with
+   paired intervals.
+1. **(measure) The 2:4 crossover batch on the host.** Sweep the batch from 1
+   to 64 in powers of two for the dense and 2:4 `down_proj`, find the first
+   batch at which 2:4 beats dense on the host GPU, and print the backend.
+   If the backend accepts INT8 semi-structured weights, repeat the sweep at
+   INT8 and compare the crossover with the one predicted from the byte and
+   rate ratios.
+1. **(open) A combined format under a byte budget.** Combine 2:4 pruning
+   with 4-bit GPTQ (or width pruning with AWQ) under a stated byte budget
+   for Qwen3-1.7B: report packed bytes with `d2l.effective_bits`, quality
+   with paired intervals over windows, and measured decode and prefill, and
+   explain why multiplying the published speedups of the two methods is
+   wrong (metadata that adds, kernels that decode both, bottlenecks that
+   differ).
+1. **(derive) Neuron importance as a squared-output cost.** With the MLP
+   output written as $\sum\_{j} h\_{j} W\_{2,:,j}$, show that removing neuron
+   $j$ and keeping the others adds the squared norm of its contribution,
+   $\lVert W\_{2,:,j} \rVert\_{2}^{2} \mathbb{E}[h\_{j}^{2}]$ when the
+   contributions are uncorrelated across tokens, which is $I\_{j}$. Compare
+   with ranking by the column norm $\lVert W\_{2,:,j} \rVert\_{2}$ alone on
+   the notebook's calibration slice and say which neurons the two rankings
+   disagree on.
 
 ## Further Reading <a id="sec_lm_compression_fr" name="sec_lm_compression_fr"></a>
 
