@@ -199,7 +199,7 @@ beyond what a configuration file shows for [Advanced Architectures](15_architect
 and serving engines for [Serving Systems](14_serving.md#chap_lm_serving). Models that turn text
 into vectors, and retrieval, follow directly in [Chapter 19](03_encoders.md#chap_lm_encoders).
 For licenses, version pins and the choice of hardware we point to the Tools
-appendix ([Section 39.5](37_chapter_appendix-tools-for-deep-learning.md#sec_software_ecosystem), [Section 39.4](37_chapter_appendix-tools-for-deep-learning.md#sec_hardware_buyers)).
+appendix ([Section 39.5](08_appendix-tools-for-deep-learning.md#sec_software_ecosystem), [Section 39.4](08_appendix-tools-for-deep-learning.md#sec_hardware_buyers)).
 
 We assume the transformer of [Chapter 11](03_transformers.md#chap_transformers) with its key-value
 cache ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)), and a first acquaintance with confidence
@@ -437,7 +437,7 @@ under the old name. The hardest of these to notice is the corrected
 template. The tensors stay the same, the model reads a different prompt, and
 last month's score cannot be reproduced. A *revision* names one commit by
 its 40-digit hash, and a commit never changes
-([Section 39.5](37_chapter_appendix-tools-for-deep-learning.md#sec_software_ecosystem)). The load above passed the same revision
+([Section 39.5](08_appendix-tools-for-deep-learning.md#sec_software_ecosystem)). The load above passed the same revision
 to the model and to the tokenizer, whose files include the chat template.
 `HF_REVISIONS` pins every model of this chapter to the commit it was written
 against, in November 2026. Later sections add their own entries.
@@ -684,7 +684,7 @@ The other guards are quickly told. `load_hf` passes the revision from
 `HF_REVISIONS` to the configuration, the model and the tokenizer. It refuses
 repositories that bring their own Python (`trust_remote_code=False`) and
 weights in pickle format, which can execute code when they are loaded
-(`use_safetensors=True`, [Section 39.5](37_chapter_appendix-tools-for-deep-learning.md#sec_software_ecosystem)). On a machine
+(`use_safetensors=True`, [Section 39.5](08_appendix-tools-for-deep-learning.md#sec_software_ecosystem)). On a machine
 with one GPU it places every module there, because a model spread over the
 GPU and the CPU runs without an error, and very slowly. And it completes the
 list of tokens at which `generate` stops, for a reason that
@@ -3512,9 +3512,9 @@ $e^b\_\textrm{ours} / e^b\_\textrm{HF}$. How different could it be? We have no
 second sample, so we draw new ones from the first: 32 of our prompts, with
 replacement, 2,000 times, each time taking the same prompts for both errors.
 The central 95% of the resulting ratios is our interval. The procedure is
-called the *bootstrap* ([The Bootstrap](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-bootstrap)). Keeping the pairs
+called the *bootstrap* ([The Bootstrap](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-bootstrap)). Keeping the pairs
 together matters: both errors are large on the same prompts, and their ratio
-varies less than either ([Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)). The rule
+varies less than either ([Paired Comparisons](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)). The rule
 *passes* only if the whole interval lies at or below 1.5, and *fails* only
 if all of it lies above. The function below is provisional;
 [Section 18.5](#sec_lm_eval_suites) treats the bootstrap properly and builds the
@@ -5618,7 +5618,7 @@ Why the same items? With 200 items, an accuracy near one half has a 95%
 interval of about $\pm 7$ points, since $1.96 \sqrt{0.25/200} \approx 0.07$,
 which is wider than most effects we are after. Two conditions that share their
 items can be compared item by item, and only the items on which they differ
-contribute noise ([Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)). Where two
+contribute noise ([Paired Comparisons](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)). Where two
 conditions agree on most items this is a large gain: the comparison of 16
 demonstrations with eight will come with an interval of $\pm 2$ points. Where
 many items change, as from no demonstrations to four, the interval remains
@@ -5626,7 +5626,7 @@ about $\pm 5$ points.
 
 How large must a difference be, then, before we believe it? For each
 comparison we compute the mean difference per item with a 95% bootstrap
-interval, obtained by resampling the items ([The Bootstrap](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-bootstrap)),
+interval, obtained by resampling the items ([The Bootstrap](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-bootstrap)),
 and we count in how many of the five draws the difference has the sign of the
 mean. We read a difference as an effect only if its interval excludes zero and
 at least four draws agree. The rule is necessary and not sufficient. Its
@@ -7915,7 +7915,7 @@ $$
 $$
 
 The difference estimates the pointwise mutual information (PMI) of question
-and answer ([Pointwise Mutual Information](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-pmi)): by how much the question raises the
+and answer ([Pointwise Mutual Information](05_mdl-information-theory-05-mutual-information.md#subsec_mdl-pmi)): by how much the question raises the
 probability of the answer. A common word gains nothing from being common,
 since it is common after `Answer:` too. OLMES prescribes this rule for
 ARC-Challenge. It takes a second forward pass per choice, and that is what
@@ -8701,7 +8701,7 @@ in this order.
 Both need intervals, and all intervals from here on are computed by the
 function `boot`. It resamples the units, problems here and items
 later, 10,000 times with replacement and returns the mean together with the
-central 95% of the resampled means ([The Bootstrap](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-bootstrap)). Given
+central 95% of the resampled means ([The Bootstrap](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-bootstrap)). Given
 two arrays it resamples their differences unit by unit, which makes the
 interval a paired one, as in [A Grid of Paired Conditions](#subsec_lm_grid). The function is a
 stand-in: [Section 18.5](#sec_lm_eval_suites) builds the proper tool and asks what
@@ -8958,7 +8958,7 @@ samples per problem narrow them? The mean of $\hat U\_i$ over $M$ problems is
 uncertain for two reasons. Each $\hat U\_i$ rests on only $n$ samples of
 problem $i$, and the problems differ in difficulty and we drew only $M$ of
 them. If $p\_i$ is the probability that a sample solves problem $i$, the law
-of total variance ([Conditional Expectation](33_chapter_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-conditional-expectation)) separates
+of total variance ([Conditional Expectation](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-conditional-expectation)) separates
 the two:
 
 $$
@@ -10374,7 +10374,7 @@ and no chat template. Which of these differences would survive another 500
 questions?
 
 To answer we need the sampling distribution of a mean, and the bootstrap
-supplies it ([The Bootstrap](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-bootstrap)): draw $n$ items with replacement
+supplies it ([The Bootstrap](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-bootstrap)): draw $n$ items with replacement
 from the $n$ that we have, recompute the mean, and repeat. The spread of these
 replicate means estimates how the mean would vary over fresh samples of
 questions. Their standard deviation is the *standard error* of the mean, and
@@ -10474,7 +10474,7 @@ scored on the same questions have $c \gt  0$, because a question that is easy fo
 one tends to be easy for the other, and this shared difficulty drops out of
 the difference. That is all there is to pairing, and it costs nothing but the
 discipline of keeping results per item. For scores of 0 and 1,
-[Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) wrote the numerator in another form.
+[Paired Comparisons](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) wrote the numerator in another form.
 If $\pi\_{10}$ is the share of items that only the first model gets right and
 $\pi\_{01}$ the share that only the second gets right, the variance per item of
 the difference is $\pi\_{10} + \pi\_{01} - (\pi\_{10} - \pi\_{01})^2$. Only the
@@ -10520,7 +10520,7 @@ $1.96\sqrt{\textrm{se}\_a^2 + \textrm{se}\_b^2}$, since 1.96 standard errors to
 either side cover 95% of a normal distribution. The paired bootstrap runs
 twice with different seeds, which shows how much of its interval is Monte
 Carlo noise. The last line sets its p-value beside the sign-flip test of
-[Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons), which simulates two interchangeable
+[Paired Comparisons](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons), which simulates two interchangeable
 models by flipping the sign of each difference at random.
 
 <a id="eval-suites-pair" name="eval-suites-pair"></a>
@@ -10647,7 +10647,7 @@ fails in most, so the eight scores of a problem tell us nearly the same thing
 eight times. The previous section resampled the problems of this pool, and
 not its 800 samples. Here is the reason.
 
-[Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) treated a test set of $G$ clusters with $m$ items
+[Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) treated a test set of $G$ clusters with $m$ items
 each. If two scores in the same cluster have correlation $\rho$ and different
 clusters are independent, the variance of the mean exceeds that of $Gm$
 independent scores by the factor $1 + (m - 1)\rho$, called the *design
@@ -10772,7 +10772,7 @@ of a false alarm, a difference declared where none exists, and 0.05 is the
 level that goes with a 95% interval. Its *power* is the probability of
 finding a difference that does exist, and 0.8 is the customary demand.
 
-[Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) computed the sample size that such a test needs.
+[Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) computed the sample size that such a test needs.
 If $\delta$ is the true difference in units of the standard deviation $s\_d$
 of the differences per item, it takes $n = (z\_{0.975} + z\_{0.8})^2/\delta^2$
 items, with the normal quantiles
@@ -11567,7 +11567,7 @@ Qwen3.5-2B, with an interval that ends at $-0.02$.
 
 That verdict is the least secure of the nine, for a reason that concerns all
 of them. Twelve tests at level 0.05 are twelve chances of a false alarm.
-[Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) gave the simplest remedy, the Bonferroni
+[Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) gave the simplest remedy, the Bonferroni
 correction, which tests each of $m$ hypotheses at level $0.05/m$ and so widens
 every interval. The interval that ends at $-0.02$ is the first candidate to
 lose its verdict (Exercise [Twelve comparisons](#ex_lm_eval-suites-bonferroni)).

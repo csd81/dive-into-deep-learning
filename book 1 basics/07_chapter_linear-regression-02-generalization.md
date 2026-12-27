@@ -455,7 +455,7 @@ Supervised learning minimizes empirical risk $R\_{\textrm{emp}}[f]$ on a finite 
    all $n$ examples, let $\hat{y}^{(-i)}$ be the prediction at
    $\mathbf{x}^{(i)}$ of the fit that omits example $i$, and let
    $h\_i = \mathbf{x}^{(i)\top}\mathbf{A}^{-1}\mathbf{x}^{(i)}$. Use the
-   Sherman--Morrison identity ([Section 33.2](30_chapter_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps))
+   Sherman--Morrison identity ([Section 33.2](01_mdl-linear-algebra-02-vectors-angles-and-projections.md#sec_mdl-linear-maps))
 
    $\displaystyle (\mathbf{A} - \mathbf{u}\mathbf{u}^\top)^{-1} = \mathbf{A}^{-1} + \frac{\mathbf{A}^{-1}\mathbf{u}\mathbf{u}^\top\mathbf{A}^{-1}}{1 - \mathbf{u}^\top\mathbf{A}^{-1}\mathbf{u}}$
 
@@ -933,7 +933,7 @@ Adding a squared $\ell\_2$ penalty $\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2$ to t
        change the sign of $w\_j$. Relate the result to the feature selection
        that lasso performs. The modified step is *soft-thresholding*, the
        proximal step of the $\ell\_1$ norm
-       ([Soft-Thresholding and the Proximal Operator](32_chapter_mdl-optimization-06-constrained-optimization.md#subsec_mdl-proximal-operators)).
+       ([Soft-Thresholding and the Proximal Operator](03_mdl-optimization-06-constrained-optimization.md#subsec_mdl-proximal-operators)).
 
 1. <a id="ex_weight-decay-shrinkage-vs-penalty" name="ex_weight-decay-shrinkage-vs-penalty"></a>**Shrinkage versus penalty.** Weight decay can be applied by shrinking
    the weights before the gradient step or by adding

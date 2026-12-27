@@ -1,0 +1,268 @@
+# Probability and Statistical Learning <a id="chap_mdl-probability-statistics" name="chap_mdl-probability-statistics"></a>
+
+## Table of Contents
+
+- [Random Variables](04_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)
+  - [Densities](04_mdl-probability-statistics-01-random-variables.md#densities)
+    - [From Bins to a Density](04_mdl-probability-statistics-01-random-variables.md#from-bins-to-a-density)
+    - [Probability as Area](04_mdl-probability-statistics-01-random-variables.md#probability-as-area)
+    - [The Cumulative Distribution Function](04_mdl-probability-statistics-01-random-variables.md#the-cumulative-distribution-function)
+    - [Quantiles and Inverse-Transform Sampling](04_mdl-probability-statistics-01-random-variables.md#quantiles-and-inverse-transform-sampling)
+  - [Mean and Variance](04_mdl-probability-statistics-01-random-variables.md#mean-and-variance)
+    - [The Mean](04_mdl-probability-statistics-01-random-variables.md#the-mean)
+    - [Variance and Standard Deviation](04_mdl-probability-statistics-01-random-variables.md#variance-and-standard-deviation)
+  - [Tails](04_mdl-probability-statistics-01-random-variables.md#tails)
+    - [Markov's and Chebyshev's Inequalities](04_mdl-probability-statistics-01-random-variables.md#markov-s-and-chebyshev-s-inequalities)
+    - [Heavy Tails](04_mdl-probability-statistics-01-random-variables.md#heavy-tails)
+  - [Summary](04_mdl-probability-statistics-01-random-variables.md#summary)
+  - [Exercises](04_mdl-probability-statistics-01-random-variables.md#exercises)
+- [Joint Distributions and Transformations](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions)
+  - [Joint and Conditional Densities](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#joint-and-conditional-densities)
+    - [Joint and Marginal Densities](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#joint-and-marginal-densities)
+    - [Conditional Densities and Independence](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#conditional-densities-and-independence)
+    - [Conditional Expectation](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-conditional-expectation)
+  - [Covariance and Correlation](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#covariance-and-correlation)
+    - [Covariance](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-covariance)
+    - [Correlation](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#correlation)
+    - [The Covariance Matrix](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#the-covariance-matrix)
+  - [Transformations of Random Variables](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#transformations-of-random-variables)
+    - [The One-Dimensional Rule](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#subsec_mdl-change-of-variables)
+    - [The Multivariate Rule](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#the-multivariate-rule)
+  - [Summary](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#summary-2)
+  - [Exercises](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#exercises-2)
+- [Distributions](04_mdl-probability-statistics-03-distributions.md#sec_mdl-distributions)
+  - [Discrete Distributions](04_mdl-probability-statistics-03-distributions.md#discrete-distributions)
+    - [Bernoulli](04_mdl-probability-statistics-03-distributions.md#bernoulli)
+    - [Binomial](04_mdl-probability-statistics-03-distributions.md#binomial)
+    - [Poisson](04_mdl-probability-statistics-03-distributions.md#poisson)
+    - [Categorical and Multinomial](04_mdl-probability-statistics-03-distributions.md#categorical-and-multinomial)
+  - [Continuous Distributions](04_mdl-probability-statistics-03-distributions.md#continuous-distributions)
+    - [Exponential](04_mdl-probability-statistics-03-distributions.md#exponential)
+    - [Uniform](04_mdl-probability-statistics-03-distributions.md#uniform)
+    - [Gaussian](04_mdl-probability-statistics-03-distributions.md#subsec_mdl-gaussian-clt)
+    - [Laplace](04_mdl-probability-statistics-03-distributions.md#laplace)
+  - [The Multivariate Gaussian](04_mdl-probability-statistics-03-distributions.md#the-multivariate-gaussian)
+    - [Contours and Eigenvectors](04_mdl-probability-statistics-03-distributions.md#subsec_mdl-mvn-contours)
+    - [Linear Maps and Sampling](04_mdl-probability-statistics-03-distributions.md#subsec_mdl-mvn-linear-maps)
+    - [Conditioning](04_mdl-probability-statistics-03-distributions.md#subsec_mdl-mvn-conditioning)
+  - [Summary](04_mdl-probability-statistics-03-distributions.md#summary-3)
+  - [Exercises](04_mdl-probability-statistics-03-distributions.md#exercises-3)
+- [The Exponential Family](04_mdl-probability-statistics-04-the-exponential-family.md#sec_mdl-exponential-family)
+  - [One Form for Many Distributions](04_mdl-probability-statistics-04-the-exponential-family.md#one-form-for-many-distributions)
+    - [The Bernoulli in Exponential Form](04_mdl-probability-statistics-04-the-exponential-family.md#the-bernoulli-in-exponential-form)
+    - [Definition and Members](04_mdl-probability-statistics-04-the-exponential-family.md#definition-and-members)
+    - [Distributions Outside the Family](04_mdl-probability-statistics-04-the-exponential-family.md#distributions-outside-the-family)
+  - [Maximum Entropy](04_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-max-entropy-derivation)
+    - [Entropy and a Loaded Die](04_mdl-probability-statistics-04-the-exponential-family.md#entropy-and-a-loaded-die)
+    - [The Maximum-Entropy Proposition](04_mdl-probability-statistics-04-the-exponential-family.md#the-maximum-entropy-proposition)
+  - [The Log-Partition Function](04_mdl-probability-statistics-04-the-exponential-family.md#the-log-partition-function)
+    - [The Moment Property](04_mdl-probability-statistics-04-the-exponential-family.md#the-moment-property)
+    - [Maximum Likelihood as Moment Matching](04_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-moment-matching)
+    - [Generalized Linear Models](04_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-glm)
+  - [Origins of the Softmax](04_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-softmax-origins)
+    - [Noisy Choices and Gumbel Noise](04_mdl-probability-statistics-04-the-exponential-family.md#noisy-choices-and-gumbel-noise)
+    - [Temperature and the Boltzmann Distribution](04_mdl-probability-statistics-04-the-exponential-family.md#temperature-and-the-boltzmann-distribution)
+    - [The Categorical as an Exponential Family](04_mdl-probability-statistics-04-the-exponential-family.md#the-categorical-as-an-exponential-family)
+  - [Conjugate Priors](04_mdl-probability-statistics-04-the-exponential-family.md#conjugate-priors)
+    - [The Beta Prior on a Coin](04_mdl-probability-statistics-04-the-exponential-family.md#the-beta-prior-on-a-coin)
+    - [Conjugacy for Every Exponential Family](04_mdl-probability-statistics-04-the-exponential-family.md#conjugacy-for-every-exponential-family)
+    - [Gamma–Poisson and Dirichlet–Multinomial](04_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-other-conjugate-pairs)
+  - [Summary](04_mdl-probability-statistics-04-the-exponential-family.md#summary-4)
+  - [Exercises](04_mdl-probability-statistics-04-the-exponential-family.md#exercises-4)
+- [Statistics](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)
+  - [Estimators and Their Sampling Distribution](04_mdl-probability-statistics-05-statistics.md#estimators-and-their-sampling-distribution)
+    - [Estimators and the Sample Proportion](04_mdl-probability-statistics-05-statistics.md#estimators-and-the-sample-proportion)
+    - [Bias and Variance](04_mdl-probability-statistics-05-statistics.md#bias-and-variance)
+    - [The Sample Variance](04_mdl-probability-statistics-05-statistics.md#the-sample-variance)
+    - [The Bias–Variance Decomposition](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-bias-variance-decomposition)
+    - [The Shrunk Mean and the Trade-off](04_mdl-probability-statistics-05-statistics.md#the-shrunk-mean-and-the-trade-off)
+    - [Consistency and Efficiency](04_mdl-probability-statistics-05-statistics.md#consistency-and-efficiency)
+    - [Monte Carlo Estimation](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-monte-carlo)
+  - [Hypothesis Testing](04_mdl-probability-statistics-05-statistics.md#hypothesis-testing)
+    - [Comparison of Two Models](04_mdl-probability-statistics-05-statistics.md#comparison-of-two-models)
+    - [The Permutation Test](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-permutation-test)
+    - The $z$-Test
+    - [Two Kinds of Error and Power](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-power)
+    - [Sample Size](04_mdl-probability-statistics-05-statistics.md#sample-size)
+    - [Paired Comparisons](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)
+    - [Multiple Testing](04_mdl-probability-statistics-05-statistics.md#multiple-testing)
+  - [Confidence Intervals](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-confidence-intervals)
+    - [Definition and Interpretation](04_mdl-probability-statistics-05-statistics.md#definition-and-interpretation)
+    - [The Gaussian Interval](04_mdl-probability-statistics-05-statistics.md#the-gaussian-interval)
+    - [Tests and Intervals](04_mdl-probability-statistics-05-statistics.md#tests-and-intervals)
+    - [The Delta Method](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-delta-method)
+  - [The Bootstrap](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-bootstrap)
+    - [The Plug-in Principle](04_mdl-probability-statistics-05-statistics.md#the-plug-in-principle)
+    - [Bootstrap Standard Errors](04_mdl-probability-statistics-05-statistics.md#bootstrap-standard-errors)
+    - [Failures of the Bootstrap](04_mdl-probability-statistics-05-statistics.md#failures-of-the-bootstrap)
+  - [Summary](04_mdl-probability-statistics-05-statistics.md#summary-5)
+  - [Exercises](04_mdl-probability-statistics-05-statistics.md#exercises-5)
+- [Maximum Likelihood](04_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-maximum_likelihood)
+  - [The Maximum Likelihood Principle](04_mdl-probability-statistics-06-maximum-likelihood.md#the-maximum-likelihood-principle)
+    - [The Coin](04_mdl-probability-statistics-06-maximum-likelihood.md#the-coin)
+    - [The Negative Log-Likelihood](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-nll)
+  - [Losses as Negative Log-Likelihoods](04_mdl-probability-statistics-06-maximum-likelihood.md#losses-as-negative-log-likelihoods)
+    - [Cross-Entropy and the Entropy Floor](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-nll-crossentropy)
+    - [Densities](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-mle-densities)
+    - [Gaussian Noise and Squared Error](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-gaussian-mse)
+  - [Accuracy of the Maximum Likelihood Estimate](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-mle-estimator-theory)
+    - [The Score and Fisher Information](04_mdl-probability-statistics-06-maximum-likelihood.md#the-score-and-fisher-information)
+    - [The Error Bar of the Coin](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-coin-error-bar)
+    - [Consistency and Asymptotic Normality](04_mdl-probability-statistics-06-maximum-likelihood.md#consistency-and-asymptotic-normality)
+    - [The Cramér--Rao Bound](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-cramer-rao)
+    - [Limits of the Theory](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-mle-limits)
+  - [MAP Estimation and Regularization](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-map)
+    - [Gaussian Prior and Weight Decay](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-gaussian-prior-weight-decay)
+    - [Beta Prior and Pseudo-Counts](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-beta-map)
+    - [Posterior Mode and Posterior Distribution](04_mdl-probability-statistics-06-maximum-likelihood.md#subsec_mdl-map-vs-posterior)
+  - [Summary](04_mdl-probability-statistics-06-maximum-likelihood.md#summary-6)
+  - [Exercises](04_mdl-probability-statistics-06-maximum-likelihood.md#exercises-6)
+- [Latent Variables, EM, and the ELBO](04_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)
+  - [Mixture Models](04_mdl-probability-statistics-06-maximum-likelihood.md#mixture-models)
+  - [The Evidence Lower Bound](04_mdl-probability-statistics-06-maximum-likelihood.md#the-evidence-lower-bound)
+  - [Expectation--Maximization](04_mdl-probability-statistics-06-maximum-likelihood.md#expectation-maximization)
+  - [Summary](04_mdl-probability-statistics-06-maximum-likelihood.md#summary-7)
+  - [Exercises](04_mdl-probability-statistics-06-maximum-likelihood.md#exercises-7)
+- [Bayesian Computation](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation)
+  - [The Posterior of Bayesian Logistic Regression](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-target)
+    - [The Model and Its Unnormalized Posterior](04_mdl-probability-statistics-07-bayesian-computation.md#the-model-and-its-unnormalized-posterior)
+    - [The Gradient and the Hessian](04_mdl-probability-statistics-07-bayesian-computation.md#the-gradient-and-the-hessian)
+    - [The Posterior Mode and the Laplace Approximation](04_mdl-probability-statistics-07-bayesian-computation.md#subsec_mdl-bayes-laplace)
+    - [A Grid Reference](04_mdl-probability-statistics-07-bayesian-computation.md#a-grid-reference)
+    - [The Plug-in and the Posterior Predictive](04_mdl-probability-statistics-07-bayesian-computation.md#the-plug-in-and-the-posterior-predictive)
+  - [Rejection and Importance Sampling](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-importance)
+    - [Rejection Sampling](04_mdl-probability-statistics-07-bayesian-computation.md#subsec_mdl-bayes-rejection)
+    - [Importance Weights](04_mdl-probability-statistics-07-bayesian-computation.md#importance-weights)
+    - [The Effective Sample Size](04_mdl-probability-statistics-07-bayesian-computation.md#the-effective-sample-size)
+    - [Proposals for the Logistic Posterior](04_mdl-probability-statistics-07-bayesian-computation.md#proposals-for-the-logistic-posterior)
+  - [Markov Chain Monte Carlo](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-mcmc)
+    - [The Metropolis Rule](04_mdl-probability-statistics-07-bayesian-computation.md#the-metropolis-rule)
+    - [Detailed Balance and Stationarity](04_mdl-probability-statistics-07-bayesian-computation.md#detailed-balance-and-stationarity)
+    - [Diagnostics for Markov Chain Mixing](04_mdl-probability-statistics-07-bayesian-computation.md#subsec_mdl-bayes-mcmc-diagnostics)
+    - [Proposal Scale and Mixing Failures](04_mdl-probability-statistics-07-bayesian-computation.md#proposal-scale-and-mixing-failures)
+  - [Variational Inference](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-approximations)
+    - [The Evidence Lower Bound](04_mdl-probability-statistics-07-bayesian-computation.md#the-evidence-lower-bound-2)
+    - [The Direction of the KL Divergence](04_mdl-probability-statistics-07-bayesian-computation.md#the-direction-of-the-kl-divergence)
+    - [A Mean-Field Gaussian Fit](04_mdl-probability-statistics-07-bayesian-computation.md#a-mean-field-gaussian-fit)
+  - [Comparison of the Methods](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-decision-map)
+  - [Summary](04_mdl-probability-statistics-07-bayesian-computation.md#summary-8)
+  - [Exercises](04_mdl-probability-statistics-07-bayesian-computation.md#exercises-8)
+- [Concentration Inequalities](04_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization)
+  - [Exponential Tail Bounds](04_mdl-probability-statistics-08-concentration-inequalities.md#exponential-tail-bounds)
+    - [Chebyshev's Rate](04_mdl-probability-statistics-08-concentration-inequalities.md#chebyshev-s-rate)
+    - [The Chernoff Method](04_mdl-probability-statistics-08-concentration-inequalities.md#the-chernoff-method)
+    - [The Fair Coin](04_mdl-probability-statistics-08-concentration-inequalities.md#the-fair-coin)
+    - [Hoeffding's Lemma and Hoeffding's Inequality](04_mdl-probability-statistics-08-concentration-inequalities.md#hoeffding-s-lemma-and-hoeffding-s-inequality)
+    - [The Fair Coin in Numbers](04_mdl-probability-statistics-08-concentration-inequalities.md#subsec_mdl-tail-bounds-numerical)
+    - [Sub-Gaussian and Sub-Exponential Variables](04_mdl-probability-statistics-08-concentration-inequalities.md#sub-gaussian-and-sub-exponential-variables)
+  - [Probability in High Dimension](04_mdl-probability-statistics-08-concentration-inequalities.md#probability-in-high-dimension)
+    - [The Thin Shell](04_mdl-probability-statistics-08-concentration-inequalities.md#subsec_mdl-thin-shell)
+    - [Near-Orthogonality of Random Directions](04_mdl-probability-statistics-08-concentration-inequalities.md#near-orthogonality-of-random-directions)
+    - [The Thin Shell in Numbers](04_mdl-probability-statistics-08-concentration-inequalities.md#subsec_mdl-measuring-shell)
+    - [Consequences for Deep Learning](04_mdl-probability-statistics-08-concentration-inequalities.md#subsec_mdl-concentration-dl)
+  - [Summary](04_mdl-probability-statistics-08-concentration-inequalities.md#summary-9)
+  - [Exercises](04_mdl-probability-statistics-08-concentration-inequalities.md#exercises-9)
+- [Uniform Convergence and Generalization](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-generalization-bounds)
+  - [Uniform Convergence](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#uniform-convergence)
+    - [The Best of Many Coins](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#subsec_mdl-best-of-many-coins)
+    - [Finite Classes and the Union Bound](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#subsec_mdl-finite-class)
+  - [Rademacher Complexity](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#rademacher-complexity)
+    - [Correlation with Random Signs](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#subsec_mdl-rademacher-definition)
+    - [The Uniform Convergence Theorem](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#subsec_mdl-rademacher-theorem)
+    - [The Linear Class](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#subsec_mdl-linear-class)
+    - [Rademacher Complexity in Numbers](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#subsec_mdl-coin-flips-code)
+  - [Interpolation and Double Descent](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#interpolation-and-double-descent)
+    - [The Minimum-Norm Interpolant](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#subsec_mdl-min-norm-interpolant)
+    - [A Double-Descent Sweep](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#subsec_mdl-double-descent-example)
+    - [Benign Overfitting](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#subsec_mdl-benign-overfitting)
+  - [Summary](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#summary-10)
+  - [Exercises](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#exercises-10)
+- [Naive Bayes](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-naive_bayes)
+  - [Bayes' Rule for Classification](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#bayes-rule-for-classification)
+    - [The Generative Route](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#the-generative-route)
+    - [The Naive Assumption](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#the-naive-assumption)
+    - [A Two-Word Spam Filter](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#a-two-word-spam-filter)
+  - [Learning by Counting](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#learning-by-counting)
+    - [Maximum Likelihood and Smoothing](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#maximum-likelihood-and-smoothing)
+    - [Scores in Log Space](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#scores-in-log-space)
+    - [Linear Decision Boundaries](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#linear-decision-boundaries)
+  - [Fashion-MNIST by Counting](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#fashion-mnist-by-counting)
+    - [Binary Pixels](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#binary-pixels)
+    - [Templates and Samples](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#templates-and-samples)
+    - [Checking the Assumption](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#checking-the-assumption)
+    - [Test Accuracy](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#test-accuracy)
+  - [Evaluating the Classifier](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#evaluating-the-classifier)
+    - [Error Bars](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#error-bars)
+    - [Confusions and Weights](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#confusions-and-weights)
+    - [Calibration](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#calibration)
+  - [Summary](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#summary-11)
+  - [Exercises](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#exercises-11)
+- [Further Reading](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-probability-statistics-further-reading)
+  - [Probability Models](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#probability-models)
+    - [Distributions Without Atoms or Densities](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#distributions-without-atoms-or-densities)
+    - [Heavy Tails and Stable Laws](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#heavy-tails-and-stable-laws)
+    - [Choice Models and Irrelevant Alternatives](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#choice-models-and-irrelevant-alternatives)
+  - [Estimation and Testing](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#estimation-and-testing)
+    - [Better Bootstrap Intervals](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#better-bootstrap-intervals)
+    - [Conformal Prediction](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#conformal-prediction)
+    - [Confidence Sequences](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#confidence-sequences)
+  - [Computing with Posteriors](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#computing-with-posteriors)
+    - [Gibbs Sampling and Hamiltonian Monte Carlo](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#gibbs-sampling-and-hamiltonian-monte-carlo)
+    - [Posteriors of Neural Networks](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#posteriors-of-neural-networks)
+  - [Concentration and Learning Theory](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#concentration-and-learning-theory)
+    - [Bounded Differences and Lipschitz Functions](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#bounded-differences-and-lipschitz-functions)
+    - [VC Dimension and Covering Numbers](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#vc-dimension-and-covering-numbers)
+    - [PAC-Bayes Bounds](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#pac-bayes-bounds)
+    - [Algorithmic Stability](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#algorithmic-stability)
+  - [Classifiers from Counts](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#classifiers-from-counts)
+    - [Calibration Beyond One Temperature](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#calibration-beyond-one-temperature)
+    - [Semi-Supervised Naive Bayes](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#semi-supervised-naive-bayes)
+  - [General Probability and Statistics Resources](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#general-probability-and-statistics-resources)
+
+Throughout the main text, we train regression models with squared error and
+classifiers with cross-entropy ([Section 2.1](07_chapter_linear-regression-01-linear-regression.md#sec_linear_regression),
+[Section 3.1](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax)), report accuracies on finite test sets, and pick models
+by comparing validation scores ([Section 2.6](07_chapter_linear-regression-02-generalization.md#sec_generalization_basics)). Every
+one of those steps draws an inference from a finite sample. Consider a coin
+that lands heads $9$ times in $13$ flips: its empirical bias is
+$9/13 \approx 0.69$, yet a fair coin produces at least nine heads more than
+one time in eight. A test accuracy is that same coin flipped once per test
+example, and this chapter develops the mathematics that explains when finite
+samples support reliable conclusions and when they mislead us.
+
+Sorting out sample uncertainty rests on four distinct ideas: a *distribution*
+describing how outcomes vary; an *estimator* mapping a sample to a number,
+whose spread across hypothetical samples differs from a *posterior*
+conditioned on the single sample in front of us; and a *generalization bound*
+certifying when low error on a finite sample guarantees low error on fresh
+data.
+
+We take these four ideas in order. First, we establish continuous densities
+([Section 36.1](04_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)), joint distributions and Jacobian
+transformations ([Section 36.2](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions)), the standard named
+distributions ([Section 36.3](04_mdl-probability-statistics-03-distributions.md#sec_mdl-distributions)), and their unification in the
+exponential family ([Section 36.4](04_mdl-probability-statistics-04-the-exponential-family.md#sec_mdl-exponential-family)), which explains why
+linear, logistic, and softmax regression all share the gradient "prediction
+minus observation." Next, [Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) develops error bars,
+hypothesis tests, confidence intervals, and the bootstrap, while
+[Section 36.6](04_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-maximum_likelihood) derives our training losses from maximum
+likelihood and links parameter variance to Fisher curvature. Hidden variables
+motivate the evidence lower bound and expectation--maximization
+([Section 36.7](04_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)), followed by Laplace, Monte Carlo, Markov
+chain Monte Carlo, and variational approximations when posteriors lack closed
+forms ([Section 36.8](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation)). Finally,
+[Section 36.9](04_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization) proves finite-sample tail
+bounds and high-dimensional shell concentration,
+[Section 36.10](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-generalization-bounds) extends them to post-selection uniform
+convergence ([Section 3.5](08_chapter_linear-classification-01-softmax-regression.md#chap_classification_generalization)), and
+[Section 36.11](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-naive_bayes) puts distributions, smoothing, and calibration to
+work on image classification.
+
+Readers familiar with [Section 1.6](06_chapter_preliminaries-02-calculus.md#sec_prob) can skim the opening moment algebra,
+and [Section 36.8](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation) and [Section 36.11](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-naive_bayes)
+can be skipped on a first pass without breaking later dependencies. Full
+entropy and divergence theory continues in
+[Chapter 37](05_mdl-information-theory.md#chap_mdl-information-theory), while measure theory, time series, and
+nonparametric extensions are surveyed in
+[Further Reading](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-probability-statistics-further-reading).
+

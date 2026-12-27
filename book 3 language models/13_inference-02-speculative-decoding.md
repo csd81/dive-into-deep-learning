@@ -19,7 +19,7 @@ The rule leaves the output distribution exactly the target's, and the proof is o
 
 $$\beta = \sum\_x \min(p(x), q(x)) = 1 - \mathrm{TV}(p, q),$$
 
-where $\mathrm{TV}(p, q) = \frac{1}{2}\sum\_x \lvert p(x) - q(x) \rvert$ is the total variation distance of [Section 37.3](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-divergences-distances). The total mass of the residual is $\sum\_x \max(p(x) - q(x), 0) = 1 - \beta$, so the emitted token $Z$ has law
+where $\mathrm{TV}(p, q) = \frac{1}{2}\sum\_x \lvert p(x) - q(x) \rvert$ is the total variation distance of [Section 37.3](05_mdl-information-theory-03-f-divergences.md#sec_mdl-divergences-distances). The total mass of the residual is $\sum\_x \max(p(x) - q(x), 0) = 1 - \beta$, so the emitted token $Z$ has law
 
 $$P(Z = x) = q(x)\min\\!\left(1, \frac{p(x)}{q(x)}\right) + (1 - \beta)\\,\frac{\max(p(x) - q(x), 0)}{1 - \beta} = \min(p(x), q(x)) + \max(p(x) - q(x), 0) = p(x).$$
 

@@ -273,7 +273,7 @@ deviations are vanishingly unlikely: a value $5\sigma$ from the mean has density
 $e^{-12.5} \approx 4 \times 10^{-6}$ times that at the peak. We write
 $\epsilon \sim \mathcal{N}(\mu, \sigma^2)$ to denote a normally distributed random
 variable. Because sums of many small independent disturbances converge toward a
-normal distribution ([Gaussian](33_chapter_mdl-probability-statistics-03-distributions.md#subsec_mdl-gaussian-clt)), the Gaussian is the
+normal distribution ([Gaussian](04_mdl-probability-statistics-03-distributions.md#subsec_mdl-gaussian-clt)), the Gaussian is the
 natural default model for well-behaved measurement noise.
 
 Formally, linear regression with additive Gaussian noise assumes that every
@@ -355,7 +355,7 @@ Linear regression predicts a continuous target via an affine combination of the 
 
 1. <a id="ex_linear-regression-laplace-noise" name="ex_linear-regression-laplace-noise"></a>**Laplace noise.** Assume that the additive noise $\epsilon$ follows
    the Laplace distribution with scale $1$ (see
-   [Section 36.3](33_chapter_mdl-probability-statistics-03-distributions.md#sec_mdl-distributions)), that is,
+   [Section 36.3](04_mdl-probability-statistics-03-distributions.md#sec_mdl-distributions)), that is,
    $p(\epsilon) = \frac{1}{2} \exp(-|\epsilon|)$.
     1. Write out the negative log-likelihood of the data under the model
        $-\log p(\mathbf y \mid \mathbf X)$.
@@ -1076,7 +1076,7 @@ Because most constructor arguments in deep learning are hyperparameters, we
 inherit from `d2l.HyperParameters` and call `self.save_hyperparameters()`, which
 automatically binds every constructor argument (except any listed in `ignore`) as
 an attribute on `self`. Under the hood it inspects the calling stack frame using
-Python's `inspect` module; its implementation lives in [Section 39.9](37_chapter_appendix-tools-for-deep-learning.md#sec_utils).
+Python's `inspect` module; its implementation lives in [Section 39.9](08_appendix-tools-for-deep-learning.md#sec_utils).
 
 <a id="oo-design-utilities-5" name="oo-design-utilities-5"></a>
 

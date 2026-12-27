@@ -129,7 +129,7 @@ Subject to this ceiling, progress along the flattest eigenvector $\mathbf{v}\_1$
 
 $$\kappa = \frac{\lambda\_{\max}}{\lambda\_{\min}}.$$
 
-Rescaling the objective $f$ by a constant $c \gt  0$ multiplies all eigenvalues by $c$ and divides the stable learning rate by $c$, leaving the trajectory invariant; the dimensionless ratio $\kappa$ captures the intrinsic geometric difficulty of the surface. Balancing the extreme contraction factors $1 - \eta\lambda\_{\min} = -(1 - \eta\lambda\_{\max})$ gives the optimal constant learning rate $\eta^\star = 2 / (\lambda\_{\min} + \lambda\_{\max})$ and worst-case per-step contraction factor $(\kappa - 1)/(\kappa + 1) \approx 1 - 2/\kappa$ ([The Quadratic Model and the Condition Number](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-quadratic-model)). Reducing the error by a factor $\epsilon$ therefore requires
+Rescaling the objective $f$ by a constant $c \gt  0$ multiplies all eigenvalues by $c$ and divides the stable learning rate by $c$, leaving the trajectory invariant; the dimensionless ratio $\kappa$ captures the intrinsic geometric difficulty of the surface. Balancing the extreme contraction factors $1 - \eta\lambda\_{\min} = -(1 - \eta\lambda\_{\max})$ gives the optimal constant learning rate $\eta^\star = 2 / (\lambda\_{\min} + \lambda\_{\max})$ and worst-case per-step contraction factor $(\kappa - 1)/(\kappa + 1) \approx 1 - 2/\kappa$ ([The Quadratic Model and the Condition Number](03_mdl-optimization-01-notation.md#subsec_mdl-quadratic-model)). Reducing the error by a factor $\epsilon$ therefore requires
 
 $$t \approx \frac{\kappa}{2} \log \frac{1}{\epsilon}$$
 
@@ -173,7 +173,7 @@ f(x + \epsilon) - f(x) - \epsilon f'(x) &= \int\_0^\epsilon \big(f'(x + s) - f'(
 \end{aligned}
 $$
 
-Substituting the gradient step $\epsilon = -\eta f'(x)$ (or $\boldsymbol{\epsilon} = -\eta \nabla f(\mathbf{x})$ in $d$ dimensions, where $\\|\nabla^2 f(\mathbf{x})\\|\_2 \le L$; [Descent Directions and Smoothness](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-gd-smoothness)) yields the **descent lemma**:
+Substituting the gradient step $\epsilon = -\eta f'(x)$ (or $\boldsymbol{\epsilon} = -\eta \nabla f(\mathbf{x})$ in $d$ dimensions, where $\\|\nabla^2 f(\mathbf{x})\\|\_2 \le L$; [Descent Directions and Smoothness](03_mdl-optimization-01-notation.md#subsec_mdl-gd-smoothness)) yields the **descent lemma**:
 
 $$f(\mathbf{x} - \eta \nabla f(\mathbf{x})) \leq f(\mathbf{x}) - \eta \Big(1 - \frac{\eta L}{2}\Big) \\|\nabla f(\mathbf{x})\\|^2.$$
 
@@ -337,12 +337,12 @@ Setting the gradient with respect to $\boldsymbol{\epsilon}$ to zero yields the 
 
 $$\mathbf{x} \leftarrow \mathbf{x} - \mathbf{H}^{-1} \nabla f(\mathbf{x}).$$
 
-On any positive-definite quadratic, the second-order expansion is exact and a single Newton step reaches the minimum regardless of the condition number $\kappa$. Near a regular local minimum of a general smooth function, Newton's method achieves *quadratic convergence*, doubling the number of accurate digits on every step ([Section 35.2](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-curvature-methods)).
+On any positive-definite quadratic, the second-order expansion is exact and a single Newton step reaches the minimum regardless of the condition number $\kappa$. Near a regular local minimum of a general smooth function, Newton's method achieves *quadratic convergence*, doubling the number of accurate digits on every step ([Section 35.2](03_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-curvature-methods)).
 
 Despite this rapid local convergence, exact Newton steps are impractical for deep neural networks for three reasons:
 
-1. **Computational cost:** Even when using Hessian–vector products ([Hessian--Vector Products](31_chapter_mdl-calculus-03-matrix-calculus.md#subsec_mdl-hvp)) to avoid storing the $d \times d$ Hessian ($10^{18}$ entries for $d = 10^9$), solving $\mathbf{H}\boldsymbol{\epsilon} = -\nabla f(\mathbf{x})$ iteratively requires dozens of backpropagation passes per parameter update.
-2. **Negative curvature:** Because $\mathbf{H}$ acts symmetrically on all critical points, negative eigenvalues invert the step direction and drive iterates uphill toward saddle points or local maxima unless modified by damping or absolute-spectrum projections ([Newton's Method](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#subsec_mdl-why-not-newton)).
+1. **Computational cost:** Even when using Hessian–vector products ([Hessian--Vector Products](02_mdl-calculus-03-matrix-calculus.md#subsec_mdl-hvp)) to avoid storing the $d \times d$ Hessian ($10^{18}$ entries for $d = 10^9$), solving $\mathbf{H}\boldsymbol{\epsilon} = -\nabla f(\mathbf{x})$ iteratively requires dozens of backpropagation passes per parameter update.
+2. **Negative curvature:** Because $\mathbf{H}$ acts symmetrically on all critical points, negative eigenvalues invert the step direction and drive iterates uphill toward saddle points or local maxima unless modified by damping or absolute-spectrum projections ([Newton's Method](03_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#subsec_mdl-why-not-newton)).
 3. **Sensitivity to minibatch noise:** Inverting noisy curvature estimates near zero amplifies sampling noise catastrophically.
 
 #### Diagonal Preconditioning <a id="diagonal-preconditioning" name="diagonal-preconditioning"></a>
@@ -489,7 +489,7 @@ $$\mathbb{E}\big[x\_\infty^2\big] = \frac{\eta\\, \sigma^2}{\lambda\\, (2 - \eta
 
 <a id="eq_sgd-noise-ball" name="eq_sgd-noise-ball"></a>
 
-Equation [Eq. 9.2.1](#eq_sgd-noise-ball) characterizes the **noise ball** ([Minibatch Gradients](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-stochastic-gradients) derives the full finite-time trajectory):
+Equation [Eq. 9.2.1](#eq_sgd-noise-ball) characterizes the **noise ball** ([Minibatch Gradients](03_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-stochastic-gradients) derives the full finite-time trajectory):
 
 1. **Stability ceiling preserved:** As $\eta \to 2/\lambda$, the denominator $(2 - \eta\lambda) \to 0$ and the variance diverges.
 2. **Inverse curvature scaling:** The stationary variance is inversely proportional to curvature $\lambda$. On the valley at $\eta = 0.1$ with $\sigma^2 = 1$, the stationary variance is $0.1 / (0.2 \times 1.98) \approx 0.2525$ along the flat coordinate $x\_1$ ($\text{std} \approx 0.50$) and $0.1 / (4 \times 1.6) \approx 0.0156$ along the steep coordinate $x\_2$ ($\text{std} \approx 0.125$). Flat directions suffer twice: they converge slowly during the transient phase and fluctuate widely at steady state.
@@ -522,7 +522,7 @@ $$\sum\_{t=1}^{\infty} \eta\_t = \infty \qquad \textrm{and} \qquad \sum\_{t=1}^{
 
 <a id="eq_sgd-robbins-monro" name="eq_sgd-robbins-monro"></a>
 
-The first condition ensures that the cumulative step budget is infinite so the iterate can reach the optimum from any initialization, while the second ensures that the cumulative injected noise variance $\propto \sum\_t \eta\_t^2$ remains finite. Polynomial schedules such as $\eta\_t = c / (t + t\_0)$ with $c \gt  1/(2\lambda\_{\min})$ satisfy both conditions and reduce the expected squared error at rate $\mathbb{E}[\\|\mathbf{x}\_t - \mathbf{x}^\star\\|^2] = O(1/t)$ ([Step-Size Decay](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-step-size-decay); Exercise The constant of a $1/t$ schedule). On a fixed training budget of $T$ steps, practical deep learning replaces asymptotic $1/t$ schedules with cosine, linear, or warmup–stable–decay schedules ([Section 9.7](01_optimization-02-adam-and-adamw.md#sec_scheduler)).
+The first condition ensures that the cumulative step budget is infinite so the iterate can reach the optimum from any initialization, while the second ensures that the cumulative injected noise variance $\propto \sum\_t \eta\_t^2$ remains finite. Polynomial schedules such as $\eta\_t = c / (t + t\_0)$ with $c \gt  1/(2\lambda\_{\min})$ satisfy both conditions and reduce the expected squared error at rate $\mathbb{E}[\\|\mathbf{x}\_t - \mathbf{x}^\star\\|^2] = O(1/t)$ ([Step-Size Decay](03_mdl-optimization-04-stochastic-gradient-methods.md#subsec_mdl-step-size-decay); Exercise The constant of a $1/t$ schedule). On a fixed training budget of $T$ steps, practical deep learning replaces asymptotic $1/t$ schedules with cosine, linear, or warmup–stable–decay schedules ([Section 9.7](01_optimization-02-adam-and-adamw.md#sec_scheduler)).
 
 ### Minibatches <a id="sec_minibatch_sgd" name="sec_minibatch_sgd"></a>
 
@@ -1244,7 +1244,7 @@ achieves the worst-case per-step contraction factor
 
 $$\rho^\star = \sqrt{\beta^\star} = \frac{\sqrt{\kappa} - 1}{\sqrt{\kappa} + 1} \approx 1 - \frac{2}{\sqrt{\kappa}},$$
 
-reducing the steps needed to reach relative accuracy $\epsilon$ from $\frac{\kappa}{2}\log(1/\epsilon)$ to $\frac{\sqrt{\kappa}}{2}\log(1/\epsilon)$ ([Momentum and Acceleration](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)).
+reducing the steps needed to reach relative accuracy $\epsilon$ from $\frac{\kappa}{2}\log(1/\epsilon)$ to $\frac{\sqrt{\kappa}}{2}\log(1/\epsilon)$ ([Momentum and Acceleration](03_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)).
 
 To see why the contraction factor equals $\sqrt{\beta^\star}$, substitute $\eta v\_t = x\_t - x\_{t+1}$ into the 1D velocity update along an eigenvector of curvature $\lambda$ to obtain the second-order linear recurrence
 
@@ -1390,7 +1390,7 @@ $$
 
 <a id="fig_opt_nesterov_lookahead" name="fig_opt_nesterov_lookahead"></a>
 
-Evaluating the gradient at the look-ahead point introduces anticipatory damping that suppresses steep-direction oscillations. The guarantees are also broader than those of heavy-ball momentum. With the constant $\beta = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)$, Nesterov momentum attains the $\sqrt{\kappa}$ rate on every smooth, strongly convex function, not only on quadratics. With the increasing schedule $\beta\_t = (t-1)/(t+2)$, it achieves the optimal $O(1/t^2)$ convergence rate on general smooth convex objectives (Nesterov, 2018) ([Momentum and Acceleration](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)). We use a constant $\beta$ here:
+Evaluating the gradient at the look-ahead point introduces anticipatory damping that suppresses steep-direction oscillations. The guarantees are also broader than those of heavy-ball momentum. With the constant $\beta = (\sqrt{\kappa} - 1)/(\sqrt{\kappa} + 1)$, Nesterov momentum attains the $\sqrt{\kappa}$ rate on every smooth, strongly convex function, not only on quadratics. With the increasing schedule $\beta\_t = (t-1)/(t+2)$, it achieves the optimal $O(1/t^2)$ convergence rate on general smooth convex objectives (Nesterov, 2018) ([Momentum and Acceleration](03_mdl-optimization-01-notation.md#subsec_mdl-momentum-acceleration)). We use a constant $\beta$ here:
 
 <a id="momentum-nesterov-momentum-1" name="momentum-nesterov-momentum-1"></a>
 

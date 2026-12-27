@@ -5033,7 +5033,7 @@ between-task term is divided by the number of tasks, not by tasks times
 trials, and is the term the naive interval misses. The task is the cluster: a
 task-cluster bootstrap resamples tasks, and a nested bootstrap resamples
 trials inside tasks as well, the clustered standard errors of [Section 18.5](02_pretrained.md#sec_lm_eval_suites) and the
-paired comparisons of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) applied rather than re-derived. For a fixed budget
+paired comparisons of [Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) applied rather than re-derived. For a fixed budget
 of tasks times trials, one trial per task minimizes the variance of pass@1
 because it maximizes $N$; pass$^k$ needs $n \ge k$. Interval coverage is measured
 over 2,000 simulated experiments ($N = 50$, $n = 4$) for the naive, task-cluster and

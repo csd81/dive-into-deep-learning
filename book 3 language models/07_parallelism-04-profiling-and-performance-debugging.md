@@ -428,7 +428,7 @@ A checkpoint is a sharded copy of the training state, small enough in bytes to
 move and large enough that writing it can stall a step. The reader saved a
 state dict in [Section 5.6](10_chapter_builders-guide.md#sec_read_write)
 and learned there the atomic rename and the resume-parity check of
-[Fault Tolerance in Long Runs](37_chapter_appendix-tools-for-deep-learning.md#subsec_training_long_run).
+[Fault Tolerance in Long Runs](08_appendix-tools-for-deep-learning.md#subsec_training_long_run).
 For Qwen3-8B the saved state is about $98$ GB, twelve bytes per parameter for
 the fp32 master weights and Adam's two moments. Written synchronously to a
 shared file system at 2 GB/s it stalls training for about 50 seconds; at one

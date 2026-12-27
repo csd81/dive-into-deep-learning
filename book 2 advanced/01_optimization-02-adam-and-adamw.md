@@ -44,7 +44,7 @@ $$
 
 <a id="eq_adagrad" name="eq_adagrad"></a>
 
-where $\mathbf{s}\_0 = \mathbf{0}$ and $\epsilon \gt  0$ prevents division by zero. On an axis-aligned valley, scaling each coordinate by its own gradient magnitude automatically cancels the directional curvature difference, acting as a gradient-only approximation to the diagonal preconditioner of [Newton's Method and Preconditioning](01_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-preconditioning) ([Per-Coordinate Step Sizes](32_chapter_mdl-optimization-05-adaptive-methods.md#subsec_mdl-per-coordinate)).
+where $\mathbf{s}\_0 = \mathbf{0}$ and $\epsilon \gt  0$ prevents division by zero. On an axis-aligned valley, scaling each coordinate by its own gradient magnitude automatically cancels the directional curvature difference, acting as a gradient-only approximation to the diagonal preconditioner of [Newton's Method and Preconditioning](01_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-preconditioning) ([Per-Coordinate Step Sizes](03_mdl-optimization-05-adaptive-methods.md#subsec_mdl-per-coordinate)).
 
 <a id="adam-per-coordinate-learning-rates-1" name="adam-per-coordinate-learning-rates-1"></a>
 
@@ -318,7 +318,7 @@ In this run, one spike sets an SGD seed back so far that it never reaches $1.8$.
 
 #### Role of $\epsilon$ and Limits of the Second-Moment Estimate <a id="subsec_adam-variance-estimate" name="subsec_adam-variance-estimate"></a>
 
-In [Eq. 9.5.4](#eq_adam-update), $\epsilon$ caps the maximum effective coordinate learning rate at $\eta / \epsilon$; in the limit $\epsilon \gg \sqrt{\hat{v}\_{t,i}}$, Adam reduces to SGD with momentum at step size $(1-\beta\_1)\eta/\epsilon$. Conversely, when $\beta\_2$ is too small, a short-memory second-moment estimate can weight frequent small gradients more heavily than occasional large opposing gradients—a phenomenon used by Reddi et al. (2019) to construct a synthetic periodic convex counterexample ($+4, -1, -1$) on which small- $\beta\_2$ Adam fails to converge ([A Convex Counterexample to Adam](32_chapter_mdl-optimization-05-adaptive-methods.md#subsec_mdl-adam-counterexample); Exercise [Adversarial periodic gradients and second-moment repairs](#ex_adam-two-repairs-variance-estimate)). In practice, keeping $\beta\_2 \in [0.95, 0.999]$ prevents this pathology without requiring monotonic running maxima (AMSGrad).
+In [Eq. 9.5.4](#eq_adam-update), $\epsilon$ caps the maximum effective coordinate learning rate at $\eta / \epsilon$; in the limit $\epsilon \gg \sqrt{\hat{v}\_{t,i}}$, Adam reduces to SGD with momentum at step size $(1-\beta\_1)\eta/\epsilon$. Conversely, when $\beta\_2$ is too small, a short-memory second-moment estimate can weight frequent small gradients more heavily than occasional large opposing gradients—a phenomenon used by Reddi et al. (2019) to construct a synthetic periodic convex counterexample ($+4, -1, -1$) on which small- $\beta\_2$ Adam fails to converge ([A Convex Counterexample to Adam](03_mdl-optimization-05-adaptive-methods.md#subsec_mdl-adam-counterexample); Exercise [Adversarial periodic gradients and second-moment repairs](#ex_adam-two-repairs-variance-estimate)). In practice, keeping $\beta\_2 \in [0.95, 0.999]$ prevents this pathology without requiring monotonic running maxima (AMSGrad).
 
 ### Decoupled Weight Decay (AdamW) <a id="sec_adamw" name="sec_adamw"></a>
 
@@ -567,7 +567,7 @@ Different norm geometries yield fundamentally different update directions (Berns
 
 #### Matrices and the Spectral Norm <a id="matrices-and-the-spectral-norm" name="matrices-and-the-spectral-norm"></a>
 
-For a hidden weight matrix $\mathbf{W} \in \mathbb{R}^{m \times n}$ mapping $\mathbf{x} \mapsto \mathbf{W}\mathbf{x}$, a perturbation $\Delta\mathbf{W}$ shifts the output by $\\|\Delta\mathbf{W}\mathbf{x}\\|\_2 \le \\|\Delta\mathbf{W}\\|\_2 \\|\mathbf{x}\\|\_2$, where $\\|\Delta\mathbf{W}\\|\_2 = \sigma\_1(\Delta\mathbf{W})$ is the **spectral norm** (operator norm, [Eigenvectors and Eigenvalues](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-alg-eigenvalues)). Let the gradient matrix $\mathbf{G} \in \mathbb{R}^{m \times n}$ have reduced Singular Value Decomposition ([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
+For a hidden weight matrix $\mathbf{W} \in \mathbb{R}^{m \times n}$ mapping $\mathbf{x} \mapsto \mathbf{W}\mathbf{x}$, a perturbation $\Delta\mathbf{W}$ shifts the output by $\\|\Delta\mathbf{W}\mathbf{x}\\|\_2 \le \\|\Delta\mathbf{W}\\|\_2 \\|\mathbf{x}\\|\_2$, where $\\|\Delta\mathbf{W}\\|\_2 = \sigma\_1(\Delta\mathbf{W})$ is the **spectral norm** (operator norm, [Eigenvectors and Eigenvalues](06_chapter_preliminaries-01-data-manipulation.md#subsec_lin-alg-eigenvalues)). Let the gradient matrix $\mathbf{G} \in \mathbb{R}^{m \times n}$ have reduced Singular Value Decomposition ([Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
 
 $$
 \mathbf{G} = \mathbf{U} \boldsymbol{\Sigma} \mathbf{V}^\top = \sum\_{i=1}^r \sigma\_i\\, \mathbf{u}\_i \mathbf{v}\_i^\top,
@@ -625,7 +625,7 @@ $$
 
 <a id="eq_muon-shampoo" name="eq_muon-shampoo"></a>
 
-By applying orthogonalization to a standard first-moment momentum buffer rather than storing and inverting $\mathbf{L}\_t$ and $\mathbf{R}\_t$, Muon captures full-matrix preconditioning with only a single momentum buffer per matrix ([Structured Preconditioners](32_chapter_mdl-optimization-05-adaptive-methods.md#subsec_mdl-preconditioning-ladder)).
+By applying orthogonalization to a standard first-moment momentum buffer rather than storing and inverting $\mathbf{L}\_t$ and $\mathbf{R}\_t$, Muon captures full-matrix preconditioning with only a single momentum buffer per matrix ([Structured Preconditioners](03_mdl-optimization-05-adaptive-methods.md#subsec_mdl-preconditioning-ladder)).
 
 Because the spectral-norm geometry applies specifically to dense linear maps between activation spaces, Muon is applied **only to hidden 2D weight matrices** (attention `qkv`/`proj` and MLP weights). Embedding tables (which perform one-hot row lookups), 1D biases and LayerNorm scales, and the final vocabulary readout head are optimized with AdamW (Jordan et al., 2024).
 
@@ -641,7 +641,7 @@ $$
 
 <a id="eq_muon-odd-poly" name="eq_muon-odd-poly"></a>
 
-since $\mathbf{X}\mathbf{X}^\top = \mathbf{U}\boldsymbol{\Sigma}^2\mathbf{U}^\top$. Normalizing $\mathbf{X} \leftarrow \mathbf{X} / \\|\mathbf{X}\\|\_F$ first ensures that all singular values lie in $[0, 1]$. Iterating an odd scalar polynomial $p(x)$ that maps $(0, 1]$ toward $1$ (**Newton–Schulz iteration**, [Orthogonalized Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-orthogonalized-updates)) therefore orthogonalizes $\mathbf{X}$ using only fast matrix multiplications.
+since $\mathbf{X}\mathbf{X}^\top = \mathbf{U}\boldsymbol{\Sigma}^2\mathbf{U}^\top$. Normalizing $\mathbf{X} \leftarrow \mathbf{X} / \\|\mathbf{X}\\|\_F$ first ensures that all singular values lie in $[0, 1]$. Iterating an odd scalar polynomial $p(x)$ that maps $(0, 1]$ toward $1$ (**Newton–Schulz iteration**, [Orthogonalized Updates](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-orthogonalized-updates)) therefore orthogonalizes $\mathbf{X}$ using only fast matrix multiplications.
 
 Rather than the classical cubic $p(x) = \frac{3}{2}x - \frac{1}{2}x^3$ (whose small slope $p'(0) = 1.5$ lifts small singular values too slowly over $5$ steps), Jordan et al. (2024) use a tuned quintic polynomial with a steep initial slope $p'(0) = 3.4445$:
 

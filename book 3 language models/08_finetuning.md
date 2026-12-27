@@ -4112,7 +4112,7 @@ and the judge is Qwen3.8-27B in RedHat's W4A16 build on one whole 24 GB card.
 Take one weight delta from the full fine-tuning of [Section 24.1](#sec_lm_full_finetuning) and look at its singular
 values: they fall off within a few dozen directions, so the update could be
 written as two thin factors. That is the low-rank update of
-[Low-Rank Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates),
+[Low-Rank Updates](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates),
 where a rank-$k$ correction $BA$ has $k(m + n)$ parameters, and the
 Eckart-Young bound says how much of a general matrix such a correction can
 represent. The opening cell wraps one projection in a LoRA layer with $B = 0$,
@@ -4247,7 +4247,7 @@ The observation behind LoRA is empirical and simple: take the weight delta of
 a full fine-tuning run and read its singular values; they fall off within a
 few dozen directions, so the delta can be approximated by a low-rank matrix
 without losing most of its energy. The mathematical statement is the
-Eckart–Young bound of [Low-Rank Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates): among all matrices of rank at most k, the best
+Eckart–Young bound of [Low-Rank Updates](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates): among all matrices of rank at most k, the best
 approximation to a matrix with singular values σ₁ ≥ σ₂ ≥ … is the truncation
 to its top k singular pairs, and the error is the tail. In the spectral norm
 the error is σ_{k+1}; in the Frobenius norm it is the square root of the
@@ -4747,7 +4747,7 @@ reference: the reference policy is the base weights with the adapters off, at
 no extra memory. The adapter's rank bounds the policy's displacement from the
 base, which is a KL-like constraint in a parameter-space sense.
 
-**Against the low-rank linear algebra ([Section 30.6](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates)).** The Eckart–Young bound is the
+**Against the low-rank linear algebra ([Section 30.6](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates)).** The Eckart–Young bound is the
 section's mathematical reference: the truncation error is the tail of the
 singular spectrum, and the low-rank update is the truncation's trainable
 version.

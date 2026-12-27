@@ -629,7 +629,7 @@ the overload and migration policies are
 [Scheduling under Overload](14_serving-02-scheduling-under-overload.md#sec_lm_overload_scheduling)'s;
 and **How To Scale Your Model**'s inference chapter gives the sharded-decode
 algebra the fluid model reuses. The appendix's
-[Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
+[Model Serving](08_appendix-tools-for-deep-learning.md#sec_model_serving)
 is where the engine landscape and the client's view of a disaggregated server
 belong.
 
@@ -1516,7 +1516,7 @@ merge and unmerge are
 [Low-Rank Adaptation](08_finetuning.md#sec_lm_lora)'s — the
 `d2l.LoRALinear` and `d2l.add_lora` of 24.4 — and the low-rank update itself
 is the SVD low-rank approximation's relative in
-[Singular Value Decomposition and Low-Rank Approximation](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank).
+[Singular Value Decomposition and Low-Rank Approximation](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank).
 
 The rest of the chapter is the section's neighbourhood. The ragged step, the
 `StepBatch` and the scheduler are
@@ -1532,7 +1532,7 @@ the hardware chapter's decode bound is why the bytes per distinct adapter,
 not the arithmetic, set the cost at decode
 ([The Decode Step](06_hardware.md#subsec_lm_hw_decode_step)),
 and its host-to-device bandwidth is the load-time row. The appendix's
-[Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
+[Model Serving](08_appendix-tools-for-deep-learning.md#sec_model_serving)
 holds the engine landscape; CMU 11-868's LoRA and QLoRA lecture is the course
 relative, Thinking Machines' *LoRA Without Regret* is the quality relative
 cited from 24.4, and [Inside vLLM](https://blog.vllm.ai/2025/09/05/anatomy-of-vllm.html)

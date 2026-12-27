@@ -860,7 +860,7 @@ Together they explain why the ridge point $P/\beta$ is in the hundreds and has
 risen over hardware generations. Our worked example is the workstation that
 runs this book's notebooks (four RTX 4090 GPUs, late 2026);
 Hennessy & Patterson (2011) treat computer architecture in depth, and
-[Section 39.4](37_chapter_appendix-tools-for-deep-learning.md#sec_hardware_buyers) discusses hardware selection.
+[Section 39.4](08_appendix-tools-for-deep-learning.md#sec_hardware_buyers) discusses hardware selection.
 
 <a id="hardware" name="hardware"></a>
 
@@ -4803,7 +4803,7 @@ supporting asynchronous updates and local SGD (Stich, 2019). Because
 stale gradients alter optimization dynamics, synchronous allreduce/ZeRO
 (Li et al., 2020; Rajbhandari et al., 2020) is now
 standard for dense models, while parameter servers remain common for massive
-sparse recommender tables ([Recommender Systems](41_chapter_recommender-systems.md#chap_recsys)).
+sparse recommender tables ([Recommender Systems](12_recommender-systems.md#chap_recsys)).
 
 #### Parallelism Interfaces and Beyond One Machine <a id="parallelism-interfaces-and-beyond-one-machine" name="parallelism-interfaces-and-beyond-one-machine"></a>
 

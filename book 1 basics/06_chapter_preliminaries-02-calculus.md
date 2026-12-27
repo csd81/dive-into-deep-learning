@@ -91,7 +91,7 @@ $$
 \end{aligned}
 $$
 
-Figure: The product rule as the area of a rectangle illustrates the product rule geometrically via the area of a $f(x) \times g(x)$ rectangle (full proofs appear in [Section 34.1](31_chapter_mdl-calculus-01-single-variable-calculus.md#sec_mdl-single_variable_calculus)). Applying these rules to $L(w) = 3w^2 - 4w + 2$ immediately gives $L'(w) = 6w - 4$, so $L'(1) = 2$.
+Figure: The product rule as the area of a rectangle illustrates the product rule geometrically via the area of a $f(x) \times g(x)$ rectangle (full proofs appear in [Section 34.1](02_mdl-calculus-01-single-variable-calculus.md#sec_mdl-single_variable_calculus)). Applying these rules to $L(w) = 3w^2 - 4w + 2$ immediately gives $L'(w) = 6w - 4$, so $L'(1) = 2$.
 
 ![The product rule as the area of a rectangle. When $x$ grows by $h$, the sides $f(x)$ and $g(x)$ grow by about $f'(x) h$ and $g'(x) h$, and the area grows by two thin strips and a corner of area $f'(x) g'(x) h^2$, which is negligible for small $h$.](img/calculus-product-rule.svg)
 
@@ -227,7 +227,7 @@ This motivates *gradient descent*, $\mathbf{w} \leftarrow \mathbf{w} - \eta \nab
 
 #### Matrix Calculus Identities <a id="matrix-calculus-identities" name="matrix-calculus-identities"></a>
 
-Three vector gradient identities ([Section 34.4](31_chapter_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus)) allow us to differentiate vector expressions without writing out coordinates:
+Three vector gradient identities ([Section 34.4](02_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus)) allow us to differentiate vector expressions without writing out coordinates:
 
 $$
 \begin{aligned}
@@ -510,7 +510,7 @@ Keep in mind that autograd differentiates the *executed trace* rather than the a
 
 ### Forward and Reverse Mode <a id="subsec_autograd_fwd_rev" name="subsec_autograd_fwd_rev"></a>
 
-For a mapping $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$ with $m \times n$ Jacobian $\mathbf{J}$, the chain rule can be traversed in either direction (Figure: Two ways to fill the $m \times n$ Jacobian $\mathbf{J}$ of a function…; see Wengert (1964); Linnainmaa (1970) and [Section 34.5](31_chapter_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus-autodiff)):
+For a mapping $\mathbf{f} : \mathbb{R}^n \to \mathbb{R}^m$ with $m \times n$ Jacobian $\mathbf{J}$, the chain rule can be traversed in either direction (Figure: Two ways to fill the $m \times n$ Jacobian $\mathbf{J}$ of a function…; see Wengert (1964); Linnainmaa (1970) and [Section 34.5](02_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus-autodiff)):
 
 * **Reverse mode (vector--Jacobian product, VJP):** A reverse sweep seeded with $\mathbf{v} \in \mathbb{R}^m$ at the outputs computes $\mathbf{J}^\top \mathbf{v}$; seeding with the $j^\textrm{th}$ standard basis vector $\mathbf{v} = \mathbf{e}\_j$ extracts row $j$ of $\mathbf{J}$ ($m$ sweeps for the full Jacobian).
 * **Forward mode (Jacobian--vector product, JVP):** A forward sweep seeded with a tangent $\mathbf{d} \in \mathbb{R}^n$ at the inputs propagates derivatives forward alongside values to compute $\mathbf{J}\mathbf{d}$; seeding with $\mathbf{d} = \mathbf{e}\_i$ extracts column $i$ of $\mathbf{J}$ ($n$ sweeps for the full Jacobian, with constant $2\times$ memory overhead).
@@ -641,7 +641,7 @@ Increasing the sample size a hundredfold to $n = 10{,}000$ tosses shrinks the ty
 Multinomial(10000, fair_probs).sample() / 10000
 ```
 
-Tracking the running frequency after every toss from $1$ to $10{,}000$ via `cumsum` illustrates the *law of large numbers* ([Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)), which guarantees that $\hat{p} \to p$ as $n \to \infty$:
+Tracking the running frequency after every toss from $1$ to $10{,}000$ via `cumsum` illustrates the *law of large numbers* ([Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)), which guarantees that $\hat{p} \to p$ as $n \to \infty$:
 
 <a id="probability-a-simple-example-tossing-coins-5" name="probability-a-simple-example-tossing-coins-5"></a>
 
@@ -677,7 +677,7 @@ $$P(\mathcal{A} \cup \mathcal{B}) = P(\mathcal{A}) + P(\mathcal{B}) - P(\mathcal
 
 #### Random Variables and Distributions <a id="random-variables-and-distributions" name="random-variables-and-distributions"></a>
 
-A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\\{0, \ldots, 100\\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$​). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ (Figure: A discrete random variable puts probability on individual values…), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int\_a^b p(x)\\,dx$ ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
+A *random variable* $X$ maps outcomes in $\mathcal{S}$ to numerical values (for example, the number of heads in $100$ coin tosses maps $2^{100}$ sequences to $\\{0, \ldots, 100\\}$). A *discrete* random variable assigns probability mass $P(X = v)$ to each value $v$ (its *distribution* $P(X)$​). A *continuous* random variable (such as a person's exact height) is described instead by a *probability density* $p(x)$ (Figure: A discrete random variable puts probability on individual values…), where the probability of landing in $[a, b]$ is the area under the density curve, $P(a \leq X \leq b) = \int\_a^b p(x)\\,dx$ ([Section 36.1](04_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)).
 
 ![A discrete random variable puts probability on individual values (left). A continuous random variable has a density, and the probability of an interval is the area under the density (right).](img/probability-density.svg)
 
@@ -790,7 +790,7 @@ def fraction_as_far(heads, n, num_experiments=1000):
 fraction_as_far(56, 100), fraction_as_far(5600, 10000)
 ```
 
-Roughly a quarter of fair 100-toss runs deviate by $6$ or more heads, so $56/100$ is no evidence of bias, whereas zero out of $1000$ fair 10,000-toss runs come anywhere near $5{,}600$. Two general theorems quantify these tail probabilities: *Chebyshev's inequality* ([Section 36.1](33_chapter_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)) guarantees $P(|X - \mu| \geq k\sigma) \leq 1/k^2$ for any distribution with finite variance, while the *central limit theorem* ([Section 36.3](33_chapter_mdl-probability-statistics-03-distributions.md#sec_mdl-distributions)) shows that averages of independent draws approach a Gaussian bell curve, landing within $2$ standard errors about $95\\%$ of the time. The same arithmetic governs model evaluation: a classifier with true accuracy $0.9$ has standard error $\sqrt{0.9 \cdot 0.1 / 256} \approx 0.019$ on a single $256$-image minibatch (so $\pm 2\\%$ swings are ordinary noise), versus $0.003$ across a $10{,}000$-image test set.
+Roughly a quarter of fair 100-toss runs deviate by $6$ or more heads, so $56/100$ is no evidence of bias, whereas zero out of $1000$ fair 10,000-toss runs come anywhere near $5{,}600$. Two general theorems quantify these tail probabilities: *Chebyshev's inequality* ([Section 36.1](04_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)) guarantees $P(|X - \mu| \geq k\sigma) \leq 1/k^2$ for any distribution with finite variance, while the *central limit theorem* ([Section 36.3](04_mdl-probability-statistics-03-distributions.md#sec_mdl-distributions)) shows that averages of independent draws approach a Gaussian bell curve, landing within $2$ standard errors about $95\\%$ of the time. The same arithmetic governs model evaluation: a classifier with true accuracy $0.9$ has standard error $\sqrt{0.9 \cdot 0.1 / 256} \approx 0.019$ on a single $256$-image minibatch (so $\pm 2\\%$ swings are ordinary noise), versus $0.003$ across a $10{,}000$-image test set.
 
 Notice finally that collecting more data shrinks *epistemic uncertainty* (uncertainty about the model parameter $p$, decaying as $1/\sqrt{n}$), but never reduces *aleatoric uncertainty* (the intrinsic 50/50 randomness of the next coin toss itself, or an inherently ambiguous image) (Der-Kiureghian & Ditlevsen, 2009).
 
@@ -877,7 +877,7 @@ Probability reasons forward from a model to the likelihood of outcomes, whereas 
        [Markowitz portfolio](https://en.wikipedia.org/wiki/Markowitz_model)
        problem (Markowitz, 1952). Methods for constrained problems of
        this kind are developed
-       in [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality).
+       in [Section 35.6](03_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality).
 
 1. [code] **Chebyshev for the coin-toss estimator.**
    [Eq. 1.6.1](#eq_prob_var_phat) gives the variance of the frequency $\hat{p}$

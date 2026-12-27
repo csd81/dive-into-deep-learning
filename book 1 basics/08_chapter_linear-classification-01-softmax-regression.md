@@ -147,7 +147,7 @@ $$
 \end{aligned}
 $$
 
-Just as in linear regression under squared loss, **the gradient with respect to the natural parameters $\mathbf{o}$ is simply prediction minus observation, $\hat{\mathbf{y}} - \mathbf{y}$** (a universal property of exponential-family generalized linear models; see [Generalized Linear Models](33_chapter_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-glm)). On our chicken image ($\mathbf{y} = (0, 1, 0)$​), $\nabla\_{\mathbf{o}}\\, l = (0.21, -0.31, 0.10)$: one gradient descent step boosts the chicken's logit while pushing down the cat and dog logits in exact proportion to the probability mass each rival wrongly claimed. By the chain rule through $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$, the minibatch gradient with respect to $\mathbf{W}$ is $\frac{1}{n}\mathbf{X}^\top(\hat{\mathbf{Y}} - \mathbf{Y})$, and the loss is globally *convex* in $(\mathbf{W}, \mathbf{b})$ (its Hessian with respect to $\mathbf{o}$ is the covariance matrix of a categorical draw from $\hat{\mathbf{y}}$; see Exercise [Softmax Hessian](#ex_softmax-regression-hessian)).
+Just as in linear regression under squared loss, **the gradient with respect to the natural parameters $\mathbf{o}$ is simply prediction minus observation, $\hat{\mathbf{y}} - \mathbf{y}$** (a universal property of exponential-family generalized linear models; see [Generalized Linear Models](04_mdl-probability-statistics-04-the-exponential-family.md#subsec_mdl-glm)). On our chicken image ($\mathbf{y} = (0, 1, 0)$​), $\nabla\_{\mathbf{o}}\\, l = (0.21, -0.31, 0.10)$: one gradient descent step boosts the chicken's logit while pushing down the cat and dog logits in exact proportion to the probability mass each rival wrongly claimed. By the chain rule through $\mathbf{O} = \mathbf{X}\mathbf{W} + \mathbf{b}$, the minibatch gradient with respect to $\mathbf{W}$ is $\frac{1}{n}\mathbf{X}^\top(\hat{\mathbf{Y}} - \mathbf{Y})$, and the loss is globally *convex* in $(\mathbf{W}, \mathbf{b})$ (its Hessian with respect to $\mathbf{o}$ is the covariance matrix of a categorical draw from $\hat{\mathbf{y}}$; see Exercise [Softmax Hessian](#ex_softmax-regression-hessian)).
 
 | | Linear regression | Softmax regression |
 |:--|--|--|
@@ -159,7 +159,7 @@ Just as in linear regression under squared loss, **the gradient with respect to 
 
 #### Entropy and Cross-Entropy <a id="subsec_info_theory_basics" name="subsec_info_theory_basics"></a>
 
-The name *cross-entropy* comes from Claude Shannon's information theory ([Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)). When an outcome with probability $p$ occurs, Shannon defined its *surprisal* (information content) as $-\log p$ (measured in *nats* when using natural logarithms, or *bits* when using $\log\_2$, with $1\textrm{ nat} = 1/\log 2 \approx 1.44\textrm{ bits}$). For a true distribution $\mathbf{p} = (p\_1, \ldots, p\_q)$ over $q$ classes, the expected surprisal is its *entropy*:
+The name *cross-entropy* comes from Claude Shannon's information theory ([Section 37.1](05_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)). When an outcome with probability $p$ occurs, Shannon defined its *surprisal* (information content) as $-\log p$ (measured in *nats* when using natural logarithms, or *bits* when using $\log\_2$, with $1\textrm{ nat} = 1/\log 2 \approx 1.44\textrm{ bits}$). For a true distribution $\mathbf{p} = (p\_1, \ldots, p\_q)$ over $q$ classes, the expected surprisal is its *entropy*:
 
 $$H(\mathbf{p}) = -\sum\_{j=1}^q p\_j \log p\_j,$$
 
@@ -1399,7 +1399,7 @@ To convert the standard error into a $95\\%$ confidence interval $\epsilon\_{\ma
 1. **Asymptotic normal interval (Central Limit Theorem):** For large $n$, $\epsilon\_{\mathcal{D}}(f)$ is approximately normal, falling within $1.96$ standard errors of $\epsilon(f)$ with probability $\approx 0.95$:
    $\displaystyle P\left(|\epsilon\_\mathcal{D}(f) - \epsilon(f)| \leq 1.96\sqrt{\frac{\epsilon(f)(1 - \epsilon(f))}{n}}\right) \approx 0.95.$
    At $\epsilon \approx 0.17$ and $n = 10{,}000$, the $95\\%$ normal radius is $1.96 \times 0.0038 \approx 0.007$ ($\pm 0.7$ percentage points); in the worst case ($\epsilon = 1/2$), guaranteeing a $95\\%$ radius $\leq 0.01$ takes $n \geq (1.96 \times 0.5 / 0.01)^2 = 9{,}604$ examples. This is a useful way to read the $10{,}000$-example test sets of MNIST, Fashion-MNIST, and CIFAR-10: they pin accuracy to about one point.
-2. **Finite-sample Hoeffding interval:** Because the normal approximation can undercover badly when $\epsilon(f)$ is very close to $0$ (where a small test set may observe zero mistakes and collapse the plug-in normal radius to $0$), *Hoeffding's inequality* (Hoeffding, 1963) uses only the fact that each error lies in $[0, 1]$ to give an exact bound valid for every $n$ and every distribution ([Section 36.9](33_chapter_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization)):
+2. **Finite-sample Hoeffding interval:** Because the normal approximation can undercover badly when $\epsilon(f)$ is very close to $0$ (where a small test set may observe zero mistakes and collapse the plug-in normal radius to $0$), *Hoeffding's inequality* (Hoeffding, 1963) uses only the fact that each error lies in $[0, 1]$ to give an exact bound valid for every $n$ and every distribution ([Section 36.9](04_mdl-probability-statistics-08-concentration-inequalities.md#sec_mdl-concentration-generalization)):
    $\displaystyle P\left(|\epsilon\_\mathcal{D}(f) - \epsilon(f)| \geq t\right) \leq 2\exp\left(-2nt^2\right).$
 
    <p align="right">(3.5.1)</p>
@@ -1507,7 +1507,7 @@ For continuous parameter families like linear halfspaces $f(\mathbf{x}) = \mathr
 
 <a id="fig_mdl-clf-shattering" name="fig_mdl-clf-shattering"></a>
 
-By *Sauer's lemma*, once $n \geq v$, the number of distinct labelings that a class of VC dimension $v$ can induce on $n$ points grows only polynomially—at most $(en/v)^v$ rather than $2^n$. Running a symmetrized union bound over those labelings ([Section 36.10](33_chapter_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-generalization-bounds)) yields the *VC bound*: for an absolute constant $c$, with probability at least $1 - \delta$ over the training draw $\mathcal{S}$,
+By *Sauer's lemma*, once $n \geq v$, the number of distinct labelings that a class of VC dimension $v$ can induce on $n$ points grows only polynomially—at most $(en/v)^v$ rather than $2^n$. Running a symmetrized union bound over those labelings ([Section 36.10](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-generalization-bounds)) yields the *VC bound*: for an absolute constant $c$, with probability at least $1 - \delta$ over the training draw $\mathcal{S}$,
 
 $$
 \epsilon(f) \leq \epsilon\_\mathcal{S}(f) + c\sqrt{\frac{v + \log(1/\delta)}{n}} \quad \textrm{for every } f \in \mathcal{F}.

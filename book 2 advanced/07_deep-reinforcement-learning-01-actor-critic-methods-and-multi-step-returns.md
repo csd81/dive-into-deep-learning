@@ -210,7 +210,7 @@ def mc_weight(ac, b):
     return w
 ```
 
-We train three seeds of each and plot the batch's mean return against the number of environment steps, the measure of cost that the rest of the chapter uses. `d2l.plot_curves` ([Section 39.9](37_chapter_appendix-tools-for-deep-learning.md#sec_utils)) draws the median over seeds with a band from the lowest to the highest seed. Seeds take different numbers of steps per update, so `d2l.on_grid` first interpolates every run onto a common grid of steps.
+We train three seeds of each and plot the batch's mean return against the number of environment steps, the measure of cost that the rest of the chapter uses. `d2l.plot_curves` ([Section 39.9](08_appendix-tools-for-deep-learning.md#sec_utils)) draws the median over seeds with a band from the lowest to the highest seed. Seeds take different numbers of steps per update, so `d2l.on_grid` first interpolates every run onto a common grid of steps.
 
 <a id="actor-critic-a2c-by-name-6" name="actor-critic-a2c-by-name-6"></a>
 
@@ -1209,7 +1209,7 @@ for arm, surrogate in arms.items():
     rhos[arm] = np.array(R)
 ```
 
-`d2l.plot_hist` ([Section 39.9](37_chapter_appendix-tools-for-deep-learning.md#sec_utils)) overlays the histograms of the two sets of ratios after the last pass and marks the band edges with dashed lines:
+`d2l.plot_hist` ([Section 39.9](08_appendix-tools-for-deep-learning.md#sec_utils)) overlays the histograms of the two sets of ratios after the last pass and marks the band edges with dashed lines:
 
 <a id="ppo-how-to-know-your-rl-is-broken-3" name="ppo-how-to-know-your-rl-is-broken-3"></a>
 
@@ -1702,7 +1702,7 @@ $$
 \end{aligned}
 $$
 
-Gibbs' inequality, proved in [Chapter 37](34_chapter_mdl-information-theory.md#chap_mdl-information-theory), says the remaining divergence is nonnegative and zero exactly when $\pi = \pi^\star$. $\blacksquare$
+Gibbs' inequality, proved in [Chapter 37](05_mdl-information-theory.md#chap_mdl-information-theory), says the remaining divergence is nonnegative and zero exactly when $\pi = \pi^\star$. $\blacksquare$
 
 Thus the optimum multiplies the reference by an exponential tilt $e^{r/\beta}$ and renormalizes, and the value it achieves is a log-partition function. Figure: The optimum of the penalized objective as a product draws the product for five actions. The reference there is deliberately not monotone in the reward, and its dip at the second action survives a mild tilt: the optimum reweights the reference rather than ranking the actions by reward.
 
@@ -1811,7 +1811,7 @@ the closed form with coefficient $\tilde{\beta}/k$. As $k$ grows the coefficient
 
 #### The Direction of the Divergence <a id="subsec_kl_direction" name="subsec_kl_direction"></a>
 
-The penalty $D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}})$ is the *reverse* divergence in the taxonomy of [Forward and Reverse KL](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl), an expectation under $\pi$ that can be estimated from the policy's own samples. The closed form shows how it treats an action $a$ whose reward falls short of the best by $\Delta(a) \gt  0$: relative to the best action, its probability under $\pi^\star$ is its reference probability times $e^{-\Delta(a)/\beta}$. The forward penalty $D\_{\textrm{KL}}(\pi\_{\textrm{ref}} \Vert \pi)$ is infinite for a policy that drops any action the reference takes, and its optimum keeps every action at a floor of order $\beta / \Delta(a)$ times its reference probability (exercise [Forward-KL penalty](#ex_regularized-forward-kl-penalty)). Both directions keep every action the reference takes at positive probability for every $\beta \gt  0$. They differ in how fast poor actions fade as $\beta$ shrinks: exponentially in $1/\beta$ under the reverse penalty, only linearly in $\beta$ under the forward one.
+The penalty $D\_{\textrm{KL}}(\pi \Vert \pi\_{\textrm{ref}})$ is the *reverse* divergence in the taxonomy of [Forward and Reverse KL](05_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl), an expectation under $\pi$ that can be estimated from the policy's own samples. The closed form shows how it treats an action $a$ whose reward falls short of the best by $\Delta(a) \gt  0$: relative to the best action, its probability under $\pi^\star$ is its reference probability times $e^{-\Delta(a)/\beta}$. The forward penalty $D\_{\textrm{KL}}(\pi\_{\textrm{ref}} \Vert \pi)$ is infinite for a policy that drops any action the reference takes, and its optimum keeps every action at a floor of order $\beta / \Delta(a)$ times its reference probability (exercise [Forward-KL penalty](#ex_regularized-forward-kl-penalty)). Both directions keep every action the reference takes at positive probability for every $\beta \gt  0$. They differ in how fast poor actions fade as $\beta$ shrinks: exponentially in $1/\beta$ under the reverse penalty, only linearly in $\beta$ under the forward one.
 
 ### The Soft Backup <a id="the-soft-backup" name="the-soft-backup"></a>
 

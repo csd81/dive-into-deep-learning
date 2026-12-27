@@ -33,7 +33,7 @@ $$\mathbf{x}\_{t+1} = \mathbf{A}\mathbf{x}\_t + \mathbf{B}\mathbf{u}\_t,$$
 
 <a id="eq_lqr_dynamics" name="eq_lqr_dynamics"></a>
 
-where $\mathbf{A} \in \mathbb{R}^{d \times d}$ is the state-transition matrix and $\mathbf{B} \in \mathbb{R}^{d \times m}$ is the control-input matrix (the discrete-time counterpart of the linear ODEs in [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers)). The target state is the origin $\mathbf{x} = \mathbf{0}$. Over a finite horizon of $H$ steps, we minimize the total quadratic cost
+where $\mathbf{A} \in \mathbb{R}^{d \times d}$ is the state-transition matrix and $\mathbf{B} \in \mathbb{R}^{d \times m}$ is the control-input matrix (the discrete-time counterpart of the linear ODEs in [Section 38.1](06_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers)). The target state is the origin $\mathbf{x} = \mathbf{0}$. Over a finite horizon of $H$ steps, we minimize the total quadratic cost
 
 $$J(\mathbf{x}\_0, \mathbf{u}\_{0:H-1}) = \sum\_{t=0}^{H-1} \big(\mathbf{x}\_t^\top \mathbf{Q}\mathbf{x}\_t + \mathbf{u}\_t^\top \mathbf{R}\mathbf{u}\_t\big) + \mathbf{x}\_H^\top \mathbf{Q}\_H \mathbf{x}\_H,$$
 
@@ -209,7 +209,7 @@ print(f'LQR gain K_inf:          [{K_lqr[0]:.3f}, {K_lqr[1]:.3f}]')
 print(f'closed-loop eigenvalues: {eigs_closed[0]:.4f}, {eigs_closed[1]:.4f}')
 ```
 
-At the upright fixed point, the open-loop Jacobian $\mathbf{A}$ has an unstable eigenvalue $\lambda\_1 = 1.2133 \gt  1$: any small tilt grows exponentially at over $21\\%$ per step, as seen in the phase portrait of [Section 38.1](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers). Solving the Riccati recursion with `Pendulum-v1`'s cost matrices $\mathbf{Q} = \textrm{diag}(1, 0.1)$ and $\mathbf{R} = [[0.001]]$ produces the feedback gain $\mathbf{K}\_\infty = [19.693, 5.263]$, which pulls both closed-loop eigenvalues inside the unit circle ($\lambda\_1 = 0.8537, \lambda\_2 = 0.2467$).
+At the upright fixed point, the open-loop Jacobian $\mathbf{A}$ has an unstable eigenvalue $\lambda\_1 = 1.2133 \gt  1$: any small tilt grows exponentially at over $21\\%$ per step, as seen in the phase portrait of [Section 38.1](06_mdl-dynamics-01-notation.md#sec_mdl-odes-solvers). Solving the Riccati recursion with `Pendulum-v1`'s cost matrices $\mathbf{Q} = \textrm{diag}(1, 0.1)$ and $\mathbf{R} = [[0.001]]$ produces the feedback gain $\mathbf{K}\_\infty = [19.693, 5.263]$, which pulls both closed-loop eigenvalues inside the unit circle ($\lambda\_1 = 0.8537, \lambda\_2 = 0.2467$).
 
 #### Torque Saturation and the Basin of Attraction <a id="torque-saturation-and-the-basin-of-attraction" name="torque-saturation-and-the-basin-of-attraction"></a>
 

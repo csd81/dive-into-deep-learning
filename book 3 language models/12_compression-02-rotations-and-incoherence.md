@@ -52,7 +52,7 @@ rise together. Both are coherent, and both are statements about the basis in
 which the vector is written.
 
 An orthogonal matrix $R$ changes the basis without changing the geometry.
-From [Section 33.1](30_chapter_mdl-linear-algebra-01-vectors-angles-and-projections.md#sec_mdl-geometry-linear-algebraic-ops),
+From [Section 33.1](01_mdl-linear-algebra-01-vectors-angles-and-projections.md#sec_mdl-geometry-linear-algebraic-ops),
 $\lVert R x \rVert\_2 = \lVert x \rVert\_2$ and $\langle R x, R y \rangle =
 \langle x, y \rangle$ for every pair of vectors: lengths and angles are
 preserved, so $\mathrm{rms}(R x) = \mathrm{rms}(x)$ and the denominator of
@@ -264,7 +264,7 @@ The rest of the mechanism is the sub-Gaussian tail of a signed sum, which the
 book has already established. Each coordinate of $R x$ is
 $\sum\_j h\_{ij} \varepsilon\_j x\_j / \sqrt d$, a weighted sum of independent
 Rademacher signs with fixed weights; by Hoeffding's lemma and
-[Eq. 36.9.7](33_chapter_mdl-probability-statistics-08-concentration-inequalities.md#eq_mdl-subgaussian)
+[Eq. 36.9.7](04_mdl-probability-statistics-08-concentration-inequalities.md#eq_mdl-subgaussian)
 it is sub-Gaussian with variance proxy $\sum\_j x\_j^2 / d =
 \lVert x \rVert\_2^2 / d$, and the maximum of $d$ such coordinates is
 $O(\sqrt{\log d})$ times the root mean square. The next subsection makes the
@@ -303,7 +303,7 @@ steps.
    $$P\big(\lvert y\_i \rvert \ge t \\;\big|\\; x\big) \le 2 \exp\\!\left(-\frac{d t^2}{2}\right),$$
 
    the sub-Gaussian tail of
-   [Eq. 36.9.7](33_chapter_mdl-probability-statistics-08-concentration-inequalities.md#eq_mdl-subgaussian)
+   [Eq. 36.9.7](04_mdl-probability-statistics-08-concentration-inequalities.md#eq_mdl-subgaussian)
    with variance proxy $\sigma^2 = 1/d$.
 
 4. **The maximum over coordinates.** A union bound over the $d$ coordinates
@@ -770,7 +770,7 @@ coordinates. It is worth asking how much a scalar grid leaves on the table
 against the information-theoretic limit, because the answer is a fixed
 number of bits per coordinate, independent of the rotation. The question is
 the rate–distortion problem of
-[Rate–Distortion](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-rate-distortion):
+[Rate–Distortion](05_mdl-information-theory-05-mutual-information.md#subsec_mdl-rate-distortion):
 a source with variance $\sigma^2$ is reconstructed with mean squared error
 $D$, and the rate–distortion function is
 

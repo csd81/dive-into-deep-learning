@@ -609,7 +609,7 @@ where $L$ is the mean cross-entropy loss over the minibatch and $\\|\mathbf{W}\\
 
 #### Local Rules for Matrices <a id="local-rules-for-matrices" name="local-rules-for-matrices"></a>
 
-For any matrix $\mathbf{A}$, we write $\partial J / \partial \mathbf{A}$ for the matrix of partial derivatives $(\partial J / \partial a\_{ij})$ of the *exact same shape* as $\mathbf{A}$. Three local vector--Jacobian rules ([Backward Rules of a Layer](31_chapter_mdl-calculus-03-matrix-calculus.md#subsec_mdl-layer-vjp)) handle every layer of an MLP:
+For any matrix $\mathbf{A}$, we write $\partial J / \partial \mathbf{A}$ for the matrix of partial derivatives $(\partial J / \partial a\_{ij})$ of the *exact same shape* as $\mathbf{A}$. Three local vector--Jacobian rules ([Backward Rules of a Layer](02_mdl-calculus-03-matrix-calculus.md#subsec_mdl-layer-vjp)) handle every layer of an MLP:
 
 1. **Matrix multiplication ($\mathbf{A} = \mathbf{X}\mathbf{W}$ with $\mathbf{X} \in \mathbb{R}^{n \times d}, \mathbf{W} \in \mathbb{R}^{d \times h}$):** Given upstream gradient $\mathbf{G} = \partial J / \partial \mathbf{A} \in \mathbb{R}^{n \times h}$, since $a\_{ij} = \sum\_r x\_{ir} w\_{rj}$, the chain rule yields $\partial J / \partial w\_{rj} = \sum\_i x\_{ir} g\_{ij}$ and $\partial J / \partial x\_{ir} = \sum\_j g\_{ij} w\_{rj}$, or in matrix form:
    $\displaystyle \frac{\partial J}{\partial \mathbf{W}} = \mathbf{X}^\top \mathbf{G}, \qquad \frac{\partial J}{\partial \mathbf{X}} = \mathbf{G}\\,\mathbf{W}^\top.$

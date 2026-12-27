@@ -140,7 +140,7 @@ one Euler step of the probability-flow ODE $d\bar{\mathbf{x}} / d\bar\sigma =
 $\bar\sigma\_s / \bar\sigma\_t$. On every Gaussian path, then, DDIM is
 Euler's method, and with $\eta = 0$ `ddim_sample` and `ode_sample` on the
 same levels compute one function in two coordinate systems.
-[Deterministic Sampling and Guidance](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance) proves the equivalence, together with the two extreme cases: a single data point is
+[Deterministic Sampling and Guidance](06_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance) proves the equivalence, together with the two extreme cases: a single data point is
 integrated without error by strides of any length, because
 $\hat{\boldsymbol\epsilon}$ is then constant along each trajectory, and
 Gaussian data shrink at every stride (Figure: (a) Each forward pair $(x\_0,\epsilon)$ of the standardized mixture…).
@@ -163,7 +163,7 @@ There is a good argument for fresh noise. The ancestral step of
 step, which leaves the current distribution $p\_t$ in place and pulls stray
 points back toward it, and an Euler step of the probability-flow ODE; every
 reverse process that injects noise and keeps the marginals splits the same
-way ([Time Reversal](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal)). A stochastic sampler therefore keeps
+way ([Time Reversal](06_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal)). A stochastic sampler therefore keeps
 pulling its state toward the model's distribution, and an error made at one
 step may be partly forgotten at the next. A deterministic sampler carries
 every error to the end.
@@ -291,7 +291,7 @@ we use a score that penalizes error in either direction.
 
 Euler's method holds the slope fixed across a step, so its error over the
 whole run falls only in proportion to the step size. Heun's method
-([Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)) takes the Euler step as a trial,
+([Section 38.2](06_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)) takes the Euler step as a trial,
 evaluates the slope again at the trial point, and moves with the average of
 the two slopes:
 
@@ -322,7 +322,7 @@ one-dimensional mixture with the exact field, Heun's method on an even grid
 loses to Euler's below about forty evaluations, while on a grid crowded
 toward the data it wins at every budget, and the same crowding more than
 doubles the error of Euler's method
-([Sampling with a Learned Field](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-sampling-learned-dynamics)).
+([Sampling with a Learned Field](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-sampling-learned-dynamics)).
 Karras et al. (2022) separated two choices that earlier
 samplers had made together, the order of the method and the placement of its
 steps, and crowd the steps by spacing $\bar\sigma^{1/\rho}$ evenly,
@@ -1156,7 +1156,7 @@ $$
 
 <a id="eq_diffusion-elbo" name="eq_diffusion-elbo"></a>
 
-This is the *evidence lower bound* (ELBO) of variational inference ([Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)) with its sign flipped. In most latent-variable models $q$ has to be learned so that it comes close to the true posterior; here the forward chain supplies it, and nothing about it is learned. The gap in the inequality is $D\_{\textrm{KL}}\big(q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0) \\,\\|\\, p\_{\boldsymbol\theta}(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0)\big)$, so the bound is tight when the learned reverse chain, given $\mathbf{x}\_0$, retraces the forward chain. Averaged over the data, the bound is at least the cross-entropy $\mathbb{E}\_{p}[-\log p\_{\boldsymbol\theta}(\mathbf{x}\_0)] = H(p) + D\_{\textrm{KL}}(p \\,\\|\\, p\_{\boldsymbol\theta})$, so a model that drops a mode pays on every point of it.
+This is the *evidence lower bound* (ELBO) of variational inference ([Section 36.7](04_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)) with its sign flipped. In most latent-variable models $q$ has to be learned so that it comes close to the true posterior; here the forward chain supplies it, and nothing about it is learned. The gap in the inequality is $D\_{\textrm{KL}}\big(q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0) \\,\\|\\, p\_{\boldsymbol\theta}(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0)\big)$, so the bound is tight when the learned reverse chain, given $\mathbf{x}\_0$, retraces the forward chain. Averaged over the data, the bound is at least the cross-entropy $\mathbb{E}\_{p}[-\log p\_{\boldsymbol\theta}(\mathbf{x}\_0)] = H(p) + D\_{\textrm{KL}}(p \\,\\|\\, p\_{\boldsymbol\theta})$, so a model that drops a mode pays on every point of it.
 
 To compare the two chains we substitute their factorizations, the product above for $p\_{\boldsymbol\theta}$ and $q(\mathbf{x}\_{1:T} \mid \mathbf{x}\_0) = \prod\_k q(\mathbf{x}\_k \mid \mathbf{x}\_{k-1})$, which splits the bound into one term per step:
 
@@ -1338,13 +1338,13 @@ _, ema, _ = d2l.train_regression(
     lambda: mix.sample(512), 20_000, cosine=True, ema_half_life=700)
 ```
 
-Along a trajectory of $d\mathbf{x}/dt = \mathbf{u}\_t(\mathbf{x})$ the log-density changes at the rate $-\nabla \cdot \mathbf{u}\_t$: where the flow spreads points apart, the density thins. This is the instantaneous change of variables of [Continuous Normalizing Flows](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-continuous-normalizing-flows). Integrating from a data point at a small time $t\_{\min}$ to $t = 1$, where the density is a standard Gaussian, gives
+Along a trajectory of $d\mathbf{x}/dt = \mathbf{u}\_t(\mathbf{x})$ the log-density changes at the rate $-\nabla \cdot \mathbf{u}\_t$: where the flow spreads points apart, the density thins. This is the instantaneous change of variables of [Continuous Normalizing Flows](06_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-continuous-normalizing-flows). Integrating from a data point at a small time $t\_{\min}$ to $t = 1$, where the density is a standard Gaussian, gives
 
 $$
 \log p(\mathbf{x}\_{t\_{\min}}) = \log \mathcal{N}(\mathbf{x}\_1; \mathbf{0}, \mathbf{I}) + \int\_{t\_{\min}}^{1} \nabla \cdot \mathbf{u}\_t(\mathbf{x}\_t)\\, dt.
 $$
 
-`pf_nll` integrates the point and its accumulated divergence together on 100 steps that crowd toward the data, where the field changes fastest. It uses the classical fourth-order Runge--Kutta method ([Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)), a relative of Heun's method of [Section 17.5](#sec_diffusion-samplers) that evaluates the field four times per step. The velocity comes from the noise prediction through the conversions of [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths). The divergence is the trace of the $2 \times 2$ Jacobian, one forward-mode derivative per coordinate; in $d$ dimensions that is $d$ derivatives per evaluation, which is why an image needs a cheaper estimate (Exercise [Likelihoods in many dimensions](#ex_design-space-hutchinson)). We start at $t\_{\min} = 0.001$, where the noise is about $1\\%$ of the signal, and take the mixture's exact noise prediction as the reference.
+`pf_nll` integrates the point and its accumulated divergence together on 100 steps that crowd toward the data, where the field changes fastest. It uses the classical fourth-order Runge--Kutta method ([Section 38.2](06_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)), a relative of Heun's method of [Section 17.5](#sec_diffusion-samplers) that evaluates the field four times per step. The velocity comes from the noise prediction through the conversions of [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths). The divergence is the trace of the $2 \times 2$ Jacobian, one forward-mode derivative per coordinate; in $d$ dimensions that is $d$ derivatives per evaluation, which is why an image needs a cheaper estimate (Exercise [Likelihoods in many dimensions](#ex_design-space-hutchinson)). We start at $t\_{\min} = 0.001$, where the noise is about $1\\%$ of the signal, and take the mixture's exact noise prediction as the reference.
 
 <a id="design-space-a-number-for-the-mixture-1" name="design-space-a-number-for-the-mixture-1"></a>
 
@@ -1406,7 +1406,7 @@ $$
 
 We can predict the split before the cell prints it. In two dimensions at a noise level of $0.01$ the first part is about $-7.3$ nats, the log-normalizer of a very narrow Gaussian. The second is about $1$, half the expected squared error of a network that cannot tell noise this small from the data's own variation, so $L\_0 \approx -6.3$. If the whole bound is near 2.5 nats, the integral alone must be about $2.5 + 6.3 \approx 8.8$ nats. Neither part is a likelihood; only the sum bounds one.
 
-`bound` estimates the integral by Monte Carlo, with $\lambda$ uniform and stratified. Pinning the bound down to $0.01$ nats takes a few million network evaluations. The difference between two predictors takes far fewer when both see the same points, levels and noise, because most of the Monte Carlo noise is then common to both and cancels ([Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)); `bound` therefore evaluates a list of predictors on shared draws.
+`bound` estimates the integral by Monte Carlo, with $\lambda$ uniform and stratified. Pinning the bound down to $0.01$ nats takes a few million network evaluations. The difference between two predictors takes far fewer when both see the same points, levels and noise, because most of the Monte Carlo noise is then common to both and cancels ([Paired Comparisons](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)); `bound` therefore evaluates a list of predictors on shared draws.
 
 <a id="design-space-a-number-for-the-mixture-3" name="design-space-a-number-for-the-mixture-3"></a>
 
@@ -1592,7 +1592,7 @@ $$
 \mathcal{L}\_w = \mathbb{E}\_{\lambda \sim p}\Big[\frac{w(\lambda)}{2\\, p(\lambda)}\\, \mathbb{E}\big\\|\hat{\boldsymbol\epsilon}\_{\boldsymbol\theta}(\mathbf{x}\_\lambda, \lambda) - \boldsymbol\epsilon\big\\|^2\Big],
 $$
 
-the importance-sampling identity of [Rejection and Importance Sampling](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-importance), so $p(\lambda)$ changes only the variance of the estimate. The choice still matters. Uniform $t$ on the linear- $\beta$ VP path spends almost half its draws below $\lambda = -3$ (panel (b) of Figure: Diffusion objectives as weightings of the noise error over the log…), where the bound's integrand is small: $\mathbf{x}\_t$ there is nearly the noise itself, and predicting the noise from it is easy. Nichol & Dhariwal (2021) moved to the cosine path for this reason. To estimate the bound itself, they also drew its steps by importance (Exercise [The weights of the bound](#ex_design-space-weights-of-the-bound)).
+the importance-sampling identity of [Rejection and Importance Sampling](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-importance), so $p(\lambda)$ changes only the variance of the estimate. The choice still matters. Uniform $t$ on the linear- $\beta$ VP path spends almost half its draws below $\lambda = -3$ (panel (b) of Figure: Diffusion objectives as weightings of the noise error over the log…), where the bound's integrand is small: $\mathbf{x}\_t$ there is nearly the noise itself, and predicting the noise from it is easy. Nichol & Dhariwal (2021) moved to the cosine path for this reason. To estimate the bound itself, they also drew its steps by importance (Exercise [The weights of the bound](#ex_design-space-weights-of-the-bound)).
 
 In practice nobody divides by $p(\lambda)$, so a time distribution is a weighting in disguise. A common one is the *logit-normal* of Esser et al. (2024), $t = 1/(1 + e^{-(m + s n)})$ with $n \sim \mathcal{N}(0, 1)$: the center $m$ moves the times along the path, the spread $s$ sets how tightly they cluster, and $m = 0$ concentrates them around $t = \tfrac12$. Used without division at $m = 0$, it multiplies the weighting of the loss by a bump around the middle of the path.
 
@@ -1613,7 +1613,7 @@ In the columns of Karras et al., who call their own method EDM, three models of 
 | flow matching | linear, $t$ uniform | velocity | Euler or an adaptive ODE solver |
 | EDM | $\log \bar\sigma \sim \mathcal{N}(-1.2, 1.2^2)$, weight $1/c\_{\mathrm{out}}^2$ | preconditioned clean image | Heun on the $\rho = 7$ grid |
 
-NCSN (Song, 2019) ([Scores Across Noise Levels](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-based-generative-modeling)) never scales the data ($\alpha = 1$), the *variance-exploding* view. EDM works in these coordinates on every path, $\bar{\mathbf{x}} = \mathbf{x}/\alpha$ with noise level $\bar\sigma = \sigma/\alpha$, as `ode_sample` does.
+NCSN (Song, 2019) ([Scores Across Noise Levels](06_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-based-generative-modeling)) never scales the data ($\alpha = 1$), the *variance-exploding* view. EDM works in these coordinates on every path, $\bar{\mathbf{x}} = \mathbf{x}/\alpha$ with noise level $\bar\sigma = \sigma/\alpha$, as `ode_sample` does.
 
 EDM's new column is this parameterization: what the network outputs, and how its input and output are scaled. Two considerations decide it. The first is scale. The network $F$ shares its weights across noise levels, so it should see inputs and produce outputs of unit variance at every level. For data of zero mean and standard deviation $\sigma\_{\mathrm{data}}$, the denoiser is
 
@@ -1849,8 +1849,8 @@ Reversing the forward noising chain defines a latent-variable model whose negati
     1. Show that the noise loss on the cosine path with $t$ uniform has $w(\lambda) \propto \mathrm{sech}(\lambda/2)$, and compute $w$ for the noise loss and the $\mathbf{v}$-loss on the linear- $\beta$ VP path `vp`.
     1. Which of these weightings are monotone in $\lambda$? Which noise levels does the noise loss on the VP path downweight relative to the $\mathbf{v}$-loss on the same path, and by what factor at its last step?
     1. (Code.) By the first part, the $\mathbf{v}$-loss on the cosine path and the velocity loss on the linear path are one objective, yet the comparison of the text trains two different networks with them. Evaluate the two first-seed models of the comparison at single noise levels, as the last cell of the comparison does, after converting both outputs to noise predictions at the same $\lambda$ with `make_pred`. At which levels do they differ? The two paths feed the network the same point at different scales: which scale does each path's input have at $t = 1/2$, and how could the difference explain what you see?
-1. <a id="ex_design-space-hutchinson" name="ex_design-space-hutchinson"></a>[code] **Likelihoods in many dimensions.** ● In $d$ dimensions the exact divergence in `pf_nll` takes $d$ forward-mode derivatives per evaluation. Replace it by the Hutchinson trace estimate $\mathbf{r}^\top (\partial \mathbf{u}/\partial \mathbf{x})\\, \mathbf{r}$ of [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf) with one Rademacher vector $\mathbf{r}$ per step, which takes one derivative (Grathwohl et al., 2018).
-    1. Show that the resulting estimate of $\log p$ is unbiased. The variance of one probe is derived in the first part of Exercise [Variance of the Hutchinson estimator](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#ex_mdl-odes-solvers-hutchinson-variance) of [Section 38.3](35_chapter_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf); measure the standard deviation of the estimate per point on the mixture, and compare it with the gap of a few thousandths of a nat between the trained network and the exact field. How many probes per step, or how many points, does resolving that gap take?
+1. <a id="ex_design-space-hutchinson" name="ex_design-space-hutchinson"></a>[code] **Likelihoods in many dimensions.** ● In $d$ dimensions the exact divergence in `pf_nll` takes $d$ forward-mode derivatives per evaluation. Replace it by the Hutchinson trace estimate $\mathbf{r}^\top (\partial \mathbf{u}/\partial \mathbf{x})\\, \mathbf{r}$ of [Section 38.3](06_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf) with one Rademacher vector $\mathbf{r}$ per step, which takes one derivative (Grathwohl et al., 2018).
+    1. Show that the resulting estimate of $\log p$ is unbiased. The variance of one probe is derived in the first part of Exercise [Variance of the Hutchinson estimator](06_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#ex_mdl-odes-solvers-hutchinson-variance) of [Section 38.3](06_mdl-dynamics-03-neural-odes-adjoints-and-continuous-flows.md#sec_mdl-neural-odes-cnf); measure the standard deviation of the estimate per point on the mixture, and compare it with the gap of a few thousandths of a nat between the trained network and the exact field. How many probes per step, or how many points, does resolving that gap take?
     1. Apply the estimate to the base model of the comparison (the velocity on the linear path) on 100 test images, after adding uniform noise of the width of one gray level, $2/255$, to each pixel. Report the result in bits per dimension, $\big(-\log p(\mathbf{x})/d + \log 127.5\big)/\log 2$, which counts the bits per pixel of the 8-bit image. A density that is uniform over the 256 gray levels scores exactly 8 bits; a working model scores far less, a few bits or fewer, and a value near or above 8 usually means a missing $\log 127.5$ or a sign error. What would 15,000 updates change?
 1. <a id="ex_design-space-resolution-schedule" name="ex_design-space-resolution-schedule"></a>**Resolution and the schedule.** Write $\mathrm{SNR}\_t = \alpha\_t^2/\sigma\_t^2$ for data with unit variance per pixel.
     1. Show that multiplying the data by a constant $\kappa$ multiplies the ratio of signal to noise variance in $\mathbf{x}\_t$ by $\kappa^2$ at every $t$.

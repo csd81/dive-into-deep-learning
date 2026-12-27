@@ -31,7 +31,7 @@ queueing, prefill and all the decode steps; throughput is completed requests
 per second. Client-observed timestamps include network and client overhead;
 server-measured timestamps do not, so the two differ and the difference is
 itself measured. The metric definitions are those of
-[Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
+[Model Serving](08_appendix-tools-for-deep-learning.md#sec_model_serving)
 and are restated here in one paragraph.
 
 | metric | starts | ends | what it includes |
@@ -275,7 +275,7 @@ leakage and idle power over more tokens, and rises little after the knee; the
 sweep measures that shape rather than assuming it. The cost per million tokens
 is the hardware chapter's arithmetic with this energy and the rental or
 amortized price, linked to
-[Cloud Computing](37_chapter_appendix-tools-for-deep-learning.md#sec_cloud_instances);
+[Cloud Computing](08_appendix-tools-for-deep-learning.md#sec_cloud_instances);
 the host's power is not counted, and `nvidia-smi --query-gpu=power.draw` reports
 per GPU, so a co-tenant notebook contaminates the sample and the energy column
 falls back to a committed run when the slot is not alone.
@@ -293,7 +293,7 @@ limit, so the energy per token is flat or rises slightly. The cost per million
 tokens then combines the energy with a price from
 [Cost per Token](06_hardware.md#subsec_lm_hw_cost) and the rental
 or amortized price of
-[Cloud Computing](37_chapter_appendix-tools-for-deep-learning.md#sec_cloud_instances);
+[Cloud Computing](08_appendix-tools-for-deep-learning.md#sec_cloud_instances);
 the host's memory, CPU and network power are outside the column, and the
 notebook says so beside the table rather than quoting a total cost per million
 tokens as if it were a total cost. A co-tenant process on the card raises the
@@ -305,7 +305,7 @@ One paragraph on exported graphs belongs here because an engine's step is what
 it replays: a compiled graph exported through `torch.export`, ONNX or
 TensorRT-LLM is the artifact that the production engine runs, and it is the
 serving form of the graphs of 29.1. The usage of these tools is left to
-[Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving).
+[Model Serving](08_appendix-tools-for-deep-learning.md#sec_model_serving).
 The distinction that matters for the curves of this section is that the graph
 is captured once and replayed for every step, so its capture cost is paid by
 the warm-up requests and its replay cost is in every steady-state step; a
@@ -766,7 +766,7 @@ come: Azure's LLM inference traces and the Splitwise analysis of them, BurstGPT
 and Mooncake, and `vllm bench serve` as the reference client. The chapter's
 reference server is vLLM; SGLang and the other engines are named in later
 sections where they have a mechanism the section needs, and the appendix's
-[Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
+[Model Serving](08_appendix-tools-for-deep-learning.md#sec_model_serving)
 is where running an engine as a user and its client contract belong. The
 definitions of TTFT, TPOT and throughput are that section's; this section adds
 the pair-of-limits contract and the goodput curve. The later sections of the
@@ -3532,8 +3532,8 @@ is [Positional Information](02_attention-02-positional-information.md#sec_positi
 the non-prefix reuse that this section excludes as approximate is the KV-cache
 selection and eviction literature of
 [KV-Cache Eviction and Selective Reading](13_inference-03-kv-cache-quantization.md#sec_lm_kv_eviction).
-The appendix's [Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
-with its toy prefix cache ([fig_tools_prefix_cache](37_chapter_appendix-tools-for-deep-learning.md#fig_tools_prefix_cache))
+The appendix's [Model Serving](08_appendix-tools-for-deep-learning.md#sec_model_serving)
+with its toy prefix cache ([fig_tools_prefix_cache](08_appendix-tools-for-deep-learning.md#fig_tools_prefix_cache))
 is superseded by this section; Smola's efficiency notes give the
 copy-against-recompute framing of the capacity question, and
 [Inside vLLM](https://blog.vllm.ai/2025/09/05/anatomy-of-vllm.html) describes

@@ -833,7 +833,7 @@ together. Note also how
 empty the matrix is: only 2% of its 324 million cells hold a count.
 
 Pointwise mutual information corrects for frequency
-([Pointwise Mutual Information](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-pmi)). It compares how often a pair occurs with how
+([Pointwise Mutual Information](05_mdl-information-theory-05-mutual-information.md#subsec_mdl-pmi)). It compares how often a pair occurs with how
 often it would occur if the two words were placed independently. Write
 $p(w, o) = X\_{wo} / \sum\_{w', o'} X\_{w'o'}$ for the share of all pairs
 that are $(w, o)$, and $p(w)$ and $p(o)$ for its row and column sums.
@@ -1272,8 +1272,8 @@ arrived as a neural network, trained by stochastic gradient descent on
 billions of words, turns out to approximate a table of statistics that we
 could have written down from the counts. The appendix asks for the proof
 in full, for any noise distribution (Exercise
-[Negative sampling as shifted PMI](34_chapter_mdl-information-theory-06-estimating-mutual-information.md#ex_mdl-mutual-information-negative-sampling-pmi) of
-[Section 37.7](34_chapter_mdl-information-theory-06-estimating-mutual-information.md#sec_mdl-mi-estimation)).
+[Negative sampling as shifted PMI](05_mdl-information-theory-06-estimating-mutual-information.md#ex_mdl-mutual-information-negative-sampling-pmi) of
+[Section 37.7](05_mdl-information-theory-06-estimating-mutual-information.md#sec_mdl-mi-estimation)).
 
 With $\alpha = 0.75$ the offset stays, and it depends on the context word
 alone. A rare word is drawn as noise more often than its frequency,
@@ -1383,7 +1383,7 @@ factorization of counts draws no noise words. A shift of $\log 5 \approx
 Exercise [The optimum for other numbers of noise words](#ex_lm_we-toy-k).
 
 The best factorization of a given rank is known in closed form. By the
-Eckart--Young theorem ([Best Low-Rank Approximation](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young)), the truncated
+Eckart--Young theorem ([Best Low-Rank Approximation](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-eckart-young)), the truncated
 SVD that keeps the $k$ largest singular values is the best rank- $k$
 approximation in the Frobenius norm. Its error is the square root of the
 sum of the squared singular values left out. As word vectors we take
@@ -4030,7 +4030,7 @@ the stored values. Every prediction outside the 124 near ties repeats.
 #### Baselines on Word Counts <a id="baselines-on-word-counts" name="baselines-on-word-counts"></a>
 
 Is pretraining needed at all? The classical floor is naive Bayes on word
-counts ([Section 36.11](33_chapter_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-naive_bayes)), which treats the words of a text as
+counts ([Section 36.11](04_mdl-probability-statistics-09-uniform-convergence-and-generalization.md#sec_mdl-naive_bayes)), which treats the words of a text as
 independent once the class is known, so that training is counting and
 prediction is multiplying. A pair becomes two bags of words, with premise
 and hypothesis words kept apart by a prefix.
@@ -5060,7 +5060,7 @@ $\tau = 0.05$ a cosine difference of 0.1 becomes a logit difference of 2.
 The loss is InfoNCE (Oord et al., 2018). The mathematics appendix
 proves that it bounds the mutual information $I$ between question and
 passage from below, $I \geq \log B - \ell$, a bound that never exceeds
-$\log B$ ([InfoNCE](34_chapter_mdl-information-theory-06-estimating-mutual-information.md#sec_mdl-infonce)). With 64 candidates the loss can
+$\log B$ ([InfoNCE](05_mdl-information-theory-06-estimating-mutual-information.md#sec_mdl-infonce)). With 64 candidates the loss can
 certify at most $\log 64 \approx 4.16$ nats, however good the model; a
 larger batch raises the ceiling.
 
@@ -7910,7 +7910,7 @@ together: two neighbors closer together than their quantization errors can
 swap places.
 
 A product quantizer compresses each vector as a low-rank approximation does
-([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)), but where a rank- $r$ approximation projects
+([Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)), but where a rank- $r$ approximation projects
 every vector onto one shared subspace, the quantizer picks for each block one
 of finitely many points: its reconstructions form a grid, not a subspace.
 `ProductQuantizer` fits one codebook per block and stores each index in a
@@ -10392,7 +10392,7 @@ and supported.
 In the report each rate carries a 95% interval that resamples documents,
 since questions drafted from one document share its difficulty, and each
 difference between arms is paired over the same questions
-([Section 18.5](02_pretrained.md#sec_lm_eval_suites), [Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)).
+([Section 18.5](02_pretrained.md#sec_lm_eval_suites), [Paired Comparisons](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)).
 
 One row of the report is worth predicting before it is read.
 `base-repeat` sends the same 240 prompts to the same model with greedy
@@ -11599,7 +11599,7 @@ The form is general. Take any marginal likelihood over a latent choice $z$,
 and differentiate its logarithm with respect to the parameters of
 $p(z \mid x)$. The result is an expectation under the posterior,
 $\nabla \log p(y \mid x) = \mathbb{E}\_{p(z \mid x, y)}[\nabla \log p(z \mid x)]$,
-the same posterior that the E-step of [Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)
+the same posterior that the E-step of [Section 36.7](04_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)
 computes. For a softmax prior it is posterior minus prior. The cell checks
 the gradient against autograd, the bound for every $k$, the two
 marginalizations for one and three documents, and the case by hand.

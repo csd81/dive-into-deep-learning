@@ -376,7 +376,7 @@ with temperature $\tau = 2$:
 $$\mathcal{L}\_{\text{KD}} = \tau^2 \\, D\_{\text{KL}}\\!\left(\mathrm{softmax}(z\_{\text{teacher}}/\tau) \\,\Big\Vert\\, \mathrm{softmax}(z\_{\text{student}}/\tau)\right),$$
 
 the soft-target distillation of
-[Knowledge Distillation](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-distillation),
+[Knowledge Distillation](05_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-distillation),
 whose gradient with respect to the student's logits is the difference of the
 two softened distributions scaled by $\tau$. Everything else is matched to F:
 the tokens and their order, the optimizer, the two-point learning-rate grid,
@@ -1546,13 +1546,13 @@ where $h^{\text{in}}\_{l,t}$ is the residual vector at token $t$ before block $l
 **What each costs and what each buys.** Width pruning of 25 percent of the MLP removes $0.25 \times 28 \times 3 \times 2048 \times 6144 = 264.2$ million of the 1.720 billion parameters, leaving 1.456 billion and 2.91 GB in BF16; depth pruning of five blocks removes $5 \times 50.33 = 251.6$ million block parameters, leaving 1.469 billion and 2.94 GB. The two removals are nearly the same size in parameters, which is what makes their comparison fair. Both models speed up decode, prefill and every batch in proportion to their smaller matrices, because the kernel sees ordinary dense GEMMs; both lose more quality without recovery than unstructured pruning at the same number of removed parameters, because the removed unit takes a whole direction of computation with it. The recovery of the next subsection is what makes the structured route practical; Minitron is the large-scale version of the same recipe.
 
 The low-rank factorization baseline of
-[Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)
-is a third structured option and is measured in one cell, not as a main arm: for a weight matrix, keeping the top $r$ singular directions is the best rank-$r$ approximation in the squared Frobenius sense ([Eq. 33.5.10](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-eckart-young)), the Eckart–Young theorem. It changes the layer's shape to two thin factors and needs two GEMMs per layer; on the calibration loss it is the exact optimum of a constrained problem, but on the model's validation perplexity it ranks the layers more finely than the neuron norm, and this section reports the baseline cell without turning it into an arm. The LoRA recovery of [Recovery by Distillation](#prune-recovery) is a low-rank addition in the same family.
+[Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)
+is a third structured option and is measured in one cell, not as a main arm: for a weight matrix, keeping the top $r$ singular directions is the best rank-$r$ approximation in the squared Frobenius sense ([Eq. 33.5.10](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#eq_mdl-eckart-young)), the Eckart–Young theorem. It changes the layer's shape to two thin factors and needs two GEMMs per layer; on the calibration loss it is the exact optimum of a constrained problem, but on the model's validation perplexity it ranks the layers more finely than the neuron norm, and this section reports the baseline cell without turning it into an arm. The LoRA recovery of [Recovery by Distillation](#prune-recovery) is a low-rank addition in the same family.
 
 ### Recovery by Distillation <a id="prune-recovery" name="prune-recovery"></a>
 
 A structured-pruned model has lost whole neurons or whole blocks, and the first step of repair is training it again. Training it against the next token alone throws away what the original model knew beyond the hard label; the recipe the notebook runs is **distillation from the original model**, the soft-target method of
-[Knowledge Distillation](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-distillation):
+[Knowledge Distillation](05_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-distillation):
 the original BF16 model is the frozen teacher, the pruned model is the student, and the loss on a training slice of FineWeb-Edu is the forward KL between the teacher's and the student's next-token distributions plus a small next-token term:
 
 $$\mathcal{L}\_{\text{rec}} = D\_{\text{KL}}\\!\left(p\_{\text{teacher}} \\,\Big\Vert\\, p\_{\text{student}}\right) + 0.1 \\; \mathcal{L}\_{\text{next-token}},$$
@@ -1983,7 +1983,7 @@ methods: SparseGPT's layer-wise objective is invariant to rotating the
 weights and inputs if the grid and the sparsity pattern are expressed in the
 rotated basis, so a rotated SparseGPT is the same sweep on a different
 matrix. **Low-rank factorization** (the Eckart–Young cell of
-[Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
+[Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
 and the LoRA adapters of [Section 24.4](08_finetuning.md#sec_lm_lora)
 are the structured alternative that keeps every layer's width: factorizing a
 required rank is the best Frobenius approximation to a matrix, and the

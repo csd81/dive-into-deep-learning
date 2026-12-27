@@ -912,7 +912,7 @@ The encoder--decoder architecture maps a variable-length source sequence to a va
        without error requires $Nb \ge 4T$.
     1. Let $p$ be the per-letter accuracy of the decoder, measured as in
        this section with the correct previous letters as input. Use Fano's
-       inequality ([Fano's Inequality](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-fano)) and the chain rule of mutual
+       inequality ([Fano's Inequality](05_mdl-information-theory-05-mutual-information.md#subsec_mdl-fano)) and the chain rule of mutual
        information to show that at least
        $T\\,(4 - H\_\textrm{b}(1 - p) - (1 - p)\log\_2 15)$ bits about the
        string came through $\mathbf{c}$, where $H\_\textrm{b}$ is the binary
@@ -1453,7 +1453,7 @@ Parameterizing $\lambda = -e^\theta \lt  0$ and $\Delta \gt  0$ guarantees $\bar
 
 <a id="fig_ssm_discretization" name="fig_ssm_discretization"></a>
 
-For a diagonal $\mathbf{A}$, ZOH applies elementwise: $\bar{a}\_n = e^{\Delta \lambda\_n}$ and $\bar{b}\_n = (e^{\Delta \lambda\_n} - 1) b\_n / \lambda\_n$ (computed via `expm1` to avoid catastrophic cancellation when $\Delta\lambda\_n$ is small; for the dense matrix exponential $\bar{\mathbf{A}} = e^{\Delta\mathbf{A}}$, see [Linear Systems with an Input](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-driven-linear)).
+For a diagonal $\mathbf{A}$, ZOH applies elementwise: $\bar{a}\_n = e^{\Delta \lambda\_n}$ and $\bar{b}\_n = (e^{\Delta \lambda\_n} - 1) b\_n / \lambda\_n$ (computed via `expm1` to avoid catastrophic cancellation when $\Delta\lambda\_n$ is small; for the dense matrix exponential $\bar{\mathbf{A}} = e^{\Delta\mathbf{A}}$, see [Linear Systems with an Input](06_mdl-dynamics-01-notation.md#subsec_mdl-ode-driven-linear)).
 
 Real-valued S4D initializes $\lambda\_n = -n$ for $n = 1, \ldots, N$ (the diagonal of the HiPPO legendre projection matrix (Gu et al., 2020)) and draws each channel's step size $\Delta$ log-uniformly from $[0.001, 0.1]$. With $N = 16$, initial half-lives span from under half a step ($\Delta = 0.1, \lambda = -16$) to 693 steps ($\Delta = 0.001, \lambda = -1$), covering the shaded band of Figure: Zero-order hold turns a real rate $\lambda \lt  0$ into a decay per step… before a single gradient step is taken.
 
@@ -1673,7 +1673,7 @@ Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mat
    rule uses $\bar{a} = 1 + \Delta\lambda$, the backward Euler rule
    $\bar{a} = 1/(1 - \Delta\lambda)$, and the bilinear rule $\bar{a} = (1 +
    \Delta\lambda/2)/(1 - \Delta\lambda/2)$
-   ([Stiffness and Implicit Methods](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-stiffness-implicit) studies the two Euler rules as
+   ([Stiffness and Implicit Methods](06_mdl-dynamics-02-numerical-solvers.md#sec_mdl-stiffness-implicit) studies the two Euler rules as
    solvers of a differential equation).
     1. For each rule, find the step sizes $\Delta$ for which every
        $\lambda \lt  0$ gives $|\bar{a}| \lt  1$. Which rule can make a stable

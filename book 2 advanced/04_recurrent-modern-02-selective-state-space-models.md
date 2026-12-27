@@ -1604,7 +1604,7 @@ where $(\mathbf{K}\_t^\top \mathbf{K}\_t)^{-1}$ is replaced by the pseudoinverse
 - **The delta rule** takes one online stochastic gradient step per token toward [Eq. 12.7.6](#eq_dn-least-squares), while **Gated DeltaNet** adds weight decay ($a\_t \lt  1$) before each step. Replacing the explicit gradient step by the proximal implicit step $\arg\min\_{\mathbf{S}} \frac{1}{2}\\|\mathbf{S} - \mathbf{S}\_{t-1}\\|^2 + \frac{\beta\_t}{2}\\|\mathbf{S}\mathbf{k}\_t - \mathbf{v}\_t\\|^2$ yields the normalized step size $\beta\_t / (1 + \beta\_t\\|\mathbf{k}\_t\\|^2)$ of Longhorn (Liu et al., 2024) (Exercise [The implicit step](#ex_dn-implicit)), while carrying $(\mathbf{K}\_t^\top \mathbf{K}\_t + \lambda\mathbf{I})^{-1}$ explicitly yields recursive least squares (Exercise [Recursive least squares](#ex_dn-rls)).
 - **Softmax attention** performs *nonparametric* Nadaraya–Watson kernel regression ([Attention Pooling with Fixed Kernels](02_attention-01-queries-keys-and-values.md#sec_attention-pooling)) at query time over all stored pairs, avoiding parametric compression at the cost of an $O(t)$ KV cache.
 
-The exact fit can also be kept up to date one pair at a time. Each pair changes $\mathbf{K}\_t^\top \mathbf{K}\_t$ by the rank-one term $\mathbf{k}\_t\mathbf{k}\_t^\top$, so the Sherman–Morrison formula ([Block Matrices and Low-Rank Updates](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-block-matrices)) updates the inverse without a new matrix inversion. This is recursive least squares. It carries a second state of size $d\_k \times d\_k$ next to the memory (Exercise [Recursive least squares](#ex_dn-rls)).
+The exact fit can also be kept up to date one pair at a time. Each pair changes $\mathbf{K}\_t^\top \mathbf{K}\_t$ by the rank-one term $\mathbf{k}\_t\mathbf{k}\_t^\top$, so the Sherman–Morrison formula ([Block Matrices and Low-Rank Updates](01_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-block-matrices)) updates the inverse without a new matrix inversion. This is recursive least squares. It carries a second state of size $d\_k \times d\_k$ next to the memory (Exercise [Recursive least squares](#ex_dn-rls)).
 
 Memories as regressions on the pairs read so far.
 
@@ -1661,7 +1661,7 @@ Because additive matrix memories superpose every write to the same key, querying
    updated one pair at a time if the memory also keeps $\mathbf{P}\_t =
    (\mathbf{K}\_t^\top \mathbf{K}\_t + \lambda\mathbf{I})^{-1}$.
     1. Use the Sherman–Morrison formula of
-       [Block Matrices and Low-Rank Updates](30_chapter_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-block-matrices) to derive the updates of
+       [Block Matrices and Low-Rank Updates](01_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-block-matrices) to derive the updates of
        $\mathbf{P}\_t$ and $\mathbf{S}\_t$ after one new pair, and show that
        the update of $\mathbf{S}\_t$ is a delta rule that writes along
        $\mathbf{P}\_t\mathbf{k}\_t$ instead of $\mathbf{k}\_t$. How many

@@ -77,7 +77,7 @@ $$
 \end{aligned}
 $$
 
-The posterior average in the middle is how the marginal velocity was defined. So the mass that all the clouds together carry across $\mathbf{x}$ is the density there times the marginal velocity, and $p\_t$ and $\mathbf{u}\_t$ satisfy the continuity equation. The samplers of the following sections rest on this result. [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) proves it with the conditions it needs.
+The posterior average in the middle is how the marginal velocity was defined. So the mass that all the clouds together carry across $\mathbf{x}$ is the density there times the marginal velocity, and $p\_t$ and $\mathbf{u}\_t$ satisfy the continuity equation. The samplers of the following sections rest on this result. [Section 38.7](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) proves it with the conditions it needs.
 
 A reader may object that averaged velocities do not produce averaged trajectories, and the objection is right. The conditional paths (straight lines, on the linear path) pass through every point at every time and cross one another everywhere, while two trajectories of one field never meet at the same time, because a point has only one velocity at a given time. A sample that follows $\mathbf{u}\_t$ follows no conditional path at all. Figure: Conditional paths and trajectories on the linear path, for a mixture… draws both kinds of curve for a mixture of two Gaussians in one dimension: the noise drawn in orange belongs to a clean point in the right mode, and its trajectory ends in the left one. The argument above says nothing about single trajectories; it says that the field reproduces the *density* at every time, and the density is all a sampler needs.
 
@@ -97,15 +97,15 @@ $$
 
 <a id="eq_diffusion-flow-ode" name="eq_diffusion-flow-ode"></a>
 
-At every time its solution is a draw from $p\_t$, and at $t = 0$ a draw from the data. Song (2021) called it the *probability-flow ODE* ([The Probability-Flow ODE](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-probability-flow-ode)). Nothing random happens after the start: the whole randomness of a sample lies in its starting point.
+At every time its solution is a draw from $p\_t$, and at $t = 0$ a draw from the data. Song (2021) called it the *probability-flow ODE* ([The Probability-Flow ODE](06_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-probability-flow-ode)). Nothing random happens after the start: the whole randomness of a sample lies in its starting point.
 
 ### Euler's Method on the Probability-Flow ODE <a id="euler-s-method-on-the-probability-flow-ode" name="euler-s-method-on-the-probability-flow-ode"></a>
 
-An ODE is solved numerically by many small straight steps. *Euler's method* ([Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)) cuts the time from $1$ to $0$ into $K$ equal steps and at each one moves the point against the velocity, $\mathbf{x} \leftarrow \mathbf{x} - \mathbf{u}\_t(\mathbf{x})/K$ at $t = 1, 1 - 1/K, \ldots, 1/K$. How many steps does the flow need? General data are hard to reason about, so we start from data that make the answer obvious and build up, as Nakkiran et al. (2025) do.
+An ODE is solved numerically by many small straight steps. *Euler's method* ([Section 38.2](06_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)) cuts the time from $1$ to $0$ into $K$ equal steps and at each one moves the point against the velocity, $\mathbf{x} \leftarrow \mathbf{x} - \mathbf{u}\_t(\mathbf{x})/K$ at $t = 1, 1 - 1/K, \ldots, 1/K$. How many steps does the flow need? General data are hard to reason about, so we start from data that make the answer obvious and build up, as Nakkiran et al. (2025) do.
 
 #### From One Point to the Data Mean <a id="from-one-point-to-the-data-mean" name="from-one-point-to-the-data-mean"></a>
 
-Let the data be a single point $\mathbf{x}\_0$. On the linear path ($\alpha\_t = 1 - t$, $\sigma\_t = t$) a point $\mathbf{x}$ at time $t$ carries the noise $\boldsymbol\epsilon = (\mathbf{x} - (1 - t)\mathbf{x}\_0)/t$ and moves with velocity $\boldsymbol\epsilon - \mathbf{x}\_0 = (\mathbf{x} - \mathbf{x}\_0)/t$. Every trajectory is a straight line into $\mathbf{x}\_0$ at constant speed, and a single Euler step of length one, $\mathbf{x} \leftarrow \mathbf{x} - \mathbf{u}\_1(\mathbf{x}) = \mathbf{x}\_0$, is exact. With two data points the field is the posterior-weighted average of two such straight fields, and the trajectories bend where the posterior switches from one point to the other ([Example: Two Points in One Dimension](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#subsec_mdl-fm-two-point)).
+Let the data be a single point $\mathbf{x}\_0$. On the linear path ($\alpha\_t = 1 - t$, $\sigma\_t = t$) a point $\mathbf{x}$ at time $t$ carries the noise $\boldsymbol\epsilon = (\mathbf{x} - (1 - t)\mathbf{x}\_0)/t$ and moves with velocity $\boldsymbol\epsilon - \mathbf{x}\_0 = (\mathbf{x} - \mathbf{x}\_0)/t$. Every trajectory is a straight line into $\mathbf{x}\_0$ at constant speed, and a single Euler step of length one, $\mathbf{x} \leftarrow \mathbf{x} - \mathbf{u}\_1(\mathbf{x}) = \mathbf{x}\_0$, is exact. With two data points the field is the posterior-weighted average of two such straight fields, and the trajectories bend where the posterior switches from one point to the other ([Example: Two Points in One Dimension](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#subsec_mdl-fm-two-point)).
 
 Any distribution is a mixture of point masses, and its trajectories bend wherever the posterior is undecided. At $t = 1$ it is entirely undecided. A point of pure noise says nothing about the clean point it came from, so the posterior is the prior and
 
@@ -294,7 +294,7 @@ $$
 
 <a id="eq_diffusion-reverse" name="eq_diffusion-reverse"></a>
 
-where $d\bar{\mathbf{W}}$ stands for the fresh noise of each backward step. Why do the two share their marginals? Their backward steps differ by $\tfrac12 g^2 \nabla \log p\_t\\, \Delta t + g \sqrt{\Delta t}\\, \mathbf{z}$, which is a Langevin step of size $h = g^2 \Delta t$ on $p\_t$, and a Langevin step leaves $p\_t$ in place: the split of the ancestral step, in continuous time. For the VP path the ODE on the right is $\mathbf{u}\_t = -\tfrac12 \beta(t)\\, (\mathbf{x} + \nabla \log p\_t)$, the probability-flow ODE [Eq. 17.3.1](#eq_diffusion-flow-ode) of that path. The reversed steps read $\mathbf{x} + \tfrac12 \beta(t) \Delta t\\, \mathbf{x} + \beta(t) \Delta t\\, \nabla \log p\_t + \sqrt{\beta(t) \Delta t}\\, \mathbf{z}$, which is the expanded ancestral step with $\beta = \beta(t)\\, \Delta t$: the ancestral chain is, to first order, the simplest discretization of the reverse SDE, the Euler--Maruyama method ([The Euler--Maruyama Scheme](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-euler-maruyama)). Between the ODE, which adds no noise, and the SDE lies a whole family of samplers with the same marginals: the more noise a sampler injects, the stronger the score term in its drift that pulls the extra spread back ([Time Reversal](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal), Figure: Reverse-time trajectories from the same four starting points at…).
+where $d\bar{\mathbf{W}}$ stands for the fresh noise of each backward step. Why do the two share their marginals? Their backward steps differ by $\tfrac12 g^2 \nabla \log p\_t\\, \Delta t + g \sqrt{\Delta t}\\, \mathbf{z}$, which is a Langevin step of size $h = g^2 \Delta t$ on $p\_t$, and a Langevin step leaves $p\_t$ in place: the split of the ancestral step, in continuous time. For the VP path the ODE on the right is $\mathbf{u}\_t = -\tfrac12 \beta(t)\\, (\mathbf{x} + \nabla \log p\_t)$, the probability-flow ODE [Eq. 17.3.1](#eq_diffusion-flow-ode) of that path. The reversed steps read $\mathbf{x} + \tfrac12 \beta(t) \Delta t\\, \mathbf{x} + \beta(t) \Delta t\\, \nabla \log p\_t + \sqrt{\beta(t) \Delta t}\\, \mathbf{z}$, which is the expanded ancestral step with $\beta = \beta(t)\\, \Delta t$: the ancestral chain is, to first order, the simplest discretization of the reverse SDE, the Euler--Maruyama method ([The Euler--Maruyama Scheme](06_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-euler-maruyama)). Between the ODE, which adds no noise, and the SDE lies a whole family of samplers with the same marginals: the more noise a sampler injects, the stronger the score term in its drift that pulls the extra spread back ([Time Reversal](06_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal), Figure: Reverse-time trajectories from the same four starting points at…).
 
 `ancestral_sample` takes the exact step, not its first-order form, on any path and with any predictor `pred(x, alpha, sigma) -> (x0, eps)`. It moves to the mean of $\mathbf{x}\_s$ given $\mathbf{x}\_t$ and $\hat{\mathbf{x}}\_0$, and adds noise with the variance $\sigma\_t^2 - (\alpha\_t/\alpha\_s)^2 \sigma\_s^2$ of the forward step from $s$ to $t$, which is $\beta$ on the VP path.
 
@@ -393,7 +393,7 @@ The marginal velocity $\mathbf{u}\_t(\mathbf{x}) = \mathbb{E}[\dot\alpha\_t \mat
     1. Evaluate $\zeta$ on the VP path from $t = 0.5$ to $s = 0.495$, $0.45$ and $0.3$, and for one step from $t = 0.3$ to $s = 0$. Which reversals are bimodal? What does a Gaussian transition with the optimal mean produce at $x\_t = 0$ in the last case, and what should it produce?
 1. <a id="ex_gaussian-paths-commitment-time" name="ex_gaussian-paths-commitment-time"></a>[code] **Commitment time.** ● When along the path does a sample decide its mode? Biroli et al. (2024) measure this by cloning: start at a point of $p\_t$, run two copies of the reverse chain with independent noise, and record whether they end in the same mode.
     1. Draw $2{,}000$ clean points, noise them to $\mathbf{x}\_t$ on the VP path for $t = 0.9, 0.7, 0.5, 0.4, 0.3, 0.2, 0.1$, and run two copies of `ancestral_sample(pred_eps, x_t, vp, steps, t_start=t)` from each with about $200\\, t$ steps. Plot the fraction $\varphi(t)$ of pairs whose ends have the same nearest mean. Which value does $\varphi$ approach as $t \to 1$, and why?
-    1. Let $\Lambda$ be the largest eigenvalue of the covariance of the data. Biroli et al. define the speciation time by $\alpha\_t^2 \Lambda = 1$, where the signal along the top principal direction stops dominating the noise. Compute it for the mixture and compare it with your curve and with the annealing ladder of [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), whose coarse levels decided the mode weights. Exercise [Late decisions](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-flow-matching-transport-late-decisions) of [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) and Exercise [Mode merging](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#ex_mdl-fokker-planck-probability-flow-mode-merging) of [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) work out the same question for two modes in one dimension.
+    1. Let $\Lambda$ be the largest eigenvalue of the covariance of the data. Biroli et al. define the speciation time by $\alpha\_t^2 \Lambda = 1$, where the signal along the top principal direction stops dominating the noise. Compute it for the mixture and compare it with your curve and with the annealing ladder of [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), whose coarse levels decided the mode weights. Exercise [Late decisions](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-flow-matching-transport-late-decisions) of [Section 38.7](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) and Exercise [Mode merging](06_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#ex_mdl-fokker-planck-probability-flow-mode-merging) of [Section 38.5](06_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow) work out the same question for two modes in one dimension.
 1. <a id="ex_gaussian-paths-same-ratio-same-flow" name="ex_gaussian-paths-same-ratio-same-flow"></a>**Same ratio, same flow.** ● Let two Gaussian paths have coefficients related by $\alpha^B\_t = c\_t\\, \alpha^A\_t$ and $\sigma^B\_t = c\_t\\, \sigma^A\_t$ for a smooth positive function $c\_t$, so that they have the same log-SNR at every time.
     1. Show that $p^B\_t(\mathbf{y}) = c\_t^{-d}\\, p^A\_t(\mathbf{y}/c\_t)$. Use the score–velocity identity of [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), $\mathbf{u}\_t(\mathbf{x}) = (\dot\alpha\_t/\alpha\_t)\\, \mathbf{x} - \big(\sigma\_t \dot\sigma\_t - \sigma\_t^2 \dot\alpha\_t/\alpha\_t\big) \nabla \log p\_t(\mathbf{x})$, to show that $\mathbf{u}^B\_t(\mathbf{y}) = (\dot c\_t / c\_t)\\, \mathbf{y} + c\_t\\, \mathbf{u}^A\_t(\mathbf{y}/c\_t)$. Conclude that the trajectories of the probability-flow ODE are related by $\mathbf{y}\_t = c\_t\\, \mathbf{x}\_t$.
     1. Let $\tau(t)$ be increasing. Show that the path $p\_{\tau(t)}$ is generated by the field $\dot\tau(t)\\, \mathbf{u}\_{\tau(t)}$, with the same trajectories as $\mathbf{u}$.
@@ -841,7 +841,7 @@ vanish only if the two Gaussians coincide.
 
 Published scores, called FID, use the features of an Inception network
 trained on ImageNet. As in [Section 16.5](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan), we train our own instead:
-`d2l.FeatureCNN` ([Feature Networks for Image Scores](37_chapter_appendix-tools-for-deep-learning.md#subsec_utils_feature_cnn)), a small convolutional
+`d2l.FeatureCNN` ([Feature Networks for Image Scores](08_appendix-tools-for-deep-learning.md#subsec_utils_feature_cnn)), a small convolutional
 classifier with 128 features, trained on Fashion-MNIST for 15 epochs with
 the gray channel repeated three times. Because the feature network is our
 own, we call the score FD and never compare it with published values.
@@ -1026,7 +1026,7 @@ that samples matched their classes much better with $\gamma \gt  1$. The
 classifier must be trained on noisy images, since the sampler evaluates its
 gradient at $\mathbf{x}\_t$, where a classifier of clean images gives
 meaningless gradients. The appendix treats the rule on a one-dimensional
-mixture ([Deterministic Sampling and Guidance](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance)); Exercise
+mixture ([Deterministic Sampling and Guidance](06_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance)); Exercise
 [A clean classifier as guide](#ex_image-diffusion-clean-classifier-guide) runs it on our images.
 
 #### Classifier-Free Guidance <a id="subsec_diffusion-images-guided" name="subsec_diffusion-images-guided"></a>
@@ -1203,7 +1203,7 @@ tilted densities at $t \gt  0$ are not the noised versions of it, nor of any
 other clean distribution. A density obtained by adding Gaussian noise of
 variance $\sigma\_t^2$ cannot curve more sharply than the noise itself: no
 eigenvalue of $-\nabla^2 \log p\_t$ exceeds $1/\sigma\_t^2$
-([Denoising Score Matching](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-denoising-score-matching) has the proof). On the linear
+([Denoising Score Matching](06_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-denoising-score-matching) has the proof). On the linear
 path $\sigma\_t = t$, and the two Gaussians stay Gaussian, with variances
 $(1 - t)^2 s^2 + t^2$ and $(1 - t)^2 S^2 + t^2$. The same calculation as at
 $t = 0$ shows that the tilt breaks the bound near $t = 1$ whenever
@@ -1213,7 +1213,7 @@ every $t$ above 0.24 (Exercise [Guidance on Gaussian classes](#ex_image-diffusio
 Over much of its path the guided sampler follows fields that pull harder
 than any noised distribution can, and their pull compounds from step to
 step. The appendix finds the same for two classes in one dimension
-([Deterministic Sampling and Guidance](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance)).
+([Deterministic Sampling and Guidance](06_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance)).
 
 Since the trouble lies at high noise,
 Kynkaanniemi et al. (2024) switch guidance off there and
@@ -1293,8 +1293,8 @@ A denoising U-Net pairs low-resolution bottleneck layers, which capture global c
        [Commitment time](#ex_gaussian-paths-commitment-time) of
        [Section 17.3](#sec_diffusion-integration), and to the third row of the
        strip of predictions in this section. Exercise
-       [Guidance by noise level](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-score-matching-diffusion-flow-guidance-levels) of
-       [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) asks the same question
+       [Guidance by noise level](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-score-matching-diffusion-flow-guidance-levels) of
+       [Section 38.6](06_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) asks the same question
        for two classes in one dimension.
 1. <a id="ex_image-diffusion-skip-connections" name="ex_image-diffusion-skip-connections"></a>[code] **Skip connections.** Write a variant of `UNet` without its two
    skip connections, in which `up1` and `up0` receive only the upsampled

@@ -2293,7 +2293,7 @@ $175 \cdot 512 = 89600$ and $176 \cdot 512 = 90112$ and rounds to the closer
 value, 90112.
 
 Figure: Bit layouts of the formats in the table, aligned at the sign bit, so… visualizes these bit budgets side by side (see
-[Section 35.8](32_chapter_mdl-optimization-09-numerical-stability-and-conditioning.md#sec_mdl-numerical-stability-conditioning) for a deeper treatment of
+[Section 35.8](03_mdl-optimization-09-numerical-stability-and-conditioning.md#sec_mdl-numerical-stability-conditioning) for a deeper treatment of
 IEEE floating-point arithmetic).
 
 ![Bit layouts of the formats in the table, aligned at the sign bit, so that a longer bar means more bits: bf16 keeps the 8-bit exponent of fp32, and fp16 and bf16 split the same 16 bits in opposite ways.](img/bg-float-formats.svg)

@@ -4,7 +4,7 @@ Part 1 of 3 of [Generative Adversarial Networks](08_generative-adversarial-netwo
 
 ## Notation <a id="notation" name="notation"></a>
 
-Table: Notation used in this chapter summarizes the notation used across this chapter. Divergences and entropies are measured in nats and follow [Chapter 37](34_chapter_mdl-information-theory.md#chap_mdl-information-theory): $D\_{\textrm{KL}}$ denotes the Kullback–Leibler divergence, $\mathrm{JS}$ the Jensen–Shannon divergence, $H$ differential or discrete entropy, and $H\_b(t)$ the binary entropy of a Bernoulli distribution with parameter $t$.
+Table: Notation used in this chapter summarizes the notation used across this chapter. Divergences and entropies are measured in nats and follow [Chapter 37](05_mdl-information-theory.md#chap_mdl-information-theory): $D\_{\textrm{KL}}$ denotes the Kullback–Leibler divergence, $\mathrm{JS}$ the Jensen–Shannon divergence, $H$ differential or discrete entropy, and $H\_b(t)$ the binary entropy of a Bernoulli distribution with parameter $t$.
 
 Notation used in this chapter.
 
@@ -664,7 +664,7 @@ A generative adversarial network trains an implicit generator $x' = G(z)$ withou
 1. <a id="ex_gan-measure-zero-supports" name="ex_gan-measure-zero-supports"></a>**Supports of measure zero.**
     1. A generator $G(z) = z v + \mu\_q$ with a 1D latent $z \in \mathbb{R}$ places its samples on a line in $\mathbb{R}^2$. Show that $\mathrm{JS}(p, q) = \log 2$ against the 2D Gaussian data distribution $p = \mathcal{N}(\mu\_p, A^\top A)$ for every $v$ and $\mu\_q$.
     1. Show that $\mathrm{JS}(\hat p, q) = \log 2$ for the empirical distribution $\hat p$ of the 1,000 training points and every continuous density $q$ (including $q = p$).
-    1. For a $\kappa$-Lipschitz critic $D$, use Kantorovich–Rubinstein duality ([Optimal Transport and the Wasserstein Distance](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-optimal-transport)) to show that replacing $p$ by $\hat p$ in [Eq. 16.1.2](#eq_gan_V) changes $V(D)$ by at most $\kappa\\, W\_1(\hat p, p)$. Why does restricting the Lipschitz constant make training on empirical samples informative?
+    1. For a $\kappa$-Lipschitz critic $D$, use Kantorovich–Rubinstein duality ([Optimal Transport and the Wasserstein Distance](05_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-optimal-transport)) to show that replacing $p$ by $\hat p$ in [Eq. 16.1.2](#eq_gan_V) changes $V(D)$ by at most $\kappa\\, W\_1(\hat p, p)$. Why does restricting the Lipschitz constant make training on empirical samples informative?
 
 1. <a id="ex_gan-dead-critic" name="ex_gan-dead-critic"></a>[code] **Saturating critic activations.** ● Replace the leaky-ReLU activations in `make_nets` with $\tanh$ units and hidden widths of 5 and 3.
     1. Rerun the non-saturating arm of [Saturating versus Non-Saturating Generator Loss](#subsec_gan_saturation) for five seeds and record the final $D\_{\textrm{KL}}(q \\,\\|\\, p)$ and critic loss.
@@ -678,7 +678,7 @@ A generative adversarial network trains an implicit generator $x' = G(z)$ withou
 
 1. <a id="ex_gan-generator-weight-divergences" name="ex_gan-generator-weight-divergences"></a>**Generator weights and their divergences.** ●● A generator loss $\mathbb{E}\_z[g(D(G(z)))]$ with fixed critic $D$ has gradient $-\mathbb{E}\_z[w(D)\\, \nabla\_\theta D(G(z))]$ where $w = -g'$. Assume $D$ is held at the optimal log density ratio $\lambda = \log(p / q\_{\theta\_0})$ for the current generator $q\_{\theta\_0}$, and write $\rho = e^D = p / q\_{\theta\_0}$.
     1. Using $\int \nabla\_\theta q\_\theta = 0$, show that the unweighted loss $\mathbb{E}\_z[-D(G(z))]$ ($w = 1$) has gradient $\nabla\_\theta D\_{\textrm{KL}}(q\_\theta \\,\\|\\, p)$ at $\theta = \theta\_0$.
-    1. For the $f$-divergence $D\_f(p \\,\\|\\, q\_\theta) = \mathbb{E}\_{q\_\theta}[f(p/q\_\theta)]$ ([The f-Divergence Template](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-divergences)), show that $\nabla\_\theta D\_f\big|\_{\theta\_0} = -\mathbb{E}\_z\big[\rho^2 f''(\rho)\\, \nabla\_\theta D(G(z))\big]$, so a weight function $w$ corresponds to the $f$-divergence satisfying $\rho^2 f''(\rho) = w(\log \rho)$.
+    1. For the $f$-divergence $D\_f(p \\,\\|\\, q\_\theta) = \mathbb{E}\_{q\_\theta}[f(p/q\_\theta)]$ ([The f-Divergence Template](05_mdl-information-theory-03-f-divergences.md#sec_mdl-f-divergences)), show that $\nabla\_\theta D\_f\big|\_{\theta\_0} = -\mathbb{E}\_z\big[\rho^2 f''(\rho)\\, \nabla\_\theta D(G(z))\big]$, so a weight function $w$ corresponds to the $f$-divergence satisfying $\rho^2 f''(\rho) = w(\log \rho)$.
     1. Identify the divergences corresponding to $w\_{\textrm{sat}}$, $w = 1$, $w(t) = e^t$ (Goodfellow, 2016), and $w\_{\textrm{ns}}$ (Theorem 2.5 of Arjovsky & Bottou (2017)).
     1. Use [Eq. 16.1.7](#eq_gan_ns_divergence) to evaluate $2\\,D\_{\textrm{KL}}(m \\,\\|\\, p)$ when $p$ has $K$ equal disjoint modes and $q$ covers only one of them, and compare its growth in $K$ with $D\_{\textrm{KL}}(q \\,\\|\\, p) = \log K$.
 
@@ -791,7 +791,7 @@ which determines the optimal value $\sup\_D V\_\ell(D) = 2\Delta\_\ell(p, q) - 2
 
 #### Bayes-Risk Gaps as $f$-Divergences <a id="bayes-risk-gaps-as-f-divergences" name="bayes-risk-gaps-as-f-divergences"></a>
 
-Recall from [The f-Divergence Template](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-divergences) that an $f$-divergence averages a convex function $f$ (with $f(1) = 0$) of the density ratio $\rho(x) = p(x)/q(x)$ under $q$: $D\_f(p \\,\\|\\, q) = \mathbb{E}\_{x \sim q}[f(\rho(x))]$.
+Recall from [The f-Divergence Template](05_mdl-information-theory-03-f-divergences.md#sec_mdl-f-divergences) that an $f$-divergence averages a convex function $f$ (with $f(1) = 0$) of the density ratio $\rho(x) = p(x)/q(x)$ under $q$: $D\_f(p \\,\\|\\, q) = \mathbb{E}\_{x \sim q}[f(\rho(x))]$.
 
 **Proposition.** If the conditional Bayes risk $L$ is finite on $[0, 1]$, then
 
@@ -835,7 +835,7 @@ In LSGAN (Mao et al., 2017), the critic regresses onto targets $1$ (real) and $0
 
 Because [Eq. 16.2.2](#eq_gan_margin) applies the same payoff to $D$ and $-D$, its Bayes risk satisfies $L(\eta) = L(1 - \eta)$, so every classification gap $\Delta\_\ell(p, q)$ is symmetric in $p$ and $q$ and bounded above by $L(\tfrac12)$ (Exercise Symmetric $f$-divergences from classification losses). Reaching asymmetric or unbounded $f$-divergences such as the forward KL divergence $D\_{\textrm{KL}}(p \\,\\|\\, q)$ requires asymmetric payoffs $\ell\_p \neq \ell\_q$.
 
-Let $f^\ast(t) = \sup\_u \\{ut - f(u)\\}$ be the *convex conjugate* of a convex divergence function $f$. By the Fenchel–Young inequality, $f(u) \geq ut - f^\ast(t)$ for all $u, t$, with equality when $t = f'(u)$. Setting $u = \rho(x) = p(x)/q(x)$ and $t = T(x)$ and taking the expectation under $q$ (using $\mathbb{E}\_q[\rho\\, T] = \mathbb{E}\_p[T]$) yields the variational lower bound of $f$-GAN (Nowozin et al., 2016) ([The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual)):
+Let $f^\ast(t) = \sup\_u \\{ut - f(u)\\}$ be the *convex conjugate* of a convex divergence function $f$. By the Fenchel–Young inequality, $f(u) \geq ut - f^\ast(t)$ for all $u, t$, with equality when $t = f'(u)$. Setting $u = \rho(x) = p(x)/q(x)$ and $t = T(x)$ and taking the expectation under $q$ (using $\mathbb{E}\_q[\rho\\, T] = \mathbb{E}\_p[T]$) yields the variational lower bound of $f$-GAN (Nowozin et al., 2016) ([The Fenchel Conjugate and the Critic Bound](05_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual)):
 
 $$
 D\_f(p \\,\\|\\, q) \\;\geq\\; \mathbb{E}\_{x \sim p}\big[T(x)\big] - \mathbb{E}\_{x' \sim q}\big[f^\ast(T(x'))\big].
@@ -997,7 +997,7 @@ All four networks track their predicted theoretical links of $\lambda(x)$: the i
 
 ### Integral Probability Metrics <a id="integral-probability-metrics" name="integral-probability-metrics"></a>
 
-Whereas $f$-divergences pair an unconstrained critic with nonlinear payoffs, *integral probability metrics* (IPMs) use linear payoffs $\ell\_p(t) = t$ and $\ell\_q(t) = -t$ while restricting the critic to a symmetric function class $\mathcal{F}$ ([Integral Probability Metrics and MMD](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-ipm-mmd)):
+Whereas $f$-divergences pair an unconstrained critic with nonlinear payoffs, *integral probability metrics* (IPMs) use linear payoffs $\ell\_p(t) = t$ and $\ell\_q(t) = -t$ while restricting the critic to a symmetric function class $\mathcal{F}$ ([Integral Probability Metrics and MMD](05_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-ipm-mmd)):
 
 $$
 d\_{\mathcal{F}}(p, q) \\;=\\; \sup\_{T \in \mathcal{F}} \Bigl\lbrace  \mathbb{E}\_{x \sim p}\big[T(x)\big] - \mathbb{E}\_{x' \sim q}\big[T(x')\big] \Bigr\rbrace .
@@ -1011,7 +1011,7 @@ Without a constraint on $\mathcal{F}$, scaling $T$ by an arbitrary positive cons
 
 #### Maximum Mean Discrepancy (MMD) <a id="maximum-mean-discrepancy-mmd" name="maximum-mean-discrepancy-mmd"></a>
 
-Given a positive-definite kernel $k(x, x')$, such as the Gaussian RBF kernel $k(x, x') = \exp(-\\|x - x'\\|^2/(2s^2))$ with bandwidth $s$, choosing $\mathcal{F}$ to be the unit ball of the reproducing kernel Hilbert space (RKHS) associated with $k$ yields the *Maximum Mean Discrepancy* (Gretton et al., 2012) ([Integral Probability Metrics and MMD](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-ipm-mmd)), whose squared value has a closed form in terms of pairwise kernel expectations:
+Given a positive-definite kernel $k(x, x')$, such as the Gaussian RBF kernel $k(x, x') = \exp(-\\|x - x'\\|^2/(2s^2))$ with bandwidth $s$, choosing $\mathcal{F}$ to be the unit ball of the reproducing kernel Hilbert space (RKHS) associated with $k$ yields the *Maximum Mean Discrepancy* (Gretton et al., 2012) ([Integral Probability Metrics and MMD](05_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-ipm-mmd)), whose squared value has a closed form in terms of pairwise kernel expectations:
 
 $$
 \begin{aligned}
@@ -1042,7 +1042,7 @@ def mmd2_unbiased(K_pp, K_qq, K_pq):
 
 #### Wasserstein-1 Distance ($W\_1$) <a id="wasserstein-1-distance-w1" name="wasserstein-1-distance-w1"></a>
 
-Choosing $\mathcal{F}$ to be the class of *1-Lipschitz* functions ($|T(x) - T(y)| \leq \\|x - y\\|$ for all $x, y$) yields the *Wasserstein-1* (or *Earth Mover's*) distance via Kantorovich–Rubinstein duality ([Optimal Transport and the Wasserstein Distance](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-optimal-transport)):
+Choosing $\mathcal{F}$ to be the class of *1-Lipschitz* functions ($|T(x) - T(y)| \leq \\|x - y\\|$ for all $x, y$) yields the *Wasserstein-1* (or *Earth Mover's*) distance via Kantorovich–Rubinstein duality ([Optimal Transport and the Wasserstein Distance](05_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-optimal-transport)):
 
 $$
 W\_1(p, q) \\;=\\; \inf\_{\pi \in \Pi(p, q)} \mathbb{E}\_{(x, x') \sim \pi}\big[\\|x - x'\\|\big],

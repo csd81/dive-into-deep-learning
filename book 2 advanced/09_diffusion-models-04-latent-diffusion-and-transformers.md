@@ -44,7 +44,7 @@ image's power.
 
 Rate–distortion theory gives us the vocabulary for what to throw away: for
 each level of distortion, the rate–distortion function is the fewest bits
-per image that a code needs ([Rate–Distortion](34_chapter_mdl-information-theory-05-mutual-information.md#subsec_mdl-rate-distortion)). Which
+per image that a code needs ([Rate–Distortion](05_mdl-information-theory-05-mutual-information.md#subsec_mdl-rate-distortion)). Which
 bits a viewer misses is a question about people, not about squared error,
 and Rombach et al. (2022) answered it by observation: a
 likelihood model of natural images spends most of its bits at the
@@ -93,7 +93,7 @@ $$\mathcal{L}(\mathbf{x}) = \frac{1}{784}\\,\\|\mathbf{x} - \hat{\mathbf{x}}\\|^
 The sum is the Kullback–Leibler divergence
 $D\_{\mathrm{KL}}\big(\mathcal{N}(\boldsymbol\mu, \mathrm{diag}(\mathbf{s}^2))
 \\,\\|\\, \mathcal{N}(\mathbf{0}, \mathbf{I})\big)$, the term of the evidence
-lower bound ([Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)), and $\beta$ is its weight
+lower bound ([Section 36.7](04_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)), and $\beta$ is its weight
 (not the schedule's $\beta\_k$). Read against the three needs, the loss does
 two things. Pulling each $\mu\_j$ toward zero and each $s\_j$ toward one fixes
 the scale and punishes outliers. Drawing $\mathbf{z}$ with noise of size
@@ -1070,14 +1070,14 @@ Why do the trajectories bend at all? Each training example joins a data
 point to an independently drawn noise vector by a straight segment, but
 the segments of different examples cross. Where they cross, the field
 averages their directions, and the trajectories, which cannot cross, bend
-around each other ([Rectified Flow](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-rectified-flow)). The curvature comes
+around each other ([Rectified Flow](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-rectified-flow)). The curvature comes
 from the pairing of noise with data, not from the loss.
 
 *Reflow* (Liu et al., 2022) changes the pairing. It pairs each noise
 vector with the sample that a trained model reaches from it and trains the
 network again on these pairs. Each new segment is the chord of one
 trajectory of the old model, and since those trajectories never cross,
-their chords rarely do. [Reflow](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#subsec_mdl-reflow) proves that reflow
+their chords rarely do. [Reflow](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#subsec_mdl-reflow) proves that reflow
 with the exact field keeps the data distribution and never increases the
 transport cost, and on two-moons data one Euler step of the reflowed model
 scores as well as many steps of the original.
@@ -1085,7 +1085,7 @@ scores as well as many steps of the original.
 A trained field weakens the guarantee. The new pairs end at the model's
 samples, not at the data, so the reflowed model inherits the original's
 errors: on two moons it reproduces the original's samples, their flaws
-included ([Reflow](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#subsec_mdl-reflow)), and an image model passes on
+included ([Reflow](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#subsec_mdl-reflow)), and an image model passes on
 every defect of its samples in the same way. Each round also costs a
 training run, and the best one-step results of Liu et al. (2022)
 still came from distilling the reflowed model. The rest of this section
@@ -1103,7 +1103,7 @@ Run the probability-flow ODE $d\mathbf{x}\_\tau / d\tau =
 back to an earlier time $s \leq t$. The point where it arrives is the
 *flow map* $\Phi\_{t \to s}(\mathbf{x})$. For a field that is Lipschitz in
 $\mathbf{x}$ the exact flow map is a bijection
-([Vector Fields and Flows](35_chapter_mdl-dynamics-01-notation.md#sec_mdl-vector-fields-trajectories)), and the sampler we want is
+([Vector Fields and Flows](06_mdl-dynamics-01-notation.md#sec_mdl-vector-fields-trajectories)), and the sampler we want is
 $\Phi\_{1 \to 0}$.
 
 Integrating the ODE along the trajectory $\mathbf{x}\_\tau$ through
@@ -1118,7 +1118,7 @@ $$\Phi\_{t \to s}(\mathbf{x}\_t) = \mathbf{x}\_t - \int\_s^t \mathbf{u}\_\tau(\m
 where $\bar{\mathbf{u}}(\mathbf{x}\_t, s, t)$ is the *average velocity* along
 the trajectory between the two times. Euler's method replaces it by the
 velocity at the start, $\mathbf{u}\_t(\mathbf{x}\_t)$, with an error that
-grows with the step ([Section 38.2](35_chapter_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)). Over an interval
+grows with the step ([Section 38.2](06_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)). Over an interval
 of length zero the two agree, $\bar{\mathbf{u}}(\mathbf{x}, t, t) =
 \mathbf{u}\_t(\mathbf{x})$, so a network for $\bar{\mathbf{u}}$ is a velocity
 model with one more input, the end time.
@@ -1797,7 +1797,7 @@ A single Euler step of the probability-flow ODE from $t = 1$ to $t = 0$ collapse
        probability, on the linear path. Show that
        $\mathbb{E}[x\_0 \mid x\_t = x] = a \tanh\big(a (1 - t) x / t^2\big)$
        and that two Euler steps of length $\tfrac12$ map a start $x$ to
-       $a \tanh(a x)$. [Example: Two Points in One Dimension](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#subsec_mdl-fm-two-point) has the exact flow
+       $a \tanh(a x)$. [Example: Two Points in One Dimension](06_mdl-dynamics-07-score-matching-and-diffusion-models.md#subsec_mdl-fm-two-point) has the exact flow
        of this example.
     1. For $a = 2$, what fraction of the two-step samples lies within $0.1$
        of a data point? Where does the exact flow map $\Phi\_{1 \to 0}$ send
@@ -1884,7 +1884,7 @@ A single Euler step of the probability-flow ODE from $t = 1$ to $t = 0$ collapse
        at each $t$. Why is the minimum near $\log 2$ at small $t$? Relate the
        result to mode dropping in GANs ([Mode Dropping](08_generative-adversarial-networks-01-notation.md#subsec_gan_mode_dropping))
        and to the merging of modes under noise (Exercise
-       [Mode merging](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#ex_mdl-fokker-planck-probability-flow-mode-merging) of [Section 38.5](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow)).
+       [Mode merging](06_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#ex_mdl-fokker-planck-probability-flow-mode-merging) of [Section 38.5](06_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-fokker-planck-probability-flow)).
        What does a weighting of the levels toward large $t$ gain for a
        Gaussian generator, and what can no weighting gain for it?
 
@@ -1939,7 +1939,7 @@ value, given by *transition matrices* $\mathbf{Q}\_t \in [0, 1]^{K \times K}$
 whose rows sum to one: $[\mathbf{Q}\_t]\_{ij}$ is the probability of moving
 from value $i$ to value $j$ at step $t$. These are
 the row-stochastic matrices of Markov chain Monte Carlo
-([Markov Chain Monte Carlo](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-mcmc)): a distribution is a row vector, multiplied
+([Markov Chain Monte Carlo](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayes-mcmc)): a distribution is a row vector, multiplied
 by $\mathbf{Q}\_t$ from the right. Hence
 
 $$
@@ -2081,7 +2081,7 @@ $$
 $$
 
 This is the negative of the evidence lower bound of
-[Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo), with the forward chain as the
+[Section 36.7](04_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo), with the forward chain as the
 variational distribution. Its derivation used only the Markov property and Bayes' rule, so it holds for tokens as it stands.
 
 What changes is the target. For Gaussian noise the network predicted the
@@ -2219,7 +2219,7 @@ This is the loss of a masked language model with two changes: the
 masking rate ranges over all levels from nothing to everything instead of
 staying at one value, and each level carries its own weight. Divided by
 $\log 2$ and the number of tokens, the bound is a code length in bits per
-token ([Section 37.2](34_chapter_mdl-information-theory-02-codes-compression-and-perplexity.md#sec_mdl-coding-compression)), the unit in which we will
+token ([Section 37.2](05_mdl-information-theory-02-codes-compression-and-perplexity.md#sec_mdl-coding-compression)), the unit in which we will
 read it on images.
 
 Under the *linear schedule* $\bar{\alpha}\_t = 1 - t/T$, a fraction $t/T$
@@ -2537,7 +2537,7 @@ pattern with $m$ masks has probability $u^m (1 - u)^{2 - m}$, where
 $u = 1 - \bar{\alpha}\_t$, and the 1,024 pairs are weighted by the table.
 This average cannot fall below the entropy of the table, the smallest
 average negative log-likelihood any model attains
-([Section 37.1](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)). How close can a network come?
+([Section 37.1](05_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#sec_mdl-information_theory)). How close can a network come?
 
 Let us work it out for an exact network, writing $X^1$ and $X^2$ for the
 two tokens of a pair drawn from the table. The bound scores each token at
@@ -2551,7 +2551,7 @@ $H(X^1) + H(X^2 \mid X^1) = H(X^1, X^2)$, nothing more. Two tokens
 revealed in the same step are predicted independently from their
 marginals and cost
 $H(X^1) + H(X^2)$ instead of $H(X^1, X^2)$, an excess of the mutual
-information $I(X^1; X^2)$ ([Section 37.6](34_chapter_mdl-information-theory-05-mutual-information.md#sec_mdl-mutual-information)). Under
+information $I(X^1; X^2)$ ([Section 37.6](05_mdl-information-theory-05-mutual-information.md#sec_mdl-mutual-information)). Under
 the linear schedule each token is revealed at a given step with
 probability $1/T$, so both are revealed in the same step with probability
 $T \cdot (1/T)^2 = 1/T$, and an exact network attains
@@ -3179,7 +3179,7 @@ This section collects monographs, tutorials, reference implementations, and prim
 - Reference implementations include the [official DDPM repository](https://github.com/hojonathanho/diffusion) (Ho, 2020), the [Score SDE repository](https://github.com/yang-song/score_sde_pytorch) (Song, 2021), and the [MDLM repository](https://github.com/kuleshov-group/mdlm) (Sahoo et al., 2024).
 - The [*Deep Generative Models* course](https://kuleshov-group.github.io/dgm-website/) (Kuleshov, 2023), Yang Song's [score-based tutorial](https://yang-song.net/blog/2021/score/) (Song, 2021), Lilian Weng's [*What Are Diffusion Models?*](https://lilianweng.github.io/posts/2021-07-11-diffusion-models/) (Weng, 2021), and Luo (2022) provide accessible reviews of score matching and variational diffusion.
 
-Five primary papers are particularly foundational: Karras et al. (2022) (EDM) disentangle the sampler, preconditioning, and noise schedule; Esser et al. (2024) (Stable Diffusion 3) combine rectified flow with multimodal diffusion transformers; Lu et al. (2025) (DPM-Solver++) analyze high-order solvers under guidance; Lu & Song (2025) (sCM) stabilize continuous-time consistency models at scale; and Sahoo et al. (2024) (MDLM) give a clean formulation of masked discrete diffusion. Neighboring topics appear in [Further Reading](08_generative-adversarial-networks-03-adversarial-losses-beyond-gans.md#sec_gan-further-reading) (adversarial and distribution-matching distillation, FID evaluation) and [Further Reading](35_chapter_mdl-dynamics-08-further-reading.md#sec_mdl-dynamics-further-reading) (exponential integrators, score-error bounds, and Schrödinger bridges).
+Five primary papers are particularly foundational: Karras et al. (2022) (EDM) disentangle the sampler, preconditioning, and noise schedule; Esser et al. (2024) (Stable Diffusion 3) combine rectified flow with multimodal diffusion transformers; Lu et al. (2025) (DPM-Solver++) analyze high-order solvers under guidance; Lu & Song (2025) (sCM) stabilize continuous-time consistency models at scale; and Sahoo et al. (2024) (MDLM) give a clean formulation of masked discrete diffusion. Neighboring topics appear in [Further Reading](08_generative-adversarial-networks-03-adversarial-losses-beyond-gans.md#sec_gan-further-reading) (adversarial and distribution-matching distillation, FID evaluation) and [Further Reading](06_mdl-dynamics-08-further-reading.md#sec_mdl-dynamics-further-reading) (exponential integrators, score-error bounds, and Schrödinger bridges).
 
 ### Energy-Based Models and Score Matching <a id="energy-based-models-and-score-matching" name="energy-based-models-and-score-matching"></a>
 

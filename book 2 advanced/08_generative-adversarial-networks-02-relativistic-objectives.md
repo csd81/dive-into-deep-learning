@@ -459,7 +459,7 @@ $$
 
 Every trajectory is a closed circle of constant radius around $(0, 0)$ for any strictly increasing payoff $\ell$: the generator parameter $\theta$ oscillates back and forth across $0$ without ever converging.
 
-Linearizing [Eq. 16.4.2](#eq_gan_dirac_flow) around $(\theta, \psi) = (0, 0)$ ([Linearization at Fixed Points](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-linearization)) yields the Jacobian matrix and eigenvalues:
+Linearizing [Eq. 16.4.2](#eq_gan_dirac_flow) around $(\theta, \psi) = (0, 0)$ ([Linearization at Fixed Points](06_mdl-dynamics-01-notation.md#subsec_mdl-ode-linearization)) yields the Jacobian matrix and eigenvalues:
 
 $$
 J = \begin{pmatrix} 0 & \ell'(0) \\\\ -\ell'(0) & 0 \end{pmatrix},
@@ -540,7 +540,7 @@ $$
 
 <a id="eq_gan_dirac_pen" name="eq_gan_dirac_pen"></a>
 
-For every $\gamma \gt  0$, both eigenvalues have strictly negative real part ($\mathrm{Re}(\nu\_{1,2}) \lt  0$), so the equilibrium $(0, 0)$ is locally exponentially stable. The characteristic polynomial $\nu^2 + \gamma\nu + \ell'(0)^2 = 0$ is identical to that of a damped harmonic oscillator ([Linearization at Fixed Points](35_chapter_mdl-dynamics-01-notation.md#subsec_mdl-ode-linearization)) with three regimes:
+For every $\gamma \gt  0$, both eigenvalues have strictly negative real part ($\mathrm{Re}(\nu\_{1,2}) \lt  0$), so the equilibrium $(0, 0)$ is locally exponentially stable. The characteristic polynomial $\nu^2 + \gamma\nu + \ell'(0)^2 = 0$ is identical to that of a damped harmonic oscillator ([Linearization at Fixed Points](06_mdl-dynamics-01-notation.md#subsec_mdl-ode-linearization)) with three regimes:
 
 1. *Underdamped* ($\gamma \lt  2\ell'(0)$​): complex-conjugate eigenvalues with real part $-\gamma/2$; trajectories spiral inward (converging under simultaneous Euler steps when $h \lt  \gamma / \ell'(0)^2$, Exercise [Discrete-time stability of the Dirac-GAN](#ex_convergence-discrete-simultaneous-update-dirac)).
 2. *Critically damped* ($\gamma = 2\ell'(0)$, i.e., $\gamma = 1$ for the logistic loss): repeated real eigenvalue $\nu = -\ell'(0)$, yielding the fastest non-oscillatory decay.
@@ -1538,7 +1538,7 @@ def kid_score(feat_p, feat_q):
 
 #### A Feature Network <a id="a-feature-network" name="a-feature-network"></a>
 
-Standard benchmarks compute FID and KID using 2,048D features from an ImageNet-pretrained Inception-v3 network or self-supervised DINOv2 features (Stein et al., 2023; Oquab et al., 2024). To keep this notebook self-contained, we train a lightweight 3-block CIFAR-10 classifier `d2l.FeatureCNN` ([Feature Networks for Image Scores](37_chapter_appendix-tools-for-deep-learning.md#subsec_utils_feature_cnn)) at $32 \times 32$ resolution for 15 epochs and use its 128D penultimate layer as $\phi$ (downsampling the $64 \times 64$ sprites to $32 \times 32$ via $2 \times 2$ average pooling).
+Standard benchmarks compute FID and KID using 2,048D features from an ImageNet-pretrained Inception-v3 network or self-supervised DINOv2 features (Stein et al., 2023; Oquab et al., 2024). To keep this notebook self-contained, we train a lightweight 3-block CIFAR-10 classifier `d2l.FeatureCNN` ([Feature Networks for Image Scores](08_appendix-tools-for-deep-learning.md#subsec_utils_feature_cnn)) at $32 \times 32$ resolution for 15 epochs and use its 128D penultimate layer as $\phi$ (downsampling the $64 \times 64$ sprites to $32 \times 32$ via $2 \times 2$ average pooling).
 
 <a id="dcgan-a-feature-network-1" name="dcgan-a-feature-network-1"></a>
 

@@ -171,7 +171,7 @@ becomes of utilization and of failures on a large cluster, are the subject
 of [Parallelism Beyond One Node](07_parallelism.md#chap_lm_parallelism). Kernels for decoding and serving systems
 follow in [Efficient Inference](13_inference.md#chap_lm_inference) and [Serving Systems](14_serving.md#chap_lm_serving), and for
 buying and renting we point to the Tools appendix
-([Section 39.4](37_chapter_appendix-tools-for-deep-learning.md#sec_hardware_buyers), [Section 39.3](37_chapter_appendix-tools-for-deep-learning.md#sec_cloud_instances)).
+([Section 39.4](08_appendix-tools-for-deep-learning.md#sec_hardware_buyers), [Section 39.3](08_appendix-tools-for-deep-learning.md#sec_cloud_instances)).
 
 A chapter on hardware has an awkward property: its subject does not fit into
 a notebook. We measure the machine that we own, a server with four RTX 4090
@@ -9643,9 +9643,9 @@ in which each row is either a *quote*, read from a page on a given day, or
 an *assumption*, and the cell prints the age of each row in days. By the
 time you read this the quotes will be stale. Replace them and run the
 section again, since the formulas will not have aged. How the rental market
-works is described in [Section 39.3](37_chapter_appendix-tools-for-deep-learning.md#sec_cloud_instances), with a snapshot of
+works is described in [Section 39.3](08_appendix-tools-for-deep-learning.md#sec_cloud_instances), with a snapshot of
 prices by provider in Table: GPU rental snapshot, on-demand, per GPU (November 2026), and what to consider when
-buying a machine in [Section 39.4](37_chapter_appendix-tools-for-deep-learning.md#sec_hardware_buyers).
+buying a machine in [Section 39.4](08_appendix-tools-for-deep-learning.md#sec_hardware_buyers).
 
 <a id="energy-cost-prices" name="energy-cost-prices"></a>
 

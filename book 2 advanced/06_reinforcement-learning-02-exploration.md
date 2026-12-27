@@ -1230,7 +1230,7 @@ def relabel(env, expert, learner, num_episodes, rng):
     return visited, expert[visited]
 ```
 
-`dagger` starts from the three demonstrations, runs four rounds of ten learner episodes each, refits with `clone` after every round, and evaluates each learner exactly. `d2l.run_seeds` from [Section 39.9](37_chapter_appendix-tools-for-deep-learning.md#sec_utils) runs it for ten seeds and stacks the results:
+`dagger` starts from the three demonstrations, runs four rounds of ten learner episodes each, refits with `clone` after every round, and evaluates each learner exactly. `d2l.run_seeds` from [Section 39.9](08_appendix-tools-for-deep-learning.md#sec_utils) runs it for ten seeds and stacks the results:
 
 <a id="imitation-dataset-aggregation-1" name="imitation-dataset-aggregation-1"></a>
 

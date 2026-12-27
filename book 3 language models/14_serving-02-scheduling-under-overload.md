@@ -650,7 +650,7 @@ the batch-invariance contract behind the resumed request's equal logits is
 [Deterministic and Batch-Invariant Inference](13_inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_deterministic_inference);
 and Smola's efficiency notes give the copy-against-recompute framing of the
 break-even. The appendix's
-[Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
+[Model Serving](08_appendix-tools-for-deep-learning.md#sec_model_serving)
 is where the client's view of a refusal and the serving landscape belong.
 
 ### Limits of the Evidence <a id="overload-limits" name="overload-limits"></a>
@@ -1584,7 +1584,7 @@ the quantized cache that would reduce every tier's bytes is
 [KV-Cache Quantization](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization);
 and the CacheBlend exercise's tasks are
 [KV-Cache Eviction and Selective Reading](13_inference-03-kv-cache-quantization.md#sec_lm_kv_eviction)'s.
-The appendix's [Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
+The appendix's [Model Serving](08_appendix-tools-for-deep-learning.md#sec_model_serving)
 holds the engine landscape, CMU 11-868's KV-cache stores lecture and the
 Scalable AI course cover CacheGen and CacheBlend, and Smola's efficiency
 notes give the copy-against-recompute framing.

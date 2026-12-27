@@ -12046,7 +12046,7 @@ $$
 
 so a tokenizer with twice the bytes per token is allowed twice the loss
 per token. This is the bits per character of the coding appendix
-([Perplexity as a Branching Factor](34_chapter_mdl-information-theory-02-codes-compression-and-perplexity.md#subsec_mdl-perplexity)) with bytes in place of characters. Two
+([Perplexity as a Branching Factor](05_mdl-information-theory-02-codes-compression-and-perplexity.md#subsec_mdl-perplexity)) with bytes in place of characters. Two
 cautions come with it. Bytes must be
 counted on the same normalized text for every tokenizer, because a text
 before and after NFC can differ in length. And bits per byte compares

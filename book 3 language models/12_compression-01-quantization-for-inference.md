@@ -594,7 +594,7 @@ semidefinite by construction, as a sum of rank-one outer products
 $x\_t x\_t^\top$, and it is positive definite when the calibration tokens
 span the input space. Its condition number is the square of the design's,
 $\kappa(H) = \kappa(X)^2$, the identity of
-[Eq. 35.8.13](32_chapter_mdl-optimization-09-numerical-stability-and-conditioning.md#eq_mdl-opt-kappa-squared):
+[Eq. 35.8.13](03_mdl-optimization-09-numerical-stability-and-conditioning.md#eq_mdl-opt-kappa-squared):
 squaring $X$'s singular values squares their ratio. A least-squares problem
 whose design has condition number $10^2$ has a Hessian with condition number
 $10^4$, and the directions of smallest curvature are the ones where a
@@ -603,7 +603,7 @@ eigenvalue is numerically delicate. The section returns to this at damping.
 
 **Rank.** Each calibration token contributes one rank-one term, so
 $\mathrm{rank}(H) \le \min(N, d\_{\text{in}})$, the rank statement of
-[Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank).
+[Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank).
 The committed calibration array of [Section 28.1](#sec_lm_quant_inference)
 holds 128 sequences of 2,048 tokens, 262,144 tokens in all, far more than the
 largest input width of 6,144, so every layer's $H$ is nominally full rank; the
@@ -863,7 +863,7 @@ times the error, as the geometry of the ellipse says.
 
 **Computing the factor.** The notebook computes one Cholesky of the damped
 Hessian, $H + \lambda I = L L^\top$, which exists because the damped Hessian
-is positive definite ([Positive Definiteness](30_chapter_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-psd)),
+is positive definite ([Positive Definiteness](01_mdl-linear-algebra-04-eigendecompositions.md#subsec_mdl-psd)),
 and obtains $U = L^{-\top}$ with one triangular solve. This is the same
 object as factoring $H^{-1}$ directly, and it is the numerically better
 route: it factors a matrix whose condition number is $H$'s rather than
@@ -925,7 +925,7 @@ block copy never needs columns before `i1`.
 **Conditioning.** The Hessian is $H = X^\top X$, so its condition number is
 the square of the input matrix's,
 $\kappa(H) = \kappa(X)^2$, by
-[Eq. 35.8.13](32_chapter_mdl-optimization-09-numerical-stability-and-conditioning.md#eq_mdl-opt-kappa-squared).
+[Eq. 35.8.13](03_mdl-optimization-09-numerical-stability-and-conditioning.md#eq_mdl-opt-kappa-squared).
 The eigenvalues of $H$ are the squared singular values of $X$: the largest
 are dominated by the channels and tokens with the largest activations, and
 the smallest lie in directions the calibration tokens excite least. On the
@@ -944,7 +944,7 @@ deal, which is mathematically right and numerically dangerous.
 
 **Rank.** Because $H$ is a sum of $N$ rank-one terms,
 $\mathrm{rank}(H) \le \min(N, d\_{\text{in}})$
-([Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)).
+([Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)).
 The committed array's $262{,}144$ tokens exceed every width in the model, so
 its $H$ is nominally full rank; the ablation's small calibrations are not.
 One sequence of 2,048 tokens sees at most a 2,048-dimensional subspace of

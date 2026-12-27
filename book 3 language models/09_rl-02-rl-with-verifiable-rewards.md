@@ -782,7 +782,7 @@ the gradient is then computed from samples of a policy that is one, four or
 sixteen optimizer steps old. This section times the four phases of an RL step,
 compares the colocated and disaggregated layouts on one node, and asks what a
 gradient means when the samples are stale. The probability tools that answer
-it, importance sampling and the effective sample size, are restated from [Section 36.8](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation);
+it, importance sampling and the effective sample size, are restated from [Section 36.8](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation);
 the two workloads that set the phase times were met in [Section 13.2](05_computational-performance.md#sec_hardware) ([Workloads on the Roofline](05_computational-performance.md#subsec_hw-two-workloads)).
 
 ### The Four Phases of an RL Step <a id="rls-phases" name="rls-phases"></a>
@@ -893,7 +893,7 @@ under $\pi\_\theta$:
 $$\mathbb{E}\_{y\sim\pi\_e}\left[W(y) f(y)\right] = \mathbb{E}\_{y\sim\pi\_\theta}\left[f(y)\right],$$
 
 so the sequence-weight gradient is unbiased for the on-policy gradient. This
-is the importance sampling identity of [Section 36.8](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation), and its effective sample size is
+is the importance sampling identity of [Section 36.8](04_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation), and its effective sample size is
 the subject of the next subsection. The per-token surrogate instead puts $\rho\_t$
 in each token's term, or a clipped version of it as in [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) and the ratio of
 [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences); it is biased, because the expectation of a ratio does not commute with
@@ -2118,10 +2118,10 @@ beside the public over-refusal rate and the attack success rates, which are.
 
 The rates are paired and clustered. Pairing is across checkpoints: the same
 prompt is asked of the SFT model and of the safety-fine-tuned model, and the
-difference is taken prompt by prompt, so prompt difficulty cancels; [Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) states
+difference is taken prompt by prompt, so prompt difficulty cancels; [Paired Comparisons](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) states
 the rule. Clustering is by category: prompts in one category are correlated,
 so an item-level bootstrap would understate the interval and the bootstrap
-resamples categories; [Clustered test sets](33_chapter_mdl-probability-statistics-05-statistics.md#ex_mdl-statistics-clustered) derives the resampling. `d2l.paired_bootstrap(cluster=...)` takes the category as
+resamples categories; [Clustered test sets](04_mdl-probability-statistics-05-statistics.md#ex_mdl-statistics-clustered) derives the resampling. `d2l.paired_bootstrap(cluster=...)` takes the category as
 the cluster and `d2l.refusal_rates` returns the pair with its interval. The two rates are
 reported as a vector, never as one score; a scalar would average one error
 against its complement and hide which side moved.

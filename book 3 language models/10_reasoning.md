@@ -232,7 +232,7 @@ among divergences whose behavior is summarized in the table below.
 Temperature here is written κ, not T, since T is the horizon in the
 rest of the part. Soft targets with temperature κ are the
 distillation objective of
-[Knowledge Distillation](34_chapter_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-distillation),
+[Knowledge Distillation](05_mdl-information-theory-01-entropy-cross-entropy-and-kl-divergence.md#subsec_mdl-distillation),
 restated in one paragraph: divide the logits by κ, take softmaxes for
 teacher and student, and minimize the divergence; the gradient carries a
 κ² factor, which is why a temperature changes the effective learning
@@ -265,7 +265,7 @@ spreading into impossible sequences. The reverse KL is finite only at
 $a \in \\{0, 1\\}$, because any interior a puts mass where the teacher has none;
 its two values are 0.3567 nats at a = 1 and 1.2040 nats at a = 0, the
 two direction numbers of
-[Forward and Reverse KL](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl),
+[Forward and Reverse KL](05_mdl-information-theory-03-f-divergences.md#sec_mdl-fwd-vs-rev-kl),
 reproduced here as a check rather than derived again. The notebook reproduces
 the three numbers within $10^{-3}$ and $10^{-4}$.
 
@@ -3168,7 +3168,7 @@ and the paired interval (clustered by template) excludes zero; otherwise the
 table says "not resolved at one seed". The T2 seed spread's role is the noise
 scale; the T3's single run's claim is a comparison whose disproof is the T2's
 spread. The evaluation's intervals are the paired bootstrap over the problems,
-clustered by template, from [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics); the same template's problems are correlated,
+clustered by template, from [Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics); the same template's problems are correlated,
 and the cluster is the template.
 
 The **confounders**: the templates are part of the arm (the SFT, SFT-then-RL,
@@ -3810,7 +3810,7 @@ The claim that survives the noise is that the seen-unseen gap differs between
 arms, with pass@k intervals at $k \in \\{1, 8, 64\\}$ on 200 problems with n = 64. At T3 there is
 one seed per arm, so a comparison is stated only if the difference exceeds
 twice the maximum seed spread of the T2 reduction and the paired interval
-(clustered by template, by the clustered bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)) excludes zero;
+(clustered by template, by the clustered bootstrap of [Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)) excludes zero;
 otherwise it says "not resolved at one seed". Each split reports accuracy at 1
 (greedy and sampled), pass@8 and pass@64, mean tokens, truncation rate,
 answer-missing rate, marker rate and entropy, with `d2l.compute_matched_grid` interpolating the
@@ -4470,7 +4470,7 @@ a problem and the bootstrap resamples problems, not candidates. A sign test
 over the three seeds checks that the sign of the difference agrees; an
 interval that excludes zero in one seed and straddles zero in another is
 reported as inconclusive. The exact interval formula and the resampling
-machinery are those of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons).
+machinery are those of [Section 36.5](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons).
 
 The **cost** side has three terms: labeling FLOPs (the K rollouts per boundary
 of Section 26.4's ledger), training FLOPs ($6N$ per example, with N the
@@ -4929,7 +4929,7 @@ interval and a sign test. The main claim is *the process scorer's best-of-16
 accuracy on the training generator exceeds the ORM's, and the difference
 shrinks or reverses on the two other generators*. The comparison is the paired
 difference within problem; the metric is best-of-16 accuracy; the interval is
-the paired bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons); the sign test is the agreement of the three
+the paired bootstrap of [Section 36.5](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons); the sign test is the agreement of the three
 seeds. A result that satisfies all four is reported as supporting the claim; a
 result that satisfies the first three but not the fourth is reported as noisy;
 a result whose interval contains zero is no evidence.
@@ -5025,7 +5025,7 @@ count; and `d2l.select_by_score` with a perfect scorer equal to $1 - C(m - c, n)
 The claims that survive the noise are: the process scorer's gain at best-of-16
 on the training generator and its drop on the other two, stated only if the
 paired interval (with a common random seed across scorers, the paired
-comparisons of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) and the bootstrap of that section) excludes zero and the
+comparisons of [Section 36.5](04_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons) and the bootstrap of that section) excludes zero and the
 sign agrees in all three seeds; the ORM may win per FLOP and the notebook is
 allowed to find so. Reported per generator are best-of-n accuracy, AUROC,
 ECE and reliability diagrams. The reused pieces are `d2l.score_choices`, `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.verify_math`, `d2l.sample_responses`,
@@ -5730,7 +5730,7 @@ the statistic, and take the central interval over 1,000 resamples. The
 clustered bootstrap is the right one because the samples within a problem are
 correlated — the very correlation the Beta model measures — and an unclustered
 bootstrap over samples would treat them as independent and give intervals too
-narrow. The procedure is the bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) with `cluster=problem_id`; the earlier section's
+narrow. The procedure is the bootstrap of [Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) with `cluster=problem_id`; the earlier section's
 interval rules apply without change.
 
 The **claim** that survives the noise is narrow on purpose: the majority's
@@ -5954,7 +5954,7 @@ section's design was built to avoid.
 3. **Report per-problem counts, not only per-split accuracy.** The Beta fit,
    the problem effect and the clustered bootstrap all need the per-problem
    vector of successes out of N.
-4. **Cluster the intervals by problem.** Use the bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) with `cluster=problem_id`;
+4. **Cluster the intervals by problem.** Use the bootstrap of [Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics) with `cluster=problem_id`;
    draw paired subsets with a shared RNG.
 5. **Draw the oracle dashed and say it is not deployable.** The pass@n oracle
    needs the exact verifier on every sample; it bounds the pool and it is not
@@ -6248,7 +6248,7 @@ and the measured curve.
 
 The claim that survives the noise is that the majority saturates below
 pass@k, with intervals per n from a clustered bootstrap over problems
-(`cluster=problem_id`, the bootstrap of [Section 36.5](33_chapter_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)); 200 trials are chosen so that subset noise is
+(`cluster=problem_id`, the bootstrap of [Section 36.5](04_mdl-probability-statistics-05-statistics.md#sec_mdl-statistics)); 200 trials are chosen so that subset noise is
 below problem noise, verified with 1,000 trials on one panel, and there is no
 ranking claim on AIME's 60 problems. The reused pieces are `d2l.pass_at_k`, `d2l.extract_answer`, `d2l.verify_math` and
 `d2l.canonical_answer` for equivalence classes, `d2l.select_by_score`, `d2l.ece`, `d2l.auroc`, `d2l.paired_bootstrap` and `sample_next` from [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding).
@@ -6488,7 +6488,7 @@ small and the notebook says so, or the editor adds the SFT-then-RL checkpoint
 of [Section 26.3](#sec_lm_reasoning_training) as a second baseline. A length reward on wrong answers is the
 reward-hacking loophole of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). The KL-regularized optimum of [Eq. 15.3.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
 tilts the policy by $e^{-\mu l/\beta}$ beside the reward tilt, with μ acting as the
-multiplier of [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality).
+multiplier of [Section 35.6](03_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality).
 
 The length-penalty case makes the abandoned tail concrete. With $a\_\tau(l) = 1 - e^{-l/\tau}$ and μ = 0.004,
 the optimum of $a\_\tau(l) - \mu l$ is $l^\star = \tau\ln(1/(\mu\tau))$ when $\mu\tau \lt 1$ and 0 otherwise; $\tau \in \\{10, 30, 100, 300\\}$ gives 32, 64, 92
@@ -6855,7 +6855,7 @@ term's effect in other groups.
 The **KL reading** is the third. The KL-regularized optimum of [Eq. 15.3.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
 with a length penalty tilts the policy by $e^{-\mu l/\beta}$ beside the reward tilt: the
 length term acts as a multiplier on length, exactly the dual variable of the
-constrained problem of [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality). The reading says what μ is: the price of a token
+constrained problem of [Section 35.6](03_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality). The reading says what μ is: the price of a token
 in reward units, and β converts it to a change in log-probability per token. A
 large μ is a strong preference for short answers; the constrained form chooses
 μ so that the average length meets a target.
@@ -7067,7 +7067,7 @@ is a teacher prompt for the same weights.
 
 **Against constrained optimization.** The choice of μ is a Lagrangian
 multiplier: minimizing length at a fixed accuracy is a constrained problem and
-μ is its dual variable, the multiplier of [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality). The frontier is the primal-dual
+μ is its dual variable, the multiplier of [Section 35.6](03_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality). The frontier is the primal-dual
 picture: the slope of the accuracy-tokens frontier is the multiplier.
 
 **Against agents.** The interleaved thinking of [Section 27.3](11_agents.md#sec_lm_agent_loops) puts a tool call in the

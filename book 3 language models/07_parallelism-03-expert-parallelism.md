@@ -565,7 +565,7 @@ buffers of [Section 23.6](#sec_lm_expert_parallel) must all fit at once.
 
 The batch is the other constraint. The global batch is the device batch times
 the number of data-parallel ranks times the accumulation steps
-([eq_global_batch](37_chapter_appendix-tools-for-deep-learning.md#eq_global_batch)),
+([eq_global_batch](08_appendix-tools-for-deep-learning.md#eq_global_batch)),
 and a pipeline needs at least enough microbatches to fill its stages. The
 reference run of this section fixes a global batch of $512 \times 4{,}096 = 2{,}097{,}152$ tokens, four times the reference pretraining step, and holds it
 fixed across layouts so that the comparison is like for like. That is a
@@ -692,7 +692,7 @@ The exercise's third link changes the ranking again. Add a third class of link, 
 
 ### Tools and a Recipe <a id="par-tools" name="par-tools"></a>
 
-The library landscape is surveyed in [Section 39.6](37_chapter_appendix-tools-for-deep-learning.md#sec_training_systems)
+The library landscape is surveyed in [Section 39.6](08_appendix-tools-for-deep-learning.md#sec_training_systems)
 and its table `tab_training_tools`; the relevant fact here is that a library
 configuration is exactly this mesh written as a recipe. TorchTitan's recipe file
 names the parallel degrees, the model shape, the batch, the wrapping policy and
@@ -746,7 +746,7 @@ def validate_config(cfg):
 
 The function is a necessary-condition checker, not a predictor: the memory line is the cost model's memory entry of the composition of the five sections, and the returned boolean is the feasibility verdict that the enumeration filters on. The lines are deliberately argument-free asserts with the constraint's name in the error, so that a rejected configuration reports which condition failed -- the named constraint the feasibility subsection requires.
 
-The library landscape beyond these four is surveyed in [Section 39.6](37_chapter_appendix-tools-for-deep-learning.md#sec_training_systems); what matters for this section is that every library's launcher eventually builds the same named mesh, creates the groups on the matching axes, and passes the same five degrees to its parallelization plans. The recipe is a serialization of the mesh; a library that accepts a recipe and a library that accepts five command-line arguments are running the same grid, and the byte and memory entries of the model are functions of the grid, not of the spelling.
+The library landscape beyond these four is surveyed in [Section 39.6](08_appendix-tools-for-deep-learning.md#sec_training_systems); what matters for this section is that every library's launcher eventually builds the same named mesh, creates the groups on the matching axes, and passes the same five degrees to its parallelization plans. The recipe is a serialization of the mesh; a library that accepts a recipe and a library that accepts five command-line arguments are running the same grid, and the byte and memory entries of the model are functions of the grid, not of the spelling.
 
 ### Hierarchical Collectives on Multi-Node Topologies <a id="par-hierarchy" name="par-hierarchy"></a>
 
