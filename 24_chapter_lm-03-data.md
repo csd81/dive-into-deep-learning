@@ -2996,7 +2996,7 @@ Qwen3.8-27B that second path holds about 15% of the probability, and ignoring
 it would change about one label in a hundred.
 
 The labeller is Qwen3.8-27B in RedHat's W4A16 build, with weights stored in 4
-bits and activations computed in 16 ([Reconstruction-Based Quantization](24_chapter_lm-11-compression.md#sec_lm_gptq)), which fits on
+bits and activations computed in 16 ([Reconstruction-Based Quantization](24_chapter_lm-11-compression-01-quantization-for-inference.md#sec_lm_gptq)), which fits on
 one 24 GB RTX 4090 where the 54 GB of its bf16 weights would not. A vLLM
 server holds one copy per GPU, and `edu_label_scores_served` sends it the same
 token ids that `edu_label_scores` would feed a local model. Each server takes
