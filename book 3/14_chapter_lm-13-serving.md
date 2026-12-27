@@ -13,7 +13,7 @@
 - [Prefill and Decode Disaggregation](#sec_lm_disaggregation)
 - [Serving Many Adapters](#sec_lm_multi_model_serving)
 
-The reader has [A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s decoder, which answers one request near the bandwidth bound. A service never sees one request: it sees an arrival process, a mix of prompt and output lengths, a latency contract, and a hundred users who are each waiting. This chapter builds the mechanisms inside a serving engine, each with an invariant a test can check and a measurement against a reference server, from the contract a service makes to the layouts that spread one model over a node.
+The reader has [A Fast Decoder on One GPU](13_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s decoder, which answers one request near the bandwidth bound. A service never sees one request: it sees an arrival process, a mix of prompt and output lengths, a latency contract, and a hundred users who are each waiting. This chapter builds the mechanisms inside a serving engine, each with an invariant a test can check and a measurement against a reference server, from the contract a service makes to the layouts that spread one model over a node.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 
@@ -45,7 +45,7 @@ The chapter has no notebook of further reading.
 ## Workloads and Service Objectives <a id="sec_lm_serving_workloads" name="sec_lm_serving_workloads"></a>
 
 The reader sends two requests to the decoder of
-[A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)
+[A Fast Decoder on One GPU](13_chapter_lm-12-inference.md#sec_lm_fast_decoder)
 and the second waits; with ten clients the waiting dominates the time the GPU
 spends computing. The opening cell replays the same 200 requests against the
 same vLLM server three ways — one at a time, closed loop with 32 clients, and
@@ -321,7 +321,7 @@ per GPU, so a co-tenant notebook contaminates the sample and the energy column
 falls back to a committed run when the slot is not alone.
 
 The power figure is a measured draw, not the card's rated power. The hardware
-chapter's treatment of [Energy per Token](24_chapter_lm-05-hardware.md#subsec_lm_hw_energy_token)
+chapter's treatment of [Energy per Token](06_chapter_lm-05-hardware.md#subsec_lm_hw_energy_token)
 gives the decomposition into leakage, static clock power and dynamic power and
 the arithmetic that turns a draw into joules per token; this section's sweep
 takes a draw every 100 ms and is the serving-side measurement of the same
@@ -331,7 +331,7 @@ power is divided over more tokens and joules per output token falls. Past the
 knee the token rate stops rising while the draw stays near the card's power
 limit, so the energy per token is flat or rises slightly. The cost per million
 tokens then combines the energy with a price from
-[Cost per Token](24_chapter_lm-05-hardware.md#subsec_lm_hw_cost) and the rental
+[Cost per Token](06_chapter_lm-05-hardware.md#subsec_lm_hw_cost) and the rental
 or amortized price of
 [Cloud Computing](37_chapter_appendix-tools-for-deep-learning.md#sec_cloud_instances);
 the host's memory, CPU and network power are outside the column, and the
@@ -419,7 +419,7 @@ excludes zero and exceeds the seed spread.
 The opening cell's three replays differ in what they hold fixed. The sequential
 replay holds concurrency fixed at one request, so it measures the service time
 of a single stream and reports the token rate that
-[A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)
+[A Fast Decoder on One GPU](13_chapter_lm-12-inference.md#sec_lm_fast_decoder)
 raises; there is no queue, so every latency it prints is a service time and the
 tail is the tail of prefill and decode, not of waiting. The closed-loop replay
 holds the number of clients fixed at 32, so it measures how much work the
@@ -627,7 +627,7 @@ component of the step time that does not depend on the batch is what buys the
 flat region.
 
 The batch dependence of the step time ends the flat region at two points. The
-hardware chapter's [The Decode Step](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step)
+hardware chapter's [The Decode Step](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step)
 writes the step time of a batch of $n$ as
 
 $$t(n) = \max\left(\frac{W + n L k\_{\text{KV}}}{\beta},\\; \frac{2 N n}{\pi}\right) + t\_{\text{ovh}}(n),$$
@@ -791,13 +791,13 @@ depends on the batch's composition — how many rows, how long their contexts,
 whether a chunked prefill shares the step — so the service time of one request
 is not an i.i.d. draw and the birth-death model's state $n$ is a
 simplification. The hardware chapter's
-[The Throughput-Interactivity Frontier](24_chapter_lm-05-hardware.md#subsec_lm_hw_frontier)
+[The Throughput-Interactivity Frontier](06_chapter_lm-05-hardware.md#subsec_lm_hw_frontier)
 draws the same trade in the language of cost per token and latency: its frontier
 is the roofline of a batched step, while this section's goodput curve is that
 frontier after a queue and an objective are placed on it. Its
 [Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads)
 and the language-model hardware chapter's
-[The Decode Step](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step) give the
+[The Decode Step](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step) give the
 step-time formula that the flat-region model substitutes into the birth-death
 chain.
 
@@ -815,7 +815,7 @@ chunked prefill remove the formation wait and the chunk stall, paged memory
 and prefix caching raise capacity at fixed memory, overload scheduling chooses
 whom the server serves past the knee, and the stores, layouts and
 disaggregation move the knee across tiers and GPUs. The single-stream bound of
-[A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)
+[A Fast Decoder on One GPU](13_chapter_lm-12-inference.md#sec_lm_fast_decoder)
 is the sequential replay's asymptote and the service time of a batch of one.
 
 ### Limits of the Evidence <a id="serve-limits" name="serve-limits"></a>
@@ -1196,7 +1196,7 @@ BF16 gap is the subject of the deterministic-mode cell.
 The ragged forward's cache contract is a small protocol, `d2l.KVManager`, and
 the slot store `d2l.SlotKV` is its first implementation. `SlotKV` owns the
 $32$ slots of $2{,}560$ tokens the notebook uses, a static slab per slot like
-`d2l.StaticKVCache` of [A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#fast-cache),
+`d2l.StaticKVCache` of [A Fast Decoder on One GPU](13_chapter_lm-12-inference.md#fast-cache),
 and exposes each slot's valid length `kv_len`, its current `pos` and the
 operations a step needs: read a slot's cache for attention, append the new
 keys and values at the tokens' positions, and reset or free a slot when a
@@ -1290,7 +1290,7 @@ The token budget is the scheduler's second resource after the slot count. It
 caps the total tokens a single step may contain — decode rows plus prefill
 chunk tokens — and it is the same quantity as vLLM's `--max-num-batched-tokens`
 and SGLang's chunked-prefill budget. Why a budget helps follows from the two
-roofs of the hardware chapter's [The Decode Step](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step):
+roofs of the hardware chapter's [The Decode Step](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step):
 a decode step with $n\_\text{dec}$ rows is memory-bound, reading the weights
 once and each row's cache once, so its time is
 
@@ -1376,7 +1376,7 @@ tool-call envelope — defines an automaton whose state advances with each
 emitted token; at each step a mask over the vocabulary marks the tokens the
 automaton allows next, and sampling is restricted to the marked tokens. That
 is the constrained decoding of
-[Structured Outputs and Constrained Decoding](24_chapter_lm-10-agents.md#sec_lm_structured_outputs)
+[Structured Outputs and Constrained Decoding](11_chapter_lm-10-agents.md#sec_lm_structured_outputs)
 restated in one sentence: a mask per step from the grammar state, and the
 grammar automaton itself is that section's. Computed on the critical path, the
 mask's construction and its transfer to the GPU are part of every step's
@@ -1398,7 +1398,7 @@ or ahead of the step. Both are CPU-side overlaps that leave the forward pass
 unchanged; they buy the engine back the GPU-busy fraction the profile loses
 between kernels.
 
-The engine's deterministic mode is [Deterministic and Batch-Invariant Inference](24_chapter_lm-12-inference.md#sec_lm_deterministic_inference)'s
+The engine's deterministic mode is [Deterministic and Batch-Invariant Inference](13_chapter_lm-12-inference.md#sec_lm_deterministic_inference)'s
 `d2l.det_mode` applied to the ragged step. A ragged step's shapes — the number
 of decode rows, the chunk sizes, the co-batched requests — vary from step to
 step, so the batch-invariance question is sharper here than in 12.3's
@@ -1512,7 +1512,7 @@ the ridge $P/\beta$ is less than the memory time. Adding $c$ prefill tokens
 adds $2 N c$ operations, because the prefill tokens run through the same
 weights the decode rows are already reading, and few additional bytes, because
 the weights stay read once. The step's time is approximately the larger of the
-two terms of [The Decode Step](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step),
+two terms of [The Decode Step](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step),
 and it is unchanged when the compute term of the combined step does not exceed
 the memory term of the decode-only step:
 
@@ -1744,11 +1744,11 @@ and [Batched Decoding](17_chapter_transformers-01-the-transformer-block.md#subse
 give the cached step and its per-token mask; this section removes the one-token
 restriction with an explicit offset mask and a ragged step. The single-token
 step and its static cache are
-[A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s;
+[A Fast Decoder on One GPU](13_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s;
 the decode attention kernel that the chunked step calls for long caches is
-[Decode Attention Kernels](24_chapter_lm-12-inference.md#sec_lm_decode_kernels)'s;
+[Decode Attention Kernels](13_chapter_lm-12-inference.md#sec_lm_decode_kernels)'s;
 the batch-invariance contract applied to the ragged step is
-[Deterministic and Batch-Invariant Inference](24_chapter_lm-12-inference.md#sec_lm_deterministic_inference)'s.
+[Deterministic and Batch-Invariant Inference](13_chapter_lm-12-inference.md#sec_lm_deterministic_inference)'s.
 The iteration-level scheduler is **Orca**'s, whose iteration-level scheduling
 and selective batching are the originals this section restates in the book's
 own code; **SARATHI** introduced the chunked prefill that lets prefills ride
@@ -1775,14 +1775,14 @@ adds shedding and preemption to the scheduler's four moves;
 [Prefill and Decode Disaggregation](#sec_lm_disaggregation)
 uses the `add(req, prefilled=True)` hook to hand a computed prefix into another
 pool. The speculative decoding and multi-token prediction of
-[Speculative Decoding](24_chapter_lm-12-inference.md#sec_lm_speculative)
-and [Drafters and Multi-Token Prediction](24_chapter_lm-12-inference.md#sec_lm_drafters)
+[Speculative Decoding](13_chapter_lm-12-inference.md#sec_lm_speculative)
+and [Drafters and Multi-Token Prediction](13_chapter_lm-12-inference.md#sec_lm_drafters)
 add rows with $T = \gamma + 1$ or a tree's tokens to the same ragged step, and
 the structured-output masks of
-[Structured Outputs and Constrained Decoding](24_chapter_lm-10-agents.md#sec_lm_structured_outputs)
+[Structured Outputs and Constrained Decoding](11_chapter_lm-10-agents.md#sec_lm_structured_outputs)
 are the other CPU work between steps. The hardware chapter's
-[The Decode Step](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step) and
-[The Throughput-Interactivity Frontier](24_chapter_lm-05-hardware.md#subsec_lm_hw_frontier)
+[The Decode Step](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step) and
+[The Throughput-Interactivity Frontier](06_chapter_lm-05-hardware.md#subsec_lm_hw_frontier)
 supply the step-time formula and the ridge that set the token budget; the
 roofline's optimum batch is the same $P/\beta$ comparison asked at the level
 of a batch rather than a chunk.
@@ -1848,7 +1848,7 @@ prediction instead of a measurement; the features exist in `StepBatch`, but
 the fitted form and its extrapolation to unseen mixes are open.
 
 **Speculative rows in the ragged step.** The verification pass of
-[Speculative Decoding](24_chapter_lm-12-inference.md#sec_lm_speculative)
+[Speculative Decoding](13_chapter_lm-12-inference.md#sec_lm_speculative)
 runs $T = \gamma + 1$ queries per speculative row and a draft tree runs more;
 their shapes are prefill-like passes against the full cache, and the budget and
 mask of a ragged step that mixes them with decode rows and chunks are not
@@ -2056,7 +2056,7 @@ notebook's and the host's.
    the gap closed.
 1. **(open) Structured output ahead of the step.** Build a structured-output
    arm with the grammar masks of
-   [Structured Outputs and Constrained Decoding](24_chapter_lm-10-agents.md#sec_lm_structured_outputs)
+   [Structured Outputs and Constrained Decoding](11_chapter_lm-10-agents.md#sec_lm_structured_outputs)
    computed on the critical path and one step ahead on a second thread, and
    report the tail inter-token latency of both at three offered loads.
 1. **(check) Static utilization.** For the four requests of 10, 20, 40 and 80
@@ -2121,9 +2121,9 @@ reservation, oracle and paging on the same trace.
 The distinction matters because the fixes are different. Paging does not shrink
 the cache; it removes the waste around the cache. The bytes per token of a real
 key and value are unchanged by paging, and shrinking those bytes is a different
-axis — [KV-Cache Quantization](24_chapter_lm-12-inference.md#sec_lm_kv_quantization)
+axis — [KV-Cache Quantization](13_chapter_lm-12-inference.md#sec_lm_kv_quantization)
 reduces the bits stored per entry and
-[Latent Attention and Cross-Layer KV Sharing](24_chapter_lm-14-architectures.md#sec_lm_mla)
+[Latent Attention and Cross-Layer KV Sharing](15_chapter_lm-14-architectures.md#sec_lm_mla)
 changes the cache's shape; grouped-query attention and the other architectural
 reductions of
 [The KV Cache and Cache Reduction](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)
@@ -2179,7 +2179,7 @@ block ids and a **reference count** per block, and nothing else: there is no
 compaction, no moving of blocks, and no reservation of tokens a sequence has
 not produced. `d2l.BlockAllocator` holds the free list and the counts;
 `d2l.PagedKV` is the store built on it. `PagedKV` implements the `KVCache`
-protocol of [A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#fast-invariants)
+protocol of [A Fast Decoder on One GPU](13_chapter_lm-12-inference.md#fast-invariants)
 (`append`, `view`, `copy_slot`, `copy_cols`, `reset`, `nbytes`) and the
 `KVManager` methods that 13.2's scheduler and ragged forward need, plus the
 operations of this section: `fork`, `truncate`, `blocks_of`, `adopt_prefix`
@@ -2246,7 +2246,7 @@ lost, and no live token is overwritten.
 ### The Paged Read <a id="paged-kernel" name="paged-kernel"></a>
 
 Reading the cache of a paged sequence is the decode attention kernel of
-[Decode Attention Kernels](24_chapter_lm-12-inference.md#sec_lm_decode_kernels)
+[Decode Attention Kernels](13_chapter_lm-12-inference.md#sec_lm_decode_kernels)
 with one indirection. The contiguous kernel walks a slab from column zero to
 `kv_len`; the paged kernel walks logical positions $t = 0, \dots,
 \text{kv\_len} - 1$, computes `physical = table[row, t // B]` and `offset = t
@@ -2674,9 +2674,9 @@ The rest of the chapter is the path paging opens. The ragged forward and the
 scheduler of [Continuous Batching and Chunked Prefill](#sec_lm_continuous_batching)
 supply the `KVManager` interface and the admission test that this section's
 store implements; the static cache and its protocol are
-[A Fast Decoder on One GPU](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s;
+[A Fast Decoder on One GPU](13_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s;
 the decode kernel the paged variant modifies is
-[Decode Attention Kernels](24_chapter_lm-12-inference.md#sec_lm_decode_kernels)'s.
+[Decode Attention Kernels](13_chapter_lm-12-inference.md#sec_lm_decode_kernels)'s.
 [Prefix Caching and Shared-Prefix Workloads](#sec_lm_prefix_caching)
 builds the radix tree on the same blocks and extends reference counting across
 requests; block-size waste and the allocation's prefix granularity are its
@@ -2689,9 +2689,9 @@ moves blocks between tiers and
 hands transferred blocks in through `adopt_prefix`. The architectural relatives
 shrink the values rather than the waste: grouped-query attention and the
 reductions of [The KV Cache and Cache Reduction](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache),
-cache quantization in [KV-Cache Quantization](24_chapter_lm-12-inference.md#sec_lm_kv_quantization),
+cache quantization in [KV-Cache Quantization](13_chapter_lm-12-inference.md#sec_lm_kv_quantization),
 and latent attention in
-[Latent Attention and Cross-Layer KV Sharing](24_chapter_lm-14-architectures.md#sec_lm_mla).
+[Latent Attention and Cross-Layer KV Sharing](15_chapter_lm-14-architectures.md#sec_lm_mla).
 The hardware chapter's [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes)
 is the bandwidth ladder behind the gather cost, and the hybrid architectures
 of [Hybrid Architectures](18_chapter_recurrent-modern-03-hybrid-architectures.md#sec_hybrids)
@@ -3172,7 +3172,7 @@ a request's blocks stops paying against re-prefilling them. **Parallel
 samples** draw $n$ outputs from one prompt: the prompt's blocks are computed
 once, forked with copy-on-write to the $n$ samples (13.3), and read once for
 all $n$ rows by the shared-prefix attention kernel below; the group sampling of
-[Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems) and the best-of-$n$
+[Section 25.5](09_chapter_lm-08-rl.md#sec_lm_rl_systems) and the best-of-$n$
 sampling of reasoning models are this workload, and their $n$ suffixes are
 where the copies happen.
 
@@ -3267,7 +3267,7 @@ The two predictions fail in different directions, and the notebook reports both.
 
 When $n$ rows share a prefix — the parallel samples forked from one prompt, or
 the batch of requests that matched the same system prompt — the decode
-attention of [Decode Attention Kernels](24_chapter_lm-12-inference.md#sec_lm_decode_kernels)
+attention of [Decode Attention Kernels](13_chapter_lm-12-inference.md#sec_lm_decode_kernels)
 reads the shared prefix's blocks once per row if it runs the kernel once per
 row. The **shared-prefix kernel** reads the prefix's blocks once for all $n$
 rows: it tiles the $n$ queries of each head into one query block, walks the
@@ -3571,14 +3571,14 @@ uses `adopt_prefix` to install a transferred prefix. The positional condition
 is [Positional Information](16_chapter_attention-02-positional-information.md#sec_positional-information)'s;
 the non-prefix reuse that this section excludes as approximate is the KV-cache
 selection and eviction literature of
-[KV-Cache Eviction and Selective Reading](24_chapter_lm-12-inference.md#sec_lm_kv_eviction).
+[KV-Cache Eviction and Selective Reading](13_chapter_lm-12-inference.md#sec_lm_kv_eviction).
 The appendix's [Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
 with its toy prefix cache ([fig_tools_prefix_cache](37_chapter_appendix-tools-for-deep-learning.md#fig_tools_prefix_cache))
 is superseded by this section; Smola's efficiency notes give the
 copy-against-recompute framing of the capacity question, and
 [Inside vLLM](https://blog.vllm.ai/2025/09/05/anatomy-of-vllm.html) describes
 prefix caching in the production manager. The workloads' group sampling is
-[Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems)'s, and the best-of-$n$
+[Section 25.5](09_chapter_lm-08-rl.md#sec_lm_rl_systems)'s, and the best-of-$n$
 sampling of reasoning models is the parallel-sample relative.
 
 ### Limits of the Evidence <a id="prefix-limits" name="prefix-limits"></a>
@@ -3973,7 +3973,7 @@ table. The allocator's `truncate` and `adopt_prefix` operations are what the
 resumed sequence uses, and a test under 12.3's `det_mode` checks that the
 resumed request's logits equal an uninterrupted run's at every position it
 regenerates — the same bitwise contract as the ragged step's
-[Deterministic and Batch-Invariant Inference](24_chapter_lm-12-inference.md#sec_lm_deterministic_inference)
+[Deterministic and Batch-Invariant Inference](13_chapter_lm-12-inference.md#sec_lm_deterministic_inference)
 claim. The choice between recompute and swap is the break-even derived in
 [Recompute against Swap: The Break-Even](#overload-derivation): swap wins when
 the link is faster than $k\_{\text{KV}} P\_\text{eff} / N$, recompute wins
@@ -4478,14 +4478,14 @@ token budget are
 the blocks a swap moves and the allocator's `truncate` and `adopt_prefix` are
 [Paged KV Memory](#sec_lm_paged_kv)'s;
 the swap's link and the tiers beyond the host are the hardware chapter's
-[Memory and Storage Tiers](24_chapter_lm-05-hardware.md#subsec_lm_hw_tier_ladder)
-and [Link Measurements](24_chapter_lm-05-hardware.md#subsec_lm_hw_measure_links);
+[Memory and Storage Tiers](06_chapter_lm-05-hardware.md#subsec_lm_hw_tier_ladder)
+and [Link Measurements](06_chapter_lm-05-hardware.md#subsec_lm_hw_measure_links);
 the store that holds swapped blocks and the router that migrates requests are
 [KV-Cache Offload, Stores and Prefix-Aware Routing](#sec_lm_kv_stores);
 the disaggregated pools and the hand-off of a prefilled request are
 [Prefill and Decode Disaggregation](#sec_lm_disaggregation);
 the batch-invariance contract behind the resumed request's equal logits is
-[Deterministic and Batch-Invariant Inference](24_chapter_lm-12-inference.md#sec_lm_deterministic_inference);
+[Deterministic and Batch-Invariant Inference](13_chapter_lm-12-inference.md#sec_lm_deterministic_inference);
 and Smola's efficiency notes give the copy-against-recompute framing of the
 break-even. The appendix's
 [Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
@@ -4771,7 +4771,7 @@ cache stops being one GPU's table and becomes a store across replicas.
 ### Tiers of a Cache <a id="kvstore-tiers" name="kvstore-tiers"></a>
 
 A cache block can live in any of the tiers the hardware chapter's
-[Memory and Storage Tiers](24_chapter_lm-05-hardware.md#subsec_lm_hw_tier_ladder)
+[Memory and Storage Tiers](06_chapter_lm-05-hardware.md#subsec_lm_hw_tier_ladder)
 measures, and each tier differs in bandwidth, latency and capacity. **GPU
 HBM** is the pool paging already manages: the fastest and smallest tier, the
 one the decode step reads directly. **Pinned host memory** is the CPU's RAM
@@ -5402,8 +5402,8 @@ relative, delta-coding and quantizing the cache at a quality-aware bit rate,
 and **CacheBlend** is the non-prefix reuse relative with partial recomputation;
 both are described in one paragraph and not implemented. The tier ladder and
 the transfer-hides-behind-compute condition are the hardware chapter's
-[Memory and Storage Tiers](24_chapter_lm-05-hardware.md#subsec_lm_hw_tier_ladder)
-and [The Offload Condition](24_chapter_lm-05-hardware.md#subsec_lm_hw_offload);
+[Memory and Storage Tiers](06_chapter_lm-05-hardware.md#subsec_lm_hw_tier_ladder)
+and [The Offload Condition](06_chapter_lm-05-hardware.md#subsec_lm_hw_offload);
 the Che approximation and the two-tier mixture are
 [Prefix Caching and Shared-Prefix Workloads](#sec_lm_prefix_caching)'s,
 the swap break-even is
@@ -5419,9 +5419,9 @@ that imports `d2l.kv_transfer_time` and reuses the same reload threshold is
 the prefix-cache conditions a global store must keep are
 [When Two Requests May Share](#prefix-when);
 the quantized cache that would reduce every tier's bytes is
-[KV-Cache Quantization](24_chapter_lm-12-inference.md#sec_lm_kv_quantization);
+[KV-Cache Quantization](13_chapter_lm-12-inference.md#sec_lm_kv_quantization);
 and the CacheBlend exercise's tasks are
-[KV-Cache Eviction and Selective Reading](24_chapter_lm-12-inference.md#sec_lm_kv_eviction)'s.
+[KV-Cache Eviction and Selective Reading](13_chapter_lm-12-inference.md#sec_lm_kv_eviction)'s.
 The appendix's [Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
 holds the engine landscape, CMU 11-868's KV-cache stores lecture and the
 Scalable AI course cover CacheGen and CacheBlend, and Smola's efficiency
@@ -5740,8 +5740,8 @@ and a layout's 96 collectives can be slower than a single GPU that would have
 fit the model.
 
 The hardware chapter's
-[The Decode Step](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step)
-and [The Throughput-Interactivity Frontier](24_chapter_lm-05-hardware.md#subsec_lm_hw_frontier)
+[The Decode Step](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step)
+and [The Throughput-Interactivity Frontier](06_chapter_lm-05-hardware.md#subsec_lm_hw_frontier)
 give the single-GPU step-time model, and
 [Multi-GPU from First Principles](19_chapter_computational-performance.md#sec_multi_gpu)
 gives the alpha-beta model of a collective: a message of $V$ bytes costs
@@ -5773,7 +5773,7 @@ combine.
 
 Tensor parallelism splits each layer's weight matrices across $t$ ranks, the
 column- and row-parallel structure of
-[Tensor and Sequence Parallelism](24_chapter_lm-06-parallelism.md#sec_lm_tensor_parallel)
+[Tensor and Sequence Parallelism](07_chapter_lm-06-parallelism.md#sec_lm_tensor_parallel)
 restated in one sentence per projection: the query/key/value and gate/up
 projections are column-parallel (each rank holds a column slice and produces a
 slice of the output), the output and down projections are row-parallel (each
@@ -5798,7 +5798,7 @@ per sequence; its latency $\alpha$ is paid on every layer's all-reduce, which
 is why 96 collectives' latency can dominate a step at batch one and why the
 tensor degree stays inside the fastest link domain — NVLink inside a node
 rather than the network between nodes, as the hardware chapter's
-[Scale-Up Domains and Scale-Out Networks](24_chapter_lm-05-hardware.md#subsec_lm_hw_scaleup)
+[Scale-Up Domains and Scale-Out Networks](06_chapter_lm-05-hardware.md#subsec_lm_hw_scaleup)
 explains.
 
 The cache in a tensor-parallel layout splits along the key–value heads and is
@@ -5844,7 +5844,7 @@ data-parallel part), then **dispatches** each token to the ranks that hold
 the top-$k$ experts the router chose, the destination ranks run those experts
 on the tokens that arrived, and **combine** sends the expert outputs back to
 the owning ranks — the dispatch and combine of
-[Expert Parallelism](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel)
+[Expert Parallelism](07_chapter_lm-06-parallelism.md#sec_lm_expert_parallel)
 and the mixture layer of [Mixture of Experts (MoE)](17_chapter_transformers-02-scaling-laws.md#sec_moe)
 restated in one sentence each. Dispatch and combine are all-to-alls; the
 destination is deduplicated, so a token that sends to several experts on the
@@ -6339,14 +6339,14 @@ router, top-$k$ and balancing losses are
 [Mixture of Experts (MoE)](17_chapter_transformers-02-scaling-laws.md#sec_moe)'s
 and are not re-taught; the column- and row-parallel structure and the
 dispatch and combine are
-[Tensor and Sequence Parallelism](24_chapter_lm-06-parallelism.md#sec_lm_tensor_parallel)
-and [Expert Parallelism](24_chapter_lm-06-parallelism.md#sec_lm_expert_parallel)'s;
+[Tensor and Sequence Parallelism](07_chapter_lm-06-parallelism.md#sec_lm_tensor_parallel)
+and [Expert Parallelism](07_chapter_lm-06-parallelism.md#sec_lm_expert_parallel)'s;
 the alpha-beta model and the ring traffic are
 [Multi-GPU from First Principles](19_chapter_computational-performance.md#sec_multi_gpu)'s;
 the link rows, the rack domains and the hardware constraints are the hardware
-chapter's [Link Measurements](24_chapter_lm-05-hardware.md#subsec_lm_hw_measure_links),
-[Scale-Up Domains and Scale-Out Networks](24_chapter_lm-05-hardware.md#subsec_lm_hw_scaleup)
-and [Workloads on the Roofline](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step);
+chapter's [Link Measurements](06_chapter_lm-05-hardware.md#subsec_lm_hw_measure_links),
+[Scale-Up Domains and Scale-Out Networks](06_chapter_lm-05-hardware.md#subsec_lm_hw_scaleup)
+and [Workloads on the Roofline](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step);
 the fitted step model and the scheduler are
 [Continuous Batching and Chunked Prefill](#sec_lm_continuous_batching)'s;
 the capacity and the cache are
@@ -6682,7 +6682,7 @@ The second argument is **resource coupling**: prefill and decode want
 different resources and different layouts. Prefill processes a prompt of $n$
 tokens in parallel, its matrix products have arithmetic intensity that grows
 with $n$ up to the layer's width, and it runs on the compute roof of the
-hardware chapter's [Training, Prefill and Decode Workloads](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step);
+hardware chapter's [Training, Prefill and Decode Workloads](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step);
 it wants compute and, on a node, a high tensor degree that splits the long
 matrix products across GPUs. Decode generates one token per step, reads the
 weights and the cache at an intensity of about one operation per byte, and
@@ -7252,8 +7252,8 @@ DeepSeek deployment write-up and the CMU 11-868 disaggregated prefill and
 decode lecture give the production and lecture forms.
 
 The rest of the chapter is the section's neighbourhood. The hardware
-chapter's [Training, Prefill and Decode Workloads](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step)
-and [The Throughput-Interactivity Frontier](24_chapter_lm-05-hardware.md#subsec_lm_hw_frontier)
+chapter's [Training, Prefill and Decode Workloads](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step)
+and [The Throughput-Interactivity Frontier](06_chapter_lm-05-hardware.md#subsec_lm_hw_frontier)
 give the two phases' roofs and the frontier; the chunked prefill and the
 token budget are
 [Continuous Batching and Chunked Prefill](#sec_lm_continuous_batching)'s;
@@ -7614,7 +7614,7 @@ them, regardless of which adapter the token's request carries. The
 $A\_a$ and $B\_a$, of $r(d\_{\text{in}} + d\_{\text{out}})$ parameters, $2r
 (d\_{\text{in}} + d\_{\text{out}})$ BF16 bytes, per adapted projection. The
 adapter, its scaling, its merge and unmerge are those of
-[Low-Rank Adaptation](24_chapter_lm-07-finetuning.md#sec_lm_lora) and are not
+[Low-Rank Adaptation](08_chapter_lm-07-finetuning.md#sec_lm_lora) and are not
 re-taught; what the serving engine adds is the observation that a batch of
 tokens from different adapters shares one base product and pays only the
 low-rank products of the adapters actually present in the step.
@@ -8155,7 +8155,7 @@ cascade paper behind the routing paragraph and the open exercise; the
 evaluation's oracle bound and random-mixing line are the section's own
 framing of their accuracy-cost trade. The low-rank layer, its scale, its
 merge and unmerge are
-[Low-Rank Adaptation](24_chapter_lm-07-finetuning.md#sec_lm_lora)'s — the
+[Low-Rank Adaptation](08_chapter_lm-07-finetuning.md#sec_lm_lora)'s — the
 `d2l.LoRALinear` and `d2l.add_lora` of 7.4 — and the low-rank update itself
 is the SVD low-rank approximation's relative in
 [Singular Value Decomposition and Low-Rank Approximation](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank).
@@ -8172,7 +8172,7 @@ expert-parallel layouts a multi-adapter server runs on are
 [Tensor and Expert Parallelism for Serving](#sec_lm_distributed_serving)'s;
 the hardware chapter's decode bound is why the bytes per distinct adapter,
 not the arithmetic, set the cost at decode
-([The Decode Step](24_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step)),
+([The Decode Step](06_chapter_lm-05-hardware.md#subsec_lm_hw_decode_step)),
 and its host-to-device bandwidth is the load-time row. The appendix's
 [Model Serving](37_chapter_appendix-tools-for-deep-learning.md#sec_model_serving)
 holds the engine landscape; CMU 11-868's LoRA and QLoRA lecture is the course

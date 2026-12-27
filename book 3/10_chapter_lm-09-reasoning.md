@@ -10,11 +10,11 @@
 - [Parallel Test-Time Compute](#sec_lm_parallel_tts)
 - [Sequential and Adaptive Test-Time Compute](#sec_lm_sequential_tts)
 
-The reader has a 1.7B model that solves the arithmetic family after the reinforcement learning of [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl), and a 0.6B model that does not. This chapter moves the capability into the smaller model, and then shows how to buy accuracy at the moment of answering with tokens instead of parameters.
+The reader has a 1.7B model that solves the arithmetic family after the reinforcement learning of [Chapter 25](09_chapter_lm-08-rl.md#chap_lm_rl), and a 0.6B model that does not. This chapter moves the capability into the smaller model, and then shows how to buy accuracy at the moment of answering with tokens instead of parameters.
 
-The sections follow the route from distillation to inference-time compute. [Section 26.1](#sec_lm_distillation) asks what a student can learn from the teacher's distribution that samples never show; [Section 26.2](#sec_lm_onpolicy_distillation) scores the student's own samples with the teacher as a dense reward; [Section 26.3](#sec_lm_reasoning_training) compares SFT on traces, RL from a base model and distillation in a reasoning pipeline; [Section 26.4](#sec_lm_verifiers) turns an outcome scorer into a step-level one; [Section 26.5](#sec_lm_parallel_tts) samples many answers and finds where the majority vote saturates; and [Section 26.6](#sec_lm_sequential_tts) sets the reasoning budget with an effort dial or a length penalty. The reward models and the trainer come from [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl), and tool calls inside a reasoning trace are [Section 27.3](24_chapter_lm-10-agents.md#sec_lm_agent_loops).
+The sections follow the route from distillation to inference-time compute. [Section 26.1](#sec_lm_distillation) asks what a student can learn from the teacher's distribution that samples never show; [Section 26.2](#sec_lm_onpolicy_distillation) scores the student's own samples with the teacher as a dense reward; [Section 26.3](#sec_lm_reasoning_training) compares SFT on traces, RL from a base model and distillation in a reasoning pipeline; [Section 26.4](#sec_lm_verifiers) turns an outcome scorer into a step-level one; [Section 26.5](#sec_lm_parallel_tts) samples many answers and finds where the majority vote saturates; and [Section 26.6](#sec_lm_sequential_tts) sets the reasoning budget with an effort dial or a length penalty. The reward models and the trainer come from [Chapter 25](09_chapter_lm-08-rl.md#chap_lm_rl), and tool calls inside a reasoning trace are [Section 27.3](11_chapter_lm-10-agents.md#sec_lm_agent_loops).
 
-Running examples use Qwen3-0.6B-Base and Qwen3-1.7B-Base as students and Qwen3-1.7B, Qwen3-8B and Qwen3.5-4B as teachers through `d2l.load_hf`: Qwen3-1.7B is the T1 teacher, Qwen3-8B the T2 and T3 teacher, and Qwen3.5-4B in thinking mode generates the traces of [Section 26.3](#sec_lm_reasoning_training). The effort dial of [Section 26.6](#sec_lm_sequential_tts) runs on DeepSeek-V4.1-Flash through the client of [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), and the judge is the part's Qwen3.8-27B. Every notebook commits its logs, traces and pools to `DATA_HUB` so the analysis cells run without a GPU.
+Running examples use Qwen3-0.6B-Base and Qwen3-1.7B-Base as students and Qwen3-1.7B, Qwen3-8B and Qwen3.5-4B as teachers through `d2l.load_hf`: Qwen3-1.7B is the T1 teacher, Qwen3-8B the T2 and T3 teacher, and Qwen3.5-4B in thinking mode generates the traces of [Section 26.3](#sec_lm_reasoning_training). The effort dial of [Section 26.6](#sec_lm_sequential_tts) runs on DeepSeek-V4.1-Flash through the client of [Section 18.7](02_chapter_lm-01-pretrained.md#sec_lm_api), and the judge is the part's Qwen3.8-27B. Every notebook commits its logs, traces and pools to `DATA_HUB` so the analysis cells run without a GPU.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a>
 
@@ -34,7 +34,7 @@ no notebook of further reading.
 
 - Thinking Machines, [On-Policy Distillation](https://thinkingmachines.ai/blog/on-policy-distillation/), gives the per-token reverse-KL reward and the cost comparison with RL that [Section 26.2](#sec_lm_onpolicy_distillation) derives.
 - The [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388) documents the strong-to-weak distillation stages and thinking-budget mechanism of a released family, and [TRL GKD trainer](https://huggingface.co/docs/trl/gkd_trainer) and [verl OPD documentation](https://github.com/verl-project/verl/blob/main/docs/algo/opd.md) are the production counterparts of [Section 26.1](#sec_lm_distillation) and [Section 26.2](#sec_lm_onpolicy_distillation).
-- The [RLHF Book](https://rlhfbook.com/) places distillation and reasoning RL next to the objectives of [Chapter 25](24_chapter_lm-08-rl.md#chap_lm_rl).
+- The [RLHF Book](https://rlhfbook.com/) places distillation and reasoning RL next to the objectives of [Chapter 25](09_chapter_lm-08-rl.md#chap_lm_rl).
 
 **Reasoning and test-time compute**
 
@@ -45,7 +45,7 @@ no notebook of further reading.
 
 ## Knowledge Distillation <a id="sec_lm_distillation" name="sec_lm_distillation"></a>
 
-In [Chapter 24](24_chapter_lm-07-finetuning.md#chap_lm_finetuning) the reader fine-tuned a 0.6B model on the answers of a 1.7B
+In [Chapter 24](08_chapter_lm-07-finetuning.md#chap_lm_finetuning) the reader fine-tuned a 0.6B model on the answers of a 1.7B
 model and got a weaker copy of the teacher. A student trained on the teacher's
 answers sees one token per position: at each step the target is the single
 token the teacher happened to sample. The teacher's distribution at that
@@ -364,7 +364,7 @@ to recover the reverse within 1%. The chapter's arms include JSD with α = 0.5; 
 choice of the mixing is the objective's design choice, not a consequence of
 the derivation.
 
-The divergence's direction is the same direction the RLHF KL penalty of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo)
+The divergence's direction is the same direction the RLHF KL penalty of [Section 25.2](09_chapter_lm-08-rl.md#sec_lm_rlhf_ppo)
 discusses. The forward KL is what an SFT on teacher samples realizes in
 expectation; the reverse KL is a mode-seeking regularizer whose gradients need
 the student's own samples; a loss written with the teacher's logits as the
@@ -535,7 +535,7 @@ teacher's samples rendered with the teacher's template are not the same text
 as the student's rendering, which is why the chapter's sequence-level arm
 re-renders the teacher's text with the student's template and checks the first
 20 tokens' agreement. The template difference is the same prefix-stability
-issue as in [Section 27.1](24_chapter_lm-10-agents.md#sec_lm_tool_calling), applied here to the teacher's samples.
+issue as in [Section 27.1](11_chapter_lm-10-agents.md#sec_lm_tool_calling), applied here to the teacher's samples.
 
 ### The Compute Ledger and the Cost of Teachers <a id="kd-ledger-math" name="kd-ledger-math"></a>
 
@@ -655,7 +655,7 @@ The data's leakage and coverage are checked as the chapter's other splits. The
 GSM8K test set is the evaluation, the train prompts are the prompts; the 1,000
 generated chain prompts are a coverage addition and their evaluation is on the
 test sets, not the generated set. The decontamination by the hashed n-grams
-of [Section 24.3](24_chapter_lm-07-finetuning.md#sec_lm_instruction_data) is the tool if the prompt set might overlap the test; the notebook's
+of [Section 24.3](08_chapter_lm-07-finetuning.md#sec_lm_instruction_data) is the tool if the prompt set might overlap the test; the notebook's
 flags state the public test usage. The templates' split into the
 unseen-template test (`test_unseen_templates`) and the harder test (`test_harder`) is the generalization of
 the same pattern: the gallery's templates are the training, the unseen
@@ -735,7 +735,7 @@ prefixes, which is the offline/distillation prefix convention; the on-policy
 section takes the student's own prefixes and the DAgger argument.
 
 Distillation is also a KL-regularized objective with the teacher as the
-reference and a zero reward. The RLHF's objective of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) is $\max\_\pi \mathbb{E}[r] - \beta D\_{\text{KL}}(\pi \Vert \pi\_{\text{ref}})$; set r = 0 and
+reference and a zero reward. The RLHF's objective of [Section 25.2](09_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) is $\max\_\pi \mathbb{E}[r] - \beta D\_{\text{KL}}(\pi \Vert \pi\_{\text{ref}})$; set r = 0 and
 $\pi\_{\text{ref}} = P$ (the teacher): the objective is $-\beta D\_{\text{KL}}(\pi \Vert P)$, whose optimum is the teacher's
 distribution. Distillation's forward KL is the divergence with the teacher's
 expectation; the RLHF KL term is the reverse direction (the policy's
@@ -917,7 +917,7 @@ The **data-free** or **generative** distillation samples prompts from the
 teacher or a generator rather than using a task data set. The chapter's 1,000
 generated `chain` prompts are a small version of the coverage addition; the
 data-free literature's methods generate the prompts and responses from the
-teacher's own distribution. The link to the synthetic data of [Section 20.5](24_chapter_lm-03-data.md#sec_lm_synthetic_data) is direct: a
+teacher's own distribution. The link to the synthetic data of [Section 20.5](04_chapter_lm-03-data.md#sec_lm_synthetic_data) is direct: a
 teacher's generated data is synthetic data with a known distribution, and its
 quality is the teacher's. The API-teacher case is black-box and sequence-level
 only; the open-weight white-box case is this section's.
@@ -987,7 +987,7 @@ comparison at matched tokens, not the repertoire's ordering.
 
 The last question is the evaluation's. A distillation's accuracy on a public
 test set, a dense loss, a reverse KL estimate and a pass@8 are four views; a
-student can be better on one and worse on another. The evaluation card of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval)
+student can be better on one and worse on another. The evaluation card of [Section 27.5](11_chapter_lm-10-agents.md#sec_lm_agent_eval)
 is the agent's analogue; the distillation's card is the multiple metrics and
 the matched-tokens cost. The question of the right summary for a
 distillation's quality — the accuracy at the deployment's distribution, the
@@ -1386,12 +1386,12 @@ who generates the prefixes and who labels the tokens:
 
 | method | prefix from | token label | divergence or signal |
 |---|---|---|---|
-| SFT | human corpus | hard human token | cross-entropy ([Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft)) |
+| SFT | human corpus | hard human token | cross-entropy ([Section 24.2](08_chapter_lm-07-finetuning.md#sec_lm_sft)) |
 | sequence-level KD | teacher P | sampled teacher token | one-sample forward KL ([Section 26.1](#sec_lm_distillation)) |
 | forward KL on teacher prefixes | teacher P | teacher distribution, top-k | $D\_{\text{KL}}(P \Vert Q)$ ([Section 26.1](#sec_lm_distillation)) |
 | GKD with mixing α | student with probability α, teacher with $1 - \alpha$ | teacher distribution | generalized JSD with mixing α |
 | on-policy distillation | student Q | teacher log-probability minus reference at every token | reverse KL $D\_{\text{KL}}(Q \Vert P)$ |
-| GRPO | student Q, K samples per prompt | verifier scalar reward | clipped surrogate ([Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)) |
+| GRPO | student Q, K samples per prompt | verifier scalar reward | clipped surrogate ([Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr)) |
 | self-distillation with privileged context (OPSD) | student Q, no hint in its prompt | teacher with privileged context | reverse KL with a privileged teacher |
 
 The first four rows put the state on the teacher's or a human path, which is
@@ -1411,7 +1411,7 @@ exercise.
 The hypothesis of the section is that on-policy distillation buys the same
 accuracy as reinforcement learning with a verifier at fewer generated tokens.
 At matched generated tokens the accounting differs in two ways. First,
-on-policy distillation needs one sample per prompt, while GRPO of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) needs
+on-policy distillation needs one sample per prompt, while GRPO of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr) needs
 K (8) per prompt for the group baseline; one arm therefore generates an
 eighth as many tokens per prompt at equal steps. Second, per sample, on-policy
 distillation needs the teacher to score the student's sampled tokens. That
@@ -1532,7 +1532,7 @@ teacher's template and under the student's template can differ. The notebook's
 cell prints the teacher's log-probability of the first 8 response tokens with
 and without the empty think block; the template's choice is fixed for the run,
 and the check says the difference's size. The same template equality check as
-[Section 27.1](24_chapter_lm-10-agents.md#sec_lm_tool_calling) applies: the teacher's scoring must be at the student's tokens under the
+[Section 27.1](11_chapter_lm-10-agents.md#sec_lm_tool_calling) applies: the teacher's scoring must be at the student's tokens under the
 same rendering.
 
 The reward's relation to the verifier's reward is the comparison's core. The
@@ -1824,7 +1824,7 @@ log-probability over the sampler's — and the denominator must be the sampler's
 at the sampling version. The notebook's check of the trainer's
 log-probabilities of 32 sampled responses against the sampler's within the
 staff tolerance is the gap's measurement; the gap is the floor of any
-ratio-based correction, as in [Section 25.5](24_chapter_lm-08-rl.md#sec_lm_rl_systems).
+ratio-based correction, as in [Section 25.5](09_chapter_lm-08-rl.md#sec_lm_rl_systems).
 
 The engine's log-probabilities and the trainer's recomputation: vLLM's
 log-probabilities differ from the trainer's; the notebook recomputes them
@@ -1956,7 +1956,7 @@ the chapter's comparison is the token cost of the density versus the
 verifier's exactness. The next section's RLVR uses the verifier; the two can
 be composed: an RL with a verifier's terminal reward plus a teacher's
 per-token KL is the KL-regularized RL where the reference is the teacher, the
-RLHF of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) with the teacher as the reference.
+RLHF of [Section 25.2](09_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) with the teacher as the reference.
 
 On-policy distillation as the last stage after RL is the exercise's open
 direction. RL with a verifier improves the task accuracy but changes the
@@ -2057,7 +2057,7 @@ AdamW at $10^{-4}$ with the student's LoRA rank 16 on all linear layers (17,432,
 adapter parameters). The generated-token budget is calibrated so the GRPO arm
 takes about one hour; the evaluations are at eight evenly spaced points; three
 seeds run per arm. The GRPO arm's K = 8, 16 prompts per step, the verifier's
-exact reward and the clipped surrogate of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr); the offline arm's teacher
+exact reward and the clipped surrogate of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr); the offline arm's teacher
 top-32 forward KL; the OPSD arm's privileged-teacher reward with the assertion
 that the student's prompt has no hint.
 
@@ -2133,7 +2133,7 @@ distillation's adaptation to long traces is the work.
 
 The distillation and RL's scaling comparison is the fifth. The section's
 hypothesis is the token efficiency; the chapter's scaling curve for RL
-(accuracy against compute, the sigmoid of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)) is the RL's side; the on-policy
+(accuracy against compute, the sigmoid of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr)) is the RL's side; the on-policy
 distillation's scaling curve is the method's. The comparison at the frontier's
 scale is the open empirical question: at matched all-in FLOPs, which method's
 accuracy is higher, and the accuracy's asymptote differs by how. The chapter's
@@ -2143,7 +2143,7 @@ The safety and evaluation's open question is the last. A distilled student
 copies the teacher's style and biases; an on-policy student's samples are the
 student's own, so the teacher's reward's density labels them, and any exploit
 the teacher's reward contains (length, format, sycophancy) is a dense reward's
-exploit. The evaluation's unbiased referee is the [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization) machinery; the
+exploit. The evaluation's unbiased referee is the [Section 25.6](09_chapter_lm-08-rl.md#sec_lm_overoptimization) machinery; the
 distillation's claims should report the referee and the length, as the
 reward-model sections do. The open direction is a teacher whose reward is
 calibrated and debiased, or a mixed reward with a verifier's exactness.
@@ -2245,7 +2245,7 @@ prefix table's column and the variants' comparisons must match the source.
 
 The **multiple-teacher** variant's reward is a combination of several
 teachers' log-ratios (a mean, a minimum, a mixture): a minimum over teachers
-is the pessimistic combination the reward-model ensembles of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization) use; a mean
+is the pessimistic combination the reward-model ensembles of [Section 25.6](09_chapter_lm-08-rl.md#sec_lm_overoptimization) use; a mean
 is the average teacher; the teachers' agreement's variance is the uncertainty.
 The **self-teacher** variant uses the student's own later checkpoint or its
 longer-context version as the teacher; the difference is the context or the
@@ -2255,7 +2255,7 @@ KL-regularized RL with the teacher as the reference and the verifier as the
 terminal reward; the KR's optimal tilted distribution is toward the verifier
 and anchored at the teacher. The mixed reward's per-token form is the
 teacher's reward plus the verifier's reward at the last token, which is the
-PPO-RLHF's reward of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) with the teacher's log-ratio as the KL's reference;
+PPO-RLHF's reward of [Section 25.2](09_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) with the teacher's log-ratio as the KL's reference;
 the section's next section is the verifier's side.
 
 The **implementation** variants concern the teacher's scoring and the weight
@@ -2267,7 +2267,7 @@ exact reward; the second is the same reward with cheaper prefill; the third is
 a different (and possibly wrong) reward, because the student's hidden states'
 distribution differs from the teacher's. The notebook's ledger charges the
 exact scoring; the cache variant's saving is the prompt's prefill's share of
-the teacher's cost, which is the `u/(c_0+...)` ratio of [Section 27.3](24_chapter_lm-10-agents.md#sec_lm_agent_loops)'s context arithmetic applied
+the teacher's cost, which is the `u/(c_0+...)` ratio of [Section 27.3](11_chapter_lm-10-agents.md#sec_lm_agent_loops)'s context arithmetic applied
 to the teacher's scoring. A prefix cache is valid only if the template is
 prefix-stable, the same condition as the agent's.
 
@@ -2275,9 +2275,9 @@ The **scale** variants: teacher and student sizes, the response length's cap,
 the number of prompts per step, the learning rate's schedule, the LoRA rank,
 the seeds. The section's numbers are one point; the scaling's curves are the
 open problem. The **safety** variants: the teacher's reward can be debiased
-(the length residualization of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization)) or the student's samples filtered; the
+(the length residualization of [Section 25.6](09_chapter_lm-08-rl.md#sec_lm_overoptimization)) or the student's samples filtered; the
 distilled student's refusal behavior is the teacher's, which the safety
-evaluation of [Section 25.7](24_chapter_lm-08-rl.md#sec_lm_safety) measures. The variants are the design space; the section's
+evaluation of [Section 25.7](09_chapter_lm-08-rl.md#sec_lm_safety) measures. The variants are the design space; the section's
 measured point is the on-policy distillation with the reverse KL at β = 1 on
 the student's samples with one sample per prompt.
 
@@ -2344,7 +2344,7 @@ on one A100; three seeds run per arm with AdamW at $10^{-4}$.
 
 The arms are offline distillation (teacher top-32 forward KL with the `d2l.kd_topk_loss` of
 [Section 26.1](#sec_lm_distillation)); on-policy distillation (one sample per prompt, 64 prompts per step,
-`d2l.OnPolicyDistiller(mode='sampled')`); GRPO (K = 8, 16 prompts per step, `d2l.grpo_train` of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)); and OPSD (one sample per
+`d2l.OnPolicyDistiller(mode='sampled')`); GRPO (K = 8, 16 prompts per step, `d2l.grpo_train` of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr)); and OPSD (one sample per
 prompt, `teacher_context='privileged'`). The checks are the KL identity and gradient check above, `d2l.token_logprobs`
 against `F.cross_entropy(reduction='none')` to $10^{-6}$, trainer log-probabilities of 32 sampled responses against
 the sampler's within the staff tolerance, and `d2l.opd_loss(mode='full')` against TRL's `GKDTrainer` at β = 1
@@ -2517,7 +2517,7 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
 
 ## Training Reasoning Models <a id="sec_lm_reasoning_training" name="sec_lm_reasoning_training"></a>
 
-After the reinforcement learning on checkable arithmetic of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), the reader's
+After the reinforcement learning on checkable arithmetic of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr), the reader's
 base model writes longer traces and its accuracy rises; after supervised
 fine-tuning on a stronger model's traces, the `<think>` format appears at once. Two
 responses to the same problem from the two checkpoints, with their lengths and
@@ -2545,7 +2545,7 @@ four pipelines in the sources are:
 | SFT, RL, rejection-sampling SFT, RL | four stages | traces, generated verified samples | cross-entropy on selected correct samples and scalar correctness |
 | distillation | SFT on a larger teacher's traces | teacher traces | cross-entropy on traces, no RL |
 
-The RL stage is the GRPO objective, the verifier and the checkpoints of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr),
+The RL stage is the GRPO objective, the verifier and the checkpoints of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr),
 restated here in one paragraph: the policy samples K responses per prompt,
 the verifier scores each with the canonical-answer check, the group advantages
 replace a critic, and the clipped ratio limits each update. The two stages
@@ -2614,7 +2614,7 @@ $(K-1)/K$ times it at K = 2.
 
 Supervised fine-tuning itself is behaviour cloning ([Supervised Fine-Tuning as Behavior Cloning](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_sft)), restated in one
 sentence: the loss is cross-entropy on the supervised tokens of the kept
-traces, with the mask of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft). Distillation into smaller models is the setting
+traces, with the mask of [Section 24.2](08_chapter_lm-07-finetuning.md#sec_lm_sft). Distillation into smaller models is the setting
 of [Section 26.1](#sec_lm_distillation): a larger teacher's traces or top-k logits train the student, and `d2l.ComputeLedger`
 counts both models' tokens, since the student-only count would hide the
 teacher.
@@ -2624,7 +2624,7 @@ teacher.
 Prolonged RL extends one arm threefold on its own GPU pair with no reset;
 accuracy plateaus while the response length keeps growing and the entropy
 falls. Reference resets restore the reference every $C/4$ FLOPs through `d2l.grpo_train_with_reset(policy, tasks, cfg, reset_every, reward_fn=None)`,
-with the trainer of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) unchanged, and the reset variant runs at the T2
+with the trainer of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr) unchanged, and the reset variant runs at the T2
 reduction. The stages change different diagnostics:
 
 | stage | data | what changes | diagnostic |
@@ -2638,7 +2638,7 @@ reduction. The stages change different diagnostics:
 The comparison is at matched compute. The SFT arm is plotted twice,
 student-only and all-in, and the teacher's tokens are counted in the all-in
 FLOPs; equal steps or student-only FLOPs hide the teacher. The grid C is set
-in FLOPs from the measured ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), to be measured, and the SFT arm's
+in FLOPs from the measured ledger of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr), to be measured, and the SFT arm's
 student-only curve is the solid one while the all-in curve is dashed.
 
 ### The Staged Pipeline in Detail <a id="reason-pipelines-detail" name="reason-pipelines-detail"></a>
@@ -2828,7 +2828,7 @@ truncated response looks like a failure.
 
 **Entropy's fall** is the second dynamical effect. The policy's token entropy
 falls as the RL sharpens the distribution: the successes' positive advantage
-pushes the high-probability tokens up (the covariance formula of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)); the
+pushes the high-probability tokens up (the covariance formula of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr)); the
 entropy's decline's rate is the policy's narrowing. The entropy's fall lowers
 the sample diversity, which lowers the mixed groups' probability at the
 extremes and the pass@64's sampling coverage. The diagnostic's entropy row and
@@ -2842,7 +2842,7 @@ RL's pass@64's change is the ability's change. If the RL improves pass@1 but
 leaves pass@64 unchanged, the RL's gain is the sharpening; if pass@64 rises,
 the RL added a capability (or the sampling's coverage changed). The notebook
 compares pass@1, pass@8 and pass@64 at the three splits with 200 problems and
-n = 64; the pass@k estimator of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) is the estimator's form, and the intervals
+n = 64; the pass@k estimator of [Section 27.5](11_chapter_lm-10-agents.md#sec_lm_agent_eval) is the estimator's form, and the intervals
 account for the problem's clustering. The evaluation's claim is the
 seen-unseen gap's difference between the arms; the claim's direction is not
 asserted at one seed.
@@ -2887,7 +2887,7 @@ deviation, normalizing the advantage's scale; and for a group of K its
 centered update is smaller by $(K-1)/K$ than the uncentered one (the
 self-inclusion's shrinkage). The toy checks the factor $(K-1)/K$ at K = 2: the
 GRPO-centered update equals half the uncentered one. The three differences are
-the same as the single-turn [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)'s, restated for the reasoning pipeline: the
+the same as the single-turn [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr)'s, restated for the reasoning pipeline: the
 RFT's positive-only signal is a special case of the RL's centered signal.
 
 The **variants** of the rejection-sampling filter are the design's choices.
@@ -2948,7 +2948,7 @@ RL-from-base arm has no teacher; its all-in equals its student-only; the SFT's
 all-in is the student's training plus the teacher's trace generation's $2 N\_{\text{ne}}^{\text{teacher}}$ per
 generated token; the comparison at the same all-in FLOPs is the fair one.
 
-The FLOP grid C is set from the measured ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr); the evaluations are
+The FLOP grid C is set from the measured ledger of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr); the evaluations are
 every $C/8$ FLOPs on 500 problems per split; the grid's interpolation is
 log-linear (`d2l.compute_matched_grid`) and never extrapolates beyond the measured points. The
 interpolation's log-linear in FLOPs: between two measured FLOPs' points the
@@ -3008,7 +3008,7 @@ is the public benchmark's number. The evaluation runs on 500 problems per
 split at the grid's points; the pass@k claims on 200 problems with n = 64
 samples.
 
-The **pass@k estimator** is the unbiased estimator of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval)'s reliability
+The **pass@k estimator** is the unbiased estimator of [Section 27.5](11_chapter_lm-10-agents.md#sec_lm_agent_eval)'s reliability
 section: with n samples and c correct, $1 - \binom{n-c}{k}/\binom{n}{k}$ for the chance at least one of
 k is correct. The evaluation reports pass@1 (greedy and sampled), pass@8 and
 pass@64; the pass@64's value's meaning is the sampling's coverage: a base
@@ -3038,7 +3038,7 @@ only within the same evaluation settings is the claim.
 The **report's metrics**: accuracy at 1 (greedy and sampled), pass@8, pass@64,
 mean tokens, truncation rate, answer-missing rate, marker rate, entropy; the
 compute ledger's FLOPs and wall-clock; the checkpoints' revisions. The paper's
-evaluation card of [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) is the agent's analogue; the reasoning's card's fields
+evaluation card of [Section 27.5](11_chapter_lm-10-agents.md#sec_lm_agent_eval) is the agent's analogue; the reasoning's card's fields
 are the accuracy at the splits plus the format diagnostics. The table's rows
 are the arms; the columns are the metrics; the claim's rule is the table's
 reading. The section's summary bullets and the exercise's pass@1 against
@@ -3051,7 +3051,7 @@ the section's measurement is the plateau. The accuracy plateaus while the
 response length keeps growing and the policy's entropy falls: the three curves
 move apart, and the entropy's fall is the mechanism's. The policy's token
 entropy falls because the positive advantages concentrate on high-probability
-tokens (the covariance formula of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)); the narrower distribution's samples
+tokens (the covariance formula of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr)); the narrower distribution's samples
 agree more, the mixed groups' probability falls at the extremes, and the
 accuracy's curve flattens. The length keeps growing because the policy can
 extend the trace without an accuracy gain; the verifier's reward's correlation
@@ -3060,7 +3060,7 @@ the reward's side effect. The diagnostic panel's separated curves are the
 plateau's picture.
 
 The **reference reset** restores the KL reference every $C/4$ FLOPs through `d2l.grpo_train_with_reset(policy, tasks, cfg, reset_every, reward_fn=None)`.
-The trainer is [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)'s unchanged: the per-token KL penalty's reference is reset,
+The trainer is [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr)'s unchanged: the per-token KL penalty's reference is reset,
 not the policy. The reset's effect is on the KL term: a policy that has
 drifted far from the original reference's penalty is relaxed when the
 reference becomes the current policy (the KL term's zero point moves), so the
@@ -3132,7 +3132,7 @@ the student's template. The re-rendering's tokenization is the student's; the
 teacher's original tokenization is discarded. The trace length's cap of 1,024
 student tokens (2,048 for the teacher) truncates the long traces; the dropped
 fraction is recorded in the all-in ledger. The trace's supervision mask is
-[Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft)'s: the assistant content plus the end-of-turn token is supervised; the
+[Section 24.2](08_chapter_lm-07-finetuning.md#sec_lm_sft)'s: the assistant content plus the end-of-turn token is supervised; the
 prompt is not. The teacher's template's empty think block and the student's
 template's difference is the first-token check's subject.
 
@@ -3283,8 +3283,8 @@ is stated.
 The reasoning pipeline's stages are instances of the chapter's earlier
 methods, and placing them together makes the methods' relations visible.
 **Cold-start SFT** is supervised instruction tuning on a particular mixture
-(the teacher's verified traces), with the completion-only mask of [Section 24.2](24_chapter_lm-07-finetuning.md#sec_lm_sft).
-**RLVR** is the GRPO of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) with the arithmetic verifier and the format
+(the teacher's verified traces), with the completion-only mask of [Section 24.2](08_chapter_lm-07-finetuning.md#sec_lm_sft).
+**RLVR** is the GRPO of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr) with the arithmetic verifier and the format
 reward; its group's baseline, its divisors and its clip are the single-turn
 method's. **Rejection-sampling SFT** is the self-training variant of SFT; its
 gradient is the policy gradient without a baseline, and its relation to GRPO
@@ -3318,7 +3318,7 @@ to the teacher's traces is the [Section 26.1](#sec_lm_distillation) and [Section
 model's capability can be bought with training tokens or with test-time
 tokens, and the chapter's comparisons are the cost's trade.
 
-The **differences from the agentic RL of [Section 27.4](24_chapter_lm-10-agents.md#sec_lm_agentic_rl)**: the reasoning's episode is
+The **differences from the agentic RL of [Section 27.4](11_chapter_lm-10-agents.md#sec_lm_agentic_rl)**: the reasoning's episode is
 single-turn (a prompt and a response) with the trace's tokens all the
 policy's; the agent's episode is multi-turn with the observations masked. The
 reasoning's verifier is the arithmetic checker; the agent's is the hidden
@@ -3352,7 +3352,7 @@ The **RFT–GRPO factor**: at K = 2 the shrinkage $(K-1)/K = 0.5$; the toy's exa
 gradient equals the policy gradient to $10^{-12}$ and the GRPO-centered update equals
 half it. The factor's general K: $(K-1)/K$; at K = 8, 0.875. The standard deviation's
 normalization's effect: for binary rewards the expected standard deviation is
-a function of p (the $w\_K(p)$ weight of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr): 2.33 at p = 0.1, 1.96 at 0.3, 1.86 at
+a function of p (the $w\_K(p)$ weight of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr): 2.33 at p = 0.1, 1.96 at 0.3, 1.86 at
 0.5, K = 8); the standardization up-weights the easy and hard prompts. The
 RFT's lack of the standardization is its unnormalized REINFORCE's scale.
 
@@ -3458,7 +3458,7 @@ order. The section's rule is the FLOPs' grid with the wall-clock beside.
 
 The **verifier's** limit: the arithmetic checker's exactness is the section's
 strength, and the exactness's coverage (the canonical answer forms, the boxed
-answers, the hedge) is [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)'s. A task whose verifier is learned or lenient has
+answers, the hedge) is [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr)'s. A task whose verifier is learned or lenient has
 the reward hacking's risk; the format reward's 0.1 is cheap to hack, and its
 saturation's check is the guard. The truncated responses' reward is zero and
 the answer-missing's is zero; the diagnostics separate the two. The RL's
@@ -3642,7 +3642,7 @@ and fp32 optimizer state.
 
 The arms are SFT on traces (two epochs, learning rate $10^{-5}$, with teacher tokens
 counted in the all-in ledger); RL from the base (verifier plus 0.1 times `d2l.format_reward`,
-GRPO with K = 8 and the configuration of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), plain-text prompt without a chat
+GRPO with K = 8 and the configuration of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr), plain-text prompt without a chat
 template); and SFT then RL (500 traces, one epoch, then RL with a 10/90 budget
 split by FLOPs). At the T2 reduction only there are also rejection-sampling
 SFT (two rounds) and a reference-reset variant every $C/4$. The RL arm is
@@ -3682,7 +3682,7 @@ smoke run trains 200 traces for 30 steps.
 The T3 job runs once per release through `d2l.launch`: three arms on two GPUs each, one
 rollout GPU and one training GPU. Full fine-tuning state of the 1.7B student
 is 27.5 GB, leaving about 10 GB per training GPU, so gradient checkpointing
-and the chunked loss of [Section 21.1](24_chapter_lm-04-pretraining.md#sec_lm_data_path) are required; if the peak exceeds 38 GiB the
+and the chunked loss of [Section 21.1](05_chapter_lm-04-pretraining.md#sec_lm_data_path) are required; if the peak exceeds 38 GiB the
 maximum response is shortened from 1,024 to 768, then that arm moves to the T2
 reduction, but one arm is never given LoRA while the others use full
 fine-tuning. The RFT arm and the reset variant are cut from T3 if the budget
@@ -3838,11 +3838,11 @@ A verifier can read the answer, the whole solution, or its steps:
 | exact verifier | the canonical answer | no learning | nothing beyond right or wrong |
 
 The rows are ordered by how much a label costs and how much it localizes. The
-exact verifier of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) is free per answer and says nothing about where a wrong
+exact verifier of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr) is free per answer and says nothing about where a wrong
 solution went wrong; the ORM adds a learned score for correctness at the same
 granularity; the PRM splits the difference by reading prefixes. The scorer
 backbone is Qwen3-0.6B with a rank-32 LoRA and a scoring head (`d2l.ProcessScorer`, built on
-the pattern of the reward head of [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models) and reading several positions), and `d2l.split_steps`
+the pattern of the reward head of [Section 25.1](09_chapter_lm-08-rl.md#sec_lm_reward_models) and reading several positions), and `d2l.split_steps`
 cuts a solution into `Step k:` lines, with blank lines as the fallback when the
 generator ignores the instruction.
 
@@ -4028,7 +4028,7 @@ makes $\sigma(z)$ an estimate of the correctness probability and therefore a
 calibrated score if the labels are correct and the model is well specified.
 The squared-error loss on the same target, $(\sigma(z) - \hat{y})^2$, has the same minimizer and a
 different gradient; the notebook uses cross entropy. A pairwise form is
-possible when only comparisons are labelled: the Bradley–Terry loss of [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models) on
+possible when only comparisons are labelled: the Bradley–Terry loss of [Section 25.1](09_chapter_lm-08-rl.md#sec_lm_reward_models) on
 pairs (correct, incorrect) gives the same ranking with a different scale; the
 duel form is what a preference-labelled reward model uses, not what the
 verifier-labelled ORM needs.
@@ -4076,8 +4076,8 @@ An ORM used for reranking is a selection rule: pick the candidate with the
 highest score. Its accuracy is bounded by the oracle pass@n and by the
 scorer's own accuracy; the interesting quantity is the gap between the ORM and
 the process scorer on the same pools and the same verifier tokens. An ORM used
-as an RL reward is the reward model of [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models) and inherits the overoptimization
-of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization); the notebook uses the scorers for reranking only, so it does not spend
+as an RL reward is the reward model of [Section 25.1](09_chapter_lm-08-rl.md#sec_lm_reward_models) and inherits the overoptimization
+of [Section 25.6](09_chapter_lm-08-rl.md#sec_lm_overoptimization); the notebook uses the scorers for reranking only, so it does not spend
 its budget on a reward-hacking analysis the process scorer's reward would
 need.
 
@@ -4498,13 +4498,13 @@ branching multiplies the scorer evaluations by the branching factor, which is
 the cost the section avoids.
 
 **Dense reward in RL.** A process scorer can supply a per-step reward, $r\_t = \text{score}(s\_t) - \text{score}(s\_{t-1})$ or
-the advantage Δ_j of Section 26.4, in place of the outcome reward of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr). When
+the advantage Δ_j of Section 26.4, in place of the outcome reward of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr). When
 the scorer is exact — it returns the true $V(s\_j)$ — the shaped reward is
 potential-based shaping: adding $\gamma V(s\_{t+1}) - V(s\_t)$ to the outcome reward leaves the optimal
 policy unchanged, and the per-step advantage Δ_j has the same expected
 gradient as the outcome weight (the martingale identity of this section). When
 the scorer is approximate, the promise is gone: the policy optimizes the
-scorer's errors, the errors are exactly the reward hacking of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization), and a
+scorer's errors, the errors are exactly the reward hacking of [Section 25.6](09_chapter_lm-08-rl.md#sec_lm_overoptimization), and a
 learned reward model is the easiest thing for a policy to fool. The section's
 decision to use the scorers for reranking only is the conservative response;
 the literature's use of PRMs as dense rewards is the optimistic one, and the
@@ -4517,7 +4517,7 @@ outcome gives one bit per episode. The section's `chain` family is the controlle
 instance; the agentic setting changes the state (a context, not a chain) and
 the generator (a harness, not a single model), and the label's
 generator-dependence is stronger because the harness has its own randomness.
-The exercise connects the identity to [Section 27.4](24_chapter_lm-10-agents.md#sec_lm_agentic_rl).
+The exercise connects the identity to [Section 27.4](11_chapter_lm-10-agents.md#sec_lm_agentic_rl).
 
 **Localization for diagnosis.** The simplest non-reranking use is diagnostic:
 the argmin step on a failed solution tells the evaluation which step failed,
@@ -4682,7 +4682,7 @@ a fine grid of boundaries is worth the labeling cost, and whether a scorer
 trained on one cut transfers to another, is not settled.
 
 The third is **the dense reward's safety**. A process scorer used as an RL
-reward is a learned reward model and inherits the overoptimization of [Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization); the
+reward is a learned reward model and inherits the overoptimization of [Section 25.6](09_chapter_lm-08-rl.md#sec_lm_overoptimization); the
 potential- based reading of the value function is exact only for an exact
 scorer. Whether a KL-regularized objective with a process reward can keep the
 policy within the region where the scorer is calibrated, and whether the
@@ -4704,7 +4704,7 @@ engine reproducing 2,000 labelings within three standard errors of the
 binomial formulas; a causal check that the score at a boundary does not depend
 on later tokens to $10^{-5}$ in fp32; `d2l.ece` of 20,000 calibrated draws below 0.02; `d2l.auroc`
 equal to the brute-force pair count; and `d2l.select_by_score` with a perfect scorer equal to
-$1 - C(m - c, n)/C(m, n)$ against `d2l.pass_at_k` of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring) to $10^{-9}$.
+$1 - C(m - c, n)/C(m, n)$ against `d2l.pass_at_k` of [Section 18.4](02_chapter_lm-01-pretrained.md#sec_lm_scoring) to $10^{-9}$.
 
 A reader reproducing the section should run them in this order. First the
 brute-force AUROC and the ECE on simulated draws; both are pure functions and
@@ -4876,7 +4876,7 @@ The checks are: the verifier-credit cell of the four-step chain; a stub engine
 reproducing 2,000 labelings within three standard errors; a causal check that
 an earlier step's score does not depend on later tokens (to $10^{-5}$ in fp32); `d2l.ece`
 of 20,000 calibrated draws below 0.02; `d2l.auroc` equal to the brute-force pair
-count; and `d2l.select_by_score` with a perfect scorer equal to $1 - C(m - c, n)/C(m, n)$ against `d2l.pass_at_k` (of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring)) to $10^{-9}$.
+count; and `d2l.select_by_score` with a perfect scorer equal to $1 - C(m - c, n)/C(m, n)$ against `d2l.pass_at_k` (of [Section 18.4](02_chapter_lm-01-pretrained.md#sec_lm_scoring)) to $10^{-9}$.
 
 The claims that survive the noise are: the process scorer's gain at best-of-16
 on the training generator and its drop on the other two, stated only if the
@@ -5048,7 +5048,7 @@ purchase, are the open questions.
 Self-consistency takes N sampled answers, maps each to its
 answer-equivalence class (`d2l.answer_classes`), and returns the modal class, breaking ties
 uniformly (`d2l.majority_vote`). Two responses are in the same class when they have the same
-canonical answer under the verifier of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr): `1/2`, `0.5` and `\frac{1}{2}` are one class,
+canonical answer under the verifier of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr): `1/2`, `0.5` and `\frac{1}{2}` are one class,
 while integers use exact strings. Voting over strings instead of classes would
 count those three as separate answers, so the check cell tests the three
 forms. **Weighted voting** gives each sample the weight of a scorer instead of
@@ -5057,7 +5057,7 @@ scorers are the ORM, the PRM with its minimum aggregation and the zero-shot
 generative verifier of [Section 26.4](#sec_lm_verifiers), with the score tables built there. The **oracle
 pass@n** picks a correct sample when one exists; it is a diagnostic, never
 deployable, and every plot draws it dashed and labelled so. Its value is the
-pass@n estimate of [Eq. 18.4.4](24_chapter_lm-01-pretrained.md#eq_lm_passk), restated in one sentence: with n samples and
+pass@n estimate of [Eq. 18.4.4](02_chapter_lm-01-pretrained.md#eq_lm_passk), restated in one sentence: with n samples and
 c correct, $1 - \binom{n-c}{k}/\binom{n}{k}$ estimates the chance that at least one of k samples is
 correct. Every discarded sample and every verifier token is charged, and the
 frontier is accuracy against generated tokens with wall-clock beside it; N
@@ -5145,7 +5145,7 @@ the fraction of accepted solutions that are correct is
 $$\frac{\alpha p}{\alpha p + \beta(1 - p)},$$
 
 which is 0.794 at α = 0.9, β = 0.1 and p = 0.3. The cost of selecting the best of N
-answers is bounded by the analytic KL of best-of-n, $\log N - (N - 1)/N$, from [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models), and that
+answers is bounded by the analytic KL of best-of-n, $\log N - (N - 1)/N$, from [Section 25.1](09_chapter_lm-08-rl.md#sec_lm_reward_models), and that
 is an upper bound, not an exact divergence. The frontier plots accuracy
 against generated tokens for every method, with the oracle dashed and labelled
 "diagnostic, not deployable"; `tab_lm_tts_headroom` records the gap between majority and
@@ -5399,7 +5399,7 @@ A different cap is the **KL price** of the selection. The best-of-n
 distribution — the distribution of the selected sample when the samples are
 drawn from a reference distribution and the selection is by the exact verifier
 — is at Kullback–Leibler divergence at most $\log N - (N-1)/N$ from the reference, the
-analytic bound of [Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models): the selection cannot drift further from the sampler
+analytic bound of [Section 25.1](09_chapter_lm-08-rl.md#sec_lm_reward_models): the selection cannot drift further from the sampler
 than that bound allows, and the bound grows like log N. The text is explicit
 that this is an upper bound, not an exact divergence: the actual divergence
 depends on the score distribution, and the bound's role is to rule out the
@@ -5486,7 +5486,7 @@ observation stated as a fact about coverage: the majority's limit is a
 constant below 1 (the Beta probability of p > 1/2), while coverage tends to 1
 for every a > 0, however slowly. The **gap** between them, coverage minus
 majority accuracy, is the headroom no deployable selector reaches: the pass@n
-estimator of [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring) estimates coverage for any k = n, and the oracle draws it
+estimator of [Section 18.4](02_chapter_lm-01-pretrained.md#sec_lm_scoring) estimates coverage for any k = n, and the oracle draws it
 dashed. At Beta(2, 1) the majority limit is 0.75 and the coverage at N = 129
 is 1 minus about 1.1667 × 129^{−0.3} = 0.77; the two are close there, but the
 majority has converged while the coverage still climbs.
@@ -5681,11 +5681,11 @@ collapses the diversity lowers the sum and makes the vote cheaper to saturate.
 
 **Against best-of-n with RL.** The best-of-n distribution is a policy
 improvement operator: with the exact verifier it is the KL-regularized optimum
-of [Section 25.2](24_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) as the KL coefficient goes to zero, and the analytic divergence $\log N - (N-1)/N$ of
-[Section 25.1](24_chapter_lm-08-rl.md#sec_lm_reward_models) is its price. RL with a reward model optimizes the same direction by
+of [Section 25.2](09_chapter_lm-08-rl.md#sec_lm_rlhf_ppo) as the KL coefficient goes to zero, and the analytic divergence $\log N - (N-1)/N$ of
+[Section 25.1](09_chapter_lm-08-rl.md#sec_lm_reward_models) is its price. RL with a reward model optimizes the same direction by
 gradient steps on the weights rather than by resampling, and it inherits the
 reward model's errors; the reranking section's warning about overoptimization
-([Section 25.6](24_chapter_lm-08-rl.md#sec_lm_overoptimization)) is a warning about the same failure.
+([Section 25.6](09_chapter_lm-08-rl.md#sec_lm_overoptimization)) is a warning about the same failure.
 
 **Against process supervision.** Reranking with a PRM or a generative verifier
 is the section 26.4 method: a scorer per sample instead of a vote. The
@@ -6208,7 +6208,7 @@ reaches the oracle.
    estimate the correlation ρ from the variance of the empirical rate.
 1. **(check) Answer equivalence.** Check that `d2l.answer_classes` puts `1/2`, `0.5` and `\frac{1}{2}` in one
    class, and test three more pairs that differ only in formatting with the
-   canonical-answer rules of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr).
+   canonical-answer rules of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr).
 1. **(open) The size ladder and dated code.** Compare 64 samples from the 0.6B
    model against one Qwen3-4B answer at equal FLOPs and at equal wall-clock;
    and add a LiveCodeBench subset with contest dates after the model's cutoff,
@@ -6259,7 +6259,7 @@ penalty at training, and the right setting is a frontier of accuracy against
 tokens by difficulty, not a single point. When is the long trace paying for
 anything, and can a model be trained to stop earlier without losing the hard
 problems? The closing points to a tool call in the middle of a trace, the
-interleaved thinking of [Section 27.3](24_chapter_lm-10-agents.md#sec_lm_agent_loops).
+interleaved thinking of [Section 27.3](11_chapter_lm-10-agents.md#sec_lm_agent_loops).
 
 ### Effort Levels and Budget Forcing <a id="seq-effort" name="seq-effort"></a>
 
@@ -6270,7 +6270,7 @@ levels in the system prompt; Qwen3.8 exposes `reasoning_effort` with `preserve_t
 reasoning across turns. The mechanism underneath is **budget forcing**:
 truncate the thinking block at B tokens and let the model answer, or extend
 it by stripping the end-of-thinking marker and appending a wait token up to
-m times. The effort dial of the notebook runs through the `d2l.ChatAPI` of [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), whose
+m times. The effort dial of the notebook runs through the `d2l.ChatAPI` of [Section 18.7](02_chapter_lm-01-pretrained.md#sec_lm_api), whose
 effort cell reports tokens and latency only; accuracy against effort lives
 here.
 
@@ -6339,7 +6339,7 @@ group give reward 0.5 for all (a guard). Length is measured in tokens, never
 characters; accuracy is reported on fixed-weight strata with non-attempts
 counted as failures; a single penalty weight is a product decision, so the
 deliverable is the frontier, and the extra training steps are controlled by a
-continued baseline. The checkpoint of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) may already be short; then the gain is
+continued baseline. The checkpoint of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr) may already be short; then the gain is
 small and the notebook says so, or the editor adds the SFT-then-RL checkpoint
 of [Section 26.3](#sec_lm_reasoning_training) as a second baseline. A length reward on wrong answers is the
 reward-hacking loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). The KL-regularized optimum of [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
@@ -6365,7 +6365,7 @@ cost is $Q^\star = C\_{\text{train}}/(2 N\_{\text{ne}} \Delta l)$, which at $C\_
 (arithmetic, not data); `d2l.amortized_breakeven` computes it. The Qwen3-8B pool extension is
 optional; its fallback drops 8B and uses 4B as the larger model. `d2l.match_budget` matches
 budgets within 2%, `d2l.stratified_frontier` builds the panels, and `d2l.pareto_front` marks dominated points
-hollow; the latter is the base on which [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) builds `d2l.agent_pareto`.
+hollow; the latter is the base on which [Section 27.5](11_chapter_lm-10-agents.md#sec_lm_agent_eval) builds `d2l.agent_pareto`.
 
 ### Budget Forcing in Detail <a id="seq-budget-forcing-math" name="seq-budget-forcing-math"></a>
 
@@ -6434,7 +6434,7 @@ field: a named level or a reasoning-token budget, and its release encodes
 effort numerically in the prompt. gpt-oss sets one of three levels in the
 system prompt. Qwen3.8 exposes `reasoning_effort` with `preserve_thinking`, which keeps earlier reasoning
 across turns — a multi-turn setting the single problem sweeps here do not
-exercise. The notebook's effort dial runs through the `d2l.ChatAPI` of [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), whose effort
+exercise. The notebook's effort dial runs through the `d2l.ChatAPI` of [Section 18.7](02_chapter_lm-01-pretrained.md#sec_lm_api), whose effort
 cell reports tokens and latency only; the accuracy against effort is the
 section's measurement.
 
@@ -6736,7 +6736,7 @@ one the API reports. Accuracy is reported on fixed-weight strata with
 non-attempts counted as failures. The extra training steps are controlled by a
 continued baseline: the penalized arm's continuation is compared with the same
 number of steps without the penalty, so a gain cannot be the extra steps. The
-baseline checkpoint of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) may already be short; if so the gain is small and
+baseline checkpoint of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr) may already be short; if so the gain is small and
 the notebook says so, or the editor adds the SFT-then-RL checkpoint of [Section 26.3](#sec_lm_reasoning_training) as
 a second baseline. The warning that a length reward on wrong answers is the
 reward-hacking loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking) is why the gating exists.
@@ -6771,7 +6771,7 @@ The **ladder** runs from 0.6B to 8B on the clean splits, with the 8B pool
 extension optional and the fallback dropping 8B and using 4B as the larger
 model. `d2l.match_budget` matches budgets within 2 percent on the two axes; `d2l.stratified_frontier` builds the
 panels by strata; `d2l.pareto_front` marks dominated points hollow. The latter is the base on
-which [Section 27.5](24_chapter_lm-10-agents.md#sec_lm_agent_eval) builds `d2l.agent_pareto`. The stratum where the ordering flips between the two
+which [Section 27.5](11_chapter_lm-10-agents.md#sec_lm_agent_eval) builds `d2l.agent_pareto`. The stratum where the ordering flips between the two
 axes is the exercise's report: it is the place where FLOP-matched and
 time-matched disagree, and the section's claim is that the disagreement exists
 and is visible on the committed pools.
@@ -6805,7 +6805,7 @@ generation paths.
 
 The **dial and the T2 arm are different models**, so their frontiers are
 compared stratum by stratum and never read as one model's curve. The **T2
-arm** is a length-penalized continuation of the GRPO checkpoint of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) (`lm-grpo-qwen3-1p7b-base`)
+arm** is a length-penalized continuation of the GRPO checkpoint of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr) (`lm-grpo-qwen3-1p7b-base`)
 with `d2l.length_reward(scheme='kimi')` for S steps, with S set from the ledger of that section so that one
 arm costs a stated fraction of that training's FLOPs. It is compared with a
 control continued for the same S steps without the penalty and with the
@@ -6833,7 +6833,7 @@ The **T1 reduction** for the T2 arm (`scale='t1'`) is the Qwen3-0.6B GRPO checkp
 seeds, the yardstick for the T2 single seed; the plots are rebuilt from the
 committed T2 logs (`lm-effic-logs-v1`). The **reused pieces** are `d2l.load_tts_pool`, `d2l.answer_classes`, `d2l.majority_vote` and `d2l.accuracy_vs_cost` from
 [Section 26.5](#sec_lm_parallel_tts), `d2l.ProcessScorer` scores from [Section 26.4](#sec_lm_verifiers), `d2l.behavior_stats`, `d2l.eval_families` and `d2l.compute_matched_grid` from [Section 26.3](#sec_lm_reasoning_training), `d2l.grpo_train` and `d2l.verify_math` from
-[Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), `d2l.OnPolicyDistiller` from [Section 26.2](#sec_lm_onpolicy_distillation), `d2l.Benchmark` for tokens per second, `d2l.ChatAPI` and `d2l.chat_batch` from [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), and
+[Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr), `d2l.OnPolicyDistiller` from [Section 26.2](#sec_lm_onpolicy_distillation), `d2l.Benchmark` for tokens per second, `d2l.ChatAPI` and `d2l.chat_batch` from [Section 18.7](02_chapter_lm-01-pretrained.md#sec_lm_api), and
 `d2l.paired_bootstrap`; the GRPO reward closure passes `group_ids` derived from prompt-major order
 (`idx // cfg.K`).
 
@@ -6909,7 +6909,7 @@ arm's stopping rule answer different questions — the parallel one averages
 errors, the sequential one spends by difficulty.
 
 **Against RL on length.** The length penalty is a reward term inside a GRPO
-continuation of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr); the budget forcing is an inference-time truncation. The
+continuation of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr); the budget forcing is an inference-time truncation. The
 two are the training and inference faces of the same dial: the penalty changes
 the policy's stopping point, the forcing changes the budget given to an
 unchanged policy. The section's T2 arm compares them on the same frontier.
@@ -6926,7 +6926,7 @@ multiplier: minimizing length at a fixed accuracy is a constrained problem and
 μ is its dual variable, the multiplier of [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality). The frontier is the primal-dual
 picture: the slope of the accuracy-tokens frontier is the multiplier.
 
-**Against agents.** The interleaved thinking of [Section 27.3](24_chapter_lm-10-agents.md#sec_lm_agent_loops) puts a tool call in the
+**Against agents.** The interleaved thinking of [Section 27.3](11_chapter_lm-10-agents.md#sec_lm_agent_loops) puts a tool call in the
 middle of a trace: the trace is not only reasoning tokens but also tool
 observations, and the effort dial then prices both. The budget forcing here
 assumes a self-contained thinking block; the agent setting adds observation
@@ -7287,7 +7287,7 @@ The notebook asks how accuracy and tokens move with the effort dial by
 difficulty, and whether a length penalty in training shifts the frontier the
 dial traces.
 
-The T1 arm is the effort dial: DeepSeek-V4.1-Flash-1017 through the `d2l.ChatAPI` of [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api)
+The T1 arm is the effort dial: DeepSeek-V4.1-Flash-1017 through the `d2l.ChatAPI` of [Section 18.7](02_chapter_lm-01-pretrained.md#sec_lm_api)
 at three effort settings on `chain` unseen and harder (500 each) and MATH-500
 (public), with reasoning tokens, latency and correctness per item, recorded
 once (about 4,500 calls, `max_tokens` 16,384; see "Paid API calls") and replayed at T0
@@ -7303,8 +7303,8 @@ policy, `tab_lm_seq_speed` the tokens-per-second table of the generation paths, 
 and the T2 arm are different models, so their frontiers are compared stratum
 by stratum, never read as one model's curve.
 
-The T2 arm is a length-penalized continuation of the GRPO checkpoint of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr)
-(`lm-grpo-qwen3-1p7b-base`) with `d2l.length_reward(scheme='kimi')` for S steps, with S set from the ledger of [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr) so
+The T2 arm is a length-penalized continuation of the GRPO checkpoint of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr)
+(`lm-grpo-qwen3-1p7b-base`) with `d2l.length_reward(scheme='kimi')` for S steps, with S set from the ledger of [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr) so
 that one arm costs a stated fraction of that training's FLOPs. It is compared
 with a control continued for the same S steps without the penalty and with
 the truncated baseline produced by `d2l.budget_force` at $B \in \\{64, \ldots, 1024\\}$. A shortest-of-8 SFT arm and a
@@ -7326,8 +7326,8 @@ the T2 difference exceeds twice the T1 seed spread. `tab_lm_effic_summary` repor
 matched-budget comparison.
 
 The reused pieces are `d2l.load_tts_pool`, `d2l.answer_classes`, `d2l.majority_vote` and `d2l.accuracy_vs_cost` from [Section 26.5](#sec_lm_parallel_tts), `d2l.ProcessScorer` scores from [Section 26.4](#sec_lm_verifiers),
-`d2l.behavior_stats`, `d2l.eval_families` and `d2l.compute_matched_grid` from [Section 26.3](#sec_lm_reasoning_training), `d2l.grpo_train` and `d2l.verify_math` from [Section 25.4](24_chapter_lm-08-rl.md#sec_lm_rlvr), `d2l.OnPolicyDistiller` from [Section 26.2](#sec_lm_onpolicy_distillation), `d2l.Benchmark` for
-tokens per second, `d2l.ChatAPI` and `d2l.chat_batch` from [Section 18.7](24_chapter_lm-01-pretrained.md#sec_lm_api), and `d2l.paired_bootstrap`. The GRPO reward closure
+`d2l.behavior_stats`, `d2l.eval_families` and `d2l.compute_matched_grid` from [Section 26.3](#sec_lm_reasoning_training), `d2l.grpo_train` and `d2l.verify_math` from [Section 25.4](09_chapter_lm-08-rl.md#sec_lm_rlvr), `d2l.OnPolicyDistiller` from [Section 26.2](#sec_lm_onpolicy_distillation), `d2l.Benchmark` for
+tokens per second, `d2l.ChatAPI` and `d2l.chat_batch` from [Section 18.7](02_chapter_lm-01-pretrained.md#sec_lm_api), and `d2l.paired_bootstrap`. The GRPO reward closure
 passes `group_ids` derived from prompt-major order (`idx // cfg.K`).
 
 The T1 reduction for the T2 arm (`scale='t1'`) is the Qwen3-0.6B GRPO checkpoint (`lm-grpo-qwen3-0p6b`)

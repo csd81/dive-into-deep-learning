@@ -164,7 +164,7 @@ what that can miss. The `load_array` question is one of them. We follow it
 from a search that misses its passage, through a retriever that ranks the
 passage first, to a generator that answers it from the page. The corpus,
 the retriever and the questions return later in this part; the agents of
-[Agents and Tool Use](24_chapter_lm-10-agents.md#chap_lm_agents), for instance, search the book with this retriever
+[Agents and Tool Use](11_chapter_lm-10-agents.md#chap_lm_agents), for instance, search the book with this retriever
 and decide for themselves when to do so.
 
 We start from released encoders and do not pretrain one;
@@ -173,7 +173,7 @@ which the same contrastive methods can place in one space with text, are
 left out.
 
 We assume the transformer of [Chapter 11](17_chapter_transformers.md#chap_transformers) and the prompting,
-scoring and paired error bars of [Chapter 18](24_chapter_lm-01-pretrained.md#chap_lm_pretrained). We ran the
+scoring and paired error bars of [Chapter 18](02_chapter_lm-01-pretrained.md#chap_lm_pretrained). We ran the
 notebooks on one GPU with 24 GB of memory and the judge that grades answers
 on two, but no notebook requires a GPU. The long computations were done once
 and their results published with the book. Each notebook fetches them and
@@ -457,7 +457,7 @@ better than its middle (Liu et al., 2024), and an exercise of
 [Section 19.5](#sec_lm_rag) measures this effect on the book. How much of its
 window a model actually uses, its effective context
 (Hsieh et al., 2024), is measured in
-[Section 21.5](24_chapter_lm-04-pretraining.md#sec_lm_long_context). Third, Jin et al. (2025) find
+[Section 21.5](05_chapter_lm-04-pretraining.md#sec_lm_long_context). Third, Jin et al. (2025) find
 that for many long-context models the quality of answers first rises and
 then falls as more retrieved passages are added. They name retrieved hard
 negatives, passages that look relevant and are not, as a main cause. When
@@ -520,7 +520,7 @@ ReSearch (Chen et al., 2025) the decision is a policy learned by
 reinforcement learning from the correctness of the final answer, with no
 labeled search steps, so the model itself decides when and what to search.
 At that point the pipeline has become an agent with a search tool, the
-subject of [Agents and Tool Use](24_chapter_lm-10-agents.md#chap_lm_agents).
+subject of [Agents and Tool Use](11_chapter_lm-10-agents.md#chap_lm_agents).
 
 **The context.** RECOMP (Xu et al., 2024) trains an extractive
 compressor that keeps the useful sentences and an abstractive one that
@@ -651,7 +651,7 @@ from safetensors import safe_open
 The next three cells are setup, and a first reading can skip to
 [Co-occurrence Counts and Human Ratings](#subsec_lm_cooccurrence). They fix what every method shares, a
 window of five words on each side and vectors of 100 dimensions, and name
-the sources of the data. As in [Chapter 18](24_chapter_lm-01-pretrained.md#chap_lm_pretrained), results that
+the sources of the data. As in [Chapter 18](02_chapter_lm-01-pretrained.md#chap_lm_pretrained), results that
 take long to compute are stored: here the 23 runs of
 [Evaluating Word Vectors](#subsec_lm_we_eval), which the environment variable
 `D2L_RERUN=we-grid` repeats in about ten minutes on one GPU.
@@ -877,7 +877,7 @@ To score a table of vectors we compute the cosine of each rated pair, and
 then the Spearman correlation $\rho$ between the cosines and the ratings.
 A rank correlation uses only the order of the two lists, so the scales of
 cosines and ratings do not matter. `spearman_eval` also reports a 95%
-bootstrap interval, obtained as in [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites) by
+bootstrap interval, obtained as in [Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites) by
 resampling the pairs 2,000 times.
 
 <a id="word-embeddings-spearman" name="word-embeddings-spearman"></a>
@@ -1743,7 +1743,7 @@ Is SGNS better than SVD-PPMI? On the left their intervals overlap almost
 entirely, and yet that does not settle it, because unpaired intervals
 overstate the uncertainty of a difference. Both tables are scored on the
 same pairs, and a pair that is hard for one tends to be hard for the
-other. As in [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites), we therefore compare them on
+other. As in [Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites), we therefore compare them on
 the same items. A rank correlation is not a mean of per-item scores, so
 the next cell resamples the pairs and recomputes both correlations on
 each resample. The seed range says how much a difference moves from run
@@ -2096,7 +2096,7 @@ directions, and removing one of them hides it from one probe.
 
 We return to the table that opened the section. Qwen3-0.6B
 (Yang et al., 2025), loaded with `d2l.load_qwen3` as in
-[Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint), has a token table of 151,936 rows of
+[Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint), has a token table of 151,936 rows of
 width 1,024 among its 596 million parameters. The cell computes the
 table's share of the model and the nearest neighbors of four words. For
 the opening question it prints the cosine of *doctor* and *physician*,
@@ -2314,7 +2314,7 @@ cannot have two meanings; vectors computed from context come next.
 ## Pretrained Encoders <a id="sec_lm_bert" name="sec_lm_bert"></a>
 
 The previous chapter labeled news headlines by prompting a decoder
-([Section 18.3](24_chapter_lm-01-pretrained.md#sec_lm_prompting)). With a few solved examples in its prompt, the
+([Section 18.3](02_chapter_lm-01-pretrained.md#sec_lm_prompting)). With a few solved examples in its prompt, the
 decoder beat a classifier fitted to the same examples, but it read those
 examples again for every headline. Now suppose that the task does not stop
 after two hundred headlines. A support team sorts ten thousand messages an
@@ -2381,7 +2381,7 @@ from sklearn.naive_bayes import MultinomialNB
 
 The encoder is ModernBERT-base (Warner et al., 2024),
 released in 2024, and the decoder is Qwen3-1.7B, the instruct model of
-[Section 18.3](24_chapter_lm-01-pretrained.md#sec_lm_prompting). The next four cells are setup and can be
+[Section 18.3](02_chapter_lm-01-pretrained.md#sec_lm_prompting). The next four cells are setup and can be
 skimmed. As in the previous chapter, the expensive results were computed
 once and stored, here in about an hour on one RTX 4090. A run of the
 notebook reads them and recomputes a small piece of each as a check. The
@@ -2457,7 +2457,7 @@ print(f'GPU: {GPU}; regenerating: {", ".join(sorted(RERUN)) or "none"}')
 ```
 
 `HF_ENCODER_REVISIONS` pins the encoder to a commit, as
-[Section 18.1](24_chapter_lm-01-pretrained.md#sec_lm_hf_models) pinned the decoders.
+[Section 18.1](02_chapter_lm-01-pretrained.md#sec_lm_hf_models) pinned the decoders.
 
 <a id="bert-revisions" name="bert-revisions"></a>
 
@@ -3159,7 +3159,7 @@ and every model is scored on the same items, 2,000 MNLI validation pairs and
 all 872 SST-2 validation sentences. MNLI's annotators wrote one hypothesis
 per label for each premise, so pairs that share a premise are not
 independent. Our intervals therefore resample whole premises
-([Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites)).
+([Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites)).
 
 <a id="bert-data" name="bert-data"></a>
 
@@ -3932,7 +3932,7 @@ carries the luck of its own runs.
 
 We can now return to the opening question and give the decoder its turn. It
 labels the validation items from $k$ = 0, 4 or 8 solved examples in its
-prompt. As in [Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring), each label word (`yes`, `maybe` or
+prompt. As in [Section 18.4](02_chapter_lm-01-pretrained.md#sec_lm_scoring), each label word (`yes`, `maybe` or
 `no` for MNLI, `negative` or `positive` for SST-2) is appended to the prompt
 in turn, and the word with the highest log-probability per token wins. The
 choice of examples moves few-shot accuracy much as a seed moves fine-tuning,
@@ -4021,7 +4021,7 @@ errors are about where "maybe" begins.
 
 The last lines check the stored scores by scoring the 8-shot MNLI items
 again, live. In bf16 a score depends slightly on the other items in the
-batch ([Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring)), so the check sets aside *near ties*, items
+batch ([Section 18.4](02_chapter_lm-01-pretrained.md#sec_lm_scoring)), so the check sets aside *near ties*, items
 whose two best labels differ by at most 0.5 nats per token, and requires
 every other prediction to repeat. On a GPU the live batches are the stored
 ones, and no score moves by more than 0.0001 nats per token, the rounding of
@@ -4454,7 +4454,7 @@ fixed task with thousands of labels and many items.
        could the encoder's pairs be batched to bring it back toward 16?
     1. Qwen3-1.7B stores keys and values for 8 heads of width 128 in each of
        28 layers, $2 \cdot 28 \cdot 8 \cdot 128$ numbers of two bytes per
-       token ([A Probe on Frozen Features](24_chapter_lm-01-pretrained.md#subsec_lm_icl_vs_probe)). How much memory does the
+       token ([A Probe on Frozen Features](02_chapter_lm-01-pretrained.md#subsec_lm_icl_vs_probe)). How much memory does the
        cached prefix take, and how does it compare with the cache of one
        batch of 32 queries?
     1. Fine-tuning costs about three forward passes per example and pass
@@ -4757,7 +4757,7 @@ counts as *relevant* to a question if at least half of the gold span lies
 in it, or at least half of the passage lies in the gold span; another span
 judged to answer the question counts the same way. Questions about one
 document are not independent, so our intervals resample documents, as in
-[Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites).
+[Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites).
 
 Our main measure is *Recall@k*. A question scores 1 if at least one
 relevant passage is among the first $k$ retrieved and 0 otherwise, so the
@@ -7480,7 +7480,7 @@ list that a bi-encoder found (Nogueira & Cho, 2019).
 
 Qwen3-Reranker-0.6B is a decoder used as a cross-encoder. Its prompt states an
 instruction, the question and the chunk, and asks for "yes" or "no". The score
-is the label scoring of [Reading a Label from the Next Token](24_chapter_lm-01-pretrained.md#subsec_lm_label_reader) with two labels,
+is the label scoring of [Reading a Label from the Next Token](02_chapter_lm-01-pretrained.md#subsec_lm_label_reader) with two labels,
 
 $$
 P(\text{yes}) = \frac{e^{z\_{\text{yes}}}}{e^{z\_{\text{yes}}} + e^{z\_{\text{no}}}},
@@ -9843,7 +9843,7 @@ large a difference noise alone produces.
 
 Generator and judge each need whole GPUs. Before loading anything we
 estimate what fits with `d2l.config_memory` of
-[Memory and Speed](24_chapter_lm-01-pretrained.md#subsec_lm_hf_memory): generation at eight prompts of 3,300 tokens,
+[Memory and Speed](02_chapter_lm-01-pretrained.md#subsec_lm_hf_memory): generation at eight prompts of 3,300 tokens,
 and at four of 6,300 tokens, about the length of the largest context of the
 next section; the retrieval phase, with the generator idle on its GPU; and
 the judge.
@@ -9894,7 +9894,7 @@ print('retrieval phase: the generator stays on the card' if KEEP_GEN else
 
 The generator's weights take 16.7 GiB, so it gets a whole 24 GB GPU. Its
 cache is small. Qwen3.5-9B is a hybrid of the kind described in
-[Reading a Configuration](24_chapter_lm-01-pretrained.md#subsec_lm_hf_config): only 8 of its 32 layers store keys and
+[Reading a Configuration](02_chapter_lm-01-pretrained.md#subsec_lm_hf_config): only 8 of its 32 layers store keys and
 values, and the others carry a state of fixed size, so eight prompts of
 3,300 tokens need 1.2 GiB for cache and state together. The estimate of
 21.3 GiB leaves out the allocator's slack. The peaks measured in the full
@@ -9911,7 +9911,7 @@ own, and the answers are split among the copies.
 The next cell loads the recorded answers and lists the four arms of this
 section. A normal run also generates the first recorded batch again and
 compares the pipeline's batched generation with the plain decoding loop
-`d2l.generate` of [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint); a difference would mean a padding bug.
+`d2l.generate` of [Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint); a difference would mean a padding bug.
 
 <a id="rag-baseline" name="rag-baseline"></a>
 
@@ -10392,7 +10392,7 @@ and supported.
 In the report each rate carries a 95% interval that resamples documents,
 since questions drafted from one document share its difficulty, and each
 difference between arms is paired over the same questions
-([Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites), [Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)).
+([Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites), [Paired Comparisons](33_chapter_mdl-probability-statistics-05-statistics.md#subsec_mdl-paired-comparisons)).
 
 One row of the report is worth predicting before it is read.
 `base-repeat` sends the same 240 prompts to the same model with greedy
@@ -10478,12 +10478,12 @@ changes, so does the shape of every matrix product, and the GPU may add the
 same bf16 numbers in another order; the logits move by a few rounding steps.
 Wherever the two likeliest tokens are nearly tied, that flips the greedy
 choice, and from that token on the answer takes another path.
-[Fused Kernels](24_chapter_lm-01-pretrained.md#subsec_lm_hf_kernels) met the same near-ties when it changed a
+[Fused Kernels](02_chapter_lm-01-pretrained.md#subsec_lm_hf_kernels) met the same near-ties when it changed a
 batch from one prompt to two.
 
 Greedy decoding is therefore deterministic only for a fixed batch,
 precision and kernel. An evaluation must batch the configurations it
-compares alike, or count re-batching as noise ([Section 18.4](24_chapter_lm-01-pretrained.md#sec_lm_scoring)).
+compares alike, or count re-batching as noise ([Section 18.4](02_chapter_lm-01-pretrained.md#sec_lm_scoring)).
 Here re-batching moves accuracy by up to about 0.04, and a change to the
 pipeline has to do better than that before we believe it. The judge's
 server batches its requests too, so the same effect reaches the verdicts:
@@ -11708,7 +11708,7 @@ all? On this set three times the baseline's context gained nothing
 measurable, and the oracle of [Section 19.5](#sec_lm_rag) shows that the
 generator, given only the right passages, still gets about one question in
 fourteen wrong. More text does not cure a generator that ignores what it
-already has. The agents of [Agents and Tool Use](24_chapter_lm-10-agents.md#chap_lm_agents) take a third path
+already has. The agents of [Agents and Tool Use](11_chapter_lm-10-agents.md#chap_lm_agents) take a third path
 and retrieve only when they decide that they need to. Whether whole chapters, at equal cost, would beat
 retrieval on the questions that need several passages remains open.
 Exercise [Long context against retrieval](#ex_lm_rag-long-context) sets up the experiment.

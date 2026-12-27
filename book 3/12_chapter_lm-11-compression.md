@@ -10,7 +10,7 @@
 - [Quantization-Aware Training and Native Low-Bit Formats](#sec_lm_qat)
 - [Pruning and Sparsity](#sec_lm_pruning)
 
-In [Quantized Fine-Tuning](24_chapter_lm-07-finetuning.md#sec_lm_qlora) the reader stored a frozen model in four bits so that a fine-tuning run would fit, and the model ran no faster. A served model has to be fast, its activations enter the arithmetic, and it is judged on held-out quality at a stated speed. This chapter builds, one mechanism at a time, the methods that compress a trained model for that purpose, and checks each against brute force, an exact identity, or a paired interval.
+In [Quantized Fine-Tuning](08_chapter_lm-07-finetuning.md#sec_lm_qlora) the reader stored a frozen model in four bits so that a fine-tuning run would fit, and the model ran no faster. A served model has to be fast, its activations enter the arithmetic, and it is judged on held-out quality at a stated speed. This chapter builds, one mechanism at a time, the methods that compress a trained model for that purpose, and checks each against brute force, an exact identity, or a paired interval.
 
 ## Resources and Further Reading <a id="resources-and-further-reading" name="resources-and-further-reading"></a> <a id="sec_lm_compression_fr" name="sec_lm_compression_fr"></a>
 
@@ -223,7 +223,7 @@ now builds into silicon. The hardware chapters are where the answer moves.
 
 ## Quantization for Inference <a id="sec_lm_quant_inference" name="sec_lm_quant_inference"></a>
 
-In [Quantized Fine-Tuning](24_chapter_lm-07-finetuning.md#sec_lm_qlora)
+In [Quantized Fine-Tuning](08_chapter_lm-07-finetuning.md#sec_lm_qlora)
 the reader stored a frozen model in four bits so that a fine-tuning run would
 fit, and the model ran no faster. The fact from the hardware chapter is that
 single-stream decode is bound by the bytes of weights read per token divided by
@@ -659,7 +659,7 @@ QK-norm and RMSNorm layout may put the outliers at different sites from the
 papers' models, so the survey is reported first, as found.
 
 The reused pieces are `d2l.fake_quant`, `d2l.W8A8Linear`, `d2l.replace_linears`, `d2l.window_nll`, `d2l.calib_tokens` and `d2l.compression_row` from [Section 28.1](#sec_lm_quant_inference), and `d2l.paired_bootstrap` from
-[Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites). The additions are `d2l.collect_input_stats`, `d2l.SimQuantLinear` (reused by [Section 28.4](#sec_lm_rotations)), `d2l.smooth_scales`, `d2l.apply_smoothing`, `d2l.awq_search` and `d2l.llm_int8_matmul`;
+[Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites). The additions are `d2l.collect_input_stats`, `d2l.SimQuantLinear` (reused by [Section 28.4](#sec_lm_rotations)), `d2l.smooth_scales`, `d2l.apply_smoothing`, `d2l.awq_search` and `d2l.llm_int8_matmul`;
 the artifacts are `lm-c11-act-stats-qwen3-1p7b` and the best scales per method. Every configuration
 appends one `d2l.compression_row` to `data/compression_report.jsonl`.
 
@@ -1298,7 +1298,7 @@ group's columns across the row. Formats carry the permutation either in a
 field of the GPTQ format) and pay an indirection in the kernel, or by
 building the grids as *static groups* — computing each group's scales before
 the permutation so the packed scales stay contiguous and the codes carry the
-order. The `d2l.QTensor` layout read by [Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)
+order. The `d2l.QTensor` layout read by [Section 29.1](13_chapter_lm-12-inference.md#sec_lm_fast_decoder)
 and [Section 28.1](#sec_lm_quant_inference) stores one scale per contiguous
 group of 128 input channels and no index array, so the packed checkpoint
 `lm-c11-qwen3-1p7b-gptq-w4g128` is written in the natural order without
@@ -1594,7 +1594,7 @@ recompute shortcut the notebook offers.
 The notebook asks how much of the round-to-nearest gap Hessian compensation
 recovers at four and three bits, and how the answer depends on calibration.
 It runs Qwen3-1.7B through the book's `d2l.GPT` module tree
-(`d2l.load_qwen3`, [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint))
+(`d2l.load_qwen3`, [Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint))
 with the 128-sequence calibration array of [Section 28.1](#sec_lm_quant_inference),
 evaluates WikiText-2 test windows with `d2l.window_nll` and the task suite
 `d2l.EvalSuite(['arc_challenge', 'hellaswag', 'arc_easy', 'piqa'], n=500, seed=0)`,
@@ -1647,7 +1647,7 @@ The quantization rows are labelled **simulated (fake quantization)**: the
 layer runs in BF16 with the quantized weights dequantized in the forward
 pass, so the quality is the packed checkpoint's quality but no speed is
 claimed from this section; the speed of the packed format is measured in
-[Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder).
+[Section 29.1](13_chapter_lm-12-inference.md#sec_lm_fast_decoder).
 
 The additions are `d2l.accumulate_hessian`, `d2l.gptq_quantize`,
 `d2l.quantize_model_gptq`, `d2l.obs_step` and `d2l.brute_force_quantize`.
@@ -1655,9 +1655,9 @@ The reused pieces are `d2l.fake_quant`, `d2l.pack_int4`, `d2l.effective_bits`,
 `d2l.replace_linears`, `d2l.window_nll`, `d2l.calib_tokens` and
 `d2l.compression_row` from [Section 28.1](#sec_lm_quant_inference),
 `d2l.awq_search` from [Section 28.2](#sec_lm_outliers), `d2l.QTensor` and
-`d2l.dequantize` from [Section 24.5](24_chapter_lm-07-finetuning.md#sec_lm_qlora),
+`d2l.dequantize` from [Section 24.5](08_chapter_lm-07-finetuning.md#sec_lm_qlora),
 and `d2l.paired_bootstrap` and `d2l.EvalSuite` from
-[Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites). The
+[Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites). The
 artifacts are the packed checkpoint `lm-c11-qwen3-1p7b-gptq-w4g128`, the
 per-layer loss table `lm-c11-gptq-layer-losses-qwen3-1p7b`, the spectrum
 table `lm-c11-gptq-spectrum-qwen3-1p7b`, and one `d2l.compression_row` per
@@ -1688,7 +1688,7 @@ BF16 zero per group of 128 consecutive input channels. The effective bits
 are $4 + (16 + 16)/128 = 4.25$ per body weight, which the notebook prints
 with `d2l.effective_bits` beside the file size. Each quantized tensor is a
 `d2l.QTensor` with the fields `codes`, `scales`, `zeros`, `block_size`, `shape`
-and `bits` of [Section 24.5](24_chapter_lm-07-finetuning.md#sec_lm_qlora);
+and `bits` of [Section 24.5](08_chapter_lm-07-finetuning.md#sec_lm_qlora);
 `d2l.dequantize` returns the weights the forward pass used, and the check
 compares it against the quantized weights held by the in-memory model to
 float tolerance before the file is written. The output head and the
@@ -1700,7 +1700,7 @@ notebook's `d2l.quantize_model_gptq` call in under fifteen minutes. Its
 consumers are [Section 28.4](#sec_lm_rotations) (rotate, then quantize
 against this baseline), [Section 28.5](#sec_lm_qat) (the post-training
 comparator), [Section 28.6](#sec_lm_pruning) (the starting point of the
-sweep that chooses zeros) and [Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder),
+sweep that chooses zeros) and [Section 29.1](13_chapter_lm-12-inference.md#sec_lm_fast_decoder),
 which loads it as its quantized target.
 
 **Rounding conventions.** The asymmetric grid stores a scale and a zero per
@@ -1794,7 +1794,7 @@ site survey's locations to be Qwen3's, not the literature's — and the arm
 ordering would have to be re-measured rather than assumed. The quality is
 the packed checkpoint's quality evaluated through fake quantization in the
 book's forward pass; no speed is claimed here, and the kernel's behavior on
-the packed format is [Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s
+the packed format is [Section 29.1](13_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s
 measurement. The calibration ablation is one draw of seed 0; the main arms
 have two draws, and the paired interval over windows is narrow enough that
 differences of a few hundredths are called only when they survive both. The
@@ -2049,7 +2049,7 @@ eight-bit activations work. At four bits the rescaled model is still far from
 the BF16 model: the rescaling moved the difficulty into the weights, but it
 left the shape of every activation vector as it was. The opening cell of the
 notebook makes the shape visible. It loads Qwen3-1.7B in BF16
-(`d2l.load_qwen3`, [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)),
+(`d2l.load_qwen3`, [Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)),
 takes one residual-stream vector of width 2,048, and prints its largest entry
 divided by its root mean square. The ratio is 44.4 against a ceiling of
 $\sqrt{2048} = 45.25$: one channel dominates the vector. The cell then
@@ -2506,7 +2506,7 @@ R^\top$. The output head reads the final residual stream through the final
 norm: after folding $\gamma\_f$ it is a reader and takes $W\_h' = W\_h
 \mathrm{diag}(\gamma\_f) R^\top$. If the checkpoint ties the output layer to
 the embedding — Qwen3-0.6B and Qwen3-1.7B do
-([Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)) — the
+([Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)) — the
 tie is broken by the fold, not by the rotation: the embedding is $E R^\top$
 while the head is $E \mathrm{diag}(\gamma\_f) R^\top$, and these are equal
 only if every entry of $\gamma\_f$ is one. The model is therefore untied
@@ -2574,7 +2574,7 @@ online transform in front of $W\_2$. The table is the map of the section:
 | residual stream (R1) | $R\_1$ | $d$ (2,048) | stream coordinates of every block | fused into embedding, head and block linears offline | free |
 | inside attention (R2) | $R\_2$ | $d\_h$ per head (128) | value vectors between $W\_v$ and $W\_o$ | fused into $W\_v$ rows and $W\_o$ columns offline | free |
 | inside the MLP (R3) | $R\_3$ | $f$ (6,144) | SwiGLU product before $W\_2$ | online Hadamard; inverse fused into $W\_2$ | $O(f \log f)$ per token, fused into the quantizer epilogue |
-| KV cache (R4) | $R\_4$ | $d\_h$ per head (128) | keys after RoPE | online per token | online kernel; [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization) |
+| KV cache (R4) | $R\_4$ | $d\_h$ per head (128) | keys after RoPE | online per token | online kernel; [Section 29.6](13_chapter_lm-12-inference.md#sec_lm_kv_quantization) |
 
 **The residual site (R1).** The rotation of the previous subsection: the
 stream is stored in rotated coordinates, every reader takes $W R\_1^\top$
@@ -2642,7 +2642,7 @@ what enters the KV cache: the cache stores keys in rotated coordinates and
 the queries are rotated by the matching transform at the same time. This is
 an online site with its own kernel, and it targets the cache's outliers at
 long context; it is named here for completeness and is the subject of
-[Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization), where
+[Section 29.6](13_chapter_lm-12-inference.md#sec_lm_kv_quantization), where
 the KV cache is compressed. The values of the cache need no separate R4
 treatment at this site because the value rotation $R\_2$ already covers the
 value path at the attention site.
@@ -2687,7 +2687,7 @@ for a few percent to matter. Fused, the transform reads nothing extra: the
 producer already holds the product vector, and the epilogue produces the
 rotated, quantized vector. The notebook's measurement of the fused path is
 a correctness and traffic statement in simulation; the kernel's speed is
-[Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s kind of
+[Section 29.1](13_chapter_lm-12-inference.md#sec_lm_fast_decoder)'s kind of
 measurement, not this section's.
 
 **Group-sized rotations and block formats.** The block-scaled formats of
@@ -2930,13 +2930,13 @@ $W\_o$'s rows instead of its columns, passes the shape check and fails the
 logit check.
 
 When the logit check fails, the cell bisects by layer with the matcher of
-[Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint): it
+[Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint): it
 compares per-layer hidden states of the rotated model against the rotated
 hidden states of the unrotated model (the unrotated states multiplied by
 the appropriate rotation on the right), layer by layer, and prints the first
 layer and the parameter name whose mismatch exceeds tolerance. The matcher
 is the same parameter-name map that
-[Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint) uses to
+[Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint) uses to
 lay the book's `d2l.GPT` names over the Hugging Face file, so the name it
 prints is the name of the tensor a reader would edit. A failure at the
 embedding or head points to the untied head or the final-norm fold; a
@@ -3000,7 +3000,7 @@ the section started with.
 The notebook asks how much of the four-bit activation loss a rotation
 recovers, and how much of the result depends on which rotation. It runs
 Qwen3-1.7B through the book's `d2l.GPT` module tree (`d2l.load_qwen3`,
-[Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)), the
+[Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)), the
 tree with Qwen3's wider heads, QK-norm and tied head; the widths 2,048 and
 6,144 admit the Hadamard orders, as [the order table](#rot-hadamard)
 records. Qwen3-0.6B is used for the exactness checks and the layer-level
@@ -3055,9 +3055,9 @@ The notebook proceeds in the order the section's argument did.
    `d2l.SimQuantLinear` and `d2l.apply_smoothing` from
    [Section 28.2](#sec_lm_outliers), `d2l.gptq_quantize` from
    [Section 28.3](#sec_lm_gptq), `d2l.load_qwen3` from
-   [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint) and
+   [Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint) and
    `d2l.paired_bootstrap` and `d2l.EvalSuite` from
-   [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites). The
+   [Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites). The
    additions are `d2l.hadamard`, `d2l.fast_hadamard`,
    `d2l.random_hadamard`, `d2l.max_rms`, `d2l.OnlineHadamard`,
    `d2l.rotate_gpt` and `d2l.learn_rotation`. The artifacts are the
@@ -3252,7 +3252,7 @@ implementations quantize the rotated weights with GPTQ as the default,
 where this section's main W4A4 arms use round-to-nearest to isolate the
 rotation's effect and reserve rotation plus GPTQ for one row. They rotate
 all four sites; this section's arms apply R1, R2 and R3 and leave the key
-cache to [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization).
+cache to [Section 29.6](13_chapter_lm-12-inference.md#sec_lm_kv_quantization).
 And the released configurations are for larger models than Qwen3-1.7B,
 where the same W4A4 recipe is closer to the BF16 model; the small model's
 persistent gap at W4A4 is a property of the model's size in this section's
@@ -3308,7 +3308,7 @@ as [Section 28.3](#sec_lm_gptq) with a zero grid; rotating the weights makes
 them incoherent for the pruning mask the same way, but the mask's patterns
 and the speed claims are a separate subject and are not measured here.
 
-**The KV cache** of [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization)
+**The KV cache** of [Section 29.6](13_chapter_lm-12-inference.md#sec_lm_kv_quantization)
 is the fourth site's home: the key-cache rotation after RoPE is an online
 rotation at the same head width as R2, and the cache's quantization
 measurements belong there.
@@ -3326,7 +3326,7 @@ ordering could be assumed. The quality is the rotated checkpoint's quality
 evaluated through fake quantization in the book's forward pass: no speed is
 claimed here, the fused rotations add no arithmetic but the online rotation
 needs a kernel, and the kernel's timing belongs to
-[Section 29.1](24_chapter_lm-12-inference.md#sec_lm_fast_decoder). The three
+[Section 29.1](13_chapter_lm-12-inference.md#sec_lm_fast_decoder). The three
 seeds are three draws of the signs; the across-seed range 0.7 exceeds the
 paired interval and is the reason no ordering between rotations is claimed
 below it. The Haar arm is one seed, the learned rotation is one layer for
@@ -3403,7 +3403,7 @@ with the rotated basis, is not settled here.
 5. **Run the exactness test first.** With quantization off, float64 logits of
    the rotated and unrotated models agree to $10^{-10}$ for every seed and
    for both the tied and untied head; on failure, bisect by layer with the
-   matcher of [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)
+   matcher of [Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)
    and fix the name it prints before computing any perplexity.
 6. **Label each site free or online.** R1 and R2 are fused into weights and
    cost nothing; R3 runs online and is fused into the quantizer's epilogue;
@@ -3447,7 +3447,7 @@ stream (fused, free), the attention value path per head (fused into $W\_v$
 and $W\_o$, free), the MLP product before the down projection (online,
 because SiLU does not pass a rotation through, with its inverse folded into
 $W\_2$ and its kernel fused into the quantizer's epilogue), and the KV cache
-after RoPE (online, [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization)).
+after RoPE (online, [Section 29.6](13_chapter_lm-12-inference.md#sec_lm_kv_quantization)).
 For the block formats of [Section 28.5](#sec_lm_qat) the online rotation is
 group-sized to keep the per-block epilogue. On the grid, a four-bit per-token
 scale moves from a step of 4.7 root mean squares with 98 percent of
@@ -3539,7 +3539,7 @@ it says so.
   columns, free; R3, the MLP product before the down projection, online
   because SiLU does not commute with a rotation, its inverse folded into
   $W\_2$ and its kernel fused into the quantizer epilogue; R4, the KV cache
-  after RoPE, online and left to [Section 29.6](24_chapter_lm-12-inference.md#sec_lm_kv_quantization).
+  after RoPE, online and left to [Section 29.6](13_chapter_lm-12-inference.md#sec_lm_kv_quantization).
   Block formats use group-sized rotations to keep per-block scale fusion.
 - On the grid, a per-token four-bit absmax scale moves from a step of 4.7
   root mean squares and 98 percent zeros to 0.56 and 22 percent zeros
@@ -3622,7 +3622,7 @@ it says so.
 In [Reconstruction-Based Quantization](#sec_lm_gptq) GPTQ brought the
 four-bit Qwen3-1.7B from round-to-nearest's 13.21 to 12.55 perplexity while
 BF16 stayed at 11.42, and no calibration set, damping or group size recovered
-the remaining point; in [Quantized Fine-Tuning](24_chapter_lm-07-finetuning.md#sec_lm_qlora)
+the remaining point; in [Quantized Fine-Tuning](08_chapter_lm-07-finetuning.md#sec_lm_qlora)
 the reader stored a frozen base in four bits and trained adapters in sixteen,
 and the adapters learned around an error in the base that they could not
 change. The opening cell of this section puts the two experiences together on
@@ -3676,7 +3676,7 @@ $$\hat w = Q(w) = z + s \cdot \mathrm{clip}\\!\left(\mathrm{round}\\!\left(\frac
 The scale is set per group by the absmax rule of
 [Section 28.1](#sec_lm_quant_inference), $s = \max(\lvert w - z \rvert) / q\_{\max}$,
 with the zero point at the midpoint of the group's range or at zero for a
-symmetric grid; [Section 24.5](24_chapter_lm-07-finetuning.md#sec_lm_qlora)
+symmetric grid; [Section 24.5](08_chapter_lm-07-finetuning.md#sec_lm_qlora)
 writes the same grid with its `d2l.QTensor` layout of codes, scales and
 zeros. In **post-training quantization** the weights $W$ are fixed and the
 quantizer only picks codes and scales for them: round-to-nearest reads each
@@ -3876,7 +3876,7 @@ Training through a quantizer costs more memory than either post-training
 quantization or adapter fine-tuning, and the budget is what decides which
 arms are affordable. In post-training quantization the weights sit in BF16
 during calibration and the output is packed in four bits; in adapter
-fine-tuning of [Section 24.5](24_chapter_lm-07-finetuning.md#sec_lm_qlora)
+fine-tuning of [Section 24.5](08_chapter_lm-07-finetuning.md#sec_lm_qlora)
 the frozen base stays packed and only the low-rank adapters carry optimizer
 state; in full-weight quantization-aware training the **latent weights are
 full precision** and the optimizer keeps a full set of states for every one
@@ -3893,7 +3893,7 @@ notebooks use. If a reader's build exceeds the slot, the ledger offers two
 repairs that keep the matched-budget rule: an 8-bit optimizer, whose two
 blockwise-quantized moments take about a quarter of the memory (the
 `paged_adamw_8bit` route of
-[Section 24.5](24_chapter_lm-07-finetuning.md#sec_lm_qlora), cutting the
+[Section 24.5](08_chapter_lm-07-finetuning.md#sec_lm_qlora), cutting the
 total to about 6.0 GB), or a smaller batch with gradient accumulation to the
 same number of tokens per update. Changing the optimizer changes the arm's
 recipe, so whichever is used is stated beside the row and applied to the
@@ -3966,8 +3966,8 @@ The matched conditions are listed once so the rows can be compared:
 
 The adapter arm E needs one more sentence of explanation. It adds a rank-32
 adapter to every linear layer of the body with `d2l.add_lora` of
-[Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora), on top of the frozen, packed GPTQ base, in the
-manner of [Section 24.5](24_chapter_lm-07-finetuning.md#sec_lm_qlora). The
+[Section 24.4](08_chapter_lm-07-finetuning.md#sec_lm_lora), on top of the frozen, packed GPTQ base, in the
+manner of [Section 24.5](08_chapter_lm-07-finetuning.md#sec_lm_qlora). The
 base's codes and scales do not move; the adapters change the function around
 the fixed rounding error. So when E improves on D by a little and sits above
 F, the reason is structural: an adapter can learn to compensate the error
@@ -3984,7 +3984,7 @@ fake-quantized model, initialized from D as F is; the teacher is the frozen
 BF16 base model A, evaluated in BF16 under `torch.no_grad()`. Instead of the
 cross-entropy against the next token, G minimizes the token-level forward
 Kullback–Leibler divergence from the teacher's distribution to the
-student's, computed by `d2l.kd_loss` of [Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation)
+student's, computed by `d2l.kd_loss` of [Section 26.1](10_chapter_lm-09-reasoning.md#sec_lm_distillation)
 with temperature $\tau = 2$:
 
 $$\mathcal{L}\_{\text{KD}} = \tau^2 \\, D\_{\text{KL}}\\!\left(\mathrm{softmax}(z\_{\text{teacher}}/\tau) \\,\Big\Vert\\, \mathrm{softmax}(z\_{\text{student}}/\tau)\right),$$
@@ -4039,7 +4039,7 @@ common, and they share an **element grid**: E2M1 for the four-bit formats,
 the eight magnitudes $\lbrace 0, 0.5, 1, 1.5, 2, 3, 4, 6 \rbrace$ with both
 signs, sixteen values in all. They differ in the block size and the scale
 format, and the section restates the formats that
-[Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision) builds
+[Section 21.3](05_chapter_lm-04-pretraining.md#sec_lm_low_precision) builds
 for training and extends their simulator to weights.
 
 - **MXFP4**, from the microscaling formats of the Open Compute Project
@@ -4090,7 +4090,7 @@ Second, the element grid of the two four-bit formats is the same E2M1 in
 both, so the difference between MXFP4 and NVFP4 is **only** the block size
 and the scale format; a claim about "FP4" without stating which format and
 which block has not named a number. Third,
-[Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision)
+[Section 21.3](05_chapter_lm-04-pretraining.md#sec_lm_low_precision)
 measured the scale formats on Gaussian blocks of 16: an E4M3 block scale
 costs about 2 percent in normalized mean squared error against an exact fp32
 scale (0.0091 against 0.0089), and the power-of-two scale makes the error
@@ -4227,7 +4227,7 @@ downloads shard 0 (about 5 GB) with a printed confirmation rather than
 silently fetching the whole file.
 
 **Where the arithmetic is native.** The distinction of
-[Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision)'s
+[Section 21.3](05_chapter_lm-04-pretraining.md#sec_lm_low_precision)'s
 hardware table (`tab_lm_lowp_hardware`) applies here unchanged: Blackwell
 GPUs have native four-bit tensor-core paths (the path is written and has not
 run in the book), Ada and Hopper run fp8 natively but emulate MXFP4 and
@@ -4388,7 +4388,7 @@ The notebook asks whether training through the quantizer beats
 post-training quantization at INT4 within a matched two-minute budget, by
 how much, and how the answer changes at three bits. The model is Qwen3-0.6B
 through the book's `d2l.GPT` module tree (`d2l.load_qwen3`,
-[Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)), with
+[Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)), with
 float32 master weights, BF16 autocast and activation checkpointing, peaking
 within 14 GiB. Training text is slices of FineWeb-Edu disjoint from the
 calibration array and the held-out FineWeb-Edu evaluation slice; evaluation
@@ -4414,11 +4414,11 @@ The notebook proceeds in the order of the section's argument.
 3. **The arms.** At INT4 group 128: (A) BF16 base; (B) BF16 control trained
    with the same loop; (C) round-to-nearest; (D) GPTQ from
    [Section 28.3](#sec_lm_gptq); (E) GPTQ plus LoRA rank 32 on all linears,
-   with `d2l.add_lora` of [Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora), base codes frozen;
+   with `d2l.add_lora` of [Section 24.4](08_chapter_lm-07-finetuning.md#sec_lm_lora), base codes frozen;
    (F) quantization-aware training on the full body weights with the clipped
    straight-through estimator and learned per-group scales by the LSQ rule;
    (G) quantization-aware distillation with `d2l.kd_loss` of
-   [Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation) against the frozen BF16 base model as
+   [Section 26.1](10_chapter_lm-09-reasoning.md#sec_lm_distillation) against the frozen BF16 base model as
    teacher, temperature 2, the same optimizer and steps. E, F and G start
    from D's dequantized weights, share the two-point learning-rate grid
    $\lbrace 2 \times 10^{-5}, 1 \times 10^{-4} \rbrace$, the choice made on
@@ -4484,7 +4484,7 @@ nonzero, finite gradient on the scale; `d2l.kd_loss` agrees with
 `d2l.ternary_absmean` returns values in $\lbrace -\gamma, 0, \gamma \rbrace$
 and is exact on multiples of $\gamma$; `d2l.quant_mx` is exact on grid
 values, idempotent under a second application, and its NMSE ratios reproduce
-[Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision)'s
+[Section 21.3](05_chapter_lm-04-pretraining.md#sec_lm_low_precision)'s
 0.0091/0.0089 and 1.5× comparisons on Gaussian blocks; `d2l.decode_mxfp4`
 inverts a synthetic `pack` of the same layout and rejects a wrong scale
 exponent; the range-request reader returns the same bytes for the layer-0
@@ -4497,13 +4497,13 @@ The reused pieces are `d2l.fake_quant`, `d2l.pack_int4`,
 `d2l.calib_tokens` and `d2l.compression_row` from
 [Section 28.1](#sec_lm_quant_inference), `d2l.quantize_model_gptq` from
 [Section 28.3](#sec_lm_gptq), `d2l.kd_loss` from
-[Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation), `d2l.add_lora` from
-[Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora), `d2l.load_qwen3` from
-[Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint),
+[Section 26.1](10_chapter_lm-09-reasoning.md#sec_lm_distillation), `d2l.add_lora` from
+[Section 24.4](08_chapter_lm-07-finetuning.md#sec_lm_lora), `d2l.load_qwen3` from
+[Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint),
 `d2l.paired_bootstrap` and `d2l.EvalSuite` from
-[Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites), and
+[Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites), and
 `d2l.fake_quant_fp4` and `d2l.block_nmse` from
-[Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision). The
+[Section 21.3](05_chapter_lm-04-pretraining.md#sec_lm_low_precision). The
 additions are `d2l.FakeQuantSTE`, `d2l.FakeQuantLinear`, `d2l.quant_mx`,
 `d2l.decode_mxfp4`, `d2l.read_safetensors`, `d2l.qat_export` and
 `d2l.ternary_absmean`. The artifacts are the training logs
@@ -4667,8 +4667,8 @@ large gap, which is the regime where training-aware methods are usually
 reported.
 
 **Adapters on frozen quantized weights** of
-[Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora) and
-[Section 24.5](24_chapter_lm-07-finetuning.md#sec_lm_qlora) are arm E: the
+[Section 24.4](08_chapter_lm-07-finetuning.md#sec_lm_lora) and
+[Section 24.5](08_chapter_lm-07-finetuning.md#sec_lm_qlora) are arm E: the
 packed base is frozen, a rank-32 adapter per linear carries the update, and
 the quantization codes and scales cannot change. E is the cheapest trained
 arm and the one whose ceiling is structural — it can correct the error the
@@ -4676,12 +4676,12 @@ codes commit but not reassign a code — so its position below F and above D
 is the measured form of the distinction between adapting around an error and
 changing it.
 
-**Knowledge distillation** of [Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation) is arm G
+**Knowledge distillation** of [Section 26.1](10_chapter_lm-09-reasoning.md#sec_lm_distillation) is arm G
 with a quantizer in the student's forward pass; the soft target is the same
 forward KL with temperature, and what the quantization adds is a student
 whose logit perturbations are largest where the teacher's distribution has
 near-ties. **Low-precision pretraining** — the subject of
-[Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision) —
+[Section 21.3](05_chapter_lm-04-pretraining.md#sec_lm_low_precision) —
 trains a model from scratch in MXFP4 or NVFP4 with the straight-through
 estimator and stochastic rounding, the same estimator family applied for
 the whole training run rather than for 300 steps after a BF16 pretraining;
@@ -4895,7 +4895,7 @@ format**. The **directions from the literature** — that training through the
 quantizer beats post-training quantization by more as the grid coarsens
 (LLM-QAT, ParetoQ), that MXFP4's power-of-two scale costs more than NVFP4's
 E4M3 scale (the NVFP4 recipe, and the scale-format comparisons of
-[Section 21.3](24_chapter_lm-04-pretraining.md#sec_lm_low_precision)), that
+[Section 21.3](05_chapter_lm-04-pretraining.md#sec_lm_low_precision)), that
 a BF16 control is needed to separate domain adaptation from quantization
 awareness, and that ternary models are trained with their quantizer from the
 start (BitNet) — are stated where the section's measurement agrees with the
@@ -5172,9 +5172,9 @@ the original BF16 model is the frozen teacher, the pruned model is the student, 
 $$\mathcal{L}\_{\text{rec}} = D\_{\text{KL}}\\!\left(p\_{\text{teacher}} \\,\Big\Vert\\, p\_{\text{student}}\right) + 0.1 \\; \mathcal{L}\_{\text{next-token}},$$
 
 computed with `d2l.kd_loss(..., kind='fkl')` of
-[Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation) plus 0.1 times the cross-entropy against the true next token. The 0.1 weight is a stated choice, not a law: the forward KL supplies the dense gradient from the teacher's near-ties, and the small next-token term keeps the student anchored to the text. The training runs for 300 steps on the same machine and the same two-minute budget as the chapter's other training sections and at a learning rate chosen on a held-out FineWeb-Edu validation slice, never on WikiText-2.
+[Section 26.1](10_chapter_lm-09-reasoning.md#sec_lm_distillation) plus 0.1 times the cross-entropy against the true next token. The 0.1 weight is a stated choice, not a law: the forward KL supplies the dense gradient from the teacher's near-ties, and the small next-token term keeps the student anchored to the text. The training runs for 300 steps on the same machine and the same two-minute budget as the chapter's other training sections and at a learning rate chosen on a held-out FineWeb-Edu validation slice, never on WikiText-2.
 
-The recovery is capacity-limited on purpose: it trains **LoRA adapters of rank 64** on the pruned model with `d2l.add_lora` of [Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora), the frozen pruned weights stay put and only the thin factors learn; after training the adapters are merged into the pruned weights so the deployed model is dense again and its speed is the pruned model's. A full-weight distillation with an 8-bit optimizer — the Minitron recipe for a model family, run at scale with a small fraction of the pretraining tokens — has more capacity and more cost and is named as the T2 extension; the notebook's two-minute LoRA recovery is the T1-size version and its results say so. The comparison discipline is the one of [Section 28.5](#sec_lm_qat): the unstructured arms were given **no** recovery training, so the recovered structured model is compared with its own unrecovered baseline and with its parameter-matched unstructured reference only with that sentence attached; comparing a recovered structured model with an unrecovered unstructured one, or the reverse, would credit the recovery budget to the pruning pattern.
+The recovery is capacity-limited on purpose: it trains **LoRA adapters of rank 64** on the pruned model with `d2l.add_lora` of [Section 24.4](08_chapter_lm-07-finetuning.md#sec_lm_lora), the frozen pruned weights stay put and only the thin factors learn; after training the adapters are merged into the pruned weights so the deployed model is dense again and its speed is the pruned model's. A full-weight distillation with an 8-bit optimizer — the Minitron recipe for a model family, run at scale with a small fraction of the pretraining tokens — has more capacity and more cost and is named as the T2 extension; the notebook's two-minute LoRA recovery is the T1-size version and its results say so. The comparison discipline is the one of [Section 28.5](#sec_lm_qat): the unstructured arms were given **no** recovery training, so the recovered structured model is compared with its own unrecovered baseline and with its parameter-matched unstructured reference only with that sentence attached; comparing a recovered structured model with an unrecovered unstructured one, or the reverse, would credit the recovery budget to the pruning pattern.
 
 Recovery moves the structured models back toward the dense baseline. In the notebook's run the width-pruned model goes from 17.5 perplexity without recovery to 13.32 after the 300 steps, and the depth-pruned one from 17.4 to 13.28; the two recovered configurations are tied within the paired interval, and the notebook states the comparator explicitly. The original dense BF16 model at 11.42 remains 1.9 points below the recovered students, which is the price of removing a quarter of the MLP or five blocks; the recovered models are the smallest dense checkpoints in the chapter's closing table next to the quantized ones.
 
@@ -5217,7 +5217,7 @@ be deeper than the parameter count suggests.
 
 ### The Notebook and Its Claims <a id="prune-notebook" name="prune-notebook"></a>
 
-The notebook asks which pattern of removal keeps quality at half sparsity and which pattern buys measured speed, on the same model and evaluation as the rest of the chapter. The model is Qwen3-1.7B BF16 through the book's module tree (`d2l.load_qwen3`, [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)); activation norms come from `d2l.collect_input_stats` of [Section 28.2](#sec_lm_outliers), Hessians from `d2l.accumulate_hessian` of [Section 28.3](#sec_lm_gptq), and the evaluation is the chapter's: WikiText-2 test in 2,048-token non-overlapping windows with `d2l.window_nll`, and the four-task suite `d2l.EvalSuite(['arc_challenge', 'hellaswag', 'arc_easy', 'piqa'], n=500, seed=0)`.
+The notebook asks which pattern of removal keeps quality at half sparsity and which pattern buys measured speed, on the same model and evaluation as the rest of the chapter. The model is Qwen3-1.7B BF16 through the book's module tree (`d2l.load_qwen3`, [Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint)); activation norms come from `d2l.collect_input_stats` of [Section 28.2](#sec_lm_outliers), Hessians from `d2l.accumulate_hessian` of [Section 28.3](#sec_lm_gptq), and the evaluation is the chapter's: WikiText-2 test in 2,048-token non-overlapping windows with `d2l.window_nll`, and the four-task suite `d2l.EvalSuite(['arc_challenge', 'hellaswag', 'arc_easy', 'piqa'], n=500, seed=0)`.
 
 The notebook has three parts.
 
@@ -5228,7 +5228,7 @@ The notebook has three parts.
 
 The claims that survive the noise are six, each with the margin that makes it a claim. **Wanda is far below magnitude at 50 percent unstructured sparsity** by the paired interval in both calibration draws: 11.93 against 12.74, a gap of 0.81. **SparseGPT is at least as good as Wanda on average**, and an ordering is stated only where it holds in both draws and the interval excludes zero: SparseGPT is below Wanda at 50, 60 and 70 percent unstructured and at 2:4 (12.05 against 12.31), while at 30 and 40 percent the difference is within the interval and the two are reported as tied. **2:4 costs more perplexity than unstructured 50 percent at equal sparsity**: 12.05 against 11.84 for SparseGPT, 12.31 against 11.93 for Wanda, 13.94 against 12.74 for magnitude, all outside the interval. **Unstructured 50 percent gives no speedup on dense kernels**: the decode and prefill of the dense-with-zeros model are unchanged within noise from dense (148.1 against 148.0 tokens per second), the opening cell's lesson kept in the table. **2:4 speeds up prefill and large batches and little or nothing at batch 1 on this stack**: prefill rises from 9,800 to 13,900 tokens per second and the layer at batch 2,048 from 360 to 198 microseconds, while whole-model batch-1 decode is 143 against 148, slightly slower; the A100 datasheet claim of double the sparse rate is cited, not reproduced at T1. **Structured pruning without recovery is worse than unstructured at the same parameter count, and distillation closes a large part of the gap**: 17.5 against about 11.5 for unstructured Wanda at the matched parameter removal, 13.32 after recovery (one training run; supported by the paired interval over windows and labelled as one run), and the pruned dense models are faster in proportion to the parameters removed (174 and 172 tokens per second against 148, from 2.91 and 2.94 GB against 3.44 GB).
 
-The implementation checks are separate from the model claims. `d2l.wanda_prune` and `d2l.sparsegpt_prune` return masks whose masked weights are exactly zero; SparseGPT's per-row reconstruction loss on the stored $H$ is at most Wanda's on the same row; `d2l.to_semi_structured` reproduces the dense masked output within BF16 rounding before timing and raises on a nonconformant group; the 2:4 metadata count is checked against $9/16$ on the converted tensors; the structured models' parameter counts (1.456 and 1.469 billion) are asserted against the shapes of the pruned state dict; and the recovered models' merged weights equal the sum of base and adapter weights. The artifacts are the Wanda masks when kept (about 0.2 GB, otherwise regenerated), the speed CSV `lm-c11-prune-speed-qwen3-1p7b`, the layer and model timings, `tab_lm_comp_all`, and the frontier figure. The reused pieces are `d2l.collect_input_stats` of [Section 28.2](#sec_lm_outliers), `d2l.accumulate_hessian` of [Section 28.3](#sec_lm_gptq), `d2l.kd_loss` of [Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation), `d2l.add_lora` of [Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora), `d2l.load_qwen3` of [Section 18.2](24_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint), `d2l.paired_bootstrap` and `d2l.EvalSuite` of [Section 18.5](24_chapter_lm-01-pretrained.md#sec_lm_eval_suites), and the helpers and `d2l.compression_row` of [Section 28.1](#sec_lm_quant_inference). The additions are `d2l.prune_masks`, `d2l.wanda_prune`, `d2l.sparsegpt_prune`, `d2l.to_semi_structured`, `d2l.block_influence`, `d2l.prune_mlp_width` and `d2l.prune_depth`. The exponent-coding exports (`d2l.bf16_fields`, `d2l.entropy_bits`, `d2l.df11_encode`, `d2l.df11_decode`) and the DFloat11 production comparison are not this section's; they live in the Further Reading notebook.
+The implementation checks are separate from the model claims. `d2l.wanda_prune` and `d2l.sparsegpt_prune` return masks whose masked weights are exactly zero; SparseGPT's per-row reconstruction loss on the stored $H$ is at most Wanda's on the same row; `d2l.to_semi_structured` reproduces the dense masked output within BF16 rounding before timing and raises on a nonconformant group; the 2:4 metadata count is checked against $9/16$ on the converted tensors; the structured models' parameter counts (1.456 and 1.469 billion) are asserted against the shapes of the pruned state dict; and the recovered models' merged weights equal the sum of base and adapter weights. The artifacts are the Wanda masks when kept (about 0.2 GB, otherwise regenerated), the speed CSV `lm-c11-prune-speed-qwen3-1p7b`, the layer and model timings, `tab_lm_comp_all`, and the frontier figure. The reused pieces are `d2l.collect_input_stats` of [Section 28.2](#sec_lm_outliers), `d2l.accumulate_hessian` of [Section 28.3](#sec_lm_gptq), `d2l.kd_loss` of [Section 26.1](10_chapter_lm-09-reasoning.md#sec_lm_distillation), `d2l.add_lora` of [Section 24.4](08_chapter_lm-07-finetuning.md#sec_lm_lora), `d2l.load_qwen3` of [Section 18.2](02_chapter_lm-01-pretrained.md#sec_lm_d2l_checkpoint), `d2l.paired_bootstrap` and `d2l.EvalSuite` of [Section 18.5](02_chapter_lm-01-pretrained.md#sec_lm_eval_suites), and the helpers and `d2l.compression_row` of [Section 28.1](#sec_lm_quant_inference). The additions are `d2l.prune_masks`, `d2l.wanda_prune`, `d2l.sparsegpt_prune`, `d2l.to_semi_structured`, `d2l.block_influence`, `d2l.prune_mlp_width` and `d2l.prune_depth`. The exponent-coding exports (`d2l.bf16_fields`, `d2l.entropy_bits`, `d2l.df11_encode`, `d2l.df11_decode`) and the DFloat11 production comparison are not this section's; they live in the Further Reading notebook.
 
 <!-- Figure slot: fig_lm_prune_patterns: the four granularities on one weight matrix with the bytes and the kernel each needs. -->
 <!-- Figure slot: fig_lm_prune_ppl: perplexity against sparsity for magnitude and Wanda with SparseGPT and 2:4 markers. -->
@@ -5598,13 +5598,13 @@ weights and inputs if the grid and the sparsity pattern are expressed in the
 rotated basis, so a rotated SparseGPT is the same sweep on a different
 matrix. **Low-rank factorization** (the Eckart–Young cell of
 [Section 33.5](30_chapter_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank))
-and the LoRA adapters of [Section 24.4](24_chapter_lm-07-finetuning.md#sec_lm_lora)
+and the LoRA adapters of [Section 24.4](08_chapter_lm-07-finetuning.md#sec_lm_lora)
 are the structured alternative that keeps every layer's width: factorizing a
 required rank is the best Frobenius approximation to a matrix, and the
 adapter recovery of [Recovery by Distillation](#prune-recovery) is a
 low-rank correction that sits beside the pruned weights rather than a
 replacement for them. **Distillation** of
-[Section 26.1](24_chapter_lm-09-reasoning.md#sec_lm_distillation) is the
+[Section 26.1](10_chapter_lm-09-reasoning.md#sec_lm_distillation) is the
 recovery method; the soft targets matter more for a structured-pruned
 student, which has lost whole directions, than for the quantization-aware
 student of [Section 28.5](#sec_lm_qat), which kept every direction at lower
@@ -5612,7 +5612,7 @@ precision. **Quantization-aware training** of [Section 28.5](#sec_lm_qat)
 is the training-aware relative on the other axis: its straight-through
 estimator keeps the weights it has and moves them; the pruning mask fixes
 which weights exist and the recovery trains what remains. **KV-cache
-eviction** in [Section 29.7](24_chapter_lm-12-inference.md#sec_lm_kv_eviction)
+eviction** in [Section 29.7](13_chapter_lm-12-inference.md#sec_lm_kv_eviction)
 prunes tokens from the cache rather than weights from the model, and is a
 relative in name only.
 
