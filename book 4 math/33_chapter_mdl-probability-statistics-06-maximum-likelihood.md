@@ -1044,7 +1044,7 @@ $-\log(1/5)=1.6$ nats, a finite surprise rather than an infinite one.
 
 Weight decay, the standard regularizer in deep learning, is the MAP penalty of
 a Gaussian prior. This holds for weight decay in its $L\_2$-penalty form;
-the decoupled variant used with Adam ([Decoupled Weight Decay (AdamW)](15_chapter_optimization-02-adam-and-adamw.md#sec_adamw)) is no longer
+the decoupled variant used with Adam ([Decoupled Weight Decay (AdamW)](01_optimization-02-adam-and-adamw.md#sec_adamw)) is no longer
 exactly a MAP penalty. [Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay) derived the correspondence
 for linear regression; here we state it in the notation of this section for any model
 with Gaussian target noise. Assume each parameter is a priori small and

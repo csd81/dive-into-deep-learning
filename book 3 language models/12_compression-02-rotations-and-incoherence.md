@@ -394,7 +394,7 @@ row $x \in \mathbb{R}^{1 \times d}$ becomes $x' = x R^\top$, the row form of
 the column rotation $R x$.
 
 **Step 1: the RMSNorm without mean subtraction commutes with an orthogonal
-map once its scale is removed.** [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block)
+map once its scale is removed.** [Section 11.1](03_transformers-01-the-transformer-block.md#sec_transformer-block)
 writes the normalization as
 
 $$\mathrm{RMSNorm}(x) = \gamma \odot \frac{x}{\sqrt{\frac{1}{d}\lVert x \rVert\_2^2 + \epsilon}},$$

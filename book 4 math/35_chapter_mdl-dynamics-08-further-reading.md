@@ -11,8 +11,8 @@ becomes of the adjoint when the model is itself an SDE? Each entry below
 takes up one such question and says where its answer is.
 
 The practice of diffusion models
-belongs to [Chapter 17](23_chapter_diffusion-models.md#chap_diffusion) and its further reading
-([Further Reading](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-further-reading)), so a method treated there gets a
+belongs to [Chapter 17](09_diffusion-models.md#chap_diffusion) and its further reading
+([Further Reading](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-further-reading)), so a method treated there gets a
 pointer and no more. What remains is mathematics. We would read three
 entries first: exponential integrators, one reason a diffusion sampler gets
 by with few steps; Wasserstein gradient flows, which say what a diffusing
@@ -52,9 +52,9 @@ Methods of higher order replace the constant by a polynomial through several
 predictions. Hochbruck & Ostermann (2010) survey the theory. The
 diffusion samplers built on it include DEIS (Zhang & Chen, 2023) and
 DPM-Solver (Lu et al., 2022). The second is the subject of
-Exercise [A second-order sampler in log-SNR](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#ex_samplers-dpm-solver) of
-[Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers), and its successors are listed in
-[Further Reading](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-further-reading). For an SDE the same idea gives the
+Exercise [A second-order sampler in log-SNR](09_diffusion-models-03-samplers-inversion-and-editing.md#ex_samplers-dpm-solver) of
+[Section 17.5](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers), and its successors are listed in
+[Further Reading](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-further-reading). For an SDE the same idea gives the
 exponential Euler--Maruyama step of Exercise
 [Exact transitions of linear SDEs](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#ex_mdl-sdes-exact-vp-discretization) of [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes).
 
@@ -282,12 +282,12 @@ gives the likelihood bound that Exercise
 ### Learned Generators <a id="learned-generators" name="learned-generators"></a>
 
 Most of what follows the chapter in this direction is taught in
-[Chapter 17](23_chapter_diffusion-models.md#chap_diffusion). Prediction targets, loss weightings and schedules
-are in [Section 17.6](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space), where the logarithm of the
+[Chapter 17](09_diffusion-models.md#chap_diffusion). Prediction targets, loss weightings and schedules
+are in [Section 17.6](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space), where the logarithm of the
 signal-to-noise ratio, $-2\log\bar\sigma\_t$ in the notation of
 [Deterministic Sampling and Guidance](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-ddim-guidance), orders the choices
 (Kingma et al., 2021). Generation in one or a few steps is
-in [Section 17.8](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-few-step). Four topics lie beyond both chapters.
+in [Section 17.8](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-few-step). Four topics lie beyond both chapters.
 
 #### Sliced Score Matching <a id="sliced-score-matching" name="sliced-score-matching"></a>
 

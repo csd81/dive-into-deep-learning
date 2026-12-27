@@ -35,7 +35,7 @@ samplers are then analyzed on the exact score of the mixture, so that each
 error we measure is the sampler's own: first at a single noise level, which
 turns out not to be enough, then at all levels at once. Once, near the end,
 a sampler runs on scores fitted by least squares at every level. Networks
-and their errors are the business of [Chapter 17](23_chapter_diffusion-models.md#chap_diffusion), which builds
+and their errors are the business of [Chapter 17](09_diffusion-models.md#chap_diffusion), which builds
 on three results from here: Vincent's theorem, the identification of DDPM
 with the variance-preserving SDE of [Section 38.4](35_chapter_mdl-dynamics-04-stochastic-differential-equations.md#sec_mdl-sdes), and that of DDIM
 with Euler's method. The proof of Hyvärinen's identity and the subsection on
@@ -320,7 +320,7 @@ training points and nothing else (Exercise
 [The Bayes-risk floor](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-score-matching-diffusion-flow-bayes-risk-floor) takes the
 limit $\sigma\to0$). A model that produces new samples therefore owes them
 to a regression that stops short of its minimum, not to the objective;
-[Further Reading](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-further-reading) lists what is known about when it
+[Further Reading](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-further-reading) lists what is known about when it
 does. Gaussian
 noise is chosen because its conditional score [Eq. 38.6.3](#eq_mdl-dsm-target) is
 the noise itself, scaled by $-1/\sigma$. Predicting the score and predicting
@@ -714,7 +714,7 @@ equilibrated inside the mode it fell into. But almost half of the chains end
 right of zero, where $p$ has a fifth of its mass. The start is symmetric,
 each chain slides into the mode on its side of the valley, and hardly any
 leaves. The proportions are those of the start, not of $p$
-([Section 17.1](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising) measures the same blindness with a
+([Section 17.1](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising) measures the same blindness with a
 learned score on three modes).
 
 The time a chain needs to forget where it started is its *mixing time*.
@@ -752,7 +752,7 @@ has already spread its mass across both modes only needs to refine it.
 *Annealed Langevin dynamics* (Song, 2019) runs the sampler
 down such a sequence, each level with its own score. Exercise
 [Annealing out of one mode](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#ex_mdl-score-matching-diffusion-flow-annealing) frees chains from a
-single mode this way, and [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) shows that
+single mode this way, and [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) shows that
 such a sequence recovers unequal weights. Levels chosen one by one leave two
 questions open: how to space them, and how to move from one to the next. A
 forward process settles both. It supplies a continuum of noise levels, and
@@ -990,7 +990,7 @@ $\mathbf{x}\_t + \tfrac12 \beta\_t \mathbf{x}\_t + \beta\_t \mathbf{s}\_{\boldsy
 the Euler–Maruyama step of the reverse SDE in [Eq. 38.6.11](#eq_mdl-score-samplers)
 for the VP process. The model was first derived by a different route
 (Sohl, 2015; Ho, 2020), as a bound on the log-likelihood of a
-latent-variable model, the route that [Section 17.6](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space)
+latent-variable model, the route that [Section 17.6](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space)
 follows; it yields the same regression with a different weight on each
 level.
 
@@ -1231,7 +1231,7 @@ forward curve that produced it. DDIM is the deterministic end of the family
 of reverse processes ([Time Reversal](35_chapter_mdl-dynamics-05-the-fokker-planck-equation-and-probability-flow.md#sec_mdl-time-reversal)), whose members
 reinject a chosen amount of noise and share the single-time marginals of the
 forward process, so one trained network serves them all.
-[Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers) chooses among them.
+[Section 17.5](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers) chooses among them.
 
 #### DDIM on Fitted Scores <a id="ddim-on-fitted-scores" name="ddim-on-fitted-scores"></a>
 
@@ -1307,7 +1307,7 @@ A sampler for $p$ returns samples of every kind that $p$ contains. Often we
 want one kind only: images of one class, or images that fit a caption.
 *Guidance* steers a sampler toward a class $y$ by changing the score it
 follows.
-[Section 17.4](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images) builds guided samplers and measures them on
+[Section 17.4](09_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images) builds guided samplers and measures them on
 images. Here we keep the two facts that the mixture lets us check by hand:
 guidance is Bayes' rule on scores, and with a scale above one the sampler
 follows densities that no noised data could have.
@@ -1353,7 +1353,7 @@ $\nabla \log p\_t(y \mid \mathbf{x}) = \nabla \log p\_t(\mathbf{x} \mid y) - \na
 and so needs no classifier, only a conditional and an unconditional score
 model $\mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t, y)$ and
 $\mathbf{s}\_{\boldsymbol{\theta}}(\mathbf{x}, t, \varnothing)$, which one
-network can supply ([Classifier-Free Guidance](23_chapter_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided)):
+network can supply ([Classifier-Free Guidance](09_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided)):
 
 $$
 \tilde{\mathbf{s}}(\mathbf{x}, t)
@@ -1434,7 +1434,7 @@ overlap (Exercise
 with $\gamma \gt  1$ thus moves samples away from the other class, beyond where
 the class itself sits. A class with a single Gaussian mode has little
 diversity to lose; on images the loss is measurable
-([Classifier-Free Guidance](23_chapter_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided)).
+([Classifier-Free Guidance](09_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided)).
 
 Guided or not, every sampler of this section evaluates the score many times,
 because its paths curve. The Gaussian corollary showed that even the

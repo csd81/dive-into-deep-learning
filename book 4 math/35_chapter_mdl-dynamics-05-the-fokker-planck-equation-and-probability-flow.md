@@ -991,7 +991,7 @@ along the way. With a learned score in place of the exact one this is, up to
 solver error, the log-density of the *model* defined by that field
 (Song, 2021). It is one of the two numbers by which the likelihood
 of a diffusion model is reported; the other is a variational bound
-([Section 17.6](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space)).
+([Section 17.6](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space)).
 
 #### SDE and ODE Marginals Compared <a id="sde-and-ode-marginals-compared" name="sde-and-ode-marginals-compared"></a>
 
@@ -1230,7 +1230,7 @@ out (Exercise
 [Prior mismatch, ODE versus SDE](#ex_mdl-fokker-planck-probability-flow-prior-mismatch) makes both
 statements exact). In exchange the score term is larger, and a long noisy
 step adds error of its own. Diffusion-model samplers choose $\lambda$ with
-this in mind ([Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)). Whatever the choice, the
+this in mind ([Section 17.5](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)). Whatever the choice, the
 sampler needs the same field $\nabla\log p\_t$, so one estimate of the score
 serves the whole family.
 
@@ -1642,7 +1642,7 @@ only unknown is the score $\nabla\log p\_t$.
        reverse drift at $t = 0$ is $1 - 2/0.01 = -199$, and compare each
        excess with the target width $0.1$. How does the best $\rho$ move?
        What does this suggest for data whose variance is small in some
-       directions? ([Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers) crowds the steps of
+       directions? ([Section 17.5](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers) crowds the steps of
        image samplers toward low noise with a power-law grid in the noise
        level.)
 

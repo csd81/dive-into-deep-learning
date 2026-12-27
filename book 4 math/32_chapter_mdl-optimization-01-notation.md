@@ -371,7 +371,7 @@ at $(1, y\_0)$ with any small $y\_0 \neq 0$ instead, and each step
 $y \leftarrow y + \eta \sin y$ moves $y$ further from $0$ until the run settles
 at a minimum. In general, the starting points from which gradient descent
 converges to a saddle with a direction of negative curvature form a set of
-measure zero ([Critical Points, Saddle Points, and Plateaus](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_opt-intro-saddles)), so a random initialization
+measure zero ([Critical Points, Saddle Points, and Plateaus](01_optimization-01-landscapes-and-gradient-descent.md#subsec_opt-intro-saddles)), so a random initialization
 avoids it, although the iterates can linger nearby for a long time. For convex
 objectives, the question does not arise: every stationary point is
 automatically a global minimum ([Section 35.3](32_chapter_mdl-optimization-02-curvature-methods-newton-quasi-newton-and-trust.md#sec_mdl-convexity)).
@@ -458,7 +458,7 @@ the line search probes the local curvature on the fly. Deep learning training
 rarely uses backtracking, since a minibatch loss is too noisy to compare two
 candidate steps reliably and each trial costs an extra forward pass. Instead,
 training usually specifies the step size in advance via a schedule
-([Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler)).
+([Section 9.7](01_optimization-02-adam-and-adamw.md#sec_scheduler)).
 
 #### Relaxed Smoothness and Gradient Clipping <a id="subsec_mdl-relaxed-smoothness" name="subsec_mdl-relaxed-smoothness"></a>
 
@@ -729,7 +729,7 @@ cooperate, because the Hessian evolves along the trajectory. Under full-batch
 gradient descent, the sharpness typically climbs until it hits roughly
 $2/\eta$ and then hovers right around that threshold; meanwhile, the loss
 decreases over the long run even though it jumps upward on many individual
-steps (Cohen et al., 2021). [The Edge of Stability](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-edge-of-stability) runs
+steps (Cohen et al., 2021). [The Edge of Stability](01_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-edge-of-stability) runs
 this experiment on a small $\tanh$ network and examines it in detail. Here we
 ask a narrower question: how much of this behavior does our quadratic model
 explain?
@@ -1163,7 +1163,7 @@ what changes when gradients are noisy
        the spectral norm $\\|\mathbf{D}\\|\_2$. Show that the minimal slope over
        $\\|\mathbf{D}\\|\_2 \le 1$ is $-\sum\_i \sigma\_i$, attained at
        $\mathbf{D} = -\mathbf{U} \mathbf{V}^\top$—the polar factor that Muon
-       applies to its momentum matrix ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)). Writing
+       applies to its momentum matrix ([Section 9.6](01_optimization-02-adam-and-adamw.md#sec_muon)). Writing
        $\mathrm{tr}(\mathbf{G}^\top \mathbf{D}) = \sum\_i \sigma\_i\\, \mathbf{u}\_i^\top \mathbf{D}\\, \mathbf{v}\_i$
        is a helpful first step. This is the steepest-descent perspective of
        Bernstein & Newhouse (2024).
@@ -1261,7 +1261,7 @@ what changes when gradients are noisy
        only if $0 \lt  \eta\lambda \lt  2 + 2\beta$. Derive the corresponding
        stability interval for Nesterov's update [Eq. 35.1.16](#eq_mdl-opt-nesterov).
     1. Modify the edge-of-stability experiment of
-       [The Edge of Stability](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-edge-of-stability) to train with heavy ball
+       [The Edge of Stability](01_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-edge-of-stability) to train with heavy ball
        and with Nesterov's update for $\beta \in \\{0.25, 0.5\\}$, choosing for
        each run a step size whose predicted threshold lies between $5$ and
        $12$. Track the sharpness against both $2/\eta$ and your threshold from

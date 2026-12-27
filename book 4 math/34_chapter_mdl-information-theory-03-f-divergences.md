@@ -38,7 +38,7 @@ Five comparisons of the point masses $\delta\_0$ and $\delta\_d$. The MMD row us
 Look closely at the table: three of the five rows do not budge as $d$ varies. A
 model trained with any of those three receives the same loss at $d = 0.01$ as at
 $d = 100$, and therefore zero gradient with respect to $d$. The original
-generative adversarial network (GAN) of [Chapter 16](22_chapter_generative-adversarial-networks.md#chap_gans) sat in this
+generative adversarial network (GAN) of [Chapter 16](08_generative-adversarial-networks.md#chap_gans) sat in this
 predicament, since its objective reduces to the Jensen--Shannon row up to
 constants.
 
@@ -222,7 +222,7 @@ when $u = 1$. We call $f$ the *divergence function*. Much of the literature
 calls it the generator of the divergence, and our code below stores these
 functions in a dictionary named `generators`. In the prose, however, we reserve
 the word *generator* for a network that produces samples, as in
-[Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives).
+[Section 16.2](08_generative-adversarial-networks-01-notation.md#sec_gan_objectives).
 
 To pin down when the divergence equals zero, we need one mild refinement of
 convexity: we call $f$ strictly convex at $1$ if some line through $(1, 0)$
@@ -571,7 +571,7 @@ becomes a genuine design choice. A student network distilled from a teacher
  spreads out to cover everything the teacher
 might say when the teacher comes first, and concentrates on the teacher's
 likeliest outputs when the student comes first. Similarly, the KL penalty in
-[Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) places the learned policy first, keeping it away from
+[Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) places the learned policy first, keeping it away from
 actions that the reference policy never takes.
 
 If the model family contains $P$, both directions recover $P$. They part ways
@@ -750,7 +750,7 @@ Total variation bounds every statistical test, while KL divergence is what we
 can usually compute or control in practice because neural network losses are
 built from log-probabilities. Pinsker's inequality bridges the two: a small KL
 divergence certifies that no test can reliably tell $P$ from $Q$. Policy trust
-regions in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) are a classic example: the monotonic improvement
+regions in [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) are a classic example: the monotonic improvement
 guarantee is proved in terms of total variation, yet enforced through a bound
 on KL.
 
@@ -998,7 +998,7 @@ every critic $T$. The **f-GAN** of Nowozin et al. (2016) (after
 which [Eq. 37.3.10](#eq_mdl-f-gan-bound) is also called the f-GAN bound) turns this
 variational form into a two-player game: the critic maximizes the bound so that
 it tracks the divergence, while the generator producing $Q$ minimizes it.
-[Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives) implements and trains such pairs.
+[Section 16.2](08_generative-adversarial-networks-01-notation.md#sec_gan_objectives) implements and trains such pairs.
 
 #### The Original GAN <a id="the-original-gan" name="the-original-gan"></a>
 

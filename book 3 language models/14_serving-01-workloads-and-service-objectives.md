@@ -755,7 +755,7 @@ simplification. The hardware chapter's
 draws the same trade in the language of cost per token and latency: its frontier
 is the roofline of a batched step, while this section's goodput curve is that
 frontier after a queue and an objective are placed on it. Its
-[Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads)
+[Workloads on the Roofline](05_computational-performance.md#subsec_hw-two-workloads)
 and the language-model hardware chapter's
 [The Decode Step](06_hardware.md#subsec_lm_hw_decode_step) give the
 step-time formula that the flat-region model substitutes into the birth-death
@@ -1115,7 +1115,7 @@ last chunk token will feed the next decode row. The cache writes use the same
 arrays: token $t$ with slot `slot_ids[t]` and position `positions[t]` writes its
 key and value into column `positions[t]` of that slot's slab.
 
-The cached forward of [The KV Cache and Cache Reduction](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-cached-forward)
+The cached forward of [The KV Cache and Cache Reduction](03_transformers-01-the-transformer-block.md#subsec_kv-cache-cached-forward)
 is the special case of one row and one token; the ragged forward removes its
 one-token restriction. For a query at absolute position $q\_\text{pos}$ in slot
 $s$, the keys it may see are those in slot $s$ at absolute columns
@@ -1143,7 +1143,7 @@ chunk to the longest decode row's cache, was kept as the two-call comparison
 arm of the notebook's step-time sweep: it reads the same weights, but the
 padding multiplies the decode rows' cache reads and the chunk's query rows by
 the longest shape. The exactness claim is the one the online softmax of
-[Section 10.5](16_chapter_attention-02-positional-information.md#eq_online-softmax)
+[Section 10.5](02_attention-02-positional-information.md#eq_online-softmax)
 makes: a chunk's attention over the cached prefix plus its own columns equals
 the corresponding rows of a full causal attention over the sequence. The
 notebook checks it before any timing, in float32 with TF32 off, at chunk sizes
@@ -1540,7 +1540,7 @@ of booleans over query rows and key columns, the chunk mask is
 included for every $t$; the decode mask is `j <= kv_len` for its single row.
 
 The square causal mask that the cached forward of
-[The KV Cache and Cache Reduction](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-cached-forward)
+[The KV Cache and Cache Reduction](03_transformers-01-the-transformer-block.md#subsec_kv-cache-cached-forward)
 uses — and PyTorch's `is_causal=True` — is wrong for a chunk appended to a
 cache for two reasons. It builds a mask between the queries and the keys of
 the *same* tile, so a $c$-token chunk attending to a cached prefix of
@@ -1699,8 +1699,8 @@ from the artifact, so a row and a figure trace to the same recorded entry.
 ### Related Methods and Contrasts <a id="cb-relations" name="cb-relations"></a>
 
 The section's mechanisms are the serving side of the cached forward and the
-batching the earlier chapters introduce. [The Cached Forward Pass](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-cached-forward)
-and [Batched Decoding](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-batching)
+batching the earlier chapters introduce. [The Cached Forward Pass](03_transformers-01-the-transformer-block.md#subsec_kv-cache-cached-forward)
+and [Batched Decoding](03_transformers-01-the-transformer-block.md#subsec_kv-cache-batching)
 give the cached step and its per-token mask; this section removes the one-token
 restriction with an explicit offset mask and a ragged step. The single-token
 step and its static cache are
@@ -2086,7 +2086,7 @@ reduces the bits stored per entry and
 [Latent Attention and Cross-Layer KV Sharing](15_architectures-02-latent-attention-and-cross-layer-kv-sharing.md#sec_lm_mla)
 changes the cache's shape; grouped-query attention and the other architectural
 reductions of
-[The KV Cache and Cache Reduction](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)
+[The KV Cache and Cache Reduction](03_transformers-01-the-transformer-block.md#sec_kv-cache)
 shrink the values stored before paging gets to them. What paging does is let
 the pool hold the tokens requests actually hold rather than the tokens they
 might have grown to. On the notebook's trace that turns 29 slots into enough
@@ -2111,14 +2111,14 @@ $\lceil \ell / B \rceil$ entries for a sequence of $\ell$ tokens, the last
 entry pointing at the partial block that holds the tail; the logical order is
 recovered on read by the table, so attention over a set of blocks in any
 physical order gives the same softmax over the same keys. That is the
-online-softmax identity of [Section 10.5](16_chapter_attention-02-positional-information.md#eq_online-softmax)
+online-softmax identity of [Section 10.5](02_attention-02-positional-information.md#eq_online-softmax)
 restated for blocks: a block is one tile of keys, and the attention accumulates
 their partial softmaxes in table order rather than physical order.
 
 The cache's bytes are unchanged by the layout. For Qwen3-0.6B the key–value
 bytes per token are $k\_{\text{KV}} = 2 L H\_{kv} d\_h e = 2 \times 28 \times 8
 \times 128 \times 2 = 114{,}688$ bytes (112 KiB), from
-[eq_kv-cache-bytes](17_chapter_transformers-01-the-transformer-block.md#eq_kv-cache-bytes);
+[eq_kv-cache-bytes](03_transformers-01-the-transformer-block.md#eq_kv-cache-bytes);
 a block of $B = 16$ tokens is therefore $16 \times 114{,}688 = 1{,}835{,}008$
 bytes, 1.75 MiB across all 28 layers, or 64 KiB per layer (keys and values
 together, $2 \times 16 \times 8 \times 128 \times 2 = 65{,}536$ bytes). For
@@ -2571,7 +2571,7 @@ is attributed to the copy rather than to paging; `PagedKV`'s `view` returns the
 block table and the pool to the kernel, and the kernel walks them without
 materializing a contiguous buffer. The `d2l.paged_attention_online` helper is
 the online-softmax check only: it iterates over the blocks in table order,
-applies the merge identity of [eq_online-softmax](16_chapter_attention-02-positional-information.md#eq_online-softmax)
+applies the merge identity of [eq_online-softmax](02_attention-02-positional-information.md#eq_online-softmax)
 block by block, and matches the gather's output, which is the identity the
 kernel relies on. The paged kernel is also where the block size meets 29.2's
 split-KV: the split over the key axis walks logical blocks rather than the
@@ -2648,13 +2648,13 @@ moves blocks between tiers and
 [Prefill and Decode Disaggregation](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_disaggregation)
 hands transferred blocks in through `adopt_prefix`. The architectural relatives
 shrink the values rather than the waste: grouped-query attention and the
-reductions of [The KV Cache and Cache Reduction](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache),
+reductions of [The KV Cache and Cache Reduction](03_transformers-01-the-transformer-block.md#sec_kv-cache),
 cache quantization in [KV-Cache Quantization](13_inference-03-kv-cache-quantization.md#sec_lm_kv_quantization),
 and latent attention in
 [Latent Attention and Cross-Layer KV Sharing](15_architectures-02-latent-attention-and-cross-layer-kv-sharing.md#sec_lm_mla).
-The hardware chapter's [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes)
+The hardware chapter's [The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes)
 is the bandwidth ladder behind the gather cost, and the hybrid architectures
-of [Hybrid Architectures](18_chapter_recurrent-modern-03-hybrid-architectures.md#sec_hybrids)
+of [Hybrid Architectures](04_recurrent-modern-03-hybrid-architectures.md#sec_hybrids)
 are the recurrent-state relative of the hybrid-state table.
 
 ### Limits of the Evidence <a id="paged-limits" name="paged-limits"></a>
@@ -2985,7 +2985,7 @@ the key, which is the correctness constraint of
 [Serving Many Adapters](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_multi_model_serving).
 **Same tokens at the same absolute positions**: the keys of a token depend on
 its absolute position through the rotary embedding, as
-[Positional Information](16_chapter_attention-02-positional-information.md#sec_positional-information)
+[Positional Information](02_attention-02-positional-information.md#sec_positional-information)
 derives, so the same token at position 3 and at position 515 produces
 different keys. A prefix — two prompts that begin with the same token sequence
 from position 0 — satisfies this by construction; a shared *substring* in the
@@ -3235,7 +3235,7 @@ prefix's key blocks once accumulating a partial softmax triple for each row
 (with the row's query against the shared keys), and then walks each row's own
 suffix blocks as the ordinary decode kernel does, merging the prefix's partial
 triple with the suffix's. The merge is the online-softmax identity of
-[Section 10.5](16_chapter_attention-02-positional-information.md#eq_online-softmax)
+[Section 10.5](02_attention-02-positional-information.md#eq_online-softmax)
 applied per row: the attention over the shared prefix and the row's suffix is
 the union of the two key sets in any order. `d2l.shared_prefix_decode` is the
 book's form of the read, built on 29.2's kernel; Hydragen and FlashInfer's
@@ -3528,7 +3528,7 @@ and the router that sends requests to the replica holding their prefix is its
 routing half. The disaggregation hand-off of
 [Prefill and Decode Disaggregation](14_serving-03-prefill-and-decode-disaggregation.md#sec_lm_disaggregation)
 uses `adopt_prefix` to install a transferred prefix. The positional condition
-is [Positional Information](16_chapter_attention-02-positional-information.md#sec_positional-information)'s;
+is [Positional Information](02_attention-02-positional-information.md#sec_positional-information)'s;
 the non-prefix reuse that this section excludes as approximate is the KV-cache
 selection and eviction literature of
 [KV-Cache Eviction and Selective Reading](13_inference-03-kv-cache-quantization.md#sec_lm_kv_eviction).

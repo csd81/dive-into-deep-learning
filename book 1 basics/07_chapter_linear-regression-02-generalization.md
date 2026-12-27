@@ -522,7 +522,7 @@ $$\mathbf{w} \leftarrow \mathbf{w} - \eta \left(\frac{\partial L}{\partial \math
 
 <a id="eq_wd-update" name="eq_wd-update"></a>
 
-Look at the first term on the right: **before taking the usual data-driven gradient step $-\eta\\,\partial L / \partial \mathbf{w}$, we multiply the weight vector by $(1 - \eta\lambda) \lt  1$, shrinking ("decaying") it slightly toward zero on every update.** That multiplicative shrinkage factor $(1 - \eta\lambda)$ is why deep learning practitioners call $\ell\_2$ regularization *weight decay*. (For plain SGD, adding $\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2$ to the loss and decaying weights by $(1 - \eta\lambda)$ are algebraically identical; for adaptive optimizers like Adam in [Chapter 9](15_chapter_optimization.md#chap_optimization), decoupling multiplicative weight decay into *AdamW* makes an important difference.)
+Look at the first term on the right: **before taking the usual data-driven gradient step $-\eta\\,\partial L / \partial \mathbf{w}$, we multiply the weight vector by $(1 - \eta\lambda) \lt  1$, shrinking ("decaying") it slightly toward zero on every update.** That multiplicative shrinkage factor $(1 - \eta\lambda)$ is why deep learning practitioners call $\ell\_2$ regularization *weight decay*. (For plain SGD, adding $\frac{\lambda}{2}\\|\mathbf{w}\\|\_2^2$ to the loss and decaying weights by $(1 - \eta\lambda)$ are algebraically identical; for adaptive optimizers like Adam in [Chapter 9](01_optimization.md#chap_optimization), decoupling multiplicative weight decay into *AdamW* makes an important difference.)
 
 #### The $\ell\_1$ Penalty and Sparsity <a id="the-1-penalty-and-sparsity" name="the-1-penalty-and-sparsity"></a>
 

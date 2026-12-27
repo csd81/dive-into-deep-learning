@@ -88,7 +88,7 @@ every step whose $b$ indices are independent and uniform on $\\{1, \ldots, n\\}$
 (sampling with replacement). Real training loops usually shuffle the dataset
 and sample without replacement, which multiplies the gradient variance derived
 below by $(n-b)/(n-1)$—a factor close to one whenever $b \ll n$
-([Section 9.2](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_sgd)).
+([Section 9.2](01_optimization-01-landscapes-and-gradient-descent.md#sec_sgd)).
 
 #### Unbiasedness and the $1/b$ Law <a id="unbiasedness-and-the-1-b-law" name="unbiasedness-and-the-1-b-law"></a>
 
@@ -140,7 +140,7 @@ hundred times as many examples per step. Meanwhile, the true gradient signal
 has squared norm $\\|\nabla f\\|^2$ regardless of batch size. Signal and noise
 have equal power at the batch size
 $b\_{\textrm{noise}} = \mathrm{tr}\boldsymbol{\Sigma}/\\|\nabla f\\|^2$,
-which the main text calls the *gradient-noise scale* ([Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size));
+which the main text calls the *gradient-noise scale* ([Section 9.8](01_optimization-03-batch-size.md#sec_batch_size));
 exercise [Noise scale and critical batch size](#ex_mdl-gradient-based-optimization-use-eqref-eq-mdl) derives
 its curvature-weighted counterpart.
 
@@ -210,7 +210,7 @@ does over an entire optimization run.
 #### The Noise Floor <a id="the-noise-floor" name="the-noise-floor"></a>
 
 Does gradient noise average out over many steps, or does it accumulate?
-[Section 9.2](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_sgd) measured the cloud in which SGD settles inside a valley and
+[Section 9.2](01_optimization-01-landscapes-and-gradient-descent.md#sec_sgd) measured the cloud in which SGD settles inside a valley and
 derived its radius. Here we solve the entire trajectory in closed form, which
 also tells us how many steps it takes to reach that cloud. The simplest case
 already contains the full mechanism: a single coordinate of a quadratic,
@@ -308,7 +308,7 @@ $\eta\mathrm{tr}\boldsymbol{\Sigma}/(4b)$, which depends on the step size
 and batch size only through their ratio $\eta/b$. Halving the step size and
 doubling the batch size therefore lower the floor by the same factor—the
 coupling behind the large-batch learning-rate rules in
-[Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size).
+[Section 9.8](01_optimization-03-batch-size.md#sec_batch_size).
 
 How quickly does a run reach its floor? Take $\lambda = \sigma = 1$, as in the
 opening example, where $\eta = 0.1$ produced $V = 0.053$. Raising the step to
@@ -527,7 +527,7 @@ coordinate, and the condition number reappears inside $k\_0$.
 #### Schedule Shapes under the Exact Recursion <a id="schedule-shapes-under-the-exact-recursion" name="schedule-shapes-under-the-exact-recursion"></a>
 
 Modern training rarely uses $1/k$ decay; instead, practitioners favor cosine
-decay and warmup--stable--decay, which [Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler) compares on
+decay and warmup--stable--decay, which [Section 9.7](01_optimization-02-adam-and-adamw.md#sec_scheduler) compares on
 neural networks. Although no general theorem ranks those schedules on deep
 networks, our quadratic model lets us compute the expected loss of *any*
 schedule exactly, with no sampling and no random noise. Because our earlier
@@ -959,7 +959,7 @@ cancel their variance directly. A standard Monte Carlo trick does this: from
 the noisy estimator $\nabla f\_i(\mathbf{x})$, subtract a correlated random
 variable whose exact mean we know, and add that mean back. Such a correction
 is called a **control variate**; we meet it again in the baseline of policy
-gradients ([Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)). On a finite sum, a natural control
+gradients ([Section 14.8](06_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)). On a finite sum, a natural control
 variate is the gradient $\nabla f\_i(\tilde{\mathbf{x}})$ of the same example
 evaluated at a saved snapshot $\tilde{\mathbf{x}}$, whose average over all $i$
 is the full gradient $\nabla f(\tilde{\mathbf{x}})$, computed once per pass
@@ -1274,7 +1274,7 @@ to converge linearly on strongly convex problems.
     1. A single minibatch drawn uniformly without replacement is still an
        unbiased estimator of the full gradient. Which of the following
        estimators are biased in this sense: the example gradient
-       at a step of random reshuffling ([Section 9.2](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_sgd)), which visits
+       at a step of random reshuffling ([Section 9.2](01_optimization-01-landscapes-and-gradient-descent.md#sec_sgd)), which visits
        every example once per epoch in a fresh random order; a stochastic
        gradient clipped to a fixed maximum norm; the gradient evaluated at the
        iterate of $\tau$ steps earlier, as in asynchronous training?

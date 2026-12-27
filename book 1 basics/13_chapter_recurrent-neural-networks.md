@@ -114,8 +114,8 @@ to a fixed window of recent tokens discards everything earlier. A *recurrent
 neural network* (RNN) instead maintains a fixed-size *hidden state* that
 summarizes the sequence read so far, updating that state with the same
 parameters after every token. Even where modern large language models replace
-recurrence with attention ([Chapter 10](16_chapter_attention.md#chap_attention)) or structured state space
-models ([Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn)), the core machinery of this
+recurrence with attention ([Chapter 10](02_attention.md#chap_attention)) or structured state space
+models ([Chapter 12](04_recurrent-modern.md#chap_modern_rnn)), the core machinery of this
 chapter—subword tokenization, perplexity and bits-per-byte evaluation, and
 autoregressive decoding—carries over unchanged.
 
@@ -256,7 +256,7 @@ fixed amount of memory regardless of how long the sequence becomes, allowing
 the model to summarize an arbitrarily long history in bounded space. Recurrent
 neural networks ([Section 8.4](#sec_rnn)) are latent autoregressive models with a
 learned transition function $g$, as are the state space models of
-[Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn). Deciding what the hidden state should remember and
+[Chapter 12](04_recurrent-modern.md#chap_modern_rnn). Deciding what the hidden state should remember and
 how to update it reliably are the central design questions of those chapters.
 
 ![Two ways to give a sequence model a fixed-size input. (left) A fixed window conditions on the last $m$ observations and discards the rest. (right) A latent summary carries a state $\mathbf{h}\_t$ that summarizes the whole past in fixed size.](img/mdl-rnn-ar-vs-latent.svg)
@@ -1696,7 +1696,7 @@ sampling $x\_1$, then sampling $x\_2$ given $x\_1$, and continuing step by step)
 Remarkably, a wide range of tasks can be framed directly as text continuation:
 completing the prompt "The novella The Time Machine was written by" answers a
 factual question, which is precisely the paradigm behind modern large language
-models ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)).
+models ([Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt)).
 
 We begin with the simplest possible estimator for these conditional
 probabilities, counting occurrences in a corpus, and investigate why it breaks
@@ -2691,7 +2691,7 @@ of sequence length: with $h = 128$ `float32` hidden units, the state of a
 sequence occupies just 512 bytes whether the model has read ten tokens or a
 million. That constant footprint is also an inherent *lossy* bottleneck—every
 detail remembered from the prefix must pass through those 512 bytes, unlike
-*attention* ([Chapter 10](16_chapter_attention.md#chap_attention)), which retains representations of every
+*attention* ([Chapter 10](02_attention.md#chap_attention)), which retains representations of every
 past token at a cost that grows with sequence length.
 
 #### RNN Language Models and Teacher Forcing <a id="subsec_teacher-forcing" name="subsec_teacher-forcing"></a>
@@ -3100,7 +3100,7 @@ Because row $i$ receives a gradient only from positions where token $i$ occurs,
 and the loss averages over all $1{,}024 \times 32 = 32{,}768$ tokens in a
 minibatch, rare or moderate-frequency tokens receive tiny gradients under a
 uniform SGD learning rate, leaving $\mathbf{E}$ almost frozen. While adaptive
-optimizers like Adam ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)) rescale per-coordinate step sizes to
+optimizers like Adam ([Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam)) rescale per-coordinate step sizes to
 move embeddings much further (explored in the exercises), we can also address
 this directly within SGD: widening the embedding from $d = 64$ to $d = 512$
 gives the densely updated input matrix $\mathbf{W}\_{\textrm{xh}}$ a far richer
@@ -3253,7 +3253,7 @@ vanish, and they saturate at the same place: the trigram improves on the
 bigram by 0.15 bits per byte, and the 4-gram improves on the trigram by only
 0.01. Our experiment cannot tell the two explanations apart. A clean test
 needs a model whose gradients survive over long lags, trained on the same
-tokens, and [Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn) builds such models.
+tokens, and [Chapter 12](04_recurrent-modern.md#chap_modern_rnn) builds such models.
 
 ### Text Generation <a id="text-generation" name="text-generation"></a>
 
@@ -3510,7 +3510,7 @@ its gradients reach.
    horizon?
 
 1. [code] **Adam.** Train the model with the wider embedding with the Adam
-   optimizer of [Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam) instead of SGD: subclass
+   optimizer of [Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam) instead of SGD: subclass
    `RNNLMScratch`, override `configure_optimizers` to return Adam with
    learning rate 0.003, and keep clipping at 1.
     1. With `emb_dropout=0.2`, score the tokens `val[32:]` as in the
@@ -3811,7 +3811,7 @@ along memory directions: either via *gated* recurrent cells (such as LSTMs and
 GRUs) that create an additive memory path controlled by learned gates, or via
 *structured linear recurrences* and state space models that remove the state
 nonlinearity and constrain eigenvalues near the unit circle. Both families are
-developed in [Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn).
+developed in [Chapter 12](04_recurrent-modern.md#chap_modern_rnn).
 
 ### Truncated Backpropagation Through Time <a id="truncated-backpropagation-through-time" name="truncated-backpropagation-through-time"></a>
 
@@ -3847,7 +3847,7 @@ and vanish when $\rho \lt  1$. Including $\tanh$ multiplies each step by
 $1 - \mathbf{H}\_t^2 \in (0, 1]$, causing gradients in our trained RNN to fall
 below 1% within roughly eight steps despite $\rho \approx 1.8$. Gradient
 clipping contains exploding spikes, truncated BPTT bounds memory and compute
-per update, and architectural innovations ([Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn)) are
+per update, and architectural innovations ([Chapter 12](04_recurrent-modern.md#chap_modern_rnn)) are
 required to preserve gradients over long horizons.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
@@ -4581,7 +4581,7 @@ step to step (as `predict` did in [An RNN Language Model from Scratch](#sec_rnn-
 down to exactly one cell update per token, independent of sequence length.
 Models without a recurrent state avoid the same recomputation by caching what
 they computed for each past token, at a memory cost that grows with the
-length of the prefix ([Chapter 10](16_chapter_attention.md#chap_attention)).
+length of the prefix ([Chapter 10](02_attention.md#chap_attention)).
 
 Constant compute and constant memory per generated token are the defining
 efficiency advantages of recurrent language models. Yet that same fixed-size
@@ -4599,10 +4599,10 @@ cost, yet it effectively uses only the last two or three tokens of history
 of steps ([Section 8.5](#sec_bptt)) it has little chance of learning to use many
 more. Two paths lead forward from here.
 The first retains a fixed-size state while redesigning the recurrence so that
-gradients survive across long horizons ([Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn)). The second
+gradients survive across long horizons ([Chapter 12](04_recurrent-modern.md#chap_modern_rnn)). The second
 abandons fixed-size compression altogether, retaining representations of every
 past token and attending directly across them at a cost that grows with
-sequence length—the *attention* mechanism ([Chapter 10](16_chapter_attention.md#chap_attention)) at the
+sequence length—the *attention* mechanism ([Chapter 10](02_attention.md#chap_attention)) at the
 heart of modern large language models. Whichever architecture lies underneath,
 the subword tokenizers, bits-per-byte evaluation, and decoding algorithms of
 this chapter carry directly over.

@@ -825,7 +825,7 @@ restriction on the architecture of $\mathbf{f}$. To evaluate the density of
 a given point $\mathbf{x}(T)$, integrate the field backward from it to
 $\mathbf{x}(0)$, accumulate the trace on the way, and read off $p\_0$ there.
 Likelihoods of diffusion models are computed in this way
-([Section 17.6](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space)). Nothing in the formula prefers a
+([Section 17.6](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-design-space)). Nothing in the formula prefers a
 direction of time: the generators of
 [Section 38.6](35_chapter_mdl-dynamics-06-score-matching-and-diffusion-models.md#sec_mdl-score-matching-diffusion-flow) and
 [Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport) put the noise at the final time

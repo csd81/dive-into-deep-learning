@@ -9,7 +9,7 @@ the reader stored a frozen model in four bits so that a fine-tuning run would
 fit, and the model ran no faster. The fact from the hardware chapter is that
 single-stream decode is bound by the bytes of weights read per token divided by
 the memory bandwidth, $t \ge W/\beta$
-([eq_hw_decode_bound](19_chapter_computational-performance.md#eq_hw_decode_bound)):
+([eq_hw_decode_bound](05_computational-performance.md#eq_hw_decode_bound)):
 at batch one a model with fewer weight bytes should decode faster in proportion
 to the bytes it reads. The opening cell loads Qwen3-1.7B in BF16 and prints its
 measured decode tokens per second next to that bound. It then applies 24.5's
@@ -322,7 +322,7 @@ before its quantization grid is chosen. The activation factor $1/s$ has to be
 applied somewhere, and a separate per-channel float multiply per token would
 give back part of what the integer kernel saves. So $1/s$ is absorbed into an
 operation adjacent to the site. Where an RMSNorm precedes the linear, the
-learnable scale $\gamma$ of [Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block) is already a per-channel weight, and changing $\gamma\_j$
+learnable scale $\gamma$ of [Section 11.1](03_transformers-01-the-transformer-block.md#sec_transformer-block) is already a per-channel weight, and changing $\gamma\_j$
 to $\gamma\_j / s\_j$ multiplies the normalized output by $1/s$ at no cost. Where no
 normalization precedes the linear, the factor goes into the linear that
 produced the input. The fusion table (`tab_lm_out_fuse`) lists the four sites:
@@ -330,7 +330,7 @@ produced the input. The fusion table (`tab_lm_out_fuse`) lists the four sites:
 | site | input | where $1/s$ fuses | notes |
 |---|---|---|---|
 | `q`, `k`, `v` | `norm1` output | `norm1` weight $\gamma\_j \leftarrow \gamma\_j / s\_j$ | one shared $s$, since the three projections read the same tensor |
-| `o` | attention context | output rows of $W\_v$ | no norm before it; under GQA the value vector is shared by the query heads of a group ([Shared Keys and Values](16_chapter_attention-01-queries-keys-and-values.md#subsec_kv-head-sharing)), so one $s$ per KV group |
+| `o` | attention context | output rows of $W\_v$ | no norm before it; under GQA the value vector is shared by the query heads of a group ([Shared Keys and Values](02_attention-01-queries-keys-and-values.md#subsec_kv-head-sharing)), so one $s$ per KV group |
 | `gate`, `up` | `norm2` output | `norm2` weight $\gamma\_j \leftarrow \gamma\_j / s\_j$ | one shared $s$ for the two branches |
 | `down` | SwiGLU product | output rows of the linear `up` branch $W\_1$ | the gate branch cannot absorb it: $\mathrm{silu}(u / s) \ne \mathrm{silu}(u) / s$ |
 

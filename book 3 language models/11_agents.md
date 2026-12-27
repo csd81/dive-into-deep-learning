@@ -2607,7 +2607,7 @@ interface it is given and the context it keeps as on the model inside it.
 
 The model emits an action; the harness executes it in a sandbox and returns an
 observation; the loop repeats until the episode ends on `submit`, a step limit, a
-context overflow or a format limit. An episode is the MDP of [Section 14.1](20_chapter_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp) at the token
+context overflow or a format limit. An episode is the MDP of [Section 14.1](06_reinforcement-learning-01-resources-and-further-reading.md#sec_mdp) at the token
 or turn level: the prompt is the start state, each agent turn $y^{(m)}$ is an
 action, each observation $o^{(m)}$ is what the environment returns, a step limit is
 truncation, and the context itself is the state. The hidden-test outcome is
@@ -2625,10 +2625,10 @@ the reward, and the loop's objects map to the notation of `tab_rl_notation` as f
 [Section 27.4](#sec_lm_agentic_rl) extends this table with $M$ turns, histories $h\_m$, turns $y^{(m)}$, observations
 $o^{(m)}$, the environment $P\_{\text{env}}$ and a loss mask $\kappa\_t$ in $\\{0, 1\\}$.
 
-The compounding-error paragraph of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation) applies directly: with per-step
+The compounding-error paragraph of [Section 14.5](06_reinforcement-learning-02-exploration.md#sec_imitation) applies directly: with per-step
 disagreement $\varepsilon \le 1$ bounded on the expert's states (condition (i)) the shortfall
 can grow as $\varepsilon T(T+1)/2 \le \varepsilon T^2$, while bounded on the learner's own states (condition (ii)) it
-is at most $u\varepsilon T$ when one wrong step costs at most $u$ ([Quadratic and Linear Error Growth](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds)). In an agent the
+is at most $u\varepsilon T$ when one wrong step costs at most $u$ ([Quadratic and Linear Error Growth](06_reinforcement-learning-02-exploration.md#subsec_il_error_bounds)). In an agent the
 context is the state the model acts from, so the per-step error is a hazard
 $\eta$: if a deviation is recovered with probability $r$, the chance that no
 unrecovered error remains after $m$ steps is $(1 - \eta(1 - r))^m$, and the notebook measures
@@ -2670,7 +2670,7 @@ $$P\_{\text{cache}} = c\_0 + \sum\_{s=1}^{T-1} (a\_s + o\_s).$$
 
 At a constant $u$ tokens per step these are $T c\_0 + u T(T-1)/2$ against $c\_0 + u(T-1)$; with $c\_0 = 800$, $T = 12$ and
 $u = 300$ the two totals are $29{,}400$ and $4{,}100$. The cache reuses the keys and values of an
-unchanged prefix ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)), and prefill and decode differ as that section
+unchanged prefix ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)), and prefill and decode differ as that section
 describes; the identity is checked against the logged lengths, exact for the
 full policy. Qwen3's template drift breaks prefix caches silently, while
 Qwen3.5 is prefix-stable ([Section 27.1](#sec_lm_tool_calling)), which is why the agent of this section is
@@ -3075,7 +3075,7 @@ $300 \cdot 29 = 8{,}700$. The KV cache itself is the reason the saving exists: a
 context the cache holds one key and value per layer per head per token, and
 the memory is $2 H\_{kv} d\_h e$ bytes per token per layer; a long episode's cache is the
 same order as the model's weights for small models and is the resource that
-makes a long horizon expensive ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)).
+makes a long horizon expensive ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)).
 
 Masking and compaction change the $o\_s$ and the $c\_0$ in these sums. With
 observation masking at window $k$, the old observations are replaced by a
@@ -3775,7 +3775,7 @@ extends `tab_rl_notation` with the turn symbols:
 | $\kappa\_t$ | loss mask: 1 at agent-generated tokens, 0 at prompt and observation tokens |
 
 The trajectory probability factorizes into policy terms and environment terms
-([Eq. 15.8.1](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_seq_factorization) and [Eq. 14.7.3](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#eq_traj_prob)):
+([Eq. 15.8.1](07_deep-reinforcement-learning-02-deep-q-networks.md#eq_seq_factorization) and [Eq. 14.7.3](06_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#eq_traj_prob)):
 
 $$P\_\theta(\tau) = \prod\_{t:\kappa\_t=1} \pi\_\theta(a\_t \mid h\_t)\\; \prod\_{t:\kappa\_t=0,\ t\gt\text{prompt}} P\_{\text{env}}(a\_t \mid h\_t),$$
 
@@ -3787,8 +3787,8 @@ gradient is
 $$\nabla\_\theta J(\theta) = \mathbb{E}\_{\tau\sim P\_\theta}\left[(R(\tau) - b)\sum\_{t=1}^{T} \kappa\_t\\, \nabla\_\theta \log\pi\_\theta(a\_t \mid h\_t)\right],$$
 
 with no observation term. The score-function identity and the cancellation of
-the transition kernel are those of [Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient), and the zero-mean lemma and group
-baselines are those of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines); this section applies them with the mask.
+the transition kernel are those of [Section 14.7](06_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient), and the zero-mean lemma and group
+baselines are those of [Section 14.8](06_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines); this section applies them with the mask.
 
 An unmasked loss treats observation tokens as actions, and its gradient adds
 $\sum\_{t:\kappa\_t=0} \nabla\_\theta\log\pi\_\theta(a\_t\mid h\_t)$. Its expectation is nonzero whenever the reward correlates with the
@@ -3802,8 +3802,8 @@ not. The clipped loss with the mask divides by the count of masked tokens:
 
 $$\mathcal{L}(\theta) = -\frac{1}{\sum\_t \kappa\_t}\sum\_t \kappa\_t \min\left(\rho\_t A, \mathrm{clip}(\rho\_t, 1-\epsilon, 1+\epsilon)A\right), \qquad \rho\_t = \frac{\pi\_\theta(a\_t\mid h\_t)}{\pi\_{\theta\_{\text{old}}}(a\_t\mid h\_t)},$$
 
-with the clip of [Eq. 15.2.9](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_ppo_clip). On-policy data repairs the state shift in the same way
-DAgger does ([Dataset Aggregation](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_dagger)), now with observations as the environment's actions.
+with the clip of [Eq. 15.2.9](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_ppo_clip). On-policy data repairs the state shift in the same way
+DAgger does ([Dataset Aggregation](06_reinforcement-learning-02-exploration.md#subsec_il_dagger)), now with observations as the environment's actions.
 
 The derivation is checked on a two-turn toy: a softmax over three queries, a
 stochastic observation in $\\{0,1\\}$ with fixed environment probabilities, a softmax
@@ -3843,7 +3843,7 @@ mostly zero-advantage groups, so the degenerate fraction is checked before
 blaming the optimizer; single-run reward curves are not evidence, and the T1
 envelope is.
 
-A lenient verifier invites the reward hacking of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). In an agent there are
+A lenient verifier invites the reward hacking of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). In an agent there are
 two more forms besides listing several candidate answers in one response:
 editing the tests or the grader, and letting a search rely on a passage that
 happens to contain the answer without using the retrieved evidence. The exact
@@ -4066,7 +4066,7 @@ reward-to-go.
 
 Potential-based shaping is the principled form of a turn-level bonus. A reward
 $r\_m + \gamma \Phi(h\_{m+1}) - \Phi(h\_m)$ leaves the optimal policy unchanged if the potential $\Phi$ is a function of
-the state, by the heading of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo)'s precedent: the telescoping sum over an
+the state, by the heading of [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo)'s precedent: the telescoping sum over an
 episode is $\Phi(h\_{M+1}) - \Phi(h\_0)$. A search bonus that is not a potential difference — a fixed
 bonus for every call — changes the optimal policy: it makes the agent search
 even when the answer is known, which is the behavior the "retrieval-hit bonus"
@@ -5048,7 +5048,7 @@ is success against cost, and the retry argument sits on it: a cheap agent with
 success rate $p$, retried $r$ times with a perfect verifier, reaches $1 - (1 - p)^r$, so
 it beats an expensive agent of rate $q$ unless $q$ exceeds $1 - (1 - p)^r$; without a
 perfect verifier the retry is not available. Tokens are priced through the
-roofline of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), and cached prefill against decode through [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache), in one
+roofline of [Section 13.1](05_computational-performance.md#sec_perf_model), and cached prefill against decode through [Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache), in one
 sentence each.
 
 Benchmarks are not comparable across harnesses, user simulators and judges,

@@ -4994,7 +4994,7 @@ page cut to half its length is a perfect match by $C$ and a poor one by $J$.
 FineWeb and this section use $J$. A truncated copy therefore counts as a
 duplicate only if most of the page survives, which is a choice and should be
 recognised as one. Readers who met the intersection over union of boxes in
-[Anchor Boxes](28_chapter_computer-vision.md#sec_anchor) know $J$ already, with areas of pixels in place of counts
+[Anchor Boxes](11_computer-vision.md#sec_anchor) know $J$ already, with areas of pixels in place of counts
 of shingles.
 
 The code follows a fixed specification, so that two implementations can be
@@ -7003,7 +7003,7 @@ text, 14% scientific PDFs, 7% code and 2.6% mathematical web pages
 like a learning rate, with one difference that makes them expensive: every
 candidate needs a pretraining run of its own.
 
-The way out is the one [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) took for model size and
+The way out is the one [Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws) took for model size and
 data: study small models and hope that they predict large ones. RegMix (Liu
 and colleagues, 2024) and the data mixing laws of Ye and colleagues (2024)
 make the hope into a method. Train many small *proxy* models on randomly
@@ -7545,7 +7545,7 @@ proxies themselves.
 
 A proxy is the book's `d2l.GPT` with the reference tokenizer's vocabulary of
 32,768, trained by AdamW with a warmup and a decaying learning rate as in
-[Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler). `train_proxy_lm` takes the pools, the weights and a
+[Section 9.7](01_optimization-02-adam-and-adamw.md#sec_scheduler). `train_proxy_lm` takes the pools, the weights and a
 token budget, and its data stream depends only on the triple (seed, weights,
 tokens). The pools are cut into windows of `seq_len + 1` tokens, each domain's
 windows are read in a fresh random order per epoch, and the allocation of
@@ -7648,7 +7648,7 @@ point with a two-block model of width 32. The stream must be a function of
 sequence of its share. A model that gives every token probability $1/32{,}768$
 scores exactly 15 bits per token, so its bits per byte must be 15 divided by
 the bytes per token. And the parameter counts of both tiers must match the
-arithmetic of [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws), $V d + 12 L d^2$ for vocabulary $V$,
+arithmetic of [Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws), $V d + 12 L d^2$ for vocabulary $V$,
 width $d$ and $L$ blocks.
 
 <a id="data-mixtures-proxy-checks" name="data-mixtures-proxy-checks"></a>
@@ -7850,7 +7850,7 @@ one RTX 4090: 100 steps with and without `torch.compile`, a checkpoint, a
 killed process and a resume. It measures what the T2 campaign will cost.
 *Model FLOP utilization* (MFU) is the share of the card's peak arithmetic
 rate that the training step achieves, counting $6ND$ FLOP for $N$
-parameters and $D$ tokens as in [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws).
+parameters and $D$ tokens as in [Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws).
 
 <a id="data-mixtures-smoke" name="data-mixtures-smoke"></a>
 
@@ -8588,7 +8588,7 @@ objective is neither of ours.
 
 A different question is whether it matters when in training a mixture is
 read. Under the stable-then-decay schedule of
-[Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler) the learning rate stays at its peak for most of
+[Section 9.7](01_optimization-02-adam-and-adamw.md#sec_scheduler) the learning rate stays at its peak for most of
 training and then falls to a small value over the last fifth of the steps.
 A model fits most closely what it reads while its learning rate falls, which
 suggests saving the best data for the end. This is *annealing*, and it is
@@ -10943,7 +10943,7 @@ and its generator.
        proxy) and for a 1.7-billion-parameter generator writing data for a
        student of 8 billion parameters trained for several epochs.
     1. Decoding is limited by memory bandwidth, not arithmetic
-       ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). Does that make FLOPs an underestimate or an
+       ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)). Does that make FLOPs an underestimate or an
        overestimate of the generation's cost in GPU time?
 
 1. <a id="ex_lm_synth-collapse-rate" name="ex_lm_synth-collapse-rate"></a>**How fast replacement collapses.** In replace mode with $n$ points per

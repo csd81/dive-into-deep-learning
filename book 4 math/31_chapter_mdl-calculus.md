@@ -152,7 +152,7 @@ derivative supplies the best linear model of a loss surface near our current
 weights, and aside from the loss value itself, it is the only information an
 optimizer ever sees. The integral enters as soon as data or weights are
 random: a probability or an expected loss is an area under a curve, and
-methods such as policy gradients ([Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)) must
+methods such as policy gradients ([Section 14.7](06_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)) must
 differentiate that integral with respect to the very distribution they sample
 from.
 
@@ -162,7 +162,7 @@ tool ([Section 1.5](06_chapter_preliminaries-02-calculus.md#sec_autograd)). The 
 appendix chapter is optional reading for readers who want to see why the
 machinery works and where its guarantees come from. Three results do most of
 the heavy lifting: the descent lemma, which converts a bound on curvature into
-the safe step-size rule quoted in [Section 9.1](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_gd); the chain rule written as
+the safe step-size rule quoted in [Section 9.1](01_optimization-01-landscapes-and-gradient-descent.md#sec_gd); the chain rule written as
 a product of Jacobians, which becomes far cheaper when multiplied from the
 loss backward to give backpropagation ([Section 4.3](09_chapter_multilayer-perceptrons-01-multilayer-perceptrons.md#sec_backprop)); and the two
 complementary estimators for the gradient of an expectation, which trade

@@ -587,7 +587,7 @@ $\mathrm{lse}(\mathbf{x} + c\mathbf{1}) = \mathrm{lse}(\mathbf{x}) + c$ that
 makes the numerically stable softmax possible. The very same Jacobian
 $\mathrm{diag}(\mathbf{s}) - \mathbf{s}\mathbf{s}^\top$ also governs the
 backward pass of every attention head, whose attention weights are a softmax of
-query–key scores ([Section 10.2](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)).
+query–key scores ([Section 10.2](02_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)).
 
 How large can the curvature of log-sum-exp get? As Exercise
 [Smoothing the maximum](#ex_mdl-convexity-smoothing-maximum) proves, no eigenvalue of its
@@ -777,7 +777,7 @@ diagonal preconditioner $\mathbf{D}$, for instance, leads to the interpolant
 that minimizes $\mathbf{w}^\top\mathbf{D}^{-1}\mathbf{w}$ instead of
 $\\|\mathbf{w}\\|^2$ (Exercise
 [Implicit bias and the optimizer](#ex_mdl-convexity-implicit-bias-verified)), so the per-coordinate
-steps of Adam ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)) need not select the solution that
+steps of Adam ([Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam)) need not select the solution that
 gradient descent selects.
 
 Every result of this section assumes the exact gradient and weights free to
@@ -976,7 +976,7 @@ the optimizer's dynamics pick one.
        find the limit in closed form, and verify it numerically. Is the
        limit still the minimum-norm interpolant? What does this suggest
        about the implicit bias of adaptive methods such as Adam
-       ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)), whose per-coordinate
+       ([Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam)), whose per-coordinate
        step sizes act like $\mathbf{D}$?
     1. Run exact cyclic coordinate descent for 1000 sweeps, with
        $\mathbf{A} = \mathbf{X}^\top \mathbf{X}$,

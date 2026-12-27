@@ -104,7 +104,7 @@ network while slashing parameter counts by orders of magnitude. These
 *convolutional neural networks* (CNNs) drove the watershed breakthrough on
 ImageNet (Deng et al., 2009; Krizhevsky et al., 2012) and
 remain a cornerstone of computer vision alongside vision transformers
-([Chapter 11](17_chapter_transformers.md#chap_transformers)).
+([Chapter 11](03_transformers.md#chap_transformers)).
 
 This chapter derives and builds CNNs from first principles in three steps. We
 begin by showing that enforcing locality and translation equivariance on a dense
@@ -1371,7 +1371,7 @@ label to every pixel while still drawing on broad surrounding context
 layer must process full-resolution feature maps; an alternative is to
 downsample with strides and later recover spatial resolution using learned
 upsampling layers such as the transposed convolution of
-[Transposed Convolution](28_chapter_computer-vision.md#sec_transposed_conv).
+[Transposed Convolution](11_computer-vision.md#sec_transposed_conv).
 
 ![Receptive field of the top unit of three stacked layers with kernel size 3, in one dimension. Cells are the positions each layer computes, shaded cells those the top unit depends on, and lines the kernel's taps. (a) Strides 2, 2, 1: layer 1 keeps every second position, layers 2 and 3 every fourth. (b) Stride 1 with dilations 1, 2, 4: every layer keeps all positions. Both top units see the same 15 input pixels.](img/conv-rf-towers.svg)
 

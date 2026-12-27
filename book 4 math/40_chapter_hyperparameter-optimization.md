@@ -64,7 +64,7 @@ large number of parameters or weights that are learned during training. On
 top of these, every neural network has additional *hyperparameters* that need
 to be configured by the user. For example, to ensure that stochastic gradient
 descent converges to a local optimum of the training loss
-(see [Chapter 9](15_chapter_optimization.md#chap_optimization)), we have to adjust the learning rate and batch
+(see [Chapter 9](01_optimization.md#chap_optimization)), we have to adjust the learning rate and batch
 size. To avoid overfitting on the training dataset,
 we might have to set regularization parameters, such as weight decay
 (see [Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)) or dropout (see [Section 4.6](09_chapter_multilayer-perceptrons-02-generalization-in-deep-learning.md#sec_dropout)). We can

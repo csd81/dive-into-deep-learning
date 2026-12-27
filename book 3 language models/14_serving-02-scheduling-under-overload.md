@@ -1905,7 +1905,7 @@ The hardware chapter's
 [The Decode Step](06_hardware.md#subsec_lm_hw_decode_step)
 and [The Throughput-Interactivity Frontier](06_hardware.md#subsec_lm_hw_frontier)
 give the single-GPU step-time model, and
-[Multi-GPU from First Principles](19_chapter_computational-performance.md#sec_multi_gpu)
+[Multi-GPU from First Principles](05_computational-performance.md#sec_multi_gpu)
 gives the alpha-beta model of a collective: a message of $V$ bytes costs
 $\alpha + V/\beta$ seconds on the link. The section's fitted mixture step
 model combines the two: a layout contributes its per-GPU weight bytes and
@@ -1945,7 +1945,7 @@ all-reduces per layer — one after the attention's output projection and one
 after the feed-forward's down projection — are therefore the collectives of a
 tensor-parallel decode step, 96 of them for a 48-layer model. Each all-reduce
 runs a ring over $t$ ranks as in
-[eq_ring_traffic](19_chapter_computational-performance.md#eq_ring_traffic):
+[eq_ring_traffic](05_computational-performance.md#eq_ring_traffic):
 for a vector of $d$ BF16 elements ($2d$ bytes), a ring all-reduce moves
 $2(t - 1)/t \times 2d$ bytes per rank per all-reduce, and the two per layer
 therefore send
@@ -2007,7 +2007,7 @@ the top-$k$ experts the router chose, the destination ranks run those experts
 on the tokens that arrived, and **combine** sends the expert outputs back to
 the owning ranks — the dispatch and combine of
 [Expert Parallelism](07_parallelism-03-expert-parallelism.md#sec_lm_expert_parallel)
-and the mixture layer of [Mixture of Experts (MoE)](17_chapter_transformers-02-scaling-laws.md#sec_moe)
+and the mixture layer of [Mixture of Experts (MoE)](03_transformers-02-scaling-laws.md#sec_moe)
 restated in one sentence each. Dispatch and combine are all-to-alls; the
 destination is deduplicated, so a token that sends to several experts on the
 same remote rank sends its activation once to that rank, not once per expert.
@@ -2271,7 +2271,7 @@ reported as right or wrong per layout with the reason. The reused pieces are
 **Tensor-parallel traffic.** A ring all-reduce of a vector of $V$ bytes over
 $t$ ranks moves $2(t - 1)/t \times V$ bytes per rank (it is a reduce-scatter
 and an all-gather, each of $(t - 1)/t$ of the vector per rank, as
-[eq_ring_traffic](19_chapter_computational-performance.md#eq_ring_traffic)
+[eq_ring_traffic](05_computational-performance.md#eq_ring_traffic)
 derives). Two all-reduces per layer of a BF16 vector of $d$ elements ($V =
 2d$ bytes) give $2 \times 2(t - 1)/t \times 2d = 8 d (t - 1)/t$ bytes per
 rank per token per layer; the aggregate over the $t$ ranks is $t$ times that,
@@ -2498,13 +2498,13 @@ mixture-of-experts and serving lectures cover the topic at lecture depth.
 
 The rest of the chapter is the layout's neighbours. The mixture layer, its
 router, top-$k$ and balancing losses are
-[Mixture of Experts (MoE)](17_chapter_transformers-02-scaling-laws.md#sec_moe)'s
+[Mixture of Experts (MoE)](03_transformers-02-scaling-laws.md#sec_moe)'s
 and are not re-taught; the column- and row-parallel structure and the
 dispatch and combine are
 [Tensor and Sequence Parallelism](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_tensor_parallel)
 and [Expert Parallelism](07_parallelism-03-expert-parallelism.md#sec_lm_expert_parallel)'s;
 the alpha-beta model and the ring traffic are
-[Multi-GPU from First Principles](19_chapter_computational-performance.md#sec_multi_gpu)'s;
+[Multi-GPU from First Principles](05_computational-performance.md#sec_multi_gpu)'s;
 the link rows, the rack domains and the hardware constraints are the hardware
 chapter's [Link Measurements](06_hardware.md#subsec_lm_hw_measure_links),
 [Scale-Up Domains and Scale-Out Networks](06_hardware.md#subsec_lm_hw_scaleup)

@@ -301,7 +301,7 @@ Every comparison in this chapter is made at equal tokens and converted to
 FLOPs through one ledger. `d2l.ComputeLedger` counts $2 N\_{\text{ne}}$ FLOPs
 per token generated or scored, where $N\_{\text{ne}}$ is the model's
 non-embedding parameter count from the scaling-laws chapter, and $6 N\_{\text{ne}}$ FLOPs per token trained, the forward-backward cost of
-[Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws).
+[Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws).
 Attention FLOPs are excluded and the exclusion is stated at every use. The
 worked instance: scoring 1,000 teacher tokens on a 1.7B model, with
 $N\_{\text{ne}} \approx 1.4 \times 10^9$, costs
@@ -1445,17 +1445,17 @@ $$r\_t = \log P(y\_t \mid s\_t) - \log \pi\_{\text{ref}}(y\_t \mid s\_t),$$
 
 where $\pi\_{\text{ref}}$ is the fixed reference (the starting student S0 in the notebook, or
 the sampling student in the sampled form). The sequence reward $R(y) = \sum\_t r\_t = \log P(y\mid x) - \log \pi\_{\text{ref}}(y\mid x)$ is the
-teacher's side of the implicit reward of [Eq. 15.8.3](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward) at β = 1, read as a reward rather
+teacher's side of the implicit reward of [Eq. 15.8.3](07_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward) at β = 1, read as a reward rather
 than as a likelihood. The identity
 
 $$D\_{\text{KL}}(Q \Vert P) = D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}}) - \mathbb{E}\_{y\sim Q}\left[R(y)\right]$$
 
 turns minimizing the sequence reverse KL over Q into maximizing $\mathbb{E}\_Q[R] - D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}})$, which
-is the KL-regularized objective [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at β = 1 with reference $\pi\_{\text{ref}}$. Its optimum,
-[Eq. 15.3.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum), is $\pi^\ast \propto \pi\_{\text{ref}} e^{R} = P$: the teacher is the fixed point of on-policy distillation. The
+is the KL-regularized objective [Eq. 15.3.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at β = 1 with reference $\pi\_{\text{ref}}$. Its optimum,
+[Eq. 15.3.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum), is $\pi^\ast \propto \pi\_{\text{ref}} e^{R} = P$: the teacher is the fixed point of on-policy distillation. The
 reward decomposes per token, so there is a reward at every step and no critic:
 the return is the suffix sum of the $r\_t$ over the sampled tokens, and no value
-function is learned. The direction is the reverse divergence of [The Direction of the Divergence](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction),
+function is learned. The direction is the reverse divergence of [The Direction of the Divergence](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction),
 mode-seeking in the table of [Section 26.1](#sec_lm_distillation), which is why the student concentrates on the
 teacher's modes instead of covering its whole distribution.
 
@@ -1466,7 +1466,7 @@ KL with respect to the student's parameters is
 $$\nabla\_\theta D\_{\text{KL}}(Q\_\theta \Vert P) = -\mathbb{E}\_{y\sim Q\_\theta}\left[\sum\_{t=1}^{|y|} G\_t\\, \nabla\_\theta \log Q\_\theta(y\_t \mid s\_t)\right], \qquad G\_t = \sum\_{t'=t}^{|y|} r\_{t'},$$
 
 minus the expectation of the score times the return-to-go. The zero-mean lemma
-and reward-to-go decomposition of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) are what make the form valid: rewards
+and reward-to-go decomposition of [Section 14.8](06_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) are what make the form valid: rewards
 that arrive after token t do not depend on the earlier action except through
 the state, and the score at a future token has mean zero given the past.
 
@@ -1498,14 +1498,14 @@ of the KL (the toy reports both reverse and forward KL). The figure is read
 only for its paired count, online lower reverse KL in 16 of 20 seeds in the
 author's run, and the count is re-measured rather than assumed. A truncated
 response gives no end-of-sequence reward and must be counted; a stale rollout
-is partly off-policy and needs the ratio $\rho\_t$, clipped as in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) ([Eq. 15.2.9](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_ppo_clip)) or
+is partly off-policy and needs the ratio $\rho\_t$, clipped as in [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) ([Eq. 15.2.9](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_ppo_clip)) or
 refreshed, before the estimator is used.
 
 ### The DAgger Bound and Compounding Error <a id="opd-dagger" name="opd-dagger"></a>
 
-DAgger ([Dataset Aggregation](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_dagger)) asks the expert to label the states the learner visits, which is
+DAgger ([Dataset Aggregation](06_reinforcement-learning-02-exploration.md#subsec_il_dagger)) asks the expert to label the states the learner visits, which is
 exactly the construction above with a teacher distribution in place of an
-action. The proposition of [Quadratic and Linear Error Growth](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) has two conditions. Condition (i) bounds the
+action. The proposition of [Quadratic and Linear Error Growth](06_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) has two conditions. Condition (i) bounds the
 per-step disagreement on the expert's states and gives a shortfall of at most
 $\varepsilon T(T+1)/2 \le \varepsilon T^2$; condition (ii) bounds it on the learner's own states and gives at most
 $u\varepsilon T$ when one wrong step costs at most u. Offline distillation estimates the
@@ -1520,7 +1520,7 @@ section therefore states which condition each method satisfies and shows the
 bound instead of claiming it vanishes. For a terminal reward in $[0, 1]$, the
 regret is bounded by the total variation between P and Q, at most $\sqrt{D\_{\text{KL}}(P \Vert Q)/2}$ by
 Pinsker, and a hybrid argument over per-step variations gives the condition
-(ii) bound of [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation); neither argument is re-proved here. On the toy, gradient
+(ii) bound of [Section 14.5](06_reinforcement-learning-02-exploration.md#sec_imitation); neither argument is re-proved here. On the toy, gradient
 descent reaches the teacher within total variation $10^{-6}$.
 
 ### Prefixes, Labels and Relatives <a id="opd-prefix" name="opd-prefix"></a>
@@ -1730,7 +1730,7 @@ premise is one sample. This is the trade the cost ledger prices.
 The ratio and the off-policy correction apply when the samples are stale. If
 the samples come from a policy $\mu \ne Q\_\theta$ (the sampling student is older than the
 current student, the asynchronous layout), the importance ratio $\rho\_t = Q\_\theta(y\_t\mid s\_t)/\mu(y\_t\mid s\_t)$ weights
-the score; the truncated or clipped ratio of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) bounds the variance at the
+the score; the truncated or clipped ratio of [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) bounds the variance at the
 price of the bias. A stale rollout with no ratio is biased by the policy's
 drift; the notebook's asynchronous cell reports the ratio's distribution. The
 ratio's denominator must be the sampler's log-probability at the sampling
@@ -1751,7 +1751,7 @@ mixes estimators is not the claim.
 
 The DAgger bound's setup has an expert policy and a learner that is trained on
 the expert's labels at the states the learner visits. The two conditions of
-the proposition in [Quadratic and Linear Error Growth](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) are: (i) the per-step disagreement ε is bounded on
+the proposition in [Quadratic and Linear Error Growth](06_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) are: (i) the per-step disagreement ε is bounded on
 the expert's states — the classic behavior-cloning bound, whose shortfall over
 T steps is at most $\varepsilon T(T+1)/2 \le \varepsilon T^2$; and (ii) the disagreement is bounded by $u\varepsilon$ on the
 learner's own states, which gives the linear $u\varepsilon T$. Behavior cloning's training
@@ -1770,7 +1770,7 @@ sums the per-step variations, and the terminal regret for a reward in $[0, 1]$ i
 at most the sum's terms, which with the bound $TV(P, Q) \le \sqrt{D\_{\text{KL}}(P\Vert Q)/2}$ (Pinsker) is $\sqrt{D\_{\text{KL}}(P\Vert Q)/2}$ for a
 single step and the hybrid argument's sum over steps for the sequence. The
 chapter's statement is that the regret is bounded by the total variation, at
-most the Pinsker bound, and by the hybrid argument; the proof is [Section 14.5](20_chapter_reinforcement-learning-02-exploration.md#sec_imitation)'s and is
+most the Pinsker bound, and by the hybrid argument; the proof is [Section 14.5](06_reinforcement-learning-02-exploration.md#sec_imitation)'s and is
 not re-proved. The notebook's toy reaches the teacher within total variation
 $10^{-6}$ by gradient descent; the toy's horizon is short and the bound's constants
 are not the point.
@@ -2533,7 +2533,7 @@ with rollout batches of at most 32 and responses of at most 256 tokens.
 - On-policy distillation samples from the student and scores each token by the
   teacher's log-probability minus the reference's, a dense per-token reward
   with no critic; with $R = \log P - \log \pi\_{\text{ref}}$, $D\_{\text{KL}}(Q \Vert P) = D\_{\text{KL}}(Q \Vert \pi\_{\text{ref}}) - \mathbb{E}\_Q[R]$, so minimizing reverse KL is the
-  KL-regularized objective [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at β = 1, whose optimum is the teacher.
+  KL-regularized objective [Eq. 15.3.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) at β = 1, whose optimum is the teacher.
 - The gradient is minus the expectation of the score times the return-to-go
   $G\_t = \sum\_{t' \ge t} r\_{t'}$; the discount-zero per-token form drops the state-distribution term and
   is unbiased only with the visited-state distribution held fixed, with cosine
@@ -2732,10 +2732,10 @@ rate (a committed pilot) before blaming the optimizer. The check cell
 simulates 200,000 groups for $p \in \\{0.02, 0.05, 0.2, 0.5\\}$ and $K \in \\{4, 8, 16\\}$, matching the formula within three
 standard errors.
 
-The group baseline of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_group) is the group mean; the leave-one-out baseline of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_leave_one_out)
-removes its $(K-1)/K$ shrinkage; the divisor of [The Loss Divisor](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_pg_loss_divisor) decides whether each response is
+The group baseline of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_group) is the group mean; the leave-one-out baseline of [Section 14.8](06_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_leave_one_out)
+removes its $(K-1)/K$ shrinkage; the divisor of [The Loss Divisor](06_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_pg_loss_divisor) decides whether each response is
 divided by its length, the batch token count or a constant; and the asymmetric
-band of [Asymmetric Clipping Bands](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) raises only the upper bound so rare tokens can grow. Each is
+band of [Asymmetric Clipping Bands](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) raises only the upper bound so rare tokens can grow. Each is
 restated in one sentence and none is re-derived. The format reward `d2l.format_reward` has
 weight 0.1 beside the verifier; it is cheap to hack, so the notebook checks
 that it saturates before accuracy moves. A truncated response looks like a
@@ -2752,11 +2752,11 @@ samples is REINFORCE with no baseline. GRPO differs in three ways: it
 subtracts the group mean, keeping the negative evidence that a rejected
 response supplies; it divides by the group standard deviation; and for a group
 of K its centered update is smaller by $(K-1)/K$ than the uncentered one. The
-four-prompt verifier toy of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) checks the identity: the exact RFT gradient
+four-prompt verifier toy of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) checks the identity: the exact RFT gradient
 equals the exact policy gradient to $10^{-12}$, and the GRPO-centered update equals
 $(K-1)/K$ times it at K = 2.
 
-Supervised fine-tuning itself is behaviour cloning ([Supervised Fine-Tuning as Behavior Cloning](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_sft)), restated in one
+Supervised fine-tuning itself is behaviour cloning ([Supervised Fine-Tuning as Behavior Cloning](06_reinforcement-learning-02-exploration.md#subsec_il_sft)), restated in one
 sentence: the loss is cross-entropy on the supervised tokens of the kept
 traces, with the mask of [Section 24.2](08_finetuning.md#sec_lm_sft). Distillation into smaller models is the setting
 of [Section 26.1](#sec_lm_distillation): a larger teacher's traces or top-k logits train the student, and `d2l.ComputeLedger`
@@ -3021,7 +3021,7 @@ by the reward: for a response y with reward $R(y) \in \\{0,1\\}$, the loss's gra
 without a baseline. The identity is exact when the sampling is from the policy
 and the cross-entropy's score equals the log-probability's gradient: the kept
 responses' expected score gradient is the policy gradient with the reward as
-the weight. The four-prompt verifier toy of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) checks it: the exact RFT
+the weight. The four-prompt verifier toy of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) checks it: the exact RFT
 gradient equals the exact policy gradient to $10^{-12}$.
 
 GRPO differs in three ways from the RFT's uncentered REINFORCE: it subtracts
@@ -3860,7 +3860,7 @@ of released reasoning models are not redistributed.
   and the $(K-1)/K$ shrinkage. The toy checks the RFT gradient identity to $10^{-12}$ and
   the shrinkage at K = 2.
 - Group baseline, leave-one-out, divisor and asymmetric clip are restatements
-  from [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) and [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences); SFT is behaviour cloning; distillation and the
+  from [Section 14.8](06_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) and [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences); SFT is behaviour cloning; distillation and the
   compute ledger are those of [Section 26.1](#sec_lm_distillation).
 - Prolonged RL plateaus while length grows and entropy falls; reference resets
   run through `d2l.grpo_train_with_reset`, and the SFT arm is plotted student-only and all-in because
@@ -3921,7 +3921,7 @@ of released reasoning models are not redistributed.
    check the values 0.570 and 0.966, and say which group size the easy and
    hard ends of the difficulty range need.
 1. **(check) The RFT identity on the toy.** On the four-prompt verifier toy of
-   [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), show that the exact RFT gradient equals the exact policy gradient to
+   [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), show that the exact RFT gradient equals the exact policy gradient to
    $10^{-12}$ and that the GRPO-centered update equals $(K-1)/K$ times it at K = 2.
 1. **(measure) Trace length against RL steps.** From the committed logs, plot
    mean response length against RL steps for the RL-from-base and SFT-then-RL
@@ -4047,8 +4047,8 @@ the four-step chain below the ORM-to-local variance ratios are 1.53, 1.12, 0.84
 and 0.64 across the steps, so local credit is noisier than the outcome at the
 first step and quieter at the last; the notebook measures the ordering rather
 than asserting it. A local step reward is the dense-against-terminal case of
-[Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized), now with a scorer that supplies the dense signal; and a scorer used as an
-RL reward without a guard invites the reward hacking of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking), which is why this
+[Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized), now with a scorer that supplies the dense signal; and a scorer used as an
+RL reward without a guard invites the reward hacking of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking), which is why this
 section uses its scorers for reranking only.
 
 The smallest case enumerates a chain of four independent steps, each correct
@@ -4631,7 +4631,7 @@ notebook does not run the search; the exercise asks for the beam's evaluation
 count.
 
 **Tree search with a value model.** The prefix value $V(s\_j)$ is exactly a value
-function in the sense of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized): it is the probability of eventual success from
+function in the sense of [Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized): it is the probability of eventual success from
 the state. A search that uses the PRM as the value in a Monte Carlo tree
 search or a best-first tree search is therefore using the scorer as the critic
 of a planning problem, and the search's backup is the average of the values of
@@ -5211,8 +5211,8 @@ K.
 The sampling parameters are those of [Section 8.6](13_chapter_recurrent-neural-networks.md#sec_decoding): the non-thinking pools use
 temperature 0.7, top-p 0.8 and top-k 20, and the thinking pool uses the
 model card's temperature 0.6, top-p 0.95, top-k 20 and min-p 0. Tokens
-convert to FLOPs at $2 N\_{\text{ne}}$ per generated token ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), but decode time is not
-proportional to FLOPs because decode is memory-bound ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)); the frontier
+convert to FLOPs at $2 N\_{\text{ne}}$ per generated token ([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)), but decode time is not
+proportional to FLOPs because decode is memory-bound ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)); the frontier
 therefore reports both.
 
 ### Majority for Independent Samples <a id="tts-majority" name="tts-majority"></a>
@@ -5579,7 +5579,7 @@ exactly the comparison the frontier exists to make.
 **Wall-clock** is reported beside the tokens because decode time is not
 proportional to FLOPs. A decode step reads the weights and the KV cache from
 memory and computes one token; it is memory-bound, so the time per token is
-set by the bytes moved at the GPU's bandwidth (the roof of [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)), and a batch
+set by the bytes moved at the GPU's bandwidth (the roof of [Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)), and a batch
 of N samples shares the weight read and costs about the same per step as one
 sample until the batch is large. The wall-clock table reports N = 1, 4 and 16,
 and the ratio of time to tokens falls with batching; the big-model single
@@ -6486,7 +6486,7 @@ deliverable is the frontier, and the extra training steps are controlled by a
 continued baseline. The checkpoint of [Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr) may already be short; then the gain is
 small and the notebook says so, or the editor adds the SFT-then-RL checkpoint
 of [Section 26.3](#sec_lm_reasoning_training) as a second baseline. A length reward on wrong answers is the
-reward-hacking loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). The KL-regularized optimum of [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
+reward-hacking loophole of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking). The KL-regularized optimum of [Eq. 15.3.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
 tilts the policy by $e^{-\mu l/\beta}$ beside the reward tilt, with μ acting as the
 multiplier of [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality).
 
@@ -6502,7 +6502,7 @@ wrong) and is permutation-invariant.
 A second frontier compares many samples from a small model with one answer
 from a larger one, at equal FLOPs and at equal wall-clock, along the size
 ladder from 0.6B to 8B on the clean splits. Whether the small model wins
-depends on difficulty and on the memory-bound decode of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) and [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache):
+depends on difficulty and on the memory-bound decode of [Section 13.1](05_computational-performance.md#sec_perf_model) and [Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache):
 FLOP-matched is not time-matched, because decode time is memory-bound rather
 than FLOP-proportional. The break-even query count for amortizing a training
 cost is $Q^\star = C\_{\text{train}}/(2 N\_{\text{ne}} \Delta l)$, which at $C\_{\text{train}} = 10^{17}$, $N\_{\text{ne}} = 1.4 \times 10^9$ and 300 tokens saved is $1.19 \times 10^5$ queries
@@ -6852,7 +6852,7 @@ same advantage 0 and makes the degenerate group carry no signal. Without the
 guard a degenerate group could still move the mean and inflate the length
 term's effect in other groups.
 
-The **KL reading** is the third. The KL-regularized optimum of [Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
+The **KL reading** is the third. The KL-regularized optimum of [Eq. 15.3.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective) and [Eq. 15.3.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_optimum)
 with a length penalty tilts the policy by $e^{-\mu l/\beta}$ beside the reward tilt: the
 length term acts as a multiplier on length, exactly the dual variable of the
 constrained problem of [Section 35.6](32_chapter_mdl-optimization-06-constrained-optimization.md#sec_mdl-constrained-optimization-duality). The reading says what μ is: the price of a token
@@ -6883,7 +6883,7 @@ number of steps without the penalty, so a gain cannot be the extra steps. The
 baseline checkpoint of [Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr) may already be short; if so the gain is small and
 the notebook says so, or the editor adds the SFT-then-RL checkpoint of [Section 26.3](#sec_lm_reasoning_training) as
 a second baseline. The warning that a length reward on wrong answers is the
-reward-hacking loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking) is why the gating exists.
+reward-hacking loophole of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking) is why the gating exists.
 
 ### The Size Ladder, FLOPs and Amortization <a id="seq-ladder-detail" name="seq-ladder-detail"></a>
 
@@ -6891,8 +6891,8 @@ The second frontier compares many samples from a small model with one answer
 from a larger one. Its two axes are equal FLOPs and equal wall-clock, and the
 reason they differ is the decode's memory-boundness: a decode step reads the
 weights and the KV cache and produces one token, so the time per token is set
-by the bytes moved at the GPU's bandwidth rather than by the arithmetic of [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)
-and the roofline of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model). FLOP-matched is therefore not time-matched: a small
+by the bytes moved at the GPU's bandwidth rather than by the arithmetic of [Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)
+and the roofline of [Section 13.1](05_computational-performance.md#sec_perf_model). FLOP-matched is therefore not time-matched: a small
 model's many samples can be FLOP-equal to a large model's single answer and
 much slower in wall-clock (a small model's per-token read is smaller, so it
 may also be faster per token), and the ordering can flip between the two axes.

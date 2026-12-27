@@ -5,7 +5,7 @@ Part 1 of 2 of [Preference Optimization and Reinforcement Learning](09_rl.md).
 ## Reward Models <a id="sec_lm_reward_models" name="sec_lm_reward_models"></a>
 
 The reader fitted a Bradley-Terry reward from comparisons on a gridworld in
-[Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized),
+[Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized),
 where the reward was a table with one entry per state and action. Here the
 reward is a scalar head on the last token of a 0.6B language model, and it must
 generalize from 10,000 comparisons of chatbot answers to answers it has never
@@ -38,7 +38,7 @@ an optional centering penalty on $r\_w + r\_l$ when the absolute level of the
 reward is to be pinned. The loss compares rewards only through the difference:
 adding any function of the prompt to $r$ leaves every loss and every gradient
 unchanged. That is the identifiability result of
-[eq_bradley_terry](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_bradley_terry):
+[eq_bradley_terry](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_bradley_terry):
 the reward is defined up to a per-prompt shift, which is enough for choosing
 between two responses to one prompt and not enough to compare rewards across
 prompts.
@@ -664,7 +664,7 @@ LoRA head on 4,000 pairs and 500 test pairs per set.
 
 ## RLHF with PPO at Language-Model Scale <a id="sec_lm_rlhf_ppo" name="sec_lm_rlhf_ppo"></a>
 
-The reader trained a policy with PPO in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo), where a network chose among a few
+The reader trained a policy with PPO in [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo), where a network chose among a few
 actions and a simulator returned the next state. Here the environment is the
 model itself: a state is the prompt followed by the tokens written so far, an
 action is one token from a vocabulary of 151,936, and an episode ends at the
@@ -745,7 +745,7 @@ episodes), the TD error and the advantage at token t are
 $$\delta\_t = r\_t + \gamma V\_w(s\_{t+1}) - V\_w(s\_t), \qquad \hat{A}\_t = \sum\_{l=0}^{|y|-t} (\gamma\lambda)^l \delta\_{t+l},$$
 
 with $V\_w(s\_{|y|+1}) = 0$: there is no bootstrap past the end of the response, so the last TD
-error is $r\_{|y|} - V\_w(s\_{|y|})$. The two expressions are the backward scan of [Section 15.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) ([Eq. 15.1.5](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_gae_deltas)), now over
+error is $r\_{|y|} - V\_w(s\_{|y|})$. The two expressions are the backward scan of [Section 15.1](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_actorcritic) ([Eq. 15.1.5](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_gae_deltas)), now over
 the tokens of a response rather than the steps of an episode, and the return
 (value target) is $\hat{G}\_t = \hat{A}\_t + V\_w(s\_t)$. Padding has no reward, no transition and no target: the
 mask over valid response tokens sets the advantages and returns of padded
@@ -764,14 +764,14 @@ is zero. Whitening is a convention and not part of the objective: it rescales
 the policy and value gradients together at every step, and the exercise
 measures what it changes in the reward curve.
 
-The actor's loss is the clipped surrogate of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) ([Eq. 15.2.9](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_ppo_clip)), with the expectation
+The actor's loss is the clipped surrogate of [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) ([Eq. 15.2.9](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_ppo_clip)), with the expectation
 taken over valid response tokens,
 
 $$L^{\text{clip}}(\theta) = -\mathbb{E}\_t\left[\min\left(\rho\_t(\theta)\hat{A}\_t,\ \mathrm{clip}\left(\rho\_t(\theta), 1 - \epsilon\_{\text{clip}}, 1 + \epsilon\_{\text{clip}}\right)\hat{A}\_t\right)\right], \qquad \rho\_t(\theta) = \frac{\pi\_\theta(y\_t \mid s\_t)}{\pi\_{\theta\_{\text{old}}}(y\_t \mid s\_t)},$$
 
 and the critic is trained on the masked squared error between $V\_w(s\_t)$ and $\hat{G}\_t$. The
 KL penalty folded into the reward is the token-by-token form of the
-KL-regularized objective of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) ([Eq. 15.3.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective)): the same tilted optimum is the fixed
+KL-regularized objective of [Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) ([Eq. 15.3.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_kl_objective)): the same tilted optimum is the fixed
 point, with the SFT checkpoint as the reference. What is new at language-model
 scale is not the objective but the mask, the fixed old and reference
 log-probabilities the reward is built from, and the cost of producing the
@@ -787,7 +787,7 @@ Let
 $$h\_t = \log \pi\_\theta(y\_t \mid s\_t) - \log \pi\_{\text{ref}}(y\_t \mid s\_t)$$
 
 be the signed log-ratio at token t. The three per-token estimators of the
-log-ratio's divergence, compared as losses in the exercise of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) ([The KL term as a loss](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#ex_rl-sequences-kl-loss)), are
+log-ratio's divergence, compared as losses in the exercise of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) ([The KL term as a loss](07_deep-reinforcement-learning-02-deep-q-networks.md#ex_rl-sequences-kl-loss)), are
 
 $$k\_1 = h\_t, \qquad k\_2 = \tfrac{1}{2} h\_t^2, \qquad k\_3 = e^{-h\_t} + h\_t - 1.$$
 
@@ -810,8 +810,8 @@ $D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$ and a gradient that is tha
 what they charge: the forward divergence charges for dropping candidate tokens
 the reference still uses, while the reverse one charges for moving probability
 to tokens the reference rarely chose, and the two optima can put very
-different mass on a reward-hacking token ([The Direction of the Divergence](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction)). The identity is stated with
-the Tang and Munos citation in [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), and the exercise there asks for the three
+different mass on a reward-hacking token ([The Direction of the Divergence](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_direction)). The identity is stated with
+the Tang and Munos citation in [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), and the exercise there asks for the three
 gradients; here it decides where each estimator belongs. A differentiable loss
 differentiates the estimator with the sampled tokens held fixed: put k₁ there
 and it does not penalize at all in expectation; put k₂ there and it gives the
@@ -1252,7 +1252,7 @@ the last step is reported with a paired interval over 200 held-out prompts:
 the notebook reports a difference only when the interval excludes zero. The
 sampled KL and the response length are plotted beside the reward, because a
 reward that rises while the sampled KL grows unchecked is the symptom the
-later sections of this chapter measure. The reused pieces are `d2l.ppo_epochs` from [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) as
+later sections of this chapter measure. The reused pieces are `d2l.ppo_epochs` from [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) as
 the oracle for the clipped objective on a tabular problem, `d2l.token_logprobs` and `d2l.RewardModel` from
 [Section 25.1](#sec_lm_reward_models), and `d2l.lora_disabled` from [Section 24.4](08_finetuning.md#sec_lm_lora); the fallbacks are a separate LoRA critic when the
 shared backbone degrades the policy, and 128 new tokens or vLLM when `transformers.generate` is
@@ -1272,7 +1272,7 @@ too slow at T1.
   fixed penalty for truncation, gives a return to every token; GAE runs with
   $\gamma = 1$ and no bootstrap past end-of-turn, advantages are whitened with the
   population standard deviation over valid tokens, and padding is exact zero.
-  - The clipped surrogate of [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) and the masked value loss are unchanged; what
+  - The clipped surrogate of [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) and the masked value loss are unchanged; what
   is new is the mask, the fixed old and reference log-probabilities, and the
   sampling cost. - With $h = \log \pi\_\theta - \log \pi\_{\text{ref}}$, the estimators $k\_1 = h$, $k\_2 = h^2/2$ and $k\_3 = e^{-h} + h - 1$ satisfy: k₁ and
   k₃ are unbiased for $D\_{\text{KL}}(\pi\_\theta \Vert \pi\_{\text{ref}})$; k₁ has zero expected gradient, while k₂'s
@@ -1347,7 +1347,7 @@ too slow at T1.
    zero, and confirm that the ratio at the first minibatch is 1 to $10^{-4}$ with
    dropout off. 1. **(open) Critic-free PPO with leave-one-out.** On the same
    prompts and budget, replace the critic with the leave-one-out baseline of
-   [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) over a group of samples, report the memory saved and the reward and KL
+   [Section 14.8](06_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) over a group of samples, report the memory saved and the reward and KL
    curves, and say what this has in common with [Section 25.4](09_rl-02-rl-with-verifiable-rewards.md#sec_lm_rlvr).
 
 1. **(derive) The three clip cases and their gradients.** Write the derivative
@@ -1380,10 +1380,10 @@ too slow at T1.
 
 ## Direct Preference Optimization and Its Variants <a id="sec_lm_dpo" name="sec_lm_dpo"></a>
 
-In [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), reading the KL-regularized optimum backwards made the reward of a
+In [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences), reading the KL-regularized optimum backwards made the reward of a
 response β times its log-ratio to the reference, up to a term of the prompt
-that comparisons cannot see ([Eq. 15.8.3](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward)). Substituting that reward into the
-Bradley-Terry model ([Eq. 15.3.1](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_bradley_terry)) turns preference fitting into a classification loss
+that comparisons cannot see ([Eq. 15.8.3](07_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward)). Substituting that reward into the
+Bradley-Terry model ([Eq. 15.3.1](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#eq_bradley_terry)) turns preference fitting into a classification loss
 on the policy itself, with no sampling and no reward model: Direct Preference
 Optimization (DPO) (Rafailov et al., 2023). The equation says which loss to
 minimize; it does not say what happens to the probability of the preferred
@@ -1402,7 +1402,7 @@ $$\mathcal{L}\_{\text{DPO}}(\theta) = -\mathbb{E}\_{(x, y\_w, y\_l)}\left[\log\s
 
 the negative log-likelihood of the preferred response under the Bradley-Terry
 model whose reward is the implicit reward $r\_\theta(x, y) = \beta h\_\theta(y)$. The prompt-dependent term $\beta \log Z(x)$
-of [Eq. 15.8.3](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward) cancels in the difference between the two responses, which is why the
+of [Eq. 15.8.3](07_deep-reinforcement-learning-02-deep-q-networks.md#eq_dpo_reward) cancels in the difference between the two responses, which is why the
 loss needs no partition function and no reward head. A mean over tokens in
 place of the sum is SimPO's choice, treated with the relatives below.
 
@@ -1426,7 +1426,7 @@ respect to $\log\pi\_\theta(y\_w\mid x)$ is $-\beta/2$; the notebook checks both
 Because the implicit reward is a log-ratio, the same pairs trained against a
 different reference are a different objective with a different optimum. For a
 Bradley-Terry expert with reward $r^\ast$, the population minimizer of the DPO loss
-is the tilted policy $\pi\_\theta(y\mid x) \propto \pi\_{\text{ref}}(y\mid x)\exp(r^\ast(x,y)/\beta)$ of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized); the reference is therefore part of the model,
+is the tilted policy $\pi\_\theta(y\mid x) \propto \pi\_{\text{ref}}(y\mid x)\exp(r^\ast(x,y)/\beta)$ of [Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized); the reference is therefore part of the model,
 not a normalization. Three references make the effect concrete:
 
 | reference | implicit reward $\beta h\_\theta(y)$ | what it anchors | what changes |
@@ -1441,14 +1441,14 @@ pairs: the implicit reward is anchored to the SFT checkpoint rather than to
 the generator, and the off-policy gap is the mismatch between the policy that
 wrote the pairs and the reference that prices them. The gap is small only when
 the pairs come from the reference itself, as in the finite-instance exercise
-of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences). The base reference makes the implicit reward include the difference
+of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences). The base reference makes the implicit reward include the difference
 between pretraining and instruction tuning, so instruction-following behaviour
 that SFT added is charged or rewarded by the objective itself. With a uniform
 vocabulary reference the reference log-probability is $-\lvert y\rvert\log V$, so the implicit
 reward grows with length through the anchor as well as through the policy's
 own log-probability; the notebook leaves that arm to the exercise. A fixed set
 of comparisons trains offline, and it inherits the coverage and pessimism
-questions of [Section 15.7](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_offline): the loss says nothing about responses the pairs never
+questions of [Section 15.7](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_offline): the loss says nothing about responses the pairs never
 contain, and the gradient on a rejected response moves mass outside the
 support of the data. Reference log-probabilities are cached once with the
 adapters disabled under `d2l.lora_disabled`, and `d2l.cache_ref_logps` asserts eval mode so that the reference
@@ -1953,7 +1953,7 @@ are `d2l.token_logprobs`, `d2l.paired_bootstrap`, `d2l.cache_ref_logps`, `d2l.ch
 - The implicit reward is a log-ratio, so the reference decides the reward and
   the optimum: the SFT checkpoint, the base model and a uniform vocabulary
   reference train different policies; fixed pairs are offline data and inherit
-  the coverage and pessimism questions of [Section 15.7](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_offline).
+  the coverage and pessimism questions of [Section 15.7](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_offline).
 - Likelihood displacement: shared parameters let both response
   log-probabilities fall while the margin grows. One step moves logits by $\delta z = cK(e\_w - e\_l)$
   with $c = \eta\beta\sigma(-\Delta)$; the margin changes by $c(K\_{ww} - 2K\_{wl} + K\_{ll}) \ge 0$, while $\delta\log\pi\_\theta(y\_w\mid x)$ can be negative, and in the

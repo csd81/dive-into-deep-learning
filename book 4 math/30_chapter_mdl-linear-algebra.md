@@ -131,7 +131,7 @@ solves and our last revisits. In orthonormal axes, lengths and angles reduce to
 dot products; along eigenvectors, a square matrix scales each direction by a
 single scalar; and in a pair of singular bases, *any* matrix decomposes into
 independent stretches. These ideas explain why attention divides scores by
-$\sqrt{d}$ ([Section 10.2](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)), when recurrent
+$\sqrt{d}$ ([Section 10.2](02_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)), when recurrent
 gradients explode ([Section 8.5](13_chapter_recurrent-neural-networks.md#sec_bptt)), and what a low-rank adapter can
 represent.
 

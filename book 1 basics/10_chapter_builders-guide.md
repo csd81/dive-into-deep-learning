@@ -491,7 +491,7 @@ frameworks can trace a computation once and replay the compiled graph on future
 calls. That speedup comes with a trade-off: compiled execution restricts
 data-dependent Python control flow inside the forward pass.
 
-Both Gluon `Block` and PyTorch `nn.Module` run *eagerly* by default, executing Python statement by statement, so data-dependent control flow works just like NumPy (we cover graph compilation in [Chapter 13](19_chapter_computational-performance.md#chap_performance)).
+Both Gluon `Block` and PyTorch `nn.Module` run *eagerly* by default, executing Python statement by statement, so data-dependent control flow works just like NumPy (we cover graph compilation in [Chapter 13](05_computational-performance.md#chap_performance)).
 
 ### Lazy Initialization <a id="sec_lazy_init" name="sec_lazy_init"></a>
 
@@ -737,7 +737,7 @@ large scale, they dominate every engineering decision. Consider an
 [Section 5.1](#sec_model_construction). Storing its weights in 32-bit floating point
 takes 32 GB, yet *training* it requires four times as much (128 GB) before
 processing a single example: every parameter needs a matching gradient, and the
-Adam optimizer ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)) maintains two additional tensors of the same
+Adam optimizer ([Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam)) maintains two additional tensors of the same
 size for running averages of the gradients and squared gradients. That already
 exceeds the memory of an 80 GB GPU.
 
@@ -1095,7 +1095,7 @@ torch.allclose(lm.emb.weight.grad,
 
 #### Frozen Parameters <a id="subsec_freezing" name="subsec_freezing"></a>
 
-When fine-tuning a pretrained network on a new task ([Fine-Tuning](28_chapter_computer-vision.md#sec_fine_tuning)),
+When fine-tuning a pretrained network on a new task ([Fine-Tuning](11_computer-vision.md#sec_fine_tuning)),
 a common strategy is to keep the pretrained backbone fixed and train only a
 fresh output head, dramatically cutting both data requirements and optimizer
 memory. Locking parameters against gradient updates is called *freezing*. Below we
@@ -2124,7 +2124,7 @@ rule that is meant to be exact, such as the clamp in the exercises.
 Keep in mind that a custom gradient overrides the derivative of an expression
 built from existing tensor primitives; writing custom GPU kernels from scratch
 is a separate systems discipline outside our scope, though
-[Chapter 13](19_chapter_computational-performance.md#chap_performance) covers how to maximize speed using the primitives
+[Chapter 13](05_computational-performance.md#chap_performance) covers how to maximize speed using the primitives
 frameworks already supply.
 
 One vital question remains about layers like `RMSNorm`: is their floating-point
@@ -2834,7 +2834,7 @@ reliable checkpointing and resumption, a run of that scale could never complete.
 
 Saving weights serves a second, equally ubiquitous purpose: sharing trained
 models so others can run inference or fine-tune them without training from
-scratch ([Fine-Tuning](28_chapter_computer-vision.md#sec_fine_tuning)). Both workflows raise the same practical
+scratch ([Fine-Tuning](11_computer-vision.md#sec_fine_tuning)). Both workflows raise the same practical
 questions: what exactly belongs on disk, which file formats are safe to load,
 and how should we verify that weights match our architecture?
 
@@ -3019,7 +3019,7 @@ cryptographic checksum so recipients can verify integrity.
 
 A bare weights file suffices for inference, but *not* for resuming training. The
 reason is stateful optimization. Most modern deep learning runs use *Adam*
-([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)), which tracks two per-parameter running averages
+([Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam)), which tracks two per-parameter running averages
 ([Section 5.2](#sec_parameters)): $\mathbf{m}$ for the gradient $\mathbf{g}$ and
 $\mathbf{v}$ for its elementwise square $\mathbf{g} \odot \mathbf{g}$, updating
 each parameter opposite its smoothed gradient scaled down where recent gradients
@@ -3037,7 +3037,7 @@ $$
 Here $\eta$ is the learning rate, $\epsilon$ is a small constant (typically
 $10^{-8}$), division and square root act elementwise, and the hats indicate
 bias-correction factors compensating for zero initialization (derived in
-[Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)). Crucially, $\mathbf{m}$ and $\mathbf{v}$ encode the
+[Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam)). Crucially, $\mathbf{m}$ and $\mathbf{v}$ encode the
 optimization history: discard them, and Adam behaves as if training had just
 started from scratch.
 
@@ -3285,7 +3285,7 @@ you intended to replace or drop, raising an error on anything else.
 
 Once verified, transfer learning typically begins by *freezing* the pretrained
 backbone ([Frozen Parameters](#subsec_freezing)) so initial updates train only the new head,
-before selectively unfreezing deeper layers ([Fine-Tuning](28_chapter_computer-vision.md#sec_fine_tuning)).
+before selectively unfreezing deeper layers ([Fine-Tuning](11_computer-vision.md#sec_fine_tuning)).
 
 Everything in this chapter so far has lived in host CPU memory. In
 [Section 5.7](#sec_use_gpu), we move both state and computation onto GPUs.
@@ -3397,7 +3397,7 @@ compute for dramatic memory savings. We then wire everything into the
 device-aware `Trainer` used throughout the rest of the book. Whereas
 [Section 5.2](#sec_parameters) and [Section 5.5](#sec_numerics) accounted for bytes per
 parameter and per number, here we put those bytes onto real hardware (deferring
-multi-GPU training to [Chapter 13](19_chapter_computational-performance.md#chap_performance)). Every code cell degrades
+multi-GPU training to [Chapter 13](05_computational-performance.md#chap_performance)). Every code cell degrades
 gracefully to CPU if no GPU is available, confirming correctness even if timings
 require a GPU.
 
@@ -3664,7 +3664,7 @@ arrives, even though the multiplication executes 4096 multiply-adds per copied
 element. Standard host copies first stage data through *pinned* (page-locked)
 host memory so the GPU's DMA engine can pull it directly; pre-pinning batches
 eliminates that extra copy and allows transfers to overlap with compute
-([Section 13.2](19_chapter_computational-performance.md#sec_hardware)).
+([Section 13.2](05_computational-performance.md#sec_hardware)).
 
 ### GPU Memory <a id="gpu-memory" name="gpu-memory"></a>
 
@@ -4008,7 +4008,7 @@ static floor of fp32 weights, gradients, and Adam moments remains untouched, and
 remember that `Trainer` cannot warn you ahead of time before hitting OOM.
 Back-of-the-envelope memory budgeting remains essential, and scaling past a
 single device's memory brings us to multi-GPU parallelism in
-[Chapter 13](19_chapter_computational-performance.md#chap_performance).
+[Chapter 13](05_computational-performance.md#chap_performance).
 
 ### Summary <a id="summary-7" name="summary-7"></a>
 

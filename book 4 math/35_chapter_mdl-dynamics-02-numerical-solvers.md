@@ -27,9 +27,9 @@ the eigenvalues of an equation gave its exact motion. Here the same
 eigenvalues decide how large a step can follow that motion.
 
 Deep learning meets this gap between an equation and its steps wherever it
-takes steps: in gradient descent ([Section 9.1](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_gd)), in the layers of a
+takes steps: in gradient descent ([Section 9.1](01_optimization-01-landscapes-and-gradient-descent.md#sec_gd)), in the layers of a
 residual network ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)), and in the samplers of diffusion
-and flow-matching models ([Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)). A sampler evaluates a network once or
+and flow-matching models ([Section 17.5](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)). A sampler evaluates a network once or
 twice in every step, so the number of steps sets the cost of an image.
 
 Three questions decide what a step-by-step solution is worth. How far does
@@ -210,7 +210,7 @@ $$
 If the midpoint method is the midpoint rule for an integral, this is the
 trapezoid rule. The same Taylor line gives it the same order $2$, at the same
 two evaluations. Heun's method is the one to remember of the two, because
-many diffusion samplers use it ([Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)).
+many diffusion samplers use it ([Section 17.5](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers)).
 
 Four slope measurements give the standard general-purpose method of
 scientific computing, **classical Runge--Kutta (RK4)**, which goes back to
@@ -402,7 +402,7 @@ first step has no predecessor and must be taken by a one-step method, and
 the weights $\tfrac32$ and $-\tfrac12$ hold for equal steps only and must be
 recomputed when the step size changes. Where one evaluation is a pass
 through a large network, the saving outweighs both, and the multistep
-samplers of [Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers) are built on this step.
+samplers of [Section 17.5](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers) are built on this step.
 
 ### Stiffness and Implicit Methods <a id="sec_mdl-stiffness-implicit" name="sec_mdl-stiffness-implicit"></a>
 

@@ -1555,7 +1555,7 @@ uncomputable (Li & Vitanyi, 2019).
 
 #### The Constant of a Scaling Law <a id="the-constant-of-a-scaling-law" name="the-constant-of-a-scaling-law"></a>
 
-In [Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws), the held-out loss of language models across
+In [Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws), the held-out loss of language models across
 many scales is modeled as a constant $E$ plus two power-law terms, one
 decaying with the number of parameters and the other with the number of
 training tokens (Hoffmann, 2022). It is tempting to read $E$ as
@@ -1629,7 +1629,7 @@ f-divergence must be a multiple of the Fisher information. Taking gradient
 steps whose length is measured in this geometry yields the natural gradient,
 which K-FAC approximates with one Kronecker product per layer
 ([Structured Preconditioners](32_chapter_mdl-optimization-05-adaptive-methods.md#subsec_mdl-preconditioning-ladder)), and the KL trust region of
-[Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) is, to second order, a ball in this very metric.
+[Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) is, to second order, a ball in this very metric.
 Amari (2016) develops this geometric perspective in full, showing how
 maximum likelihood and both steps of the EM algorithm
 ([Section 36.7](33_chapter_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)) can be understood as orthogonal
@@ -1668,9 +1668,9 @@ Wasserstein distance in that learned feature space instead of raw pixels.
 
 The Kantorovich–Rubinstein dual in [Optimal Transport and the Wasserstein Distance](34_chapter_mdl-information-theory-04-test-functions-and-transport.md#sec_mdl-optimal-transport)
 optimizes over 1-Lipschitz functions, a constraint that an ordinary neural
-network does not satisfy out of the box. [Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives)
+network does not satisfy out of the box. [Section 16.2](08_generative-adversarial-networks-01-notation.md#sec_gan_objectives)
 compares the three main ways to enforce it (weight clipping, spectral
-normalization, and gradient penalties), while [Section 16.4](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence)
+normalization, and gradient penalties), while [Section 16.4](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence)
 examines gradient penalties in detail. In particular, the penalty of
 Gulrajani et al. (2017) nudges the critic's gradient norm
 toward one at random points interpolated between real and generated samples,

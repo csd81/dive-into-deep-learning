@@ -66,7 +66,7 @@ giving us a step whose length is set automatically by the local geometry.
 #### The Newton Step <a id="the-newton-step" name="the-newton-step"></a>
 
 Newton's method lets the local curvature determine both the direction and the
-length of the step ([Second-Order Steps and Newton's Method](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-newton)). Writing
+length of the step ([Second-Order Steps and Newton's Method](01_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-newton)). Writing
 $\mathbf{g}\_k = \nabla f(\mathbf{x}\_k)$, we approximate $f$ near
 $\mathbf{x}\_k$ by its second-order Taylor expansion in the displacement
 $\mathbf{p}$:
@@ -270,7 +270,7 @@ Hessian contains $d^2$ entries, and solving the linear system in
 step. For $d = 5$ this cost is negligible, but for a neural network with even
 a modest $10^8$ parameters, the Hessian has $10^{16}$ entries, ruling out
 exact Newton's method before the first step is ever taken
-([Second-Order Steps and Newton's Method](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-newton)). Practical alternatives either approximate the
+([Second-Order Steps and Newton's Method](01_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-newton)). Practical alternatives either approximate the
 Hessian from gradients, as in the quasi-Newton methods below, or use cheap
 diagonal and structured preconditioners
 ([Section 35.5](32_chapter_mdl-optimization-05-adaptive-methods.md#sec_mdl-adaptive-stochastic-methods)).

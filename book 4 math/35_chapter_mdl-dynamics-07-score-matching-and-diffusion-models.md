@@ -1602,7 +1602,7 @@ step, shorter below $t = 1/4$ and longer above.
 
 Samplers for image models crowd their steps toward the data as well, and
 they tune how much by measurement (Karras et al., 2022), as
-[Section 17.5](23_chapter_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers) describes. Our tables show why they
+[Section 17.5](09_diffusion-models-03-samplers-inversion-and-editing.md#sec_diffusion-samplers) describes. Our tables show why they
 have to measure: a comparison of solvers on one grid is a statement about
 that grid.
 
@@ -1610,7 +1610,7 @@ Two questions stay open. Nobody knows how to find the optimal pairing
 cheaply in high dimension; reflow and batch re-pairing only approach it.
 And the question the chapter began with, how few steps a model can take, is
 still answered by trial for each new field: the number of steps and their
-placement are tuned, not derived. [Chapter 17](23_chapter_diffusion-models.md#chap_diffusion) takes up both
+placement are tuned, not derived. [Chapter 17](09_diffusion-models.md#chap_diffusion) takes up both
 questions for images.
 
 ### Summary <a id="summary-7" name="summary-7"></a>

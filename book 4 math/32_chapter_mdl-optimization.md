@@ -181,7 +181,7 @@
 
 Every neural network in this book is trained by the same basic loop: compute
 the gradient of the loss, take a step in the opposite direction, and repeat.
-In [Chapter 9](15_chapter_optimization.md#chap_optimization), we saw empirically what momentum, adaptive
+In [Chapter 9](01_optimization.md#chap_optimization), we saw empirically what momentum, adaptive
 step sizes, and learning-rate schedules do for that loop on real networks,
 leaving three questions open. Why is there a hard ceiling on the learning rate?
 Why can a step safely below that ceiling still make painfully slow progress?
@@ -194,7 +194,7 @@ whether a stationary point is globally optimal. Throughout this chapter, we
 return to the narrow bowl $\tfrac12(x\_1^2 + 1000\\,x\_2^2)$, which is a thousand
 times steeper in one direction than in the other: a step size that stays safe
 along the steep wall barely nudges the iterate along the flat valley. While
-[Chapter 9](15_chapter_optimization.md#chap_optimization) focuses on practice and measurement, this chapter
+[Chapter 9](01_optimization.md#chap_optimization) focuses on practice and measurement, this chapter
 supplies the self-contained proofs and underlying geometry.
 
 The chapter unfolds in three parts. Under exact gradients,

@@ -168,11 +168,11 @@ the retriever and the questions return later in this part; the agents of
 and decide for themselves when to do so.
 
 We start from released encoders and do not pretrain one;
-[Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) showed on a small scale how that works. Images,
+[Section 11.4](03_transformers-01-the-transformer-block.md#sec_transformer) showed on a small scale how that works. Images,
 which the same contrastive methods can place in one space with text, are
 left out.
 
-We assume the transformer of [Chapter 11](17_chapter_transformers.md#chap_transformers) and the prompting,
+We assume the transformer of [Chapter 11](03_transformers.md#chap_transformers) and the prompting,
 scoring and paired error bars of [Chapter 18](02_pretrained.md#chap_lm_pretrained). We ran the
 notebooks on one GPU with 24 GB of memory and the judge that grades answers
 on two, but no notebook requires a GPU. The long computations were done once
@@ -586,7 +586,7 @@ collection when neither is at hand is an open problem.
 
 ## Word Embeddings <a id="sec_lm_word_embeddings" name="sec_lm_word_embeddings"></a>
 
-The language model of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) begins with a table that holds one
+The language model of [Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt) begins with a table that holds one
 row of numbers for every token in its vocabulary. Gradient descent filled
 that table along with everything else, and we never asked what its rows
 mean. Here is a question we could have asked. *Physician* and *doctor* are
@@ -970,7 +970,7 @@ of 0.1 means nothing.
 
 ### Skip-Gram with Negative Sampling <a id="subsec_negative-sampling" name="subsec_negative-sampling"></a>
 
-Take the GPT of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt), remove everything between the token
+Take the GPT of [Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt), remove everything between the token
 table and the output layer, and ask it to predict the words around a word
 instead of the next one. What remains is skip-gram. It keeps two tables
 with one row per word. The row $\mathbf{v}\_w$ of $\mathbf{V}$, the
@@ -2322,7 +2322,7 @@ hour by topic, and over the months thousands of labeled messages pile up.
 Should we keep prompting, or can a model learn from the labels once and then
 label the stream cheaply?
 
-The bidirectional encoder of [Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) points to an answer.
+The bidirectional encoder of [Section 11.4](03_transformers-01-the-transformer-block.md#sec_transformer) points to an answer.
 It learned to predict hidden bytes from both sides, and to do so it computed
 at every position a vector that describes the text around it. BERT
 (Devlin et al., 2018) trained the same kind of model on subword
@@ -2621,7 +2621,7 @@ open. How many labels does the encoder need before it passes the decoder?
 
 #### Token Vectors <a id="token-vectors" name="token-vectors"></a>
 
-ModernBERT is the encoder of [Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) at scale: a stack of
+ModernBERT is the encoder of [Section 11.4](03_transformers-01-the-transformer-block.md#sec_transformer) at scale: a stack of
 transformer blocks without the causal mask, with subword tokens in place of
 bytes, 22 blocks in place of 4, and two trillion tokens of pretraining text.
 We begin with the smallest experiment there is, and pass it one premise and
@@ -2747,7 +2747,7 @@ layer and norm.
 
 #### The 80/10/10 Corruption <a id="the-80-10-10-corruption" name="the-80-10-10-corruption"></a>
 
-In [Section 11.4](17_chapter_transformers-01-the-transformer-block.md#sec_transformer) every selected byte became the mask symbol.
+In [Section 11.4](03_transformers-01-the-transformer-block.md#sec_transformer) every selected byte became the mask symbol.
 BERT also selects 15% of the tokens for prediction, but it replaces only 80%
 of them by `[MASK]`, replaces 10% by a random token and leaves 10%
 unchanged. The loss is computed at all selected positions. Why not mask them
@@ -2836,7 +2836,7 @@ ModernBERT stands in RoBERTa's line. It keeps BERT's bidirectional
 attention, special tokens and masked-token objective, has no next-sentence
 prediction, and rebuilds the block along the lines of recent decoders. The
 details of that block (the gated feed-forward layer GeGLU, the rotary
-positions of [Rotary Position Embeddings](16_chapter_attention-02-positional-information.md#subsec_pos-rope), the absence of bias terms) can be
+positions of [Rotary Position Embeddings](02_attention-02-positional-information.md#subsec_pos-rope), the absence of bias terms) can be
 forgotten here. Two lines of the configuration printed with the token
 vectors matter. The classification head pools by the mean, which our own
 head will have to respect. And an input may have 8,192 tokens, sixteen
@@ -2848,7 +2848,7 @@ inputs cheaper, and by how much is easy to count.
 Every third layer of ModernBERT, starting with the first, is *global*: every
 token attends to all others. The other layers are *local*: each token
 attends only to the tokens within a window of $w = 128$ positions, 64 on
-either side, as in the sliding windows of [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale).
+either side, as in the sliding windows of [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale).
 
 How much does the window save? The question becomes practical in the next
 section, which encodes passages of several hundred tokens. A global layer
@@ -7244,7 +7244,7 @@ reads $\mathbf{X}$ once, two bytes per entry in float16, so one question
 performs one operation per byte read. That is far too little arithmetic for
 a GPU: an RTX 4090 needs about 160 operations per byte read before its
 arithmetic, rather than its memory, sets the pace (the roofline model of
-[Section 13.1](19_chapter_computational-performance.md#sec_perf_model)). A scan for one question is therefore limited by
+[Section 13.1](05_computational-performance.md#sec_perf_model)). A scan for one question is therefore limited by
 memory, while a batch of questions shares each vector it reads. The cell
 first checks the stored chunk vectors against 64 chunks encoded again.
 

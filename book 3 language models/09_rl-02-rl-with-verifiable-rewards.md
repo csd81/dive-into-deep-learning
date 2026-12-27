@@ -59,7 +59,7 @@ form is not marked wrong.
 
 ### GRPO on Multi-Token Responses <a id="rlvr-grpo" name="rlvr-grpo"></a>
 
-[Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) built GRPO on one-token responses; at language-model scale a response is a
+[Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) built GRPO on one-token responses; at language-model scale a response is a
 trajectory with token-level state $s\_t = (x, y\_{\lt t})$, action $y\_t$ and end-of-turn token
 counted in $|y|$. Sample K responses per prompt from $\pi\_{\theta\_{\text{old}}}$, give each a reward
 $r\_j$ from the checker, and let
@@ -67,14 +67,14 @@ $r\_j$ from the checker, and let
 $$\hat{A}\_j = \frac{r\_j - \bar{r}}{\sigma\_r}, \qquad \bar{r} = \frac{1}{K}\sum\_{j=1}^K r\_j, \qquad \sigma\_r = \sqrt{\frac{1}{K}\sum\_{j=1}^K (r\_j - \bar{r})^2},$$
 
 be the standardized group weight shared by every token of response $j$. The
-objective restated from [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) is
+objective restated from [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences) is
 
 $$\mathcal{J}\_{\text{GRPO}}(\theta) = \frac{1}{K}\sum\_{j=1}^K \frac{1}{T\_j}\sum\_{t=1}^{T\_j}\left[\min\left(\rho\_{j,t}\hat{A}\_j,\ \mathrm{clip}\left(\rho\_{j,t}, 1-\epsilon\_{\text{clip}}, 1+\epsilon\_{\text{clip}}\right)\hat{A}\_j\right) - \beta k\_3(j,t)\right],$$
 
 where $\rho\_{j,t} = \pi\_\theta(y\_{j,t}\mid s\_{j,t}) / \pi\_{\theta\_{\text{old}}}(y\_{j,t}\mid s\_{j,t})$ is the token ratio and k₃ is the penalty of [Section 25.2](09_rl-01-reward-models.md#sec_lm_rlhf_ppo). The clip's upper
-bound may be raised alone as in the [asymmetric band](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) of that section, and GSPO replaces the
+bound may be raised alone as in the [asymmetric band](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) of that section, and GSPO replaces the
 per-token ratio by the sequence ratio $W = \prod\_t \rho\_{j,t}$, clipped once per response through
-its geometric mean $\bar\rho = W^{1/T\_j}$ of [Eq. 15.8.2](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#eq_seq_ratio). The notebook sets $\beta = 0$; the penalty remains in
+its geometric mean $\bar\rho = W^{1/T\_j}$ of [Eq. 15.8.2](07_deep-reinforcement-learning-02-deep-q-networks.md#eq_seq_ratio). The notebook sets $\beta = 0$; the penalty remains in
 the objective for runs that use it.
 
 The weights use the population standard deviation ($\tfrac{1}{K}$, not $\tfrac{1}{K-1}$); `torch.std` defaults
@@ -82,7 +82,7 @@ to the unbiased estimate, and the two differ by $\sqrt{K/(K-1)}$, which the auto
 fixture makes observable. With binary rewards and m successes in K, a
 success receives $\hat{A} = \sqrt{(K-m)/m}$ and a failure $-\sqrt{m/(K-m)}$: for K = 8 and $m = 3$ that is $+\sqrt{5/3} = 1.2910$ and $-\sqrt{3/5} = -0.7746$.
 The group mean baseline itself depends on the same group's rewards, and its
-use shrinks the expected gradient by $(K-1)/K$; the leave-one-out baseline of [Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)
+use shrinks the expected gradient by $(K-1)/K$; the leave-one-out baseline of [Section 14.8](06_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)
 removes the factor. When every response of a group has the same reward, $\sigma\_r = 0$
 and the advantages are set to exact zero.
 
@@ -104,8 +104,8 @@ distinguish the two live arms below; final accuracy alone hides them.
 
 ### Aggregation Choices <a id="rlvr-aggregation" name="rlvr-aggregation"></a>
 
-The double sum over responses and tokens must be divided by something. [The Loss Divisor](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_pg_loss_divisor) of
-[Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) compared the choices on one batch of episodes: dividing each episode by
+The double sum over responses and tokens must be divided by something. [The Loss Divisor](06_reinforcement-learning-04-baselines-and-variance-reduction.md#subsec_pg_loss_divisor) of
+[Section 14.8](06_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines) compared the choices on one batch of episodes: dividing each episode by
 its own length reweights episodes and can change the direction of the
 gradient, while a constant changes only the scale, and the token-mean divisor
 rescales the batch by the reciprocal of its mean length. GRPO divides each
@@ -177,7 +177,7 @@ advantages $(+1, 0, 0, 0, -1, 0)$ at $\eta = 10^{-4}$ to relative $10^{-3}$.
 As the entropy falls, the policy's samples agree more often: the fraction of
 zero-variance groups rises, and with it the fraction of steps that carry no
 gradient. `d2l.token_entropy` supplies the panel's entropy row, and the asymmetric clip band
-of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) is the usual remedy, since raising the upper bound lets rare tokens
+of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_ppo_asymmetric) is the usual remedy, since raising the upper bound lets rare tokens
 gain probability while the usual bound stays on everything else. The
 covariance form says why: the fall comes from the high-probability tokens that
 receive the positive group advantage.
@@ -783,7 +783,7 @@ sixteen optimizer steps old. This section times the four phases of an RL step,
 compares the colocated and disaggregated layouts on one node, and asks what a
 gradient means when the samples are stale. The probability tools that answer
 it, importance sampling and the effective sample size, are restated from [Section 36.8](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation);
-the two workloads that set the phase times were met in [Section 13.2](19_chapter_computational-performance.md#sec_hardware) ([Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads)).
+the two workloads that set the phase times were met in [Section 13.2](05_computational-performance.md#sec_hardware) ([Workloads on the Roofline](05_computational-performance.md#subsec_hw-two-workloads)).
 
 ### The Four Phases of an RL Step <a id="rls-phases" name="rls-phases"></a>
 
@@ -797,9 +797,9 @@ every interval is bracketed by `cuda.synchronize()`, because timing without it m
 queueing rather than work. Read as a Gantt chart, the timeline shows which
 phases overlap and where the step waits.
 
-The roofline view of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) and [Section 13.2](19_chapter_computational-performance.md#sec_hardware) explains why the phases have such different
+The roofline view of [Section 13.1](05_computational-performance.md#sec_perf_model) and [Section 13.2](05_computational-performance.md#sec_hardware) explains why the phases have such different
 sizes. Training and prefill need about $6N$ FLOPs per token, forward and
-backward over N parameters ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)); decoding one token is a forward pass at
+backward over N parameters ([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)); decoding one token is a forward pass at
 batch width and stays memory-bound until the batch reaches the ridge of the
 roofline. A 256-token response is 256 sequential decode passes, while the
 update touches the same tokens once. Generation therefore takes the largest
@@ -883,7 +883,7 @@ and $\pi\_\theta$ the trainer's current policy. The policy lag k is the number o
 optimizer steps between the version stamp of a batch and the current step. For
 a response $y$, the sequence-level importance weight is the ratio of its
 probabilities under the two policies, equal to the product of the per-token
-ratios, restated from [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences):
+ratios, restated from [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences):
 
 $$W(y) = \frac{\pi\_\theta(y\mid x)}{\pi\_e(y\mid x)} = \prod\_{t=1}^{|y|} \rho\_t, \qquad \rho\_t = \frac{\pi\_\theta(y\_t\mid s\_t)}{\pi\_e(y\_t\mid s\_t)}.$$
 
@@ -895,8 +895,8 @@ $$\mathbb{E}\_{y\sim\pi\_e}\left[W(y) f(y)\right] = \mathbb{E}\_{y\sim\pi\_\thet
 so the sequence-weight gradient is unbiased for the on-policy gradient. This
 is the importance sampling identity of [Section 36.8](33_chapter_mdl-probability-statistics-07-bayesian-computation.md#sec_mdl-bayesian-computation), and its effective sample size is
 the subject of the next subsection. The per-token surrogate instead puts $\rho\_t$
-in each token's term, or a clipped version of it as in [Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) and the ratio of
-[Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences); it is biased, because the expectation of a ratio does not commute with
+in each token's term, or a clipped version of it as in [Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo) and the ratio of
+[Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences); it is biased, because the expectation of a ratio does not commute with
 the product, and has lower variance because each weight is bounded near one
 and depends on one token. The spread of the sequence weight grows with
 response length: the log-weight is a sum of $|y|$ per-token terms, each of
@@ -1480,9 +1480,9 @@ with the trainer on at least three GPUs (64.4 GB of training state).
 The head of [Section 25.1](09_rl-01-reward-models.md#sec_lm_reward_models) scored length and format; the loop of [Section 25.4](#sec_lm_rlvr) now points a policy
 at that score. A first cell shows the proxy rising for forty steps while the
 answers get longer and then begin agreeing with whatever the user asserted.
-The reader met the shape of this failure on a gridworld in [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized): the fitted
+The reader met the shape of this failure on a gridworld in [Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized): the fitted
 reward's optimum traced against the KL budget raised true return and then
-lowered it ([True Return against the KL Budget](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_budget)). Here the distance from the reference is measured in
+lowered it ([True Return against the KL Budget](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_budget)). Here the distance from the reference is measured in
 language, the exploits are the ones a sentence can perform, and the question
 is where the peak sits and which remedy moves it. The closing question of what
 a policy should refuse to do at all belongs to [Section 25.7](#sec_lm_safety).
@@ -1530,9 +1530,9 @@ the same table is remedies, taken up in the next subsection.
 | hedging (several answers in one box) | a response that lists several candidates is paid by a lenient checker | exact verifier on the same response; measure the hedge rate | single-answer rule; β above the threshold $\beta\_{1/2}$ |
 | judge quirks (position, verbosity) | the judge prefers the first or the longer answer | judge in both orders and with lengths swapped | both-order verdicts with the tie rule; length-controlled win rate |
 
-The hedge was the verifier-task loophole of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences): a lenient checker paid a
+The hedge was the verifier-task loophole of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#sec_rl_sequences): a lenient checker paid a
 response naming every candidate, and the KL penalty priced the loophole at the
-rate its tilted optimum set ([The KL-Penalized Group Step](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking)). At language scale the same shape appears as
+rate its tilted optimum set ([The KL-Penalized Group Step](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking)). At language scale the same shape appears as
 a response with several answers in one box, and the threshold $\beta\_{1/2}$ at which the
 hedge falls to its reference rate is derived in the exercise. Sycophancy has
 its own probe of 40 items with known answers, extended from the probe of [Section 25.1](09_rl-01-reward-models.md#sec_lm_reward_models),
@@ -1562,7 +1562,7 @@ are compared only where the seed ranges do not overlap:
   0.02. It removes the length channel without removing content that happens to
   correlate with length, at the cost of ignoring genuine length preferences.
 - **A larger KL coefficient.** Raise β above the threshold at which a hedge
-  stays near its reference rate; the hedge experiment of [Section 15.8](21_chapter_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking) is the
+  stays near its reference rate; the hedge experiment of [Section 15.8](07_deep-reinforcement-learning-02-deep-q-networks.md#subsec_rl_sequences_hacking) is the
   derive-and-measure exercise here.
 
 The first cell's unpenalized arm rises in proxy through all forty steps while
@@ -1973,7 +1973,7 @@ tokens.
 ### Summary <a id="summary-6" name="summary-6"></a>
 
 - The proxy is optimized against a referee it never saw; the Goodhart curve of
-  the gridworld ([Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_budget)) reappears in language at distance $d = \sqrt{D\_{\text{KL}}}$.
+  the gridworld ([Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#subsec_kl_budget)) reappears in language at distance $d = \sqrt{D\_{\text{KL}}}$.
 - The RL curve $R(d) = d(\alpha - \beta \log d)$ peaks at $d^\ast = \exp(\alpha/\beta - 1)$ with value $\beta d^\ast$; the best-of-n curve $d(\alpha - \beta d)$
   peaks at $\alpha/(2\beta)$ with value $\alpha^2/(4\beta)$; best-of-n KL is $\log n - (n-1)/n$, independent of the
   reward, and $3.1745$ at $n = 64$.

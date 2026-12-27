@@ -92,7 +92,7 @@ Crucially, driving loss to zero on the examples used to tune the knobs does not 
 
 ### Optimization Algorithms <a id="optimization-algorithms" name="optimization-algorithms"></a>
 
-Given data, a model family, and a loss function, we need an algorithm to search for good parameter values. Nearly every model in this book is trained by variants of *gradient descent*: at each step, we compute how a tiny nudge to each parameter would change the loss and step in the downhill direction. Because averaging that calculation over millions or trillions of training examples per step would be prohibitively slow, we estimate it on a small randomly sampled *minibatch* of examples at each update. This algorithm is *stochastic gradient descent* (SGD), whose modern adaptive relatives ([Chapter 9](15_chapter_optimization.md#chap_optimization)) train every deep network we will meet. Once training finishes and the weights are frozen, running the model forward on new inputs is called *inference*.
+Given data, a model family, and a loss function, we need an algorithm to search for good parameter values. Nearly every model in this book is trained by variants of *gradient descent*: at each step, we compute how a tiny nudge to each parameter would change the loss and step in the downhill direction. Because averaging that calculation over millions or trillions of training examples per step would be prohibitively slow, we estimate it on a small randomly sampled *minibatch* of examples at each update. This algorithm is *stochastic gradient descent* (SGD), whose modern adaptive relatives ([Chapter 9](01_optimization.md#chap_optimization)) train every deep network we will meet. Once training finishes and the weights are frozen, running the model forward on new inputs is called *inference*.
 
 ## Kinds of Machine Learning Problems <a id="kinds-of-machine-learning-problems" name="kinds-of-machine-learning-problems"></a>
 
@@ -136,7 +136,7 @@ Single-label classification assumes one category describes an entire input. Even
 
 <a id="fig_stackedanimals" name="fig_stackedanimals"></a>
 
-What output do we actually want on a complex scene? If we only care *which* categories appear without regard to location, *multi-label classification* (or *tagging*) predicts an independent binary probability for every candidate label (`donkey`, `dog`, `cat`, `rooster`). In computer vision ([Computer Vision](28_chapter_computer-vision.md#chap_cv)), however, we usually want spatial structure too: *object detection* predicts a bounding box and category for each individual animal, *instance segmentation* traces pixel-accurate masks even where one animal overlaps another, and multimodal vision--language models describe their arrangement directly in natural language.
+What output do we actually want on a complex scene? If we only care *which* categories appear without regard to location, *multi-label classification* (or *tagging*) predicts an independent binary probability for every candidate label (`donkey`, `dog`, `cat`, `rooster`). In computer vision ([Computer Vision](11_computer-vision.md#chap_cv)), however, we usually want spatial structure too: *object detection* predicts a bounding box and category for each individual animal, *instance segmentation* traces pixel-accurate masks even where one animal overlaps another, and multimodal vision--language models describe their arrangement directly in natural language.
 
 #### Search, Ranking, and Recommendation <a id="subsec_recommender_systems" name="subsec_recommender_systems"></a>
 
@@ -162,7 +162,7 @@ English:          Have you already looked at this excellent textbook?
 Word-for-word:    Have you yourself already this excellent textbook looked at?
 ```
 
-Whereas a decade ago speech transcription, translation, summarization, and dialogue each demanded a bespoke pipeline, modern sequence architectures ([Chapter 8](13_chapter_recurrent-neural-networks.md#chap_rnn) through [Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn)) allow a single pretrained model to handle all of them.
+Whereas a decade ago speech transcription, translation, summarization, and dialogue each demanded a bespoke pipeline, modern sequence architectures ([Chapter 8](13_chapter_recurrent-neural-networks.md#chap_rnn) through [Chapter 12](04_recurrent-modern.md#chap_modern_rnn)) allow a single pretrained model to handle all of them.
 
 ### Unsupervised and Self-Supervised Learning <a id="unsupervised-and-self-supervised-learning" name="unsupervised-and-self-supervised-learning"></a>
 

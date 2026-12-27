@@ -302,7 +302,7 @@ safe from step 1. Here we train AlexNet with peak rate $\eta\_0 = 0.03$ (each
 architecture in [Section 7.2](#sec_blocks) likewise uses the highest peak rate at
 which it trains reliably). Below, `cosine_warmup` computes the multiplicative
 schedule factor at step $t$; we save it in `d2l` for reuse across the chapter
-and study learning-rate schedules systematically in [Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler).
+and study learning-rate schedules systematically in [Section 9.7](01_optimization-02-adam-and-adamw.md#sec_scheduler).
 Figure: The learning-rate schedule used throughout this chapter shows the shape of the schedule.
 
 ![The learning-rate schedule used throughout this chapter. A linear warmup raises the rate from 0 to its peak $\eta\_0$ over the first $t\_\textrm{w}$ steps, here a tenth of training. The half-cosine of Eq. 7.1.1 then lowers it to 0 at the final step $T$, passing $\eta\_0/2$ halfway through the decay.](img/arch-cosine-warmup.svg)
@@ -1394,7 +1394,7 @@ or more on individual epochs, including the final one. Decaying the learning
 rate smoothly to zero fixes this cleanly: as the step size shrinks, the
 weights settle and the running averages lock onto the final network. We
 therefore reuse the warmup-and-cosine schedule from
-[Section 7.1](#sec_alexnet) (studied further in [Chapter 9](15_chapter_optimization.md#chap_optimization)), warming
+[Section 7.1](#sec_alexnet) (studied further in [Chapter 9](01_optimization.md#chap_optimization)), warming
 up over the first tenth of `num_steps`, and wrap `d2l.LeNet` in a subclass
 `CosineLeNet` so both models share the exact same schedule.
 
@@ -2206,7 +2206,7 @@ upsamples back to full resolution, concatenating each upsampled feature map
 with the matching high-resolution map from the encoder path. Because
 concatenation happens only once per spatial scale rather than at every layer,
 memory stays modest; the same U-Net backbone later powered modern image
-diffusion models ([Section 17.4](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images)).
+diffusion models ([Section 17.4](09_diffusion-models-02-sampling-by-integration.md#sec_diffusion-images)).
 
 ### Summary <a id="summary-4" name="summary-4"></a>
 
@@ -2225,7 +2225,7 @@ ResNeXt widens bottleneck blocks at matched cost via grouped convolutions,
 while DenseNet trades additive shortcuts for feature concatenation at higher
 memory cost. Residual connections have since become an indispensable backbone
 of nearly every modern architecture, including the Transformers of
-[Chapter 11](17_chapter_transformers.md#chap_transformers).
+[Chapter 11](03_transformers.md#chap_transformers).
 
 ### Exercises <a id="exercises-4" name="exercises-4"></a>
 
@@ -2485,7 +2485,7 @@ ten class logits.
 Here we also upgrade the optimizer to SGD with momentum 0.9, which accumulates
 an exponentially weighted moving average of past gradients so effective step
 sizes can reach up to ten times a plain SGD step at the same learning rate
-([Section 9.4](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_momentum)). Because of this change in optimizer, do not compare
+([Section 9.4](01_optimization-01-landscapes-and-gradient-descent.md#sec_momentum)). Because of this change in optimizer, do not compare
 the raw accuracies here directly with the plain-SGD ResNet-18 runs of
 [Section 7.4](#sec_resnet). As before, the learning rate anneals smoothly to zero
 along a half-cosine ([Section 7.1](#sec_alexnet)) over the `num_steps` training
@@ -2753,7 +2753,7 @@ map by its predicted gate in $(0, 1)$. With reduction ratio $r$, the MLP adds
 only ~ $2c^2/r$ parameters and operates on a single vector per image rather
 than every pixel, making its arithmetic cost negligible. Conceptually, SE
 acts as a simple channel-wise attention mechanism—foreshadowing the general
-attention layers of [Chapter 10](16_chapter_attention.md#chap_attention).
+attention layers of [Chapter 10](02_attention.md#chap_attention).
 
 Because SE gates deliver consistent accuracy gains at almost zero compute
 cost, they appear throughout MobileNetV3 and RegNetY ([Section 7.8](#sec_cnn-design),
@@ -3070,7 +3070,7 @@ run frequently *hurts* accuracy compared with a lighter recipe.
 
 Second, the optimizer row reflects an expanded set of options rather than a
 one-size-fits-all mandate. Adaptive optimizers such as Adam (covered in full
-in [Chapter 9](15_chapter_optimization.md#chap_optimization)) normalize each parameter's gradient by a
+in [Chapter 9](01_optimization.md#chap_optimization)) normalize each parameter's gradient by a
 running estimate of its magnitude so every coordinate updates at roughly the
 learning rate's scale. Classic implementations folded weight decay into the
 gradient before this rescaling, inadvertently distorting the penalty. *AdamW*
@@ -3547,7 +3547,7 @@ a similarly sized ResNet-50. Did attention itself cause that five-point leap—a
 if so, were convolutional networks obsolete?
 
 A brief sketch of vision transformers suffices here (we develop them fully in
-[Chapter 11](17_chapter_transformers.md#chap_transformers)). A *vision transformer*
+[Chapter 11](03_transformers.md#chap_transformers)). A *vision transformer*
 (Dosovitskiy et al., 2021) partitions an image into a grid
 of patches, embeds each patch as a feature vector, and processes the sequence
 through a stack of identical blocks. Each block has two sublayers: an
@@ -3854,7 +3854,7 @@ ResNet-18 narrowed from base width 64 to 35 channels (3.35M parameters), we
 apply ConvNeXt's modifications in three cumulative steps. Every model trains
 for 20 epochs on full Fashion-MNIST under the compact modern recipe from
 [Section 7.6](#sec_training_recipes) (AdamW with decoupled weight decay, 10% linear
-warmup plus cosine decay, label smoothing, and Mixup; [Chapter 9](15_chapter_optimization.md#chap_optimization)
+warmup plus cosine decay, label smoothing, and Mixup; [Chapter 9](01_optimization.md#chap_optimization)
 covers AdamW in detail). To isolate architecture cleanly, we set ConvNeXt's
 stochastic-depth rate to 0 so both families share identical regularization.
 
@@ -4078,7 +4078,7 @@ global average pooling and a linear layer. ResNet's four stages emit features
 at $1/4$, $1/8$, $1/16$, and $1/32$ of the input resolution—a multi-scale
 pyramid that endured all the way to ConvNeXt largely because downstream object
 detectors and segmentation heads tap all four scales simultaneously
-([Multiscale Object Detection](28_chapter_computer-vision.md#sec_multiscale-object-detection)).
+([Multiscale Object Detection](11_computer-vision.md#sec_multiscale-object-detection)).
 
 #### Stage Parameters of Hand-Designed Networks <a id="stage-parameters-of-hand-designed-networks" name="stage-parameters-of-hand-designed-networks"></a>
 
@@ -4198,7 +4198,7 @@ Because every sampled model in a design space must be judged under the exact
 same training protocol, we attach the optimizer directly to `AnyNet`—matching
 the protocol used by Radosavovic et al. (2020) (and
 Recipe A in [Section 7.6](#sec_training_recipes)): SGD with momentum 0.9
-([Section 7.5](#sec_efficient_cnns), [Chapter 9](15_chapter_optimization.md#chap_optimization)), coupled weight
+([Section 7.5](#sec_efficient_cnns), [Chapter 9](01_optimization.md#chap_optimization)), coupled weight
 decay ([Section 2.7](07_chapter_linear-regression-02-generalization.md#sec_weight_decay)), and our chapter-wide `d2l.cosine_warmup`
 schedule ([Section 7.1](#sec_alexnet), warming up over the first 10% of `num_steps`
 to `lr` and decaying along a half-cosine to zero). Whereas the paper sets

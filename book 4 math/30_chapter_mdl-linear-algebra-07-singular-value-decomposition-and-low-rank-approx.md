@@ -465,10 +465,10 @@ low-rank update only to the directions.
 Self-attention over a sequence of $n$ tokens forms an $n\times n$ score matrix,
 and several efficient architectures in the attention chapters replace either
 that matrix or its key--value cache with a low-rank factorization. Linear
-attention ([Section 10.6](16_chapter_attention-02-positional-information.md#sec_windowed-linear-attention)) expresses the attention
+attention ([Section 10.6](02_attention-02-positional-information.md#sec_windowed-linear-attention)) expresses the attention
 scores as feature dot products $\phi(\mathbf{q})\cdot\phi(\mathbf{k})$,
 capping the rank of the score matrix at the feature dimension. Multi-head
-latent attention ([Axis 2: Low-Rank Key--Value Projections](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-low-rank)) (DeepSeek-AI, 2024) compresses
+latent attention ([Axis 2: Low-Rank Key--Value Projections](03_transformers-01-the-transformer-block.md#subsec_kv-cache-low-rank)) (DeepSeek-AI, 2024) compresses
 the cache by storing a single low-dimensional latent vector per token instead
 of separate keys and values for every head. Linformer
 (Wang et al., 2020) starts from the empirical observation that
@@ -486,7 +486,7 @@ moving averages turned off, Adam reduces to sign descent (steepest descent
 under the $\ell\_\infty$ norm), while Shampoo reduces to steepest descent under
 the spectral norm. From this viewpoint, choosing the right norm for each layer
 is the core design decision, and the update rule follows automatically. The
-spectral-norm optimizer built on this idea is developed in [Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon).
+spectral-norm optimizer built on this idea is developed in [Section 9.6](01_optimization-02-adam-and-adamw.md#sec_muon).
 
 ### Books, Courses, and Notes <a id="books-courses-and-notes" name="books-courses-and-notes"></a>
 

@@ -734,7 +734,7 @@ rank- $k$ adapter can perturb the singular values of $\mathbf{W}$.
 The Muon optimizer (Jordan et al., 2024) updates a weight matrix not
 along its raw momentum matrix $\mathbf{M}$, but along the *polar factor* of
 $\mathbf{M}$, the matrix that keeps the singular vectors of $\mathbf{M}$ while
-setting every nonzero singular value to 1. [Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon) motivates and
+setting every nonzero singular value to 1. [Section 9.6](01_optimization-02-adam-and-adamw.md#sec_muon) motivates and
 develops the full optimizer; here we supply the two linear-algebraic tools it
 relies on: what the polar factor is, and how to compute it using only matrix
 multiplications.
@@ -859,7 +859,7 @@ the iterate lands within $10^{-5}$ of the exact polar factor from a full SVD.
 Because $s\_{\min}$ varies across random draws, so does the step count; a nearly
 rank-deficient $\mathbf{M}$ takes longer. In practice, Muon replaces the cubic
 with a tuned quintic polynomial that trades exact convergence to 1 for speed
-([Orthogonalization by Newton–Schulz](15_chapter_optimization-02-adam-and-adamw.md#subsec_muon-newton-schulz)).
+([Orthogonalization by Newton–Schulz](01_optimization-02-adam-and-adamw.md#subsec_muon-newton-schulz)).
 
 #### Measuring and Controlling the Spectrum <a id="subsec_mdl-spectrum-control" name="subsec_mdl-spectrum-control"></a>
 

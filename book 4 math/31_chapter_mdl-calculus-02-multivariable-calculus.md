@@ -271,7 +271,7 @@ the steepest descent step becomes $-\mathrm{sign}(\nabla \ell)$ applied
 coordinate by coordinate. At $(0, \log 2)$, that step is $(-1, -1)$, with
 slope $-(\tfrac13 + \tfrac23) = -1$. Adaptive optimizers like Adam, which
 divide each coordinate of the update by a running estimate of its scale
-([Chapter 9](15_chapter_optimization.md#chap_optimization)), behave much more like this sign step than like
+([Chapter 9](01_optimization.md#chap_optimization)), behave much more like this sign step than like
 Euclidean steepest descent. Exercise
 [Steepest descent in other norms](32_chapter_mdl-optimization-01-notation.md#ex_mdl-gradient-based-optimization-steepest-other-norms) explores
 steepest descent under other norms.
@@ -646,7 +646,7 @@ $0.05$ to $0.1$ multiplies it by just under eight (from $0.000119$ to
 $0.000921$), matching a third-order remainder. Fitting this local quadratic
 and jumping directly to *its* minimum at each step is Newton's method, which
 [Newton's Method](31_chapter_mdl-calculus-01-single-variable-calculus.md#subsec_mdl-newton) introduced in one variable and
-[Second-Order Steps and Newton's Method](15_chapter_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-newton) develops as a multivariable optimizer.
+[Second-Order Steps and Newton's Method](01_optimization-01-landscapes-and-gradient-descent.md#subsec_gd-newton) develops as a multivariable optimizer.
 
 #### The Second-Derivative Test <a id="subsec_mdl-second-derivative-test" name="subsec_mdl-second-derivative-test"></a>
 
@@ -1273,7 +1273,7 @@ when applying the multivariable chain rule.
 
 This path-sum viewpoint also explains how gradients travel through deep
 architectures. Mechanisms that open or close paths, such as the gates in an LSTM
-([Section 12.1](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_lstm)) or the skip connections in a residual network
+([Section 12.1](04_recurrent-modern-01-gated-recurrent-networks.md#sec_lstm)) or the skip connections in a residual network
 ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)), shape learning directly by controlling which paths carry
 gradient signal back to earlier layers.
 

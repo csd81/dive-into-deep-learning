@@ -151,7 +151,7 @@ logarithm of this factor. Because a KL divergence also measures the extra code
 length incurred by using the wrong model ([Section 37.2](34_chapter_mdl-information-theory-02-codes-compression-and-perplexity.md#sec_mdl-coding-compression)),
 $I(X;Y)$ is the number of nats per pair wasted by a code that treats $X$ and
 $Y$ as independent. We encounter this exact penalty in
-[Section 17.9](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-discrete), when a network predicts two masked tokens
+[Section 17.9](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-discrete), when a network predicts two masked tokens
 independently.
 
 We can also read [Eq. 37.6.3](#eq_mdl-mut_ent_def) one row of the table at a time.
@@ -303,7 +303,7 @@ mutual information is impossible when $Y$ is discrete with finite entropy: then
 $I(X;Y)=H(Y)-H(Y\mid X)\le H(Y)$ regardless of $X$, where $H(Y\mid X)$ averages
 the entropy of $p(\cdot\mid x)$ over $x$. For a standard normal $X$, for
 instance, the sign of $X$ carries exactly $\ln 2$ nats. This same ceiling caps
-the Jensen–Shannon divergence of [Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan) at $\ln 2$: as shown
+the Jensen–Shannon divergence of [Section 16.1](08_generative-adversarial-networks-01-notation.md#sec_basic_gan) at $\ln 2$: as shown
 there, it equals the mutual information between a sample and the binary label
 identifying its source.
 
@@ -1012,7 +1012,7 @@ The encoder used in this proof—a signal corrupted by independent Gaussian
 noise—is known as a *Gaussian channel* with signal-to-noise ratio
 $\sigma^{-2}$, and [Eq. 37.6.14](#eq_mdl-gaussian-channel) is its capacity (Exercise
 [The Gaussian channel](#ex_mdl-mutual-information-gaussian-channel)). The forward noising
-process of a diffusion model ([Chapter 17](23_chapter_diffusion-models.md#chap_diffusion)) is precisely such a
+process of a diffusion model ([Chapter 17](09_diffusion-models.md#chap_diffusion)) is precisely such a
 channel: regardless of the data distribution, a coordinate noised to
 signal-to-noise ratio $s$ carries at most $\tfrac12\log(1+s)$ nats about its
 clean value. The code below simulates this encoder on one million samples at
@@ -1052,7 +1052,7 @@ information in an exact copy of a continuous variable—and drops to $0$ once
 $D$ reaches $\sigma\_X^2$. That steep climb near $D=0$ explains why modern image
 generators compress images before modeling them: the finest, nearly
 imperceptible pixel details consume the vast majority of the bits, so
-[Section 17.7](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-latent) delegates them to an autoencoder.
+[Section 17.7](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-latent) delegates them to an autoencoder.
 
 ### The Information Bottleneck <a id="sec_mdl-information-bottleneck" name="sec_mdl-information-bottleneck"></a>
 
@@ -1299,7 +1299,7 @@ minimize this bound directly with stochastic gradient descent.
 
 Anyone who has trained a variational autoencoder will recognize the left-hand
 side of [Eq. 37.6.19](#eq_mdl-vib-rate-bound) immediately. A variational autoencoder
-([Section 17.7](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-latent)) is precisely this same construction with the
+([Section 17.7](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-latent)) is precisely this same construction with the
 input serving as its own label: an encoder $p(z\mid x)$, a fixed prior $r(z)$,
 and a decoder that reconstructs $x$ from $z$ instead of predicting a separate
 class label. Its training loss is the reconstruction error plus a weighted KL

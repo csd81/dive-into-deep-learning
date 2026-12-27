@@ -534,7 +534,7 @@ Slater's condition, they are both necessary and sufficient.
 
 Finally, the min--max structure appears even in deep learning problems that have
 no explicit constraints. Generative adversarial networks
-([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)) and adversarial training are formulated directly as
+([Section 16.1](08_generative-adversarial-networks-01-notation.md#sec_basic_gan)) and adversarial training are formulated directly as
 $\min\_{\boldsymbol{\theta}} \max\_{\boldsymbol{\phi}}$ games
 (Goodfellow et al., 2014; Madry et al., 2018).
 Without a saddle point, a gap can separate their $\min\max$ and $\max\min$

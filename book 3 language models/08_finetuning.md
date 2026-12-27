@@ -354,7 +354,7 @@ chapter are the rows of the table below.
 
 The gradient-accumulator row keeps the bf16 gradient (2 bytes) and an fp32 accumulator (4 bytes), so $b\_g = 6$ for that row and the columns sum to its 20 bytes.
 
-The fp32 row is the classic ledger of [Section 13.4](19_chapter_computational-performance.md#sec_memory_precision);
+The fp32 row is the classic ledger of [Section 13.4](05_computational-performance.md#sec_memory_precision);
 the bf16 rows are the ones that fit a smaller card. Qwen3-1.7B's
 $1{,}720{,}574{,}976$ parameters at 16 bytes are 27.5 GB before any activation,
 which leaves about 13 GB of a 40 GB card for activations and for the logits
@@ -1499,7 +1499,7 @@ the library.
 
 Instruction tuning is behaviour cloning on these strings, restated in one
 sentence from
-[Supervised Fine-Tuning as Behavior Cloning](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_sft):
+[Supervised Fine-Tuning as Behavior Cloning](06_reinforcement-learning-02-exploration.md#subsec_il_sft):
 the context is the state, the next token is the action, the curated responses
 are the expert's demonstrations, and the cross-entropy is the behaviour-cloning
 loss. Compounding error over turns means a mistake early in a response is
@@ -1997,7 +1997,7 @@ demonstration distribution for the rest of the response; a mistake in an early
 turn of a multi-turn conversation is compounded by every later turn. The
 imitation chapter derives the two growth rates — the error of the clone grows
 ultimately linearly in the horizon with the right training distribution and
-quadratically with the naive one, [Section 20.2](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) — and the lesson is the same with tokens
+quadratically with the naive one, [Section 20.2](06_reinforcement-learning-02-exploration.md#subsec_il_error_bounds) — and the lesson is the same with tokens
 for actions: the error at the last position is the sum of the errors at every
 earlier position's decision.
 
@@ -2016,7 +2016,7 @@ The **reason SFT still works** is that the worst case is not the typical one:
 the demonstrations are concentrated — natural responses share most of their
 tokens at most positions — and the model's own mistakes are rare enough that
 the states it visits at inference stay close to the expert's distribution. The
-**mitigations** are the imitation chapter's: dataset aggregation ([Section 20.2](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_dagger)), which
+**mitigations** are the imitation chapter's: dataset aggregation ([Section 20.2](06_reinforcement-learning-02-exploration.md#subsec_il_dagger)), which
 mixes the model's own samples into the training set; rejection-sampling SFT of
 [Section 26.3](10_reasoning.md#sec_lm_reasoning_training), which trains on the model's own correct samples; and the on-policy
 distillation of [Section 26.2](10_reasoning.md#sec_lm_onpolicy_distillation), which evaluates the loss on the model's own states. The
@@ -2424,7 +2424,7 @@ count of micro-batch k, $N = \sum\_k n\_k$ the total, $\ell\_{k i}$ the loss of 
 token of micro-batch k, L the token-level objective and L' the naive mean of
 per-micro-batch means. T is the horizon of the behaviour-cloning analysis (the
 number of supervised tokens in a response) and ε the per-position mismatch;
-the two growth rates are from [Section 20.2](20_chapter_reinforcement-learning-02-exploration.md#subsec_il_error_bounds).
+the two growth rates are from [Section 20.2](06_reinforcement-learning-02-exploration.md#subsec_il_error_bounds).
 
 The special ids are 151644 (`<|im_start|>`), 151645 (`<|im_end|>`) and 151643 (`<|endoftext|>`); the
 vocabulary is 151,936 rows. The template's markers are written in backticks as
@@ -6710,7 +6710,7 @@ state where LoftQ's first-iteration gain stops growing.
 
 A 27B model is 54 GB of bf16 weights. Sharded over eight 40 GB cards, LoRA
 fits with room to spare and full fine-tuning does not fit at all, and a ledger
-says so before any GPU is rented. The reader derived ZeRO-3's bytes per rank in [Section 13.7](19_chapter_computational-performance.md#sec_sharding) and ran FSDP in
+says so before any GPU is rented. The reader derived ZeRO-3's bytes per rank in [Section 13.7](05_computational-performance.md#sec_sharding) and ran FSDP in
 [Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp);
 here the state being sharded is the frozen weights, the quantized codes of
 [Section 24.5](#sec_lm_qlora) and the adapters, not a dense training

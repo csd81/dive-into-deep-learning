@@ -5,7 +5,7 @@ Part 5 of 9 of [Optimization](32_chapter_mdl-optimization.md).
 ## Adaptive Methods <a id="sec_mdl-adaptive-stochastic-methods" name="sec_mdl-adaptive-stochastic-methods"></a>
 
 The transformers in this book, like most large neural networks, are trained
-with Adam or its variant AdamW ([Decoupled Weight Decay (AdamW)](15_chapter_optimization-02-adam-and-adamw.md#sec_adamw)) rather than with plain
+with Adam or its variant AdamW ([Decoupled Weight Decay (AdamW)](01_optimization-02-adam-and-adamw.md#sec_adamw)) rather than with plain
 stochastic gradient descent. A primary reason is the step size. The methods of
 [Section 35.4](32_chapter_mdl-optimization-04-stochastic-gradient-methods.md#sec_mdl-stochastic-gradient-methods) apply a single step size to every
 coordinate, adjusting it only over time. Yet a modern network has $10^7$ to
@@ -129,7 +129,7 @@ $$
 <a id="eq_mdl-opt-adagrad" name="eq_mdl-opt-adagrad"></a>
 
 starting from $\mathbf{s}\_0 = \mathbf{0}$, where a small constant $\epsilon$
-prevents division by zero ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam) in the main text places
+prevents division by zero ([Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam) in the main text places
 $\epsilon$ inside the square root, which makes no qualitative difference
 here). Each coordinate's step size now decays according to its own gradient
 history rather than the global step count.
@@ -228,7 +228,7 @@ timescale, a vulnerability we will exploit in a counterexample below.
 
 **Adam** (Kingma & Ba, 2014) combines RMSProp's second-moment estimate
 with an exponential moving average of the gradient itself, and corrects both
-averages for their initialization at zero. In the notation of [Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam),
+averages for their initialization at zero. In the notation of [Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam),
 the update reads
 
 $$
@@ -278,7 +278,7 @@ shows that $\hat{\mathbf{m}}\_t$ is unbiased for the mean gradient.
 Without this correction, the initialization deficit is both large and
 long-lived: at the default $\beta\_2 = 0.999$, $\mathbf{v}\_{10}$ captures
 only about $1\\%$ of its stationary target, and even at $t = 1000$ it has
-reached just $63\\%$ ([Section 9.5](15_chapter_optimization-02-adam-and-adamw.md#sec_adam)). More striking is how the error
+reached just $63\\%$ ([Section 9.5](01_optimization-02-adam-and-adamw.md#sec_adam)). More striking is how the error
 evolves over time. Dropping both bias corrections mis-scales the update
 $\mathbf{m}\_t/\sqrt{\mathbf{v}\_t}$ by the factor
 $(1 - \beta\_1^t)/\sqrt{1 - \beta\_2^t}$, which starts at $3.16$ at $t = 1$
@@ -735,7 +735,7 @@ Adding an $\ell\_2$ penalty $\tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$ to the loss
 adds $\lambda \mathbf{w}$ to the gradient, and the resulting update
 $\mathbf{w}\_t - \eta\\,(\mathbf{g}\_t + \lambda \mathbf{w}\_t) = (1 - \eta\lambda)\\, \mathbf{w}\_t - \eta\\, \mathbf{g}\_t$
 is simultaneously a gradient step on the loss and a uniform shrinkage of the
-weights ([Decoupled Weight Decay (AdamW)](15_chapter_optimization-02-adam-and-adamw.md#sec_adamw), which writes
+weights ([Decoupled Weight Decay (AdamW)](01_optimization-02-adam-and-adamw.md#sec_adamw), which writes
 $\mathbf{x}$ for the weights). Inside Adam, however, those two mechanisms
 diverge. Feeding the penalized gradient into [Eq. 35.5.3](#eq_mdl-opt-adam) and
 isolating the decay term (setting $\beta\_1 = 0$ for clarity, so the update
@@ -978,7 +978,7 @@ the ceiling $2/\lambda\_{\max}$ imposed by the steepest curvature direction
 ([The Quadratic Model and the Condition Number](32_chapter_mdl-optimization-01-notation.md#subsec_mdl-quadratic-model)). Immediately after random
 initialization, that curvature can be unusually large and shift rapidly, so
 a step size that is safe later in training may initially be unstable.
-[Learning-Rate Warmup](15_chapter_optimization-02-adam-and-adamw.md#subsec_scheduler-warmup) revisits both mechanisms on a real neural
+[Learning-Rate Warmup](01_optimization-02-adam-and-adamw.md#subsec_scheduler-warmup) revisits both mechanisms on a real neural
 network and measures the opening step sizes directly.
 
 ### Structured Preconditioners <a id="subsec_mdl-preconditioning-ladder" name="subsec_mdl-preconditioning-ladder"></a>
@@ -1108,7 +1108,7 @@ directions—and unlike per-coordinate normalization, this map commutes with
 orthogonal rotations of the rows and columns (Exercise
 [Rotation sensitivity](#ex_mdl-adaptive-stochastic-methods-rotation-sensitivity)d). Muon as
 a practical optimizer, which applies this orthogonalization to the momentum
-matrix, is covered in the main text ([Section 9.6](15_chapter_optimization-02-adam-and-adamw.md#sec_muon)), while the
+matrix, is covered in the main text ([Section 9.6](01_optimization-02-adam-and-adamw.md#sec_muon)), while the
 Newton–Schulz iteration that computes the polar factor using matrix
 multiplications alone is analyzed in
 [Orthogonalized Updates](30_chapter_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-orthogonalized-updates).

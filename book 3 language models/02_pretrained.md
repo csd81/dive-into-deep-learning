@@ -157,10 +157,10 @@
   - [Summary](#summary-7)
   - [Exercises](#exercises-7)
 
-By now you can build a language model from nothing. In [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) we
+By now you can build a language model from nothing. In [Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt) we
 trained a small GPT on a few hundred megabytes of Wikipedia, and we loaded
 the released weights of GPT-2 into the same class with a name map that we
-wrote by hand ([Loading Pretrained GPT-2 (`124M`)](17_chapter_transformers-01-the-transformer-block.md#subsec_gpt-loading)). Neither is a model that
+wrote by hand ([Loading Pretrained GPT-2 (`124M`)](03_transformers-01-the-transformer-block.md#subsec_gpt-loading)). Neither is a model that
 anybody would consult. The models that people do consult were trained on
 more text and more machines than any of us commands. Few readers of this
 book will ever train one. All of them can download one.
@@ -201,8 +201,8 @@ into vectors, and retrieval, follow directly in [Chapter 19](03_encoders.md#chap
 For licenses, version pins and the choice of hardware we point to the Tools
 appendix ([Section 39.5](37_chapter_appendix-tools-for-deep-learning.md#sec_software_ecosystem), [Section 39.4](37_chapter_appendix-tools-for-deep-learning.md#sec_hardware_buyers)).
 
-We assume the transformer of [Chapter 11](17_chapter_transformers.md#chap_transformers) with its key-value
-cache ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)), and a first acquaintance with confidence
+We assume the transformer of [Chapter 11](03_transformers.md#chap_transformers) with its key-value
+cache ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)), and a first acquaintance with confidence
 intervals. We ran the notebooks on one GPU with 24 GB of memory, and none of
 them requires one. The long computations were done once and published with
 the book. A notebook downloads their results, repeats the cheap
@@ -256,7 +256,7 @@ part.
 The last time we ran weights that somebody else had trained, we wrote the
 loader ourselves: a constructor call for our `GPT` class and a hand-written
 map from the tensor names of the GPT-2 release to ours
-([Loading Pretrained GPT-2 (`124M`)](17_chapter_transformers-01-the-transformer-block.md#subsec_gpt-loading)). Ask that model a question and it does what
+([Loading Pretrained GPT-2 (`124M`)](03_transformers-01-the-transformer-block.md#subsec_gpt-loading)). Ask that model a question and it does what
 it was trained to do: it continues the page. The models released today
 answer the question, and nobody writes a loader for each of them any more. A
 few lines of the Transformers library download a current open model and run
@@ -391,7 +391,7 @@ begins to repeat itself. Now a current model. Three functions do the work,
 and the rest of the cell is formatting. `from_pretrained` loads the
 tokenizer and the model, each by the name of its repository and a
 `revision`, which fixes the version of the files. Its argument `dtype` asks
-for bf16, the 16-bit format of [Section 13.4](19_chapter_computational-performance.md#sec_memory_precision) with half the
+for bf16, the 16-bit format of [Section 13.4](05_computational-performance.md#sec_memory_precision) with half the
 bytes of fp32, and `device_map` says where the weights go.
 `apply_chat_template` wraps the question in the format the model was trained
 to answer, and with `add_generation_prompt` the prompt ends where the
@@ -984,7 +984,7 @@ with torch.inference_mode():
 The tokens are identical. With its cache, `generate` takes about a second
 for 32 tokens after either prompt. The loop without a cache takes about 1.5
 times as long after 1,024 tokens and about 8 times as long after 8,192. The
-saving grows with the prompt, as it must ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). But two
+saving grows with the prompt, as it must ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)). But two
 of these numbers are suspicious. Without a cache, every step processes 1,024
 tokens where the cached step processes one, and yet it takes only half as
 long again. And the cached time amounts to roughly 30 ms per token. The
@@ -1102,7 +1102,7 @@ draws the two patterns, and the next two paragraphs read them against it.
 Qwen3.5-2B has 24 layers of width 2,048 in a pattern of three
 `linear_attention` layers and one `full_attention` layer, six times over.
 Linear attention is the configuration's name for a layer that runs the Gated
-DeltaNet of [Section 12.7](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_deltanet). Such a layer is recurrent, and from here
+DeltaNet of [Section 12.7](04_recurrent-modern-02-selective-state-space-models.md#sec_deltanet). Such a layer is recurrent, and from here
 on we call it a *recurrent layer*. Each of its heads keeps a matrix of fixed
 size that maps keys to values. For every token, the head shrinks the matrix
 by a decay, erases a fraction of what is stored under the token's key, and
@@ -1111,14 +1111,14 @@ writes the same fraction of the token's value there. This update is the
 *state* of the head. One more part matters for memory: the layer first
 passes its queries, keys and values through a short causal convolution, so
 it keeps its last few inputs as well. None of this grows with the text. The
-model is therefore a *hybrid* in the sense of [Section 12.8](18_chapter_recurrent-modern-03-hybrid-architectures.md#sec_hybrids), a mix
+model is therefore a *hybrid* in the sense of [Section 12.8](04_recurrent-modern-03-hybrid-architectures.md#sec_hybrids), a mix
 of recurrent and attention layers, and only its six full-attention layers
 keep a cache that grows. The 36 tensors that the header listed in fp32
 belong to the 18 recurrent layers, two small ones to each.
 
 Gemma 4 E2B has 35 layers of width 1,536, four `sliding_attention` layers
 followed by one `full_attention` layer, seven times over. A sliding layer
-attends to the last 512 positions only ([Section 10.6](16_chapter_attention-02-positional-information.md#sec_windowed-linear-attention)).
+attends to the last 512 positions only ([Section 10.6](02_attention-02-positional-information.md#sec_windowed-linear-attention)).
 The last 20 layers do something we have not met. They compute no keys and
 values and attend to those of an earlier layer. That leaves 15 layers with a
 cache of their own, 3 full and 12 sliding, and these two numbers enter every
@@ -1134,10 +1134,10 @@ The configuration fields printed above, their symbols in this section, and where
 
 | field | symbol | meaning |
 |---|---|---|
-| `hidden_size` | $d$ | width of the residual stream ([Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block)) |
+| `hidden_size` | $d$ | width of the residual stream ([Section 11.1](03_transformers-01-the-transformer-block.md#sec_transformer-block)) |
 | `num_hidden_layers` | $L$ | layers; `layer_types` gives the kind of each |
-| `num_attention_heads`, `num_key_value_heads`, `head_dim` | $H$, $H\_\textrm{kv}$, $d\_h$ | query heads, key--value heads and head width of grouped-query attention ([Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction)) |
-| `attn_output_gate` | | a sigmoid gate on the output of each head, the remedy for attention sinks of [Axis 3: Sliding Windows and Attention Sinks](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-sinks) |
+| `num_attention_heads`, `num_key_value_heads`, `head_dim` | $H$, $H\_\textrm{kv}$, $d\_h$ | query heads, key--value heads and head width of grouped-query attention ([Shrinking the KV Cache](03_transformers-01-the-transformer-block.md#sec_kv-cache-reduction)) |
+| `attn_output_gate` | | a sigmoid gate on the output of each head, the remedy for attention sinks of [Axis 3: Sliding Windows and Attention Sinks](03_transformers-01-the-transformer-block.md#subsec_kv-cache-sinks) |
 | `sliding_window` | $w$ | positions that a sliding layer attends to |
 | `linear_num_key_heads`, `linear_key_head_dim` | $H\_k$, $d\_k$ | key heads of a recurrent layer and their width |
 | `linear_num_value_heads`, `linear_value_head_dim` | $H\_v$, $d\_v$ | value heads and their width; each head keeps a $d\_k \times d\_v$ state |
@@ -1146,7 +1146,7 @@ The configuration fields printed above, their symbols in this section, and where
 | `num_kv_shared_layers` | | last layers, which reuse earlier keys and values |
 | `use_double_wide_mlp` | | twice the MLP width on those layers |
 | `hidden_size_per_layer_input` | | width of a second embedding with one vector per token and layer |
-| `intermediate_size` | $f$ | width of the gated MLP ([Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block)); `hidden_act` names its activation |
+| `intermediate_size` | $f$ | width of the gated MLP ([Section 11.1](03_transformers-01-the-transformer-block.md#sec_transformer-block)); `hidden_act` names its activation |
 | `vocab_size`, `tie_word_embeddings` | $V$ | rows of the embedding matrix, which the output layer shares |
 | `final_logit_softcapping` | | the logits $z$ are squashed to $30 \tanh(z / 30)$ |
 | `mtp_num_hidden_layers` | | blocks of the head for multi-token prediction |
@@ -1154,7 +1154,7 @@ The configuration fields printed above, their symbols in this section, and where
 
 Both models use grouped-query attention with 8 query heads and 2 or 1
 key--value heads. The lines on rotary position embeddings
-([Section 10.4](16_chapter_attention-02-positional-information.md#sec_positional-information)) can be read quickly. Qwen3.5 rotates
+([Section 10.4](02_attention-02-positional-information.md#sec_positional-information)) can be read quickly. Qwen3.5 rotates
 a quarter of each head's dimensions, and its `mrope` entries concern
 positions inside images. Gemma 4 chooses base and fraction per kind of
 layer. Rotations have no weights, so none of this enters a count below.
@@ -1432,7 +1432,7 @@ for these layers, 18,880,512 elements that the library never builds.
 Together with 35 scalars, one per layer, which the library does not count as
 parameters, they account for the whole difference between the file and our
 count. Sharing across layers is a way of shrinking a cache that
-[Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction) did not list. It reduces the number of layers that
+[Shrinking the KV Cache](03_transformers-01-the-transformer-block.md#sec_kv-cache-reduction) did not list. It reduces the number of layers that
 keep one, here from 35 to 15.
 
 The third is the head width: the seven full-attention layers override
@@ -1469,7 +1469,7 @@ a window of 512 positions. Both models run in bf16, at two bytes per number.
 #### Weights, Caches and State <a id="weights-caches-and-state" name="weights-caches-and-state"></a>
 
 Each attention layer caches one key and one value vector of
-$H\_\textrm{kv} d\_h$ numbers per token ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). The smallest
+$H\_\textrm{kv} d\_h$ numbers per token ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)). The smallest
 case is one full-attention layer of Qwen3.5-2B: 2 key--value heads of width
 256 at $b = 2$ bytes per number cache
 $2 \cdot 2 \cdot 256 \cdot 2 = 2{,}048$ bytes per token. A sliding layer
@@ -1703,7 +1703,7 @@ alone, which is what `logits_to_keep=1` computes.
 We now test the formula on the GPU. For the purposes of this section, two
 numbers describe that GPU. One is its memory, 24 GB. The other is its memory
 bandwidth $\beta$, the rate at which it moves bytes between its memory and
-its arithmetic units ([Section 13.2](19_chapter_computational-performance.md#sec_hardware)). We measure the second now,
+its arithmetic units ([Section 13.2](05_computational-performance.md#sec_hardware)). We measure the second now,
 because the *decode steps* that are timed along with the memory, each of
 which produces one token from the cache, will be judged against it. To
 measure it we double an array of about a gigabyte, which reads the array
@@ -1779,7 +1779,7 @@ def cache_bytes(cache):
 ```
 
 Processing a prompt in one pass and keeping its cache is called a *prefill*
-([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). The helper `d2l.hf_measure` prefills the first
+([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)). The helper `d2l.hf_measure` prefills the first
 256, 1,024, 4,096 and 16,384 tokens of *The Time Machine*, takes the three
 measurements, times the decode steps, and asserts that the bytes found by
 `cache_bytes` equal the formula's. It is one of about ten measurement
@@ -1893,10 +1893,10 @@ much memory a prompt needs and how long it takes.
 Every PyTorch operation on a GPU tensor launches a kernel, a compiled GPU
 program that reads its inputs from the memory of the GPU and writes its
 result back. Each launch costs the *host*, the CPU that runs our Python, 5
-to 15 µs ([Kernel Replay](19_chapter_computational-performance.md#subsec_comp-overhead)), and every intermediate result
+to 15 µs ([Kernel Replay](05_computational-performance.md#subsec_comp-overhead)), and every intermediate result
 between two kernels occupies memory and is written and read once more. A
 *fused* kernel performs a chain of operations in one launch and keeps the
-intermediate values in registers ([Operation Fusion](19_chapter_computational-performance.md#subsec_comp-fusion)). The
+intermediate values in registers ([Operation Fusion](05_computational-performance.md#subsec_comp-fusion)). The
 modeling code of Transformers is written to be read, as a sequence of
 PyTorch operations. We call it the *reference* code. For two operations of
 our models fused kernels exist. The setup line `d2l.bind_hf_kernels()` and
@@ -1906,7 +1906,7 @@ rule.
 
 The recurrent layers of Qwen3.5 do not apply the delta rule token by token
 when they read a prompt. They take 64 tokens at a time, and one triangular
-solve per chunk stands in for the 64 updates ([Section 12.7](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_deltanet)). The
+solve per chunk stands in for the 64 updates ([Section 12.7](04_recurrent-modern-02-selective-state-space-models.md#sec_deltanet)). The
 reference code is generous with memory here. It copies its inputs to fp32,
 builds every intermediate matrix for all chunks at once in the memory of the
 GPU, and then visits the chunks in a Python loop, with several launches per
@@ -1935,7 +1935,7 @@ if GPU:  # the opening's model, routed by d2l.bind_hf_kernels
 ```
 
 The first line names what the model runs: PyTorch's fused attention (`sdpa`,
-the FlashAttention of [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale)), `fla` for the delta
+the FlashAttention of [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale)), `fla` for the delta
 rule, and plain PyTorch for the short convolution. The fused prefill needs
 about two thirds of the reference's memory and about half its time at every
 length. A prompt of 65,536 tokens takes 5.3 GiB above the weights, where the
@@ -2073,7 +2073,7 @@ this one it accepts only as a *mask*, a tensor that marks the allowed pairs
 of positions. The reference code builds that tensor: one byte for every
 pair, or $n^2$ bytes, which is 0.25 GiB at 16,384 tokens and 4 GiB at
 65,536. The quadratic memory that fused attention had removed
-([Counting Memory](16_chapter_attention-02-positional-information.md#subsec_attn-counting-memory)) comes back through the mask.
+([Counting Memory](02_attention-02-positional-information.md#subsec_attn-counting-memory)) comes back through the mask.
 
 *Flex attention*, a newer interface of PyTorch, takes the mask as a function
 and compiles it into the kernel, with a small table that marks each tile of
@@ -2140,7 +2140,7 @@ prompt, the kernel is part of the claim.
 #### Decode Throughput <a id="subsec_lm_hf_decode" name="subsec_lm_hf_decode"></a>
 
 What remains is the speed of writing. A decode step produces one token, and
-[Section 13.2](19_chapter_computational-performance.md#sec_hardware) bounded its time from below. The step reads every
+[Section 13.2](05_computational-performance.md#sec_hardware) bounded its time from below. The step reads every
 weight once and does very little arithmetic on each byte, about one
 floating-point operation, so the arithmetic units wait for memory. The step
 cannot finish faster than the bandwidth $\beta$ delivers its bytes. One step
@@ -2278,7 +2278,7 @@ the step, a GPU that can draw 450 watts waits for one CPU core to work its
 way through Python. A step launches about 1,500 kernels for Qwen3.5-2B and
 about 3,200 for Gemma 4 E2B, and the wall time divided by the launches is
 about 15 µs for both (14 to 18). That is the cost of issuing one operation
-from Python ([Kernel Replay](19_chapter_computational-performance.md#subsec_comp-overhead)), with the library's own Python
+from Python ([Kernel Replay](05_computational-performance.md#subsec_comp-overhead)), with the library's own Python
 around it. Gemma's steps take longer because they launch twice as many
 kernels, and the size of the model has little to do with it.
 
@@ -2291,7 +2291,7 @@ it: a faster CPU would shorten the wall time and leave the GPU time where it
 is. Transformers, then, is the reference implementation of these models and
 not the fast path. The 20 ms and more that every step spends on the host are
 what compiled decode loops and serving engines remove, by taking Python out
-of the loop as the CUDA graphs of [Kernel Replay](19_chapter_computational-performance.md#subsec_comp-overhead) did.
+of the loop as the CUDA graphs of [Kernel Replay](05_computational-performance.md#subsec_comp-overhead) did.
 
 *Matrix products run at the speed of memory.* At batch size 1 every linear
 layer multiplies a matrix by one vector and reads the matrix once. These
@@ -2506,7 +2506,7 @@ thousands of kernel launches.
 
 1. [code] **Batched decoding of a hybrid.** A decode step of $B$ sequences
    reads the weights once and the cache and state of every sequence
-   ([Batched Decoding](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-batching)).
+   ([Batched Decoding](03_transformers-01-the-transformer-block.md#subsec_kv-cache-batching)).
     1. From [Eq. 18.1.3](#eq_lm_hf_decode_bytes), derive the batch size $B^\ast(n)$
        at which the caches and states of the batch equal the weights in
        bytes read, for Qwen3.5-2B and for its all-attention counterpart.
@@ -2559,7 +2559,7 @@ thousands of kernel launches.
 
 When we loaded GPT-2 into our own `GPT` class, two checks satisfied us: the
 model gave an English sentence a plausible probability, and it wrote fluent
-text ([Loading Pretrained GPT-2 (`124M`)](17_chapter_transformers-01-the-transformer-block.md#subsec_gpt-loading)). We asked for nothing stricter. In
+text ([Loading Pretrained GPT-2 (`124M`)](03_transformers-01-the-transformer-block.md#subsec_gpt-loading)). We asked for nothing stricter. In
 [Section 18.1](#sec_lm_hf_models) the Transformers library then ran a current model
 for us, and we took its modeling code on trust. Would such a model also run
 in the code we wrote ourselves? And if it ran, how would we know that it ran
@@ -2586,7 +2586,7 @@ model. In this section we write Qwen3-0.6B as subclasses of `d2l.GPT`, map
 its weights, and compare the result with Transformers in its logits, in the
 text it generates, and layer by layer. We port Qwen3 and not the Qwen3.5 of
 the previous section because Qwen3.5 mixes attention layers with the linear
-recurrences of [Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn);
+recurrences of [Chapter 12](04_recurrent-modern.md#chap_modern_rnn);
 [Hybrid Models at Scale](15_architectures-03-learned-sparse-attention.md#sec_lm_hybrids_at_scale) ports those. The section ends with a
 porting bug that a comparison of half-precision logits accepts, although
 half precision is how the weights are shipped and usually run. A reader who
@@ -2733,7 +2733,7 @@ heads is 128 wide, against 64 in ours. The output projection `o_proj`
 reads 2,048 columns for the same reason. Keys and values have matrices of
 their own, of 1,024 rows each. The two vectors of 128 gains, `q_norm` and
 `k_norm`, have no counterpart: they are the QK-norm of
-[Query--Key Normalization (QK-Norm)](17_chapter_transformers-01-the-transformer-block.md#subsec_qk-norm), which our block left to an exercise. And the
+[Query--Key Normalization (QK-Norm)](03_transformers-01-the-transformer-block.md#subsec_qk-norm), which our block left to an exercise. And the
 feed-forward network is 3,072 wide, three times the width of the model. Our
 SwiGLU takes eight thirds of the width, which rounds to 2,731.
 
@@ -2769,7 +2769,7 @@ exception. It is a property of how the weights are stored, and
 
 #### Attention with QK-Norm and a Wider Head <a id="attention-with-qk-norm-and-a-wider-head" name="attention-with-qk-norm-and-a-wider-head"></a>
 
-`Qwen3Attention` is the book's `CausalAttention` ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)) with
+`Qwen3Attention` is the book's `CausalAttention` ([Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt)) with
 its projections replaced. It keeps the parent's `forward`, which calls `qkv`
 and hands the result to the fused attention kernel
 `F.scaled_dot_product_attention`, and it changes what `qkv` computes. The
@@ -2782,7 +2782,7 @@ through an RMSNorm before they are rotated, which keeps the attention logits
 from growing with the weights. One vector of $d\_h$ gains serves all heads.
 
 A second method, `forward_step`, serves generation with a KV cache as in
-[The Cached Forward Pass](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-cached-forward): it writes the keys and values of
+[The Cached Forward Pass](03_transformers-01-the-transformer-block.md#subsec_kv-cache-cached-forward): it writes the keys and values of
 the new tokens into preallocated buffers and attends over everything
 stored so far.
 
@@ -2870,7 +2870,7 @@ class Qwen3Attention(d2l.CausalAttention):
 
 `SwiGLU` is the book's `FeedForward` with the width as an argument.
 `Qwen3GPT` assembles the model through two openings that `d2l.GPT` has had
-since [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt). One is its argument `ffn_factory`. The other is its
+since [Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt). One is its argument `ffn_factory`. The other is its
 class attribute `CausalAttention`, which a subclass may replace. Ours
 replaces it by a method that returns a `Qwen3Attention`. Once the parent's
 constructor has built the blocks, the subclass sets $\epsilon$ in every norm
@@ -2942,7 +2942,7 @@ class Qwen3GPT(d2l.GPT):
 ```
 
 Three further methods form the cached path, and they hold nothing new: they
-are the cache of [Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache), written again for the new
+are the cache of [Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache), written again for the new
 attention. `init_cache` allocates keys and values for every block,
 `forward_cached` runs new tokens through the blocks with `forward_step`, and
 `generate_cached` runs the loop of that section from one prompt given as
@@ -3143,7 +3143,7 @@ numbers reach the right places, is the business of the weight map.
 ### The Weight Map <a id="subsec_lm_port_name_map" name="subsec_lm_port_name_map"></a>
 
 For GPT-2, the map from the released file to our model was a dictionary of
-names and one rule, a transpose ([Loading Pretrained GPT-2 (`124M`)](17_chapter_transformers-01-the-transformer-block.md#subsec_gpt-loading)). Qwen3 needs
+names and one rule, a transpose ([Loading Pretrained GPT-2 (`124M`)](03_transformers-01-the-transformer-block.md#subsec_gpt-loading)). Qwen3 needs
 a dictionary of names and a permutation of four tensors per layer.
 Figure: The weight map from the checkpoint of Qwen3-0.6B (left) to… shows both. Most of its lines are plain
 renames. The four marked tensors are the hard part of the port, because
@@ -3156,7 +3156,7 @@ getting them wrong produces no error message.
 #### The RoPE Pairing Convention <a id="the-rope-pairing-convention" name="the-rope-pairing-convention"></a>
 
 RoPE rotates pairs of coordinates of each query and key by an angle
-proportional to the position ([Rotary Position Embeddings](16_chapter_attention-02-positional-information.md#subsec_pos-rope)). Which coordinates
+proportional to the position ([Rotary Position Embeddings](02_attention-02-positional-information.md#subsec_pos-rope)). Which coordinates
 form a pair is a convention, and a model's weights are trained under one of
 them. The book pairs neighbors: its rotation $\mathbf{R}\_t$ at position $t$
 turns the pair $(x\_{2i}, x\_{2i+1})$ by the angle $t\\,\omega\_i$. Transformers
@@ -4216,7 +4216,7 @@ for q, g in zip(questions, generate(  # the card's settings without thinking
 
 The replies are fluent, and the first answers a question that we did not
 ask. Nothing tells a model of this size that we mean the cache of
-[Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache) and not a key--value store, and a correct port
+[Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache) and not a key--value store, and a correct port
 reproduces a model's misconceptions as faithfully as its abilities.
 
 #### Larger Checkpoints <a id="larger-checkpoints" name="larger-checkpoints"></a>
@@ -4297,7 +4297,7 @@ first block to the last.
 
 The norm runs over positions 1 to $T-1$. Position 0 is left out for two
 reasons. First, the first token is the attention sink of
-[Axis 3: Sliding Windows and Attention Sinks](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-sinks), the position on which heads place their
+[Axis 3: Sliding Windows and Attention Sinks](03_transformers-01-the-transformer-block.md#subsec_kv-cache-sinks), the position on which heads place their
 weight when they find nothing to read, and in this model its hidden state
 is, in most blocks, so much larger than every other that it alone would
 decide the Frobenius norm. Second, the first token attends only to itself,
@@ -6817,11 +6817,11 @@ Balanced demonstrations remove the cause, which is better.
 #### Copying in Context <a id="subsec_lm_icl_copying" name="subsec_lm_icl_copying"></a>
 
 What does a model do when it uses its context? One mechanism is familiar. In
-[Section 10.7](16_chapter_attention-02-positional-information.md#sec_what-attention-computes) a two-block model completed random
+[Section 10.7](02_attention-02-positional-information.md#sec_what-attention-computes) a two-block model completed random
 patterns that it had never seen. Its *induction head* attends to the token
 that followed the previous occurrence of the current token and copies it
-([Generalization to Unseen Patterns](16_chapter_attention-02-positional-information.md#subsec_unseen-patterns)), and such heads form in large language
-models too ([Induction Heads in Larger Models](16_chapter_attention-02-positional-information.md#subsec_induction-larger-models)). We look for their
+([Generalization to Unseen Patterns](02_attention-02-positional-information.md#subsec_unseen-patterns)), and such heads form in large language
+models too ([Induction Heads in Larger Models](02_attention-02-positional-information.md#subsec_induction-larger-models)). We look for their
 signature in the released model with the test used there, a sequence of random
 tokens that is repeated once.
 
@@ -6872,8 +6872,8 @@ Classifying a new headline asks for more than copying, since the right label
 must be chosen among those in the context. Whether a pretrained language model
 does this by something like a step of gradient descent on the demonstrations,
 which a single linear attention head can compute (Exercise
-[A head that takes a gradient step](16_chapter_attention-02-positional-information.md#ex_what-attention-computes-in-context-regression) of
-[Section 10.7](16_chapter_attention-02-positional-information.md#sec_what-attention-computes)), is disputed
+[A head that takes a gradient step](02_attention-02-positional-information.md#ex_what-attention-computes-in-context-regression) of
+[Section 10.7](02_attention-02-positional-information.md#sec_what-attention-computes)), is disputed
 (Oswald et al., 2023; Shen et al., 2024). We leave
 the mechanism open and compare procedures instead: the same labeled examples go
 to in-context learning and to an explicit weight update, and we see which
@@ -7024,7 +7024,7 @@ The comparison is at equal labeled data, and the costs are far from equal. A
 demonstration is processed again with every query, whereas the examples of the
 probe are processed once, when it is fit. The last cell counts the prompt
 tokens per query and the memory that they take in the key--value cache of
-[Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache), which stores a key and a value per token for each of 8
+[Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache), which stores a key and a value per token for each of 8
 key--value heads in each of 28 layers.
 
 <a id="prompting-cost" name="prompting-cost"></a>
@@ -7415,7 +7415,7 @@ The dictionary `ARTIFACTS` names the four measured results, and `result`
 returns the registered file of each unless the environment variable
 `D2L_RERUN` asks this run to regenerate it. Several checks below use fp32 as
 their reference, so the two `allow_tf32` lines switch off tf32
-([Section 13.2](19_chapter_computational-performance.md#sec_hardware)), which would compute matrix products with a 10-bit
+([Section 13.2](05_computational-performance.md#sec_hardware)), which would compute matrix products with a 10-bit
 mantissa.
 
 <a id="scoring-setup" name="scoring-setup"></a>
@@ -8412,7 +8412,7 @@ So far the model has not written a word. We compared the probabilities of
 texts that we had supplied. Most uses of a language model are different: the
 model writes, and somebody has to decide whether what it wrote is right. For
 free text there are overlap measures such as chrF and BLEU
-([Section 12.2](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq)), which count the character or word sequences that an
+([Section 12.2](04_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq)), which count the character or word sequences that an
 output shares with a reference and know nothing else about either. For a task
 with a definite answer we can do better. We find the answer in the output
 and compare it with the key. Finding it is the delicate part.
@@ -10043,7 +10043,7 @@ full.
    average most similar to the other samples. The registered pool suffices,
    and the problem needs no GPU.
     1. Implement it for the GSM8K pool, with `d2l.chrf` between whole
-       solutions as the similarity ([Section 12.2](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq)), and compare its
+       solutions as the similarity ([Section 12.2](04_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq)), and compare its
        accuracy with maj@8, paired over problems.
     1. Show that majority voting is the same rule with the similarity "1 if
        two samples commit to the same answer, and 0 otherwise".
@@ -11706,7 +11706,7 @@ the originals more likely, by 0.08 nats per byte. That alone proves little,
 because a variant with a randomly drawn name and randomly drawn numbers may
 simply read less naturally than a problem that a person wrote. To measure how
 much less naturally, we need a model that cannot have seen GSM8K, and we own
-one: the GPT-2 small of [Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt) was released in 2019, two years
+one: the GPT-2 small of [Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt) was released in 2019, two years
 before the benchmark existed. Comparing the likelihood under one model with
 the likelihood under a reference model is a standard device for separating
 memorized text from text that is merely predictable
@@ -12550,7 +12550,7 @@ second judge from the other family and a crossed design, which Exercise
 #### Rankings from Pairwise Verdicts <a id="subsec_lm_rankings" name="subsec_lm_rankings"></a>
 
 Six pairwise results are awkward to report, and nothing forces them to be
-transitive. The Bradley-Terry model of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) turns them
+transitive. The Bradley-Terry model of [Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) turns them
 into one number per model. It assigns each model $i$ a strength $\theta\_i$ and
 assumes that $i$ beats $j$ with probability $\sigma(\theta\_i - \theta\_j)$,
 which is logistic regression on comparisons. In these terms the judge's
@@ -13326,12 +13326,12 @@ supplies both, and the Eiffel prompt gets its answer in the second.
 
 #### The Residual Stream as a Sum <a id="subsec_lm_stream_sum" name="subsec_lm_stream_sum"></a>
 
-In the attention-only model of [Section 10.7](16_chapter_attention-02-positional-information.md#sec_what-attention-computes), each
+In the attention-only model of [Section 10.7](02_attention-02-positional-information.md#sec_what-attention-computes), each
 block added the outputs of its heads to the vector at each position, and
 the output layer scored the final vector against the embeddings. The
 sequence of these vectors was the *residual stream*
 (Figure: The residual stream). A block of Qwen3 adds twice
-([Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block)): first the output of its attention layer,
+([Section 11.1](03_transformers-01-the-transformer-block.md#sec_transformer-block)): first the output of its attention layer,
 then the output of its feed-forward network, each computed from a
 normalized copy of the stream. The interpretability literature calls the
 feed-forward network the MLP, and in this section so do we.
@@ -13339,7 +13339,7 @@ feed-forward network the MLP, and in this section so do we.
 We count blocks as the code does, from 0 to $L - 1 = 27$, and look at one
 position. Let $\mathbf{h}^{(\ell)}$ be the stream after block $\ell$, and
 $\mathbf{a}^{(\ell)}$ and $\mathbf{m}^{(\ell)}$ what the attention layer and
-the MLP of block $\ell$ add to it. ([Section 10.7](16_chapter_attention-02-positional-information.md#sec_what-attention-computes)
+the MLP of block $\ell$ add to it. ([Section 10.7](02_attention-02-positional-information.md#sec_what-attention-computes)
 counted blocks from 1 and wrote $\mathbf{h}^{(0)}$ for the embedding, so
 its index is ours plus one.) The final stream is then the embedding
 $\mathbf{e}\_x$ of the input token $x$ plus 56 additions:
@@ -13526,7 +13526,7 @@ def intervene(model, sites=None, *, record=(), record_grad=False,
 What does one term of [Eq. 18.6.1](#eq_lm_stream_sum) contribute to the output?
 The output layer of Qwen3-0.6B is an RMSNorm followed by the embedding
 matrix $\mathbf{E}$, which the model uses a second time as its output
-weights. RMSNorm ([RMSNorm](17_chapter_transformers-01-the-transformer-block.md#subsec_rmsnorm)) divides a vector
+weights. RMSNorm ([RMSNorm](03_transformers-01-the-transformer-block.md#subsec_rmsnorm)) divides a vector
 $\mathbf{v} \in \mathbb{R}^d$ by its root mean square
 $\rho(\mathbf{v}) = \sqrt{\tfrac{1}{d} \sum\_i v\_i^2 + \epsilon}$ and
 multiplies the result, coordinate by coordinate, with a learned gain
@@ -14123,7 +14123,7 @@ once to steer.
 
 An intervention takes three decisions: which behavior to measure, which
 activation to change, and what to change it to. The ablations of
-[Section 10.7](16_chapter_attention-02-positional-information.md#sec_what-attention-computes) set a component to zero. That shows
+[Section 10.7](02_attention-02-positional-information.md#sec_what-attention-computes) set a component to zero. That shows
 whether the component is needed, and it also pushes the stream to values
 that it never takes in ordinary operation. *Activation patching* replaces
 an activation by the value that it has on another input. The model then
@@ -14996,7 +14996,7 @@ recording matters for every measurement that follows. The text is cut into
 windows of 256 tokens, and as in [Localizing a Failing Port](#subsec_lm_port_layerwise) the
 first position of every window is left out. The first token is an attention
 sink whose stream is far larger than any other
-([Axis 3: Sliding Windows and Attention Sinks](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-sinks)), and it alone would decide a squared
+([Axis 3: Sliding Windows and Attention Sinks](03_transformers-01-the-transformer-block.md#subsec_kv-cache-sinks)), and it alone would decide a squared
 error. The few other positions of extreme norm are dropped for the same
 reason. About seven million positions of FineWeb-Edu remain.
 

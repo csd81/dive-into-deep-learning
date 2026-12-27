@@ -736,7 +736,7 @@ the directions of embeddings produced from two views of the same image.
 The attention layer of the original transformer makes a different choice: it
 uses the *unnormalized* dot product scaled by $1/\sqrt{d}$ (for reasons we
 derive shortly), so vector lengths remain informative there. Many later models
-normalize queries and keys first ([Query--Key Normalization (QK-Norm)](17_chapter_transformers-01-the-transformer-block.md#subsec_qk-norm)), which turns the
+normalize queries and keys first ([Query--Key Normalization (QK-Norm)](03_transformers-01-the-transformer-block.md#subsec_qk-norm)), which turns the
 score back into a scaled cosine.
 
 #### Near-Orthogonality of Random Directions <a id="near-orthogonality-of-random-directions" name="near-orthogonality-of-random-directions"></a>
@@ -858,7 +858,7 @@ pairs above that background.
 
 #### The Scale of Attention Scores <a id="the-scale-of-attention-scores" name="the-scale-of-attention-scores"></a>
 
-Dot-product attention ([Section 10.2](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)) scores a
+Dot-product attention ([Section 10.2](02_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)) scores a
 query $\mathbf{q} \in \mathbb{R}^d$ against keys
 $\mathbf{k}\_1, \mathbf{k}\_2, \ldots$ using
 $\mathbf{q}\cdot\mathbf{k}\_j/\sqrt{d}$ and passes those scores through a

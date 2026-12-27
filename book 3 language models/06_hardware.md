@@ -135,7 +135,7 @@ measured answers such questions. We timed a card, and we did not ask why it
 gave the numbers that it gave.
 
 The answers come from an idea that we have used once already.
-[Section 13.1](19_chapter_computational-performance.md#sec_perf_model) described a GPU by its ridge point, the arithmetic
+[Section 13.1](05_computational-performance.md#sec_perf_model) described a GPU by its ridge point, the arithmetic
 that the chip can do in the time it reads one byte from its memory. An
 operation that does less with each byte waits for bytes, and faster
 arithmetic does not help it. The argument holds whatever the bytes
@@ -164,8 +164,8 @@ exchange a message ([Section 22.5](#sec_lm_server_paths) to
 [Section 22.8](#sec_lm_energy_cost) converts the times into joules and dollars.
 
 The roofline, number formats, compilation and the ring all-reduce belong to
-[Chapter 13](19_chapter_computational-performance.md#chap_performance), which we assume together with the key–value
-cache ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)); we restate what we need in a sentence and do
+[Chapter 13](05_computational-performance.md#chap_performance), which we assume together with the key–value
+cache ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)); we restate what we need in a sentence and do
 not teach it again. The algorithms that divide a model among chips, and what
 becomes of utilization and of failures on a large cluster, are the subject
 of [Parallelism Beyond One Node](07_parallelism.md#chap_lm_parallelism). Kernels for decoding and serving systems
@@ -230,7 +230,7 @@ further reading.
 ## Accelerator Design <a id="sec_lm_accelerator_design" name="sec_lm_accelerator_design"></a>
 
 Sooner or later every practitioner is handed two datasheets and asked which
-chip to rent. [Section 13.2](19_chapter_computational-performance.md#sec_hardware) prepared us for one kind of answer. It
+chip to rent. [Section 13.2](05_computational-performance.md#sec_hardware) prepared us for one kind of answer. It
 described a GPU by its peak arithmetic rate $P$, its memory bandwidth $\beta$
 and its memory capacity $C$. It also explained why the first has outrun the
 second: arithmetic units fill the area of a die, while the wires that carry
@@ -302,7 +302,7 @@ third is the LPU of Groq (the vendor's "language processing unit"), which
 has 230 MB of SRAM on the die and no external memory.
 
 Decoding for one user reads every weight once per token, so by the
-single-stream bound of [Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads) a token takes at
+single-stream bound of [Workloads on the Roofline](05_computational-performance.md#subsec_hw-two-workloads) a token takes at
 least $W / \beta$, where $W$ is the size of the weights in bytes.
 `hw_config` fetches the model's configuration without its weights, and
 `config_memory` of [Memory and Speed](02_pretrained.md#subsec_lm_hf_memory) turns it into bytes. The
@@ -344,7 +344,7 @@ tell us how.
 
 ### The Budget of a Chip <a id="subsec_lm_hw_budget" name="subsec_lm_hw_budget"></a>
 
-[Compute and Memory Bandwidth](19_chapter_computational-performance.md#subsec_hw-shoreline) argued that arithmetic units fill the area of a
+[Compute and Memory Bandwidth](05_computational-performance.md#subsec_hw-shoreline) argued that arithmetic units fill the area of a
 die while wires leave through its perimeter, the *shoreline*, so doubling
 the side of a die quadruples its compute and only doubles its bandwidth.
 That argument treats the die as a square with two properties. Its designer
@@ -374,7 +374,7 @@ millimeter of cache is one that computes nothing. Vendors do not publish how
 they divide the area, so the datasheet shows only the outcome. GPU designers
 keep the SRAM small. The RTX 4090 has 88 MB of cache, a 72 MB L2 cache plus
 128 KB in each of its 128 *streaming multiprocessors* (SMs, the blocks of
-arithmetic units of [The GPU](19_chapter_computational-performance.md#subsec_hw-gpu)), next to 24 GB of memory. The
+arithmetic units of [The GPU](05_computational-performance.md#subsec_hw-gpu)), next to 24 GB of memory. The
 H100 has 83 MB next to 80 GB, about a thousandth. The measurements of this
 section show what those few megabytes are worth. A chip at the other extreme
 spends most of its area on SRAM and has no other memory.
@@ -383,7 +383,7 @@ The second budget is power. A datasheet states the watts a chip may draw,
 from 250 W for the A100 card in our table to 1,400 W for the B300, and a
 rack can deliver and cool only so many of them. The watts are spent on the
 same four kinds of circuit, and not evenly: by the figures of
-[Energy per Operation](19_chapter_computational-performance.md#subsec_hw-energy), reading 64 bits from off-chip memory takes about
+[Energy per Operation](05_computational-performance.md#subsec_hw-energy), reading 64 bits from off-chip memory takes about
 as much energy as 500 multiplications. How many bytes a design moves per
 FLOP therefore decides where its watts go. A chip that reaches its limit has
 one remedy, which is to lower its clock. We shall catch our own card doing
@@ -412,7 +412,7 @@ Table: Kinds of memory an accelerator can use, with the values of the chips… l
 comparison. None of them is best at everything. Each exists because it is
 best at one thing.
 
-Kinds of memory an accelerator can use, with the values of the chips in our table (retrieved November 2026) and of [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes). A dash means that the page we read states no figure. Cost per GB is a rank, 1 the most expensive.
+Kinds of memory an accelerator can use, with the values of the chips in our table (retrieved November 2026) and of [The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes). A dash means that the page we read states no figure. Cost per GB is a rank, 1 the most expensive.
 
 <a id="tab_lm_hw_memmenu" name="tab_lm_hw_memmenu"></a>
 
@@ -435,7 +435,7 @@ that must hold much and move little. SRAM on the die has no wires to count:
 its bandwidth is whatever the logic around it can absorb, and its capacity
 is whatever area is left.
 
-The HBM row can be checked with the rule of [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes), that
+The HBM row can be checked with the rule of [The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes), that
 bandwidth is the number of wires times the rate per wire. In the generations
 up to HBM3e, a stack talks to the processor over 1,024 data wires, and HBM4
 doubles that number. Dividing a chip's memory bandwidth by its number of
@@ -478,7 +478,7 @@ about a design. Their ratios say what the design favors, and three of them
 matter.
 
 The *ridge point* $R = P / \beta$, in FLOP per byte, is the arithmetic a
-chip can do in the time it reads one byte ([Section 13.1](19_chapter_computational-performance.md#sec_perf_model) wrote it
+chip can do in the time it reads one byte ([Section 13.1](05_computational-performance.md#sec_perf_model) wrote it
 $I^\ast$). An operation must do at least $R$ FLOPs with every byte it moves, or
 the arithmetic units wait for memory. The ridge point is 164 FLOP/byte on
 the RTX 4090 and 295 on the H100.
@@ -559,7 +559,7 @@ the next subsection derives.
 
 Now look at the scale of the horizontal axis. Every part with off-chip
 memory lies between 15 and 39 ms, although the capacities differ by more
-than a factor of ten. [Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads) found sweep times
+than a factor of ten. [Workloads on the Roofline](05_computational-performance.md#subsec_hw-two-workloads) found sweep times
 near 20 ms for four GPUs. Across four vendors and six years of parts the
 sweep time stays within a factor of three. Then look at the strip. It holds
 two HBM parts whose vendors state no 16-bit rate, the MI455X and Trainium3,
@@ -576,7 +576,7 @@ datasheet, and it would be the same if the chip had never been powered on.
 #### The Sweep-Time Floor <a id="subsec_lm_hw_sweep_floor" name="subsec_lm_hw_sweep_floor"></a>
 
 Why should decoding care about the sweep time?
-[Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads) answered for one stream: if the weights
+[Workloads on the Roofline](05_computational-performance.md#subsec_hw-two-workloads) answered for one stream: if the weights
 fill the card, each token reads $C$ bytes and takes $C / \beta$. One stream
 on a full card is a rare way to run a GPU, though. A server batches many
 users, each with a cache of its own. Does batching escape the bound?
@@ -752,7 +752,7 @@ statement of the best case, and a chip in a server runs at whatever clock,
 temperature and power limit it finds there. So we measure. The object is one
 card of *the box*, as this chapter calls the machine this book is built on:
 four RTX 4090 cards in one PCIe server (Figure: Our machine, as reported by `nvidia-smi topo`: four RTX 4090s in…). We
-climb the memory hierarchy of [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes) level by level, then
+climb the memory hierarchy of [The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes) level by level, then
 the number formats, and compare each result with its datasheet figure.
 Microbenchmarks of this kind are an established way to dissect a GPU
 (Abdelkhalik et al., 2022; Luo et al., 2024). Ours are small
@@ -795,7 +795,7 @@ d2l.show_env(env)
 
 Two lines matter later. The power limit of 450 W is a setting: it can be
 moved between 150 and 510 W. And the highest clock the card may choose, 3.12
-GHz, lies well above the 2.52 GHz at which [The GPU](19_chapter_computational-performance.md#subsec_hw-gpu) computed
+GHz, lies well above the 2.52 GHz at which [The GPU](05_computational-performance.md#subsec_hw-gpu) computed
 the datasheet peaks. Which clock the card does choose depends on the load,
 as we shall see. The PCIe line shows the link to the host idling at its
 slowest generation. Nothing in this section uses that link.
@@ -806,7 +806,7 @@ We begin with memory. Two kernels stream an array of fp32 numbers: a read
 sums it, and a copy writes it to a second array. The copy moves every byte
 twice, once in and once out, and we count both. Quoted bandwidths differ by
 a factor of two when this is left unsaid. We vary the *working set*, the
-size of the array, from 256 KiB to 4 GiB, because [Section 13.1](19_chapter_computational-performance.md#sec_perf_model)
+size of the array, from 256 KiB to 4 GiB, because [Section 13.1](05_computational-performance.md#sec_perf_model)
 warned that operands small enough for the L2 cache can exceed $\beta$. On
 this card the L2 cache has 72 MB (72 MiB, by the card's own report). By how
 much such operands exceed $\beta$ is the question. The curve of rate against
@@ -892,7 +892,7 @@ the compute roof of the format it runs in. We time it in five formats. fp32
 runs on the ordinary arithmetic units. tf32 runs on the tensor cores, with
 fp32 numbers in memory and a 10-bit mantissa in the multiplier. bf16 and
 fp16 are the two 16-bit formats, and fp8 stores one byte per number.
-[The GPU](19_chapter_computational-performance.md#subsec_hw-gpu) derived the datasheet peaks of this card from its
+[The GPU](05_computational-performance.md#subsec_hw-gpu) derived the datasheet peaks of this card from its
 clock: 82.6 TFLOP/s for fp32 and tf32, 165 for the 16-bit formats and 330
 for fp8. It called the last figure nominal, because nothing in that chapter
 exercised it. Here we exercise it.
@@ -1034,7 +1034,7 @@ load before it issues the next receives four bytes every 220 ns from DRAM,
 which is 18 megabytes per second, on a card that streams 950 gigabytes per
 second. The factor of fifty thousand between the two rates is the loads that
 a streaming kernel keeps in flight: 950 GB/s times 220 ns is about 210 KB
-underway at any moment, the quantity that [The GPU](19_chapter_computational-performance.md#subsec_hw-gpu) estimated
+underway at any moment, the quantity that [The GPU](05_computational-performance.md#subsec_hw-gpu) estimated
 with Little's law. It is also the likely reason for the left end of the
 read curve: a kernel with few loads underway is bound by latency and not by
 bandwidth. On a GPU, bandwidth is a property of the card, and latency is
@@ -1155,7 +1155,7 @@ on an A100 are a prediction that one run will settle.
        change? What does change, and what does a user gain who has the card
        to herself?
 
-1. <a id="ex_lm_hw_accel-half-peak" name="ex_lm_hw_accel-half-peak"></a>[code] **The half-peak working set.** [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes) modeled a
+1. <a id="ex_lm_hw_accel-half-peak" name="ex_lm_hw_accel-half-peak"></a>[code] **The half-peak working set.** [The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes) modeled a
    transfer of $n$ bytes as $t(n) = \alpha + n / \beta$, which reaches half
    of the peak bandwidth at $n\_{1/2} = \alpha \beta$.
     1. Time `d2l.hw_copy_bench(n, 'copy', graph=False)` for $n$ from 4 KiB
@@ -1218,10 +1218,10 @@ on an A100 are a prediction that one run will settle.
 ## Kernels, Tiles and Fusion <a id="sec_lm_kernels" name="sec_lm_kernels"></a>
 
 The fastest code in this book so far was written by somebody else. In
-[Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale) we derived the blockwise online softmax,
+[Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale) we derived the blockwise online softmax,
 wrote it as a Python loop over chunks of keys, and then timed the
 framework's fused FlashAttention kernel against our loop without opening it.
-In [Section 13.3](19_chapter_computational-performance.md#sec_compilation) we watched a compiler merge a chain of
+In [Section 13.3](05_computational-performance.md#sec_compilation) we watched a compiler merge a chain of
 elementwise operations into one kernel, and read that tiled kernels such as
 FlashAttention are still written by hand. The previous section gave us a
 reason to look inside at last. One large matrix product, it found, runs at
@@ -1276,7 +1276,7 @@ import triton.language as tl
 We need two attention shapes. The reference model has 18 layers of width
 768. Each layer has 12 query heads of dimension 64, and every three of them
 share one of 4 key–value heads. This is the grouped-query attention of
-[Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction), and we give the model a batch of 8
+[Shrinking the KV Cache](03_transformers-01-the-transformer-block.md#sec_kv-cache-reduction), and we give the model a batch of 8
 sequences.
 
 Qwen3-8B, the open model of the previous section, has 32 query heads and 8
@@ -1301,7 +1301,7 @@ d2l.attention_shapes(shapes, seq,
 One head's keys and values occupy 1 MiB for the reference model and 2 MiB
 for Qwen3-8B, a few percent of the 72 MiB cache.
 
-Now recall the online softmax of [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale). For each
+Now recall the online softmax of [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale). For each
 query it keeps three running statistics: the largest score seen so far, $m$,
 the sum $s$ of the exponentials $e^{a\_j - m}$ of the scores, and the sum
 $\mathbf{o}$ of the values weighted by them. When a new block of scores
@@ -1321,7 +1321,7 @@ query, and no row of the score matrix was ever needed whole. Every version
 of attention in this section runs this recurrence. They differ only in where
 the scores live while it runs.
 
-Our first version is the `chunked_attention` of [A Chunked Implementation](16_chapter_attention-02-positional-information.md#subsec_attn-chunked),
+Our first version is the `chunked_attention` of [A Chunked Implementation](02_attention-02-positional-information.md#subsec_attn-chunked),
 extended to a batch and to grouped heads. It walks through the keys in
 chunks of 512. The query heads that share a key–value head are stacked as
 rows against it, so no key is copied. The two products of each chunk run in
@@ -1399,7 +1399,7 @@ changed. The loop launches 167 kernels per call, the compiled loop 19, and
 the library one.
 
 It is tempting to blame the launches. They are the smaller part: at the 10
-to 100 µs of host time that [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes) reported for an eager
+to 100 µs of host time that [The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes) reported for an eager
 operation, 167 launches account for at most a sixth of the 105 ms. The
 larger part is what each of those kernels does with memory. One chunk of
 scores for this batch has $8 \cdot 4 \cdot 12{,}288 \cdot 512$ entries,
@@ -1410,7 +1410,7 @@ chunk and 90 GB per call. At the 950 GB/s that the previous section measured
 for this card, moving 90 GB takes 95 ms. The loop is, in effect, a program
 for moving scores that does some arithmetic on the side.
 
-This was the diagnosis of [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale): chunking bounds
+This was the diagnosis of [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale): chunking bounds
 the memory that the loop allocates and leaves its traffic unchanged. The
 fused kernel computes the same scores and sends none of them to memory. How
 does it arrange that? Can we write such a kernel ourselves? And if we can,
@@ -1420,7 +1420,7 @@ what keeps it at 146 TFLOP/s on a card whose datasheet says 165?
 
 A GPU kernel is one function that many independent *programs* execute at the
 same time. (CUDA calls them thread blocks.) Recall from
-[The GPU](19_chapter_computational-performance.md#subsec_hw-gpu) that the RTX 4090 has 128 SMs, that an SM runs
+[The GPU](05_computational-performance.md#subsec_hw-gpu) that the RTX 4090 has 128 SMs, that an SM runs
 threads in warps of 32, and that its tensor cores multiply small tiles of
 numbers in one instruction. A program is a handful of warps on one SM. It
 owns one piece of the output, a tile, and it does three things. It loads the
@@ -1479,7 +1479,7 @@ $$
 
 and for a square tile of side $T$ it is $T / b\_\textrm{el}$. The depth of
 the slab has cancelled, so how finely a kernel slices $K$ does not enter.
-The formula has a familiar shape. [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) found that the
+The formula has a familiar shape. [Section 13.1](05_computational-performance.md#sec_perf_model) found that the
 intensity of a whole matrix product is governed by the smallest of its
 dimensions. A tile is a small matrix product, and it obeys the same rule
 with the sides of the tile in place of those of the matrix: every number
@@ -1750,7 +1750,7 @@ programming. We write the code of one program; its variables are tiles of
 numbers that live in registers; the compiler distributes every tile over the
 threads of the program and emits the instructions for the tensor cores.
 Triton ships with PyTorch, whose own compiler generates Triton code for the
-kernels it fuses ([Section 13.3](19_chapter_computational-performance.md#sec_compilation)). Six notions are enough to read
+kernels it fuses ([Section 13.3](05_computational-performance.md#sec_compilation)). Six notions are enough to read
 every kernel in this chapter.
 
 - **Program.** A kernel is launched on a grid of programs,
@@ -1781,7 +1781,7 @@ lose are the instructive ones.
 #### An RMSNorm Kernel <a id="subsec_lm_hw_rmsnorm" name="subsec_lm_hw_rmsnorm"></a>
 
 Our first kernel is RMSNorm, the normalization of
-[Section 11.1](17_chapter_transformers-01-the-transformer-block.md#sec_transformer-block): every row $\mathbf{x}$ of $d$ numbers is
+[Section 11.1](03_transformers-01-the-transformer-block.md#sec_transformer-block): every row $\mathbf{x}$ of $d$ numbers is
 divided by the root of its mean square and multiplied by a vector of gains,
 $\mathbf{y} = \boldsymbol{\gamma} \odot \mathbf{x} / \sqrt{\mathrm{mean}(\mathbf{x}^2) + \epsilon}$.
 It is the simplest kernel that still has something to fuse, a reduction over
@@ -2193,7 +2193,7 @@ one for the scores and one for the weighted values of each of the eight
 chunks. The other three are kernels that Inductor generated, and between
 them they hold the softmax arithmetic of all eight chunks: the mask, the
 maxima, the exponentials, the sums and the rescaling. This is fusion as
-[Section 13.3](19_chapter_computational-performance.md#sec_compilation) described it, and it removes most of the traffic
+[Section 13.3](05_computational-performance.md#sec_compilation) described it, and it removes most of the traffic
 of the eager loop. But look at what it implies. A reduction kernel that
 serves eight chunks needs the scores of all eight at once. The compiled
 program therefore computes all the scores first, 3.2 GB of them in bf16 at
@@ -2393,7 +2393,7 @@ can help a product with one row.
        quantization matters less for this kernel than for the fixed tile of
        a matrix product.
 
-1. <a id="ex_lm_hw_kernels-backward" name="ex_lm_hw_kernels-backward"></a>**The backward pass.** [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale) noted that
+1. <a id="ex_lm_hw_kernels-backward" name="ex_lm_hw_kernels-backward"></a>**The backward pass.** [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale) noted that
    FlashAttention stores only the log-normalizer $m + \log s$ of every query
    and recomputes the scores during backpropagation.
     1. Given the gradient with respect to the output, write the gradients
@@ -2447,12 +2447,12 @@ can help a product with one row.
 A language model meets a GPU in three ways. It is trained on it, it reads a
 prompt on it, and it writes on it, one token at a time. We know something
 about each. Training is large matrix products, and so is reading a prompt,
-which [Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads) called *prefill*: both run on the
+which [Workloads on the Roofline](05_computational-performance.md#subsec_hw-two-workloads) called *prefill*: both run on the
 compute roof, at the peak arithmetic rate of the chip. Writing, or *decode*,
 for one user is limited by memory bandwidth, because every token reads every
 weight. Batching helps. A chip has a *ridge point*, the number of FLOPs that
 it can perform in the time it reads one byte, which is 164 for an RTX 4090.
-[Section 13.1](19_chapter_computational-performance.md#sec_perf_model) applied one weight matrix to a batch of tokens and
+[Section 13.1](05_computational-performance.md#sec_perf_model) applied one weight matrix to a batch of tokens and
 found that the product turns compute-bound between a batch of 128 and one
 of 256, as the ridge point predicts. And [Section 22.2](#sec_lm_kernels) has just
 shown how much care a kernel needs to reach the compute roof, and that all
@@ -2581,7 +2581,7 @@ class ServingModel:  #@save
 First the parameters. Each layer has four attention projections and a gated
 MLP of three matrices. With grouped-query attention the keys and values have
 fewer heads than the queries, 8 against 32 in Qwen3-8B. A mixture of experts
-([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)) replaces the MLP by $E$ smaller ones and a router that
+([Section 11.7](03_transformers-02-scaling-laws.md#sec_moe)) replaces the MLP by $E$ smaller ones and a router that
 sends each token to $K$ of them. `n_params` therefore returns two counts:
 every parameter that the model holds, and the parameters that one token
 uses. For a dense model the two agree. The branches for latent attention and
@@ -2636,7 +2636,7 @@ Qwen3-8B. The bytes read have the cell after this one to themselves.
 
 A fourth kind of byte belongs to the context and not to the model. The
 key–value cache holds a key and a value for every layer, key–value head and
-token ([Memory Capacity and the Hardware Roofline](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-memory)):
+token ([Memory Capacity and the Hardware Roofline](03_transformers-01-the-transformer-block.md#subsec_kv-cache-memory)):
 $k\_\textrm{KV} = 2\\, n\_\textrm{layers} H\_\textrm{kv}\\, d\_h\\, b\_\textrm{el}$
 bytes per token for $H\_\textrm{kv}$ heads of width $d\_h$ at $b\_\textrm{el}$
 bytes per number. (That section wrote $L$ for the number of layers. In this
@@ -2777,7 +2777,7 @@ chip.
 
 The FLOPs are familiar: about $6N$ per token for $N$ matrix parameters,
 $2N$ in the forward and $4N$ in the backward pass
-([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), plus attention. We take the count from
+([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)), plus attention. We take the count from
 `flops_per_token` of [Section 21.2](05_pretraining.md#sec_lm_reference_model), with causal attention
 counted at half, and correct it in two places for what our benchmark runs:
 an untied input embedding is a lookup, and the chunked loss computes the
@@ -2787,7 +2787,7 @@ The state is counted per parameter. Weights, gradients and both moments of
 AdamW in bf16 take 8 bytes. The mixed recipe keeps the weights and gradients
 in bf16 and adds master weights and both moments in fp32, which makes
 $2 + 2 + 4 + 4 + 4 = 16$ bytes per parameter
-(Rajbhandari et al., 2020). ([Memory of a Training Step](19_chapter_computational-performance.md#subsec_mp-anatomy)
+(Rajbhandari et al., 2020). ([Memory of a Training Step](05_computational-performance.md#subsec_mp-anatomy)
 counted 18, because its recipe keeps the gradients in fp32 as well.) The two
 are different algorithms. A bf16 weight cannot absorb an update much smaller
 than a hundredth of its own size, and the master copy exists to keep such
@@ -2934,7 +2934,7 @@ as long as the slower of its arithmetic and its memory traffic.
 
 A step serves $b$ sequences, each with $L$ tokens of context, and produces
 one new token for each of them. (We write $b$ for the batch, which
-[Section 13.1](19_chapter_computational-performance.md#sec_perf_model) called $B$.) The arithmetic is $b$ tokens times the
+[Section 13.1](05_computational-performance.md#sec_perf_model) called $B$.) The arithmetic is $b$ tokens times the
 matrix parameters, $2 N\_\textrm{act}\\, b$ FLOPs. The memory traffic is what
 [The Sweep-Time Floor](#subsec_lm_hw_sweep_floor) counted: the weights once, $W$ bytes
 whatever the batch, and for each sequence its own cache of
@@ -2957,7 +2957,7 @@ in the notation. The formula writes $W$ twice, although a step of Qwen3-8B
 reads 15.1 GB and the card holds 16.4 GB. The difference is the embedding
 table of 1.2 GB, and the code keeps the two apart. At $b = 1$ the arithmetic
 is negligible and the formula reduces to the single-stream bound of
-[Workloads on the Roofline](19_chapter_computational-performance.md#subsec_hw-two-workloads), the bytes per token divided by $\beta$.
+[Workloads on the Roofline](05_computational-performance.md#subsec_hw-two-workloads), the bytes per token divided by $\beta$.
 The formula is worth remembering, since later chapters build on it.
 Yuan et al. (2024) survey the same roofline view of inference
 across many models and chips.
@@ -2975,7 +2975,7 @@ The formula also takes a common phrase apart. "Decode is memory-bound" is
 true, and it means two different things. At a small batch the memory in
 question is the weights, and batching shares them, since one read serves
 every sequence. At a long context it is the caches, and batching shares
-nothing ([Batched Decoding](17_chapter_transformers-01-the-transformer-block.md#subsec_kv-cache-batching)). The first kind of memory-bound
+nothing ([Batched Decoding](03_transformers-01-the-transformer-block.md#subsec_kv-cache-batching)). The first kind of memory-bound
 decode gets cheaper per token with every user who joins. The second does
 not.
 
@@ -3033,7 +3033,7 @@ sequences whose leftovers add up to $W$.
 Take no context at all, $L = 0$, and bf16 weights. The step reads two bytes
 for each of the $N\_\textrm{act}$ parameters, so $W = 2 N\_\textrm{act}$ and
 $b^\ast = R$. The batch at which decode turns compute-bound is the ridge point,
-counted in sequences. [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) found this turn for one
+counted in sequences. [Section 13.1](05_computational-performance.md#sec_perf_model) found this turn for one
 matrix, between a batch of 128 and one of 256, and it now holds for a whole
 model. With enough context, on the other hand, nothing is left over. Beyond
 the critical context
@@ -3057,7 +3057,7 @@ The budget is spent after about 630 tokens.
 `L_crit` and `b_star` compute the two quantities, and `max_batch` above gave
 the wall. Since $L\_\textrm{crit}$ is inversely proportional to
 $k\_\textrm{KV}$, a cache a tenth the size moves it tenfold, which is one of
-the reasons for the cache compression of [Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction).
+the reasons for the cache compression of [Shrinking the KV Cache](03_transformers-01-the-transformer-block.md#sec_kv-cache-reduction).
 
 <a id="workload-hardware-b-star" name="workload-hardware-b-star"></a>
 
@@ -3135,7 +3135,7 @@ one number for a dense model: 8.2 billion parameters held, 7.6 billion
 multiplied, and two bytes read for each of the latter. A mixture of experts
 pulls them apart, and that is its purpose. All experts must be held, so the
 total parameters set the capacity. A token is multiplied with $K$ experts
-only, so the active parameters set the FLOPs ([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)). The bytes
+only, so the active parameters set the FLOPs ([Section 11.7](03_transformers-02-scaling-laws.md#sec_moe)). The bytes
 of a step fall between the two, at a place that depends on the batch,
 because different tokens choose different experts.
 
@@ -3242,7 +3242,7 @@ the rate of the largest copy among the bandwidth measurements of
 [Measurements of One Chip](#subsec_lm_hw_measure), with read and write both counted.
 $\alpha\_k$ is the fixed cost of one kernel inside a CUDA graph: the
 intercept of the line $t(s) = \alpha + s / \beta$ of
-[The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes), fitted by least squares to the copy times against
+[The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes), fitted by least squares to the copy times against
 their sizes.
 
 <a id="workload-hardware-hw-calibrate" name="workload-hardware-hw-calibrate"></a>
@@ -3692,7 +3692,7 @@ number of chips. (In software, a step that verifies several drafted tokens
 moves it as well.) At long contexts the line is short, because
 $b\_\textrm{max}$ is a handful of sequences. More capacity lengthens it,
 which is the case for parts with very large memory, and so does a smaller
-cache per token ([Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction)).
+cache per token ([Shrinking the KV Cache](03_transformers-01-the-transformer-block.md#sec_kv-cache-reduction)).
 
 A chip chosen for training, finally, is chosen for its FLOP/s and its
 network links. A dense model that fits one node leaves both largely unused
@@ -3712,7 +3712,7 @@ a model with the architecture of DeepSeek-V3 (Liu et al., 2024),
 with 8-bit weights and cache on eight chips, at 45 tokens per second per
 user and a context of about 8,700 tokens. That architecture is a mixture of
 experts with a shared expert and with multi-head latent attention, the
-compressed cache of [Shrinking the KV Cache](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache-reduction), and the extra branches
+compressed cache of [Shrinking the KV Cache](03_transformers-01-the-transformer-block.md#sec_kv-cache-reduction), and the extra branches
 of `n_params` and `kv_bytes_per_token` exist for it.
 
 <a id="workload-hardware-other-chips" name="workload-hardware-other-chips"></a>
@@ -3956,7 +3956,7 @@ A training step is not such a program. It reads every weight and rewrites
 the whole state of the optimizer, step after step, and a GPU that waits for
 bytes computes nothing. Which bytes of a workload may live one tier down
 without stalling the GPU, and which may not? The idea of this section is the
-roofline of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), used once more: a byte may live across
+roofline of [Section 13.1](05_computational-performance.md#sec_perf_model), used once more: a byte may live across
 a link if the GPU has enough arithmetic to do while the byte is on its way.
 This one comparison will decide three cases for us: whether the state of an
 optimizer may live in host memory, whether the weights of a chat server
@@ -4032,7 +4032,7 @@ drives and object stores decide what may be parked or stored there.
 
 ### A Ladder of Tiers <a id="subsec_lm_hw_tier_ladder" name="subsec_lm_hw_tier_ladder"></a>
 
-[The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes) ranked the data paths of one GPU on two ladders,
+[The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes) ranked the data paths of one GPU on two ladders,
 one for bandwidth (Figure: Bandwidth of the data paths that a training job uses, late 2026) and one for latency
 (Figure: Latencies on a logarithmic scale), and explained their steps by one rule: each
 step away from the chip leaves fewer wires. We take the ladders as given
@@ -4097,7 +4097,7 @@ $16 \times 16 \times 128/130 / 8 = 31.5$ GB/s per direction. That is the
 table's row, and it is a ceiling.
 
 How much of it a copy gets depends first on the host buffer. As
-[The Host](19_chapter_computational-performance.md#subsec_hw-cpu) explained, the copy engines of a GPU read host
+[The Host](05_computational-performance.md#subsec_hw-cpu) explained, the copy engines of a GPU read host
 memory directly only if its pages are *pinned*, that is, locked in place by
 the operating system. A copy from ordinary *pageable* memory makes a
 detour: the driver first copies the bytes into a pinned buffer of its own.
@@ -4137,7 +4137,7 @@ def hw_h2d_bench(nbytes, pinned=True, direction='h2d', numa=None,  #@save
 ```
 
 A copy also has a fixed cost: a call into the driver, a command for the
-copy engine, an event that signals the end. [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes) gave
+copy engine, an event that signals the end. [The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes) gave
 the model for this. A transfer of $s$ bytes takes
 
 $$
@@ -4291,7 +4291,7 @@ direction. That is the cost of the driver's extra copy, which also occupies
 a CPU core while it runs. The assertion in the cell records the order. A
 plain `.to(device)` on an ordinary tensor is the solid orange curve, and a
 benchmark that uses only pinned buffers flatters every program that does
-not. The single copy that we timed in [The Host](19_chapter_computational-performance.md#subsec_hw-cpu) read about 23
+not. The single copy that we timed in [The Host](05_computational-performance.md#subsec_hw-cpu) read about 23
 GB/s for pinned memory, from a buffer that had just been written.
 
 One card is not the machine. A server trains with all of its GPUs at once,
@@ -4518,7 +4518,7 @@ $$
 
 The product $\alpha\beta$ is a size, the number of bytes that the tier
 could have delivered during its own latency. A read of that size gets half
-of the bandwidth; it is the $n\_{1/2}$ of [The Memory Hierarchy](19_chapter_computational-performance.md#subsec_hw-bytes). Half is
+of the bandwidth; it is the $n\_{1/2}$ of [The Memory Hierarchy](05_computational-performance.md#subsec_hw-bytes). Half is
 a poor target. Solving $\eta(s) = 0.9$ gives
 
 $$
@@ -4622,12 +4622,12 @@ $$
 <a id="eq_lm_hw_offload_overlap" name="eq_lm_hw_offload_overlap"></a>
 
 We call this the *offload condition*. Its right-hand side is the ridge
-point of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model) with the link in the place of the chip's
+point of [Section 13.1](05_computational-performance.md#sec_perf_model) with the link in the place of the chip's
 memory: the number of FLOPs that the GPU can perform while one byte crosses
 the link. Its left-hand side is a property of the workload, the FLOPs that
 it performs for each byte it moves. State may live across a link when the
 work done per byte that crosses exceeds the ridge of the link. An exercise
-of [Section 13.2](19_chapter_computational-performance.md#sec_hardware) asked for the ridge of a link. Here the ridge
+of [Section 13.2](05_computational-performance.md#sec_hardware) asked for the ridge of a link. Here the ridge
 decides something.
 
 For the box the ridge is quickly computed. In
@@ -4875,7 +4875,7 @@ Activations lie between the optimizer's state and the weights. A layer
 writes them in the forward pass and reads them once, in the backward pass
 of the same step, so every byte that is kept in host memory crosses the
 link twice. A block keeps about $20d$ values per token for the backward
-pass, where $d$ is the width of the model ([Memory of a Training Step](19_chapter_computational-performance.md#subsec_mp-anatomy)),
+pass, where $d$ is the width of the model ([Memory of a Training Step](05_computational-performance.md#subsec_mp-anatomy)),
 and in bf16 each value has two bytes. The bytes and the FLOPs of a step
 thus grow together with its tokens, and no step is long enough to help.
 What decides is the model: the FLOPs per byte grow with its width. For
@@ -5290,7 +5290,7 @@ token text pretraining is never bound by storage.
 
 ## Data Paths inside a Server <a id="sec_lm_server_paths" name="sec_lm_server_paths"></a>
 
-When we trained on four GPUs in [Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise), the cards
+When we trained on four GPUs in [Section 13.6](05_computational-performance.md#sec_multi_gpu_concise), the cards
 exchanged their gradients at about 2.4 GB/s. The same cards sit in PCIe
 slots whose wires carry more than 30 GB/s in each direction, and
 [The Host Link](#subsec_lm_hw_host_link) has just measured a copy between pinned
@@ -5551,7 +5551,7 @@ units that transfer blocks of memory across PCIe or NVLink without occupying
 a single SM, and a plain copy between devices is their work. A library may
 instead move data with a kernel, whose threads on the SMs load bytes on one
 side of a link and store them on the other. NCCL, the library behind every
-all-reduce of [Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise), does so, as we saw there
+all-reduce of [Section 13.6](05_computational-performance.md#sec_multi_gpu_concise), does so, as we saw there
 (Hu et al., 2025): a kernel can add the arriving numbers to
 its own while it moves them, which is what a reduction needs. Nothing
 guarantees that the two ways are equally fast. On the box the difference
@@ -5579,7 +5579,7 @@ a latency $\alpha$ in seconds plus the bytes divided by a bandwidth $\beta$
 in bytes per second. [The Host Link](#subsec_lm_hw_host_link) fitted this line to
 the host link, to a drive and to an object store. It is the
 latency–bandwidth model (Hockney, 1994), which
-[Communication Cost and Scaling](19_chapter_computational-performance.md#subsec_mg-accounting) applied to one all-reduce. That section
+[Communication Cost and Scaling](05_computational-performance.md#subsec_mg-accounting) applied to one all-reduce. That section
 wrote $\beta\_\textrm{link}$ for the time per byte, and our $\beta$ is its
 inverse. The product of the two parameters is a size. A message of
 $n\_{1/2} = \alpha\beta$ bytes spends half of its time on the fixed cost
@@ -5677,7 +5677,7 @@ bytes per GPU that takes a time $t$, the *algorithm bandwidth* is $S / t$.
 It falls as GPUs are added even when no link slows down, because each GPU
 then exchanges a larger part of its message with others. The *bus
 bandwidth* corrects for that. We used it for two cards in
-[Communication Cost and Scaling](19_chapter_computational-performance.md#subsec_mg-accounting), and here is where its factor comes from. It
+[Communication Cost and Scaling](05_computational-performance.md#subsec_mg-accounting), and here is where its factor comes from. It
 multiplies the algorithm bandwidth by the number of bytes that the link of
 each GPU carries per byte of the message. For $k$ GPUs,
 
@@ -5696,7 +5696,7 @@ $$
 <a id="eq_lm_hw_busbw" name="eq_lm_hw_busbw"></a>
 
 The first factor is the traffic of the ring all-reduce of
-[Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring), in which every GPU sends $2(k-1)S/k$ bytes. In the
+[Ring Allreduce](05_computational-performance.md#subsec_mg-ring), in which every GPU sends $2(k-1)S/k$ bytes. In the
 other three collectives a GPU sends or receives $(k-1)S/k$ bytes. The
 definition is chosen so that a collective whose time is set by the GPUs' own
 links reads as the rate of one link, for every operation and every $k$. Keep
@@ -5775,7 +5775,7 @@ at 2 to 4 GB/s. The dashed line marks one pinned copy between host memory
 and a card, the 25 GB/s of [The Host Link](#subsec_lm_hw_host_link), and the staged
 copies of the heat map ran below it. On the same wires, between the same
 cards, a collective moves bytes six to ten times more slowly than a plain
-copy. This is the 2.4 GB/s of [Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise) again, now
+copy. This is the 2.4 GB/s of [Section 13.6](05_computational-performance.md#sec_multi_gpu_concise) again, now
 for every placement and operation, and the plot adds what one number could
 not say: the wire is not what limits NCCL on this machine.
 
@@ -5837,7 +5837,7 @@ copies above, these collectives, and the runs of the next cell. A host
 bridge that both directions of a pair's traffic have to share is consistent
 with all three.
 
-What holds the plateau down? In [Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise) we met a
+What holds the plateau down? In [Section 13.6](05_computational-performance.md#sec_multi_gpu_concise) we met a
 suspect and a way to question it. The suspect is the way NCCL moves the
 bytes: its kernels load and store through the shared buffer with threads on
 the SMs, whereas the plain copy was done by the copy engines. The way to
@@ -5875,7 +5875,7 @@ bridge therefore belongs to the path and not to NCCL.
 It would be pleasant to end by recommending the setting. We cannot. With the
 version of PyTorch that this book uses, it deadlocks distributed training
 when an all-reduce overlaps with the backward pass
-([Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise)). Treat it as an instrument that shows
+([Section 13.6](05_computational-performance.md#sec_multi_gpu_concise)). Treat it as an instrument that shows
 where the time goes, and never as a setting for a training job. The fits
 of the table are stored with the recorded run, and later sections of this
 chapter read them with `d2l.box_alpha_beta` wherever a formula needs the
@@ -6206,7 +6206,7 @@ the box at its best placement, and about 8 ms at the rate of NVLink.
 
 Is two thirds of a second much? Compare it with the arithmetic of the same
 pass. A forward pass costs about two FLOPs per parameter and token
-([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)), which for the 8.2 billion parameters of this
+([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)), which for the 8.2 billion parameters of this
 model and 4,096 tokens is about 65 TFLOP. One card multiplies at no more
 than about 160 TFLOP/s in bf16 ([Section 22.1](#sec_lm_accelerator_design)), so two
 cards that shared the work would need at least 0.2 s each. The count is
@@ -6224,7 +6224,7 @@ exchange can overlap with the backward pass, so it is the axis to send from
 server to server. On the box no axis has a fast link. Even data
 parallelism, the most tolerant of them, lost about a fifth of the
 throughput of four cards to communication in
-[Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise).
+[Section 13.6](05_computational-performance.md#sec_multi_gpu_concise).
 
 We can now answer the questions of the opening for a server that we have
 never seen. Which of its GPUs exchange data quickly? Those that
@@ -6508,7 +6508,7 @@ A cluster, then, has two networks. One moves hundreds of gigabytes per
 second between the chips of a small group, the other tens of gigabytes per
 second between the groups. The idea of this section is that the border
 between the two decides the layout of a training job. Each way of splitting
-a model over chips ([Three Ways to Split](19_chapter_computational-performance.md#subsec_mg-splitting)) exchanges a countable
+a model over chips ([Three Ways to Split](05_computational-performance.md#subsec_mg-splitting)) exchanges a countable
 number of bytes for every FLOP it computes, and that number says on which
 side of the border the split can live. We describe each network by the few
 numbers that matter, ask what a single machine can measure of one, and then
@@ -6521,7 +6521,7 @@ other over dedicated links of hundreds of gigabytes per second, without
 passing through a network card. The name records how such a system grows:
 up, by making one machine larger. For years the machine was the node of the
 opening, eight GPUs on one board joined by NVLink
-switches ([Links between GPUs](19_chapter_computational-performance.md#subsec_hw-interconnects) quoted NVLink's rates). Recent
+switches ([Links between GPUs](05_computational-performance.md#subsec_hw-interconnects) quoted NVLink's rates). Recent
 systems extend the domain from a board to a rack and beyond.
 
 For the purposes of this section three numbers describe a domain: how many
@@ -6835,7 +6835,7 @@ floor = d2l.loopback_sweep(backend='gloo', ranks=(2, 4), max_bytes=2**24)
 The kernel's path, driven from Python, takes about 40 µs for a round trip,
 20 µs for each direction. The gloo all-reduce takes 340 µs on two ranks and
 1.1 ms on four. A ring all-reduce on $k$ ranks runs $2(k-1)$ steps one after
-the other ([Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring)), two steps on two ranks and six on
+the other ([Ring Allreduce](05_computational-performance.md#subsec_mg-ring)), two steps on two ranks and six on
 four, so gloo spends 170 to 190 µs per step. Its latency grows with the
 number of steps, and each step costs eight to nine times what the kernel
 needs to pass a message one way. The larger part of gloo's latency is gloo.
@@ -6904,8 +6904,8 @@ chips along several *axes*, and a large job uses several at once. Data
 parallelism copies the model to $k$ groups of chips, gives each a share of
 the batch and sums the gradients once per step. Pipeline parallelism cuts
 the stack of layers into $p$ stages on different chips. Tensor parallelism
-splits every weight matrix over $t$ chips ([Three Ways to Split](19_chapter_computational-performance.md#subsec_mg-splitting)).
-Expert parallelism, for a mixture of experts ([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)), places the
+splits every weight matrix over $t$ chips ([Three Ways to Split](05_computational-performance.md#subsec_mg-splitting)).
+Expert parallelism, for a mixture of experts ([Section 11.7](03_transformers-02-scaling-laws.md#sec_moe)), places the
 experts on $e$ chips and sends every token to the chips that hold its
 experts. The numbers $t$, $e$, $p$ and $k$ are the *degrees* of the axes.
 
@@ -6930,12 +6930,12 @@ pass (Shoeybi et al., 2019). The count has five steps.
 1. *The message.* For one token, the output of a layer has $d$ elements,
    where $d$ is the width of the model, of $b\_\textrm{el}$ bytes each.
 1. *The bytes sent.* In a ring all-reduce every chip sends $2(t-1)/t$ times
-   the message ([Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring)). Four all-reduces send
+   the message ([Ring Allreduce](05_computational-performance.md#subsec_mg-ring)). Four all-reduces send
    $8\\,\frac{t-1}{t}\\, d\\, b\_\textrm{el}$ bytes per chip, token and layer.
 1. *The time to send them.* A link that carries $\beta$ bytes per second in
    one direction needs these bytes divided by $\beta$.
 1. *The arithmetic.* Training costs 6 FLOPs per token for every parameter of
-   a weight matrix ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). A layer with
+   a weight matrix ([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)). A layer with
    $N\_\textrm{layer}$ such parameters costs $6 N\_\textrm{layer}$ FLOPs per
    token. Each chip does $1/t$ of them, at the rate $P\_\textrm{eff}$ that it
    achieves in training.
@@ -6958,7 +6958,7 @@ the bytes that it sends stay nearly the same. The second compares the bytes
 of an activation with the parameters of a layer. Since $N\_\textrm{layer}$
 grows as $d^2$, this factor falls as $1/d$: a wide model is easier to split
 than a narrow one. The third, $R\_\textrm{link}$, is the ridge point
-$P / \beta$ of [Section 13.1](19_chapter_computational-performance.md#sec_perf_model), there written $I^\ast$, with a link in
+$P / \beta$ of [Section 13.1](05_computational-performance.md#sec_perf_model), there written $I^\ast$, with a link in
 the place of the memory. It counts the FLOPs that the chip could have done
 while the link moved one byte. [The Offload Condition](#subsec_lm_hw_offload) computed it
 for the link between a GPU and host memory, where it decided which state
@@ -7558,7 +7558,7 @@ behind the same link is granted a smaller one.
        express $\rho\_\textrm{tp}$ through $c$ and $d$. A model with the same
        $c$ is twice as wide. Which degree of tensor parallelism gives it the
        ratio that Qwen3-8B has at degree 8?
-    1. Sharded training ([Section 13.7](19_chapter_computational-performance.md#sec_sharding)) runs two all-gathers and
+    1. Sharded training ([Section 13.7](05_computational-performance.md#sec_sharding)) runs two all-gathers and
        one reduce-scatter over the parameters in every step, 1.5 times the
        bytes of data parallelism. Write its ratio. To which of the two
        classes of axis in the table does it belong, and does it stay there
@@ -7681,7 +7681,7 @@ behind the same link is granted a smaller one.
 
 Whenever our four GPUs exchanged gradients, we called one function,
 `all_reduce`, and imagined one algorithm behind it, the ring of
-[Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring). In [Section 22.5](#sec_lm_server_paths) we went a step
+[Ring Allreduce](05_computational-performance.md#subsec_mg-ring). In [Section 22.5](#sec_lm_server_paths) we went a step
 further and summarized the whole call by two fitted numbers, a latency and a
 bandwidth: a fixed time for small messages and a rate for large ones. The
 two numbers served us well. A good fit makes it easy to forget that
@@ -7783,7 +7783,7 @@ the bytes that the busiest rank sends, because they all pass through one
 link of rate $\beta$. The rest of this subsection is this count, done four
 times.
 
-The ring we counted in [Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring), and with a latency in
+The ring we counted in [Ring Allreduce](05_computational-performance.md#subsec_mg-ring), and with a latency in
 [Collectives on the Box](#subsec_lm_hw_box_collectives). It runs a reduce-scatter and an
 all-gather of $G - 1$ steps each, and in every step each rank passes $S/G$
 bytes to its neighbor. Hence
@@ -8370,7 +8370,7 @@ bytes) and LL128 (128-byte lines of 120 data and 8 flag bytes). -->
 So far a collective was traffic on links. On the GPU it is a program. When
 PyTorch calls `all_reduce`, NCCL launches a kernel on every GPU, and the
 kernel runs on the SMs, the streaming multiprocessors that also run every
-matrix product ([The GPU](19_chapter_computational-performance.md#subsec_hw-gpu)). Its threads load numbers from the
+matrix product ([The GPU](05_computational-performance.md#subsec_hw-gpu)). Its threads load numbers from the
 tensor and from the buffer of the incoming link, add them, and store the
 result into the buffer of the outgoing link. We have met this kernel
 already. On the box, its copies through a shared buffer in host memory, and
@@ -8385,7 +8385,7 @@ its own block of threads on the GPU. These are the copies of the ring that
 we held against the hierarchical all-reduce. More channels move more bytes
 per second. They also take SMs and memory bandwidth away from whatever else
 the GPU is doing, which during training is the backward pass. We saw the
-effect in [Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise), where the computation slowed down
+effect in [Section 13.6](05_computational-performance.md#sec_multi_gpu_concise), where the computation slowed down
 while an all-reduce ran beside it, and it is the reason why
 [Parallelism Beyond One Node](07_parallelism.md#chap_lm_parallelism) cannot treat communication that overlaps with
 computation as free. NCCL is accordingly sparing with channels: a small
@@ -8968,7 +8968,7 @@ and every token would have cost a fraction of what it did. How busy a chip
 is therefore decides the cost of a token before the choice of chip, its
 clock or its price does.
 
-The two numerators need study as well. [Energy per Operation](19_chapter_computational-performance.md#subsec_hw-energy) counted
+The two numerators need study as well. [Energy per Operation](05_computational-performance.md#subsec_hw-energy) counted
 picojoules per operation and per byte. Here we measure the watts of a whole
 card, find that they depend on its clock, and ask what a power cap and a
 lower clock do to training and to decode. We then measure the joules of a
@@ -9045,7 +9045,7 @@ The card reports its own power through NVML, the library behind
 average over the last second, so we let each workload run for two seconds
 before a window starts, and then sample ten times per second for ten
 seconds. With the power we record the clock of the streaming multiprocessors
-(SMs), the units that execute a kernel ([The GPU](19_chapter_computational-performance.md#subsec_hw-gpu)), and the
+(SMs), the units that execute a kernel ([The GPU](05_computational-performance.md#subsec_hw-gpu)), and the
 reason, if any, for which the card reduced it. As in the earlier sections,
 the table shows a recorded run on the box, and the last line of the output
 is a live check on your GPU, from which we conclude nothing.
@@ -9540,7 +9540,7 @@ becomes bound by arithmetic, at any batch.
 Training has no batch-one problem. A training step is made as large as
 memory allows, and the question is which part of the chip's peak rate it
 uses. Let a model need $F\_\textrm{tok}$ FLOPs per token, about $6N$ for $N$
-matrix parameters plus a term for attention ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). A
+matrix parameters plus a term for attention ([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)). A
 card that achieves the fraction MFU of its peak rate $P\_\textrm{peak}$, the
 *model FLOPs utilization* of [Section 22.3](#sec_lm_workload_hardware), trains
 $\textrm{MFU} \cdot P\_\textrm{peak} / F\_\textrm{tok}$ tokens per second, and
@@ -9721,7 +9721,7 @@ def cost_per_mtok_serve(price_gpu_h, tps_per_gpu, utilization=1.0):  #@save
 #### Cost of Training <a id="cost-of-training" name="cost-of-training"></a>
 
 Let us check [Eq. 22.8.5](#eq_lm_hw_cost_train) against arithmetic that we know.
-[Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) estimated a training run at $6ND$ FLOPs for a
+[Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws) estimated a training run at $6ND$ FLOPs for a
 model with $N$ parameters and $D$ tokens. With $F\_\textrm{tok} = 6N$, a
 goodput of one and a price of one unit per GPU-hour, the formula counts
 GPU-hours.

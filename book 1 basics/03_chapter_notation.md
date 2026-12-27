@@ -136,29 +136,29 @@ Because the alphabet is finite, a few standard letters carry more than one meani
 
 ## Attention and Transformers <a id="attention-and-transformers" name="attention-and-transformers"></a>
 
-These symbols are introduced in [Chapter 10](16_chapter_attention.md#chap_attention) and used throughout [Chapter 11](17_chapter_transformers.md#chap_transformers) and the chapters that build on it.
+These symbols are introduced in [Chapter 10](02_attention.md#chap_attention) and used throughout [Chapter 11](03_transformers.md#chap_transformers) and the chapters that build on it.
 
-* $\mathbf{q}$, $\mathbf{k}\_i$, $\mathbf{v}\_i$: a query vector, and the key and value vectors of item $i$ ([Section 10.1](16_chapter_attention-01-queries-keys-and-values.md#sec_queries-keys-values))
+* $\mathbf{q}$, $\mathbf{k}\_i$, $\mathbf{v}\_i$: a query vector, and the key and value vectors of item $i$ ([Section 10.1](02_attention-01-queries-keys-and-values.md#sec_queries-keys-values))
 * $a(\mathbf{q}, \mathbf{k})$: an attention scoring function, such as $\mathbf{q}^\top \mathbf{k} / \sqrt{d}$ for scaled dot-product attention
 * $\alpha(\mathbf{q}, \mathbf{k}\_i)$: the attention weight assigned to key $i$, obtained by applying the softmax function to the scores across all keys
-* $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$: the stacked matrices of $n$ queries, $m$ keys, and $m$ values (one per row), which scaled dot-product attention maps to $\mathrm{softmax}(\mathbf{Q}\mathbf{K}^\top / \sqrt{d})\\,\mathbf{V}$ ([Section 10.2](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions))
+* $\mathbf{Q}$, $\mathbf{K}$, $\mathbf{V}$: the stacked matrices of $n$ queries, $m$ keys, and $m$ values (one per row), which scaled dot-product attention maps to $\mathrm{softmax}(\mathbf{Q}\mathbf{K}^\top / \sqrt{d})\\,\mathbf{V}$ ([Section 10.2](02_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions))
 * $d$, $d\_v$: the dimension (width) of queries and keys ($d$), and of values ($d\_v$)
-* $H$, $d\_h$: the number of attention heads and the per-head dimension, $d\_h = d/H$ ([Section 10.3](16_chapter_attention-01-queries-keys-and-values.md#sec_multihead-attention))
+* $H$, $d\_h$: the number of attention heads and the per-head dimension, $d\_h = d/H$ ([Section 10.3](02_attention-01-queries-keys-and-values.md#sec_multihead-attention))
 
 ## State Space Models <a id="state-space-models" name="state-space-models"></a>
 
-These symbols are introduced in [Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn).
+These symbols are introduced in [Chapter 12](04_recurrent-modern.md#chap_modern_rnn).
 
-* $\mathbf{A}$, $\mathbf{B}$, $\mathbf{C}$, $D$: the state transition matrix, input projection, output readout, and feedthrough (skip) term of a state space model ([Continuous-Time Dynamics](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_state-space))
+* $\mathbf{A}$, $\mathbf{B}$, $\mathbf{C}$, $D$: the state transition matrix, input projection, output readout, and feedthrough (skip) term of a state space model ([Continuous-Time Dynamics](04_recurrent-modern-01-gated-recurrent-networks.md#subsec_state-space))
 * $N$: the latent state dimension per channel
 * $\lambda\_n$: the $n^\textrm{th}$ diagonal entry (rate) of a diagonal state matrix, whose corresponding state component decays by $e^{\Delta \lambda\_n}$ per step
-* $\Delta$, $\Delta\_t$: the discretization step size ([Discretization](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_zoh)), and its input-dependent (selective) counterpart in Mamba ([Section 12.5](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_mamba))
-* $\mathbf{S}\_t \in \mathbb{R}^{d\_v \times d\_k}$: a matrix-valued recurrent state updated via outer products $\mathbf{v}\_t \mathbf{k}\_t^\top$ and read with a query $\mathbf{q}\_t$ ([Section 12.6](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_matrix-state)); here the key dimension is written $d\_k$ alongside the value dimension $d\_v$
-* $\beta\_t$: the write strength (learning rate) of the delta update rule ([Section 12.7](18_chapter_recurrent-modern-02-selective-state-space-models.md#sec_deltanet))
+* $\Delta$, $\Delta\_t$: the discretization step size ([Discretization](04_recurrent-modern-01-gated-recurrent-networks.md#subsec_zoh)), and its input-dependent (selective) counterpart in Mamba ([Section 12.5](04_recurrent-modern-02-selective-state-space-models.md#sec_mamba))
+* $\mathbf{S}\_t \in \mathbb{R}^{d\_v \times d\_k}$: a matrix-valued recurrent state updated via outer products $\mathbf{v}\_t \mathbf{k}\_t^\top$ and read with a query $\mathbf{q}\_t$ ([Section 12.6](04_recurrent-modern-02-selective-state-space-models.md#sec_matrix-state)); here the key dimension is written $d\_k$ alongside the value dimension $d\_v$
+* $\beta\_t$: the write strength (learning rate) of the delta update rule ([Section 12.7](04_recurrent-modern-02-selective-state-space-models.md#sec_deltanet))
 
 ## Reinforcement Learning <a id="reinforcement-learning" name="reinforcement-learning"></a>
 
-These symbols are used across [Chapter 14](20_chapter_reinforcement-learning.md#chap_reinforcement_learning) and [Chapter 15](21_chapter_deep-reinforcement-learning.md#chap_deep_rl); Table: Symbols of the reinforcement-learning chapters provides a complete listing along with the section where each symbol is defined.
+These symbols are used across [Chapter 14](06_reinforcement-learning.md#chap_reinforcement_learning) and [Chapter 15](07_deep-reinforcement-learning.md#chap_deep_rl); Table: Symbols of the reinforcement-learning chapters provides a complete listing along with the section where each symbol is defined.
 
 * $\mathcal{S}$, $\mathcal{A}$: the state space and action space
 * $s\_t$, $a\_t$, $r\_t$: the state, action, and scalar reward at time step $t$
@@ -176,7 +176,7 @@ These symbols are used across [Chapter 14](20_chapter_reinforcement-learning.md#
 
 ## Generative Adversarial Networks <a id="generative-adversarial-networks" name="generative-adversarial-networks"></a>
 
-These symbols belong to [Chapter 16](22_chapter_generative-adversarial-networks.md#chap_gans); Table: Notation used in this chapter lists every symbol along with its defining section and common alternatives in the literature.
+These symbols belong to [Chapter 16](08_generative-adversarial-networks.md#chap_gans); Table: Notation used in this chapter lists every symbol along with its defining section and common alternatives in the literature.
 
 * $p$, $q$, $m$: the true data density, the generator's model density, and their equal mixture $m = \tfrac12(p + q)$
 * $x \sim p$, $x' \sim q$: a real sample drawn from the data distribution and a synthetic sample drawn from the generator
@@ -185,7 +185,7 @@ These symbols belong to [Chapter 16](22_chapter_generative-adversarial-networks.
 * $D$: the critic's (or discriminator's) realness logit, so that $\sigma(D(x))$ represents the estimated probability that sample $x$ is real
 * $V$: the value function of the minimax log-loss game
 * $\rho = p/q$, $\lambda = \log \rho$: the likelihood ratio (density ratio) and log-density ratio
-* $\eta = p/(p + q)$: the Bayes-optimal class posterior probability that a sample is real (note that within [Chapter 16](22_chapter_generative-adversarial-networks.md#chap_gans), the optimizer step size is written $h$ rather than $\eta$)
+* $\eta = p/(p + q)$: the Bayes-optimal class posterior probability that a sample is real (note that within [Chapter 16](08_generative-adversarial-networks.md#chap_gans), the optimizer step size is written $h$ rather than $\eta$)
 * $f$, $D\_f$: a divergence function and its $f$-divergence
 * $\Phi$, $d\_{\mathrm{Rp}}$: the pairing (relativistic) objective and its value at the optimal critic
 * $\gamma$, $R\_1$, $R\_2$: the gradient-penalty weight and the zero-centered gradient penalties evaluated on real data ($R\_1$) and generated samples ($R\_2$)
@@ -193,21 +193,21 @@ These symbols belong to [Chapter 16](22_chapter_generative-adversarial-networks.
 
 ## Diffusion Models <a id="diffusion-models" name="diffusion-models"></a>
 
-These symbols belong to [Chapter 17](23_chapter_diffusion-models.md#chap_diffusion) and match the conventions of [Chapter 38](35_chapter_mdl-dynamics.md#chap_mdl-dynamics) (Table: Notation for the dynamics chapter). Throughout this book, we use a single unified time direction: clean data reside at $t = 0$, pure noise resides at $t = 1$, and generative samplers integrate backward from $t = 1$ down to $t = 0$. (Note that some flow-matching papers reverse this convention; see [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths).) The chapter collects its symbols, with the notations papers use for them, in Table: Notation of the diffusion chapter.
+These symbols belong to [Chapter 17](09_diffusion-models.md#chap_diffusion) and match the conventions of [Chapter 38](35_chapter_mdl-dynamics.md#chap_mdl-dynamics) (Table: Notation for the dynamics chapter). Throughout this book, we use a single unified time direction: clean data reside at $t = 0$, pure noise resides at $t = 1$, and generative samplers integrate backward from $t = 1$ down to $t = 0$. (Note that some flow-matching papers reverse this convention; see [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths).) The chapter collects its symbols, with the notations papers use for them, in Table: Notation of the diffusion chapter.
 
 * $\mathbf{x}\_0$, $\boldsymbol{\epsilon}$: a clean data point and an independent standard Gaussian noise vector, $\boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$
 * $\mathbf{x}\_t = \alpha\_t \mathbf{x}\_0 + \sigma\_t \boldsymbol{\epsilon}$: the noisy state at time $t \in [0, 1]$ along a Gaussian probability path
 * $\alpha\_t$, $\sigma\_t$: the signal and noise schedule coefficients along the path (distinct from a learning rate or the standard deviation of the data)
-* $\bar\alpha\_t = \alpha\_t^2$, $\beta(t)$: the squared signal coefficient of the variance-preserving path and its rate ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths))
-* $k$, $T$, $\beta\_k$: a step of the DDPM chain, the number of steps, and the variance added at step $k$ ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths))
+* $\bar\alpha\_t = \alpha\_t^2$, $\beta(t)$: the squared signal coefficient of the variance-preserving path and its rate ([Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths))
+* $k$, $T$, $\beta\_k$: a step of the DDPM chain, the number of steps, and the variance added at step $k$ ([Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths))
 * $\lambda\_t = \log(\alpha\_t^2 / \sigma\_t^2)$: the log signal-to-noise ratio (log-SNR), which decreases monotonically from $+\infty$ at clean data ($t=0$) to $-\infty$ at pure noise ($t=1$)
 * $p\_t$, $\nabla \log p\_t$: the marginal density of $\mathbf{x}\_t$ at time $t$ and its score function
 * $\hat{\mathbf{x}}\_0$, $\hat{\boldsymbol{\epsilon}}$: the posterior expectations $\mathbb{E}[\mathbf{x}\_0 \mid \mathbf{x}\_t]$ and $\mathbb{E}[\boldsymbol{\epsilon} \mid \mathbf{x}\_t]$ predicted by a denoising network
 * $\mathbf{u}\_t$, $\mathbf{u}\_{\boldsymbol{\theta}}$, $\hat{\mathbf{u}}$: the probability-flow velocity field that transports samples along the path, a neural network parameterized by $\boldsymbol{\theta}$ trained to approximate it, and that network's predicted velocity
-* $\bar{\mathbf{x}} = \mathbf{x}\_t / \alpha\_t$, $\bar\sigma = \sigma\_t / \alpha\_t$: the coordinates in which every Gaussian path reads $\bar{\mathbf{x}} = \mathbf{x}\_0 + \bar\sigma \boldsymbol{\epsilon}$ and the samplers take their steps ([Section 17.3](23_chapter_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration)); here the bar means division by $\alpha\_t$, not the square it denotes in $\bar\alpha\_t = \alpha\_t^2$
-* $\mathbf{v} = \alpha\_t \boldsymbol{\epsilon} - \sigma\_t \mathbf{x}\_0$: the target vector in $\mathbf{v}$-prediction ([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths))
-* $\tilde{\mathbf{u}}$: the classifier-free guided velocity field ([Classifier-Free Guidance](23_chapter_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided))
-* $\bar{\mathbf{u}}(\mathbf{x}\_t, s, t)$, $\mathbf{u}\_{\textrm{ref}}$: the average velocity between times $t$ and $s$, and the reference velocity (either a teacher model's prediction $\hat{\mathbf{u}}$ or the conditional velocity $\boldsymbol{\epsilon} - \mathbf{x}\_0$) used in few-step distillation losses ([Section 17.8](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-few-step))
-* $c$, $\gamma$: a conditioning signal and the guidance scale ([Classifier-Free Guidance](23_chapter_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided))
+* $\bar{\mathbf{x}} = \mathbf{x}\_t / \alpha\_t$, $\bar\sigma = \sigma\_t / \alpha\_t$: the coordinates in which every Gaussian path reads $\bar{\mathbf{x}} = \mathbf{x}\_0 + \bar\sigma \boldsymbol{\epsilon}$ and the samplers take their steps ([Section 17.3](09_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration)); here the bar means division by $\alpha\_t$, not the square it denotes in $\bar\alpha\_t = \alpha\_t^2$
+* $\mathbf{v} = \alpha\_t \boldsymbol{\epsilon} - \sigma\_t \mathbf{x}\_0$: the target vector in $\mathbf{v}$-prediction ([Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths))
+* $\tilde{\mathbf{u}}$: the classifier-free guided velocity field ([Classifier-Free Guidance](09_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided))
+* $\bar{\mathbf{u}}(\mathbf{x}\_t, s, t)$, $\mathbf{u}\_{\textrm{ref}}$: the average velocity between times $t$ and $s$, and the reference velocity (either a teacher model's prediction $\hat{\mathbf{u}}$ or the conditional velocity $\boldsymbol{\epsilon} - \mathbf{x}\_0$) used in few-step distillation losses ([Section 17.8](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-few-step))
+* $c$, $\gamma$: a conditioning signal and the guidance scale ([Classifier-Free Guidance](09_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided))
 
 [Discussions](https://d2l.discourse.group/t/25)

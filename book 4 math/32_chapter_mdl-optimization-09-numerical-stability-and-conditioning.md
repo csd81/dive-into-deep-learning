@@ -1649,7 +1649,7 @@ them first under their respective headings: the edge of stability, iterate
 averaging, interpolation, the Fisher matrix, and saddle-point methods. The
 remaining topics come from classical optimization and numerical analysis,
 followed by general textbooks, courses, and surveys;
-[Further Reading](15_chapter_optimization-03-batch-size.md#sec_optimization-further-reading) surveys the practical side of
+[Further Reading](01_optimization-03-batch-size.md#sec_optimization-further-reading) surveys the practical side of
 training. Nothing else in the book depends on this section, so feel free to
 browse selectively.
 
@@ -1800,7 +1800,7 @@ gentler $\sqrt{\log d}$.
 
 The saddle points we met in Lagrangian duality
 ([Strong Duality](32_chapter_mdl-optimization-07-duality.md#subsec_mdl-strong-duality)) also arise directly as the equilibria
-of two-player games, including GAN training ([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)).
+of two-player games, including GAN training ([Section 16.1](08_generative-adversarial-networks-01-notation.md#sec_basic_gan)).
 Unfortunately, the naive strategy of simultaneous gradient descent on one
 player and gradient ascent on the other behaves badly: on the simple
 bilinear game $xy$, it spirals outward from the saddle point for every

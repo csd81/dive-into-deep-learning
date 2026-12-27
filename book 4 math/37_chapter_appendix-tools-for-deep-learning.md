@@ -123,7 +123,7 @@ not give the cheapest experiment if it runs the job more slowly or the job
 fails partway, so we compare the cost of a completed result. And
 a result that cannot be rerun from what was recorded cannot be checked or
 built on, so reproducibility belongs to the workflow from the first cell.
-In [Chapter 13](19_chapter_computational-performance.md#chap_performance) a program was limited by its arithmetic, by
+In [Chapter 13](05_computational-performance.md#chap_performance) a program was limited by its arithmetic, by
 its memory bandwidth, or by the overhead of issuing operations. These rules
 apply that model to the decisions of what to run, rent, buy, and deploy.
 
@@ -916,13 +916,13 @@ Colab and Kaggle lend free, temporary notebook runtimes with bounded access to G
     1. Training a model with $N$ parameters on $D$ tokens costs about
        $C \approx 6ND$ floating-point operations: two per parameter and
        token in the forward pass and four in the backward pass
-       ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). Estimate the training cost of
+       ([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)). Estimate the training cost of
        BERT-base this way. How many T4 hours does it take? How many
        12-hour sessions and how many weeks of a 30-hour weekly quota does
        that amount to?
     1. Which costs of BERT pretraining does $6ND$ leave out, and which
        does it overcount? Consider the attention scores at both sequence
-       lengths ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws) gives the correction), the
+       lengths ([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws) gives the correction), the
        masked language model head, which predicts only 15% of the
        positions, and the embedding table. For each, does correcting it
        raise or lower the estimate, and by roughly how much?
@@ -982,7 +982,7 @@ treated as disposable, with everything that matters copied to durable
 storage before the instance is deleted. The book's own notebooks need modest
 hardware: they are executed on 24 GB RTX 4090 cards and most use less than
 8 GB, so a 24 GB rental runs every single-GPU notebook. Only the multi-GPU
-sections of [Chapter 13](19_chapter_computational-performance.md#chap_performance) need more than one card.
+sections of [Chapter 13](05_computational-performance.md#chap_performance) need more than one card.
 
 ### The Rental Market <a id="the-rental-market" name="the-rental-market"></a>
 
@@ -1239,8 +1239,8 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
    per GPU-hour. One node connects the GPUs with NVLink, the other only over
    PCIe 5.0. A data-parallel job trains a transformer with $N$ parameters
    and BF16 gradients, so that $S = 2N$ bytes enter the communication time
-   ([Section 13.5](19_chapter_computational-performance.md#sec_multi_gpu)). Each GPU processes $b$ tokens per step, which
-   costs $6Nb$ FLOPs ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). Take the bus bandwidth
+   ([Section 13.5](05_computational-performance.md#sec_multi_gpu)). Each GPU processes $b$ tokens per step, which
+   costs $6Nb$ FLOPs ([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)). Take the bus bandwidth
    $1/\beta\_\textrm{link}$ as the nominal per-direction rate, 450 GB/s for
    NVLink and 64 GB/s for PCIe, and let both nodes sustain 40% of the
    H100's 989 TFLOPS of dense BF16 compute. Assume that communication does
@@ -1250,9 +1250,9 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
        price drop to match the NVLink node in cost per token?
     1. The ratio of communication time to compute time does not depend on
        $N$, because both times grow in proportion to
-       it ([Section 13.2](19_chapter_computational-performance.md#sec_hardware)). On each node, find the number of tokens per
+       it ([Section 13.2](05_computational-performance.md#sec_hardware)). On each node, find the number of tokens per
        GPU and step at which communication takes as long as computation.
-    1. Gradient accumulation ([Gradient Accumulation](19_chapter_computational-performance.md#subsec_mp-accumulation)) communicates
+    1. Gradient accumulation ([Gradient Accumulation](05_computational-performance.md#subsec_mp-accumulation)) communicates
        once every $N\_{\textrm{accumulation}}$ microbatches. How does it
        change the threshold you found, and what does it change about
        training?
@@ -1298,7 +1298,7 @@ dozens of numbers, and the card that looks fastest is not always one that
 can run your model at all.
 
 Three quantities decide almost every such choice: memory capacity, memory
-bandwidth, and compute throughput. [Section 13.2](19_chapter_computational-performance.md#sec_hardware) explained how they
+bandwidth, and compute throughput. [Section 13.2](05_computational-performance.md#sec_hardware) explained how they
 shape the behavior of a machine; this section asks what to buy. The method
 is to find the quantity that limits your workload and to buy more of it. The
 machines and prices below are a snapshot as of November 2026 and will
@@ -1312,7 +1312,7 @@ Redundancy Optimizer (ZeRO), as we will see in [Section 39.6](#sec_training_syst
 A model that does not fit cannot run, however fast the card. **Bandwidth
 decides how fast a model generates text.** Each new token requires reading
 every weight that the token uses, plus the key–value (KV) cache, the keys and
-values that attention keeps for all earlier tokens ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache), and
+values that attention keeps for all earlier tokens ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache), and
 at serving scale in [Section 39.7](#sec_model_serving)). Hence
 
 $$
@@ -1556,7 +1556,7 @@ Hardware selection starts from the binding physical constraint: memory capacity 
        is the largest in the one that fits?
     1. The activation term is not a constant: it grows with the number of
        tokens per step. With per-block activation
-       checkpointing ([Activation Checkpointing](19_chapter_computational-performance.md#subsec_mp-checkpointing)), a model keeps
+       checkpointing ([Activation Checkpointing](05_computational-performance.md#subsec_mp-checkpointing)), a model keeps
        only the input of each block, $d$ bf16 values per token, plus the
        activations of one
        block during its recomputation, which this sub-problem ignores. Give
@@ -1575,7 +1575,7 @@ Hardware selection starts from the binding physical constraint: memory capacity 
    `active_gb = 4.5` GB per token. A model with $L$ layers and
    $H\_\textrm{kv}$ key-value heads of dimension $d\_h$ stores
    $2 L H\_\textrm{kv} d\_h$ values per token of context, one key and one
-   value per head and layer ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)). Llama 3.1 8B
+   value per head and layer ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)). Llama 3.1 8B
    (Grattafiori et al., 2024) has 32 layers and 8
    key-value heads of dimension 128, and it keeps its cache in bf16.
     1. Compute the cache bytes per token. Which context length does the
@@ -1942,7 +1942,7 @@ prefer safetensors, review remote code, and record its license and parent.
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
 
 1. <a id="ex_software-ecosystem-rating-gaps" name="ex_software-ecosystem-rating-gaps"></a>**Rating gaps on the Arena.** Arena (formerly LMArena) fits the Bradley–Terry model
-   of [Section 15.3](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) to pairwise votes
+   of [Section 15.3](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_regularized) to pairwise votes
    (Chiang et al., 2024) and reports the scores on the Elo
    scale. Ignoring ties, model A then beats model B with probability
    $\displaystyle P(A \succ B) = \frac{1}{1 + 10^{-(R\_A - R\_B)/400}},$
@@ -2052,7 +2052,7 @@ prefer safetensors, review remote code, and record its license and parent.
 
 ## Distributed Model Training <a id="sec_training_systems" name="sec_training_systems"></a>
 
-The multi-GPU sections of [Chapter 13](19_chapter_computational-performance.md#chap_performance) trained a ResNet and a
+The multi-GPU sections of [Chapter 13](05_computational-performance.md#chap_performance) trained a ResNet and a
 GPT on the four GPUs of one machine by giving every GPU a copy of the
 model, and worked out how splitting the training state among the GPUs
 makes room for a model that no single GPU holds. Models that people
@@ -2094,11 +2094,11 @@ communication, so we adopt them in order, the rungs of a *scaling ladder*
 1. **Fully sharded data parallelism (FSDP)**, stage 3 of the ZeRO family,
    shards parameters, gradients, and optimizer state across GPUs and
    gathers each layer only while it is being used
-   ([Partitioning the Optimizer State, Gradients, and Weights](19_chapter_computational-performance.md#subsec_mgp-fsdp)). It divides the per-device state memory by
+   ([Partitioning the Optimizer State, Gradients, and Weights](05_computational-performance.md#subsec_mgp-fsdp)). It divides the per-device state memory by
    the number of GPUs and communicates about 1.5 times as much as DDP.
 1. **Tensor, pipeline, context, and expert parallelism** split individual
    layers, groups of consecutive layers, the sequence dimension, and the
-   experts of a mixture of experts ([Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)), respectively.
+   experts of a mixture of experts ([Section 11.7](03_transformers-02-scaling-laws.md#sec_moe)), respectively.
    Large systems compose several of these, because no single axis scales
    far enough on its own.
 
@@ -2115,7 +2115,7 @@ PyTorch recommends it over the older `FullyShardedDataParallel` wrapper.
 In JAX, arrays
 carry a `NamedSharding` over a mesh of devices, and `jax.jit` compiles the
 collectives that these placements imply
-([Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise)).
+([Section 13.6](05_computational-performance.md#sec_multi_gpu_concise)).
 
 Tensor parallelism exchanges activations inside every layer, while
 pipeline parallelism sends activations only at stage boundaries. In the
@@ -2339,7 +2339,7 @@ Distributed training partitions the batch, the training state, the layers, or th
        $B\_{\textrm{device}}$ and $N\_{\textrm{accumulation}}$. How do the
        global batch and the number of optimizer steps for a fixed number of
        tokens change? For adaptive methods such as Adam,
-       [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size) scales the learning rate with the square
+       [Section 9.8](01_optimization-03-batch-size.md#sec_batch_size) scales the learning rate with the square
        root of the batch, $\eta(b) = \sqrt{b/b\_0}\\,\eta\_0$, where $\eta\_0$
        is tuned at batch size $b\_0$. Which learning rate does this rule
        suggest if the larger batch is kept, and what happens to a warmup
@@ -2404,7 +2404,7 @@ Distributed training partitions the batch, the training state, the layers, or th
        per parameter that an Adam update reads and writes in this layout,
        and estimate the time of the update.
     1. A forward and backward pass costs about $6N$ FLOPs per token for a
-       model with $N$ parameters ([Section 11.6](17_chapter_transformers-02-scaling-laws.md#sec_scaling-laws)). How many
+       model with $N$ parameters ([Section 11.6](03_transformers-02-scaling-laws.md#sec_scaling-laws)). How many
        tokens must a step contain so that the transfers and the update
        take less than 20% of the step time when nothing overlaps?
     1. The one-step delayed parameter update of ZeRO-Offload computes the
@@ -2711,7 +2711,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
    where $B\_\textrm{kv}$ is the cache size per token.
     1. Every layer stores one key and one value vector per key--value head
        and token, so $B\_\textrm{kv} = 2 \cdot L \cdot H\_\textrm{kv} \cdot
-       d\_h \cdot (\textrm{bytes per element})$ ([Section 11.3](17_chapter_transformers-01-the-transformer-block.md#sec_kv-cache)).
+       d\_h \cdot (\textrm{bytes per element})$ ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)).
        Compute $B\_\textrm{kv}$. Evaluate the TPOT and the throughput
        $b / t(b)$ at $n = 2048$ for
        $b \in \\{1, 8, 64, 256\\}$. Which value does the throughput approach
@@ -2940,7 +2940,7 @@ This design has three practical consequences:
   thus yields up to four notebooks that must all execute. Chapters of the
   Basics, Image Models, Mathematics for Deep Learning, and Tools for Deep
   Learning parts carry all four frameworks; chapters of the Advanced part
-  carry PyTorch and JAX (with [Chapter 14](20_chapter_reinforcement-learning.md#chap_reinforcement_learning) in
+  carry PyTorch and JAX (with [Chapter 14](06_reinforcement-learning.md#chap_reinforcement_learning) in
   PyTorch), and the Language Models part carries PyTorch.
 * **Cell identity is stable.** Every Python block carries a permanent ID
   (assigned by `tools/add_cell_ids.py`) so that slides, executed outputs,
@@ -3434,7 +3434,7 @@ def _plot(self, ax):
 ```
 
 `show_trace_2d` draws the iterates of a two-dimensional update rule, as
-`d2l.train_2d` of [Section 9.1](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_gd) returns them, over the contour lines of
+`d2l.train_2d` of [Section 9.1](01_optimization-01-landscapes-and-gradient-descent.md#sec_gd) returns them, over the contour lines of
 the objective `f`. The window covers the start $(-5, -2)$ and the minimum
 at the origin, and widens to fit the trace. Both axes share one scale
 unless the trace has diverged along one of them.
@@ -3679,7 +3679,7 @@ def plain_sgd(net, lr):  #@save
 
 ### Feature Networks for Image Scores <a id="subsec_utils_feature_cnn" name="subsec_utils_feature_cnn"></a>
 
-The generative chapters score images in the features of a small CIFAR-10 classifier ([Section 16.5](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan)). `load_cifar10_arrays` returns the CIFAR-10 training and test images, scaled to $[-1, 1]$, with their labels. `FeatureCNN` is a classifier of three convolution blocks, each with batch normalization, ReLU and $2 \times 2$ max pooling, followed by global average pooling and a linear head; its `features` method returns the pooled features, and its `resolution` argument sets the size to which it first resizes its inputs, low-pass filtering them when it shrinks them. `train_feature_cnn` trains it with Adam under a one-cycle learning-rate schedule on random horizontal flips and, optionally, random shifts.
+The generative chapters score images in the features of a small CIFAR-10 classifier ([Section 16.5](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan)). `load_cifar10_arrays` returns the CIFAR-10 training and test images, scaled to $[-1, 1]$, with their labels. `FeatureCNN` is a classifier of three convolution blocks, each with batch normalization, ReLU and $2 \times 2$ max pooling, followed by global average pooling and a linear head; its `features` method returns the pooled features, and its `resolution` argument sets the size to which it first resizes its inputs, low-pass filtering them when it shrinks them. `train_feature_cnn` trains it with Adam under a one-cycle learning-rate schedule on random horizontal flips and, optionally, random shifts.
 
 <a id="utils-feature-networks-for-image-scores" name="utils-feature-networks-for-image-scores"></a>
 
@@ -3891,7 +3891,7 @@ colorbar; `cbar='each'` gives every panel its own scale and colorbar, and
 `cbar=False` draws none. Ticks mark integer rows and columns, and
 `xticklabels` and `yticklabels` name them, e.g., by token. It displays the
 confusion matrix of [Section 3.3](08_chapter_linear-classification-01-softmax-regression.md#sec_softmax_scratch) and the attention weights
-of [Chapter 10](16_chapter_attention.md#chap_attention).
+of [Chapter 10](02_attention.md#chap_attention).
 
 <a id="utils-training-utilities-1" name="utils-training-utilities-1"></a>
 
@@ -4340,7 +4340,7 @@ the corresponding per-batch logic is implemented in
 `Trainer.fit_epoch` and the `@d2l.add_to_class` extensions defined
 alongside it. `evaluate_accuracy` exists in all four frameworks: PyTorch
 and JAX define `evaluate_accuracy(model, batches)` in
-[Section 9.3](15_chapter_optimization-01-landscapes-and-gradient-descent.md#sec_test_models), and the MXNet and TensorFlow tabs retain the
+[Section 9.3](01_optimization-01-landscapes-and-gradient-descent.md#sec_test_models), and the MXNet and TensorFlow tabs retain the
 legacy `evaluate_accuracy(net, data_iter)` above.
 
 [Discussions](https://d2l.discourse.group/t/36849)

@@ -983,7 +983,7 @@ computes it directly without any extra machinery. The difficulty arises when
 the parameters control the probability distribution itself. A variational
 autoencoder draws its latent code from a distribution whose mean and variance
 are produced by its encoder; a policy-gradient agent
-([Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)) samples actions from the very policy it is
+([Section 14.7](06_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)) samples actions from the very policy it is
 trying to improve. In both cases, the objective is an expectation over samples
 whose distribution shifts with the parameters, yet a sample, once drawn, is
 just a number. It carries no memory of the parameter that generated it.
@@ -1244,14 +1244,14 @@ strongly $\boldsymbol\theta$ increases that sample's log-probability. To
 estimate it by Monte Carlo, we draw samples $x\_i\sim p\_{\boldsymbol\theta}$ and
 average $g(x\_i)\nabla\_{\boldsymbol\theta}\log p\_{\boldsymbol\theta}(x\_i)$. In
 reinforcement learning, this is the REINFORCE estimator of policy-gradient
-methods ([Section 14.7](20_chapter_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)) (Williams, 1992). (If $g$ also
+methods ([Section 14.7](06_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#sec_policygradient)) (Williams, 1992). (If $g$ also
 depends directly on
 $\boldsymbol\theta$, the product rule simply adds the term
 $\mathbb{E}[\nabla\_{\boldsymbol\theta}g(X,\boldsymbol\theta)]$.)
 
 Because the score has mean zero, we may subtract any constant **baseline** $b$
 (independent of $x$) from $g(X)$ without biasing the estimator
-([Section 14.8](20_chapter_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)):
+([Section 14.8](06_reinforcement-learning-04-baselines-and-variance-reduction.md#sec_baselines)):
 $\mathbb{E}[(g(X)-b)\nabla\_{\boldsymbol\theta}\log p\_{\boldsymbol\theta}(X)]=\mathbb{E}[g(X)\nabla\_{\boldsymbol\theta}\log p\_{\boldsymbol\theta}(X)]$.
 Choosing $b$ well can substantially reduce the variance of the estimate.
 

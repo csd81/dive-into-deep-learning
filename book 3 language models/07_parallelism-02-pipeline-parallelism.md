@@ -4,7 +4,7 @@ Part 2 of 4 of [Parallelism Beyond One Node](07_parallelism.md).
 
 ## Pipeline Parallelism <a id="sec_lm_pipeline_parallel" name="sec_lm_pipeline_parallel"></a>
 
-[Section 13.6](19_chapter_computational-performance.md#sec_multi_gpu_concise) cut a
+[Section 13.6](05_computational-performance.md#sec_multi_gpu_concise) cut a
 small model in two, left one half on each of two GPUs, and counted the bytes that
 crossed the cut: one microbatch's activations going forward and its gradient coming
 back. [Section 23.3](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_tensor_parallel) cut in the other
@@ -133,7 +133,7 @@ steady state). With $a$ bytes of saved activations per microbatch per stage, the
 peak falls from $m a$ to $p - r$ times $a$, and on the first stage at $p = 4$,
 $m = 8$ from $8a$ to $4a$. So the frequently repeated claim that 1F1B has a
 smaller bubble than GPipe is false; it has a smaller memory, at the same step
-time. [Activation Checkpointing](19_chapter_computational-performance.md#subsec_mp-checkpointing)
+time. [Activation Checkpointing](05_computational-performance.md#subsec_mp-checkpointing)
 composes with both: recomputation lowers $a$ at the price of one extra forward
 pass per stage and does not change the bubble.
 
@@ -163,7 +163,7 @@ The memory difference has a number. Using the activation count of $34 b s d$ byt
 
 A pipeline of $p$ stages is one replica of the model, and a training job usually has more than one replica. Data parallelism is the outer axis: the world is laid out as a grid of $p$ stages by $k$ replicas, rank $(r, c)$ runs stage $r$ of replica $c$, and the pipeline group of replica $c$ is the ranks $\\{(0, c), \ldots, (p-1, c)\\}$ while the data-parallel group of stage $r$ is the ranks $\\{(r, 0), \ldots, (r, k-1)\\}$. The placement follows the mesh of [Section 23.1](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_multinode_jobs): the pipeline axis is the one whose groups want point-to-point traffic across a slower link, and the data-parallel axis the one whose groups exchange a gradient-sized tensor once per step.
 
-Each replica has its own $m$ microbatches of $N/k$ tokens, so the global batch is $m$ times the per-replica microbatch times $k$, and every replica runs the same schedule. In the backward pass, the gradients of a stage are reduced across the $k$ replicas before the optimizer steps, which is an all-reduce of the stage's gradient summed over its microbatches. Two orderings of that reduction are common. In the first, each replica accumulates gradients over its microbatches and performs one all-reduce of the stage's gradients at the end of the step, overlapped with the last backwards where the schedule allows; the volume is the ring all-reduce of [Ring Allreduce](19_chapter_computational-performance.md#subsec_mg-ring) of the stage's bf16 or fp32 gradients, once per step. In the second, the accumulation is sharded across the replicas with FSDP so that the reduce-scatter happens as each stage's last microbatch completes; the volume is the same and the persistent state falls by $1/k$ per rank, which is the composition with [Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp) that makes a large stage fit. The second ordering must keep the FSDP all-gathers of the weights in the same collective order on every replica, since each microbatch's forward re-gathers the stage's weights, and a replica that runs a different number of microbatches shifts the sequence on its process groups.
+Each replica has its own $m$ microbatches of $N/k$ tokens, so the global batch is $m$ times the per-replica microbatch times $k$, and every replica runs the same schedule. In the backward pass, the gradients of a stage are reduced across the $k$ replicas before the optimizer steps, which is an all-reduce of the stage's gradient summed over its microbatches. Two orderings of that reduction are common. In the first, each replica accumulates gradients over its microbatches and performs one all-reduce of the stage's gradients at the end of the step, overlapped with the last backwards where the schedule allows; the volume is the ring all-reduce of [Ring Allreduce](05_computational-performance.md#subsec_mg-ring) of the stage's bf16 or fp32 gradients, once per step. In the second, the accumulation is sharded across the replicas with FSDP so that the reduce-scatter happens as each stage's last microbatch completes; the volume is the same and the persistent state falls by $1/k$ per rank, which is the composition with [Section 23.2](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_fsdp) that makes a large stage fit. The second ordering must keep the FSDP all-gathers of the weights in the same collective order on every replica, since each microbatch's forward re-gathers the stage's weights, and a replica that runs a different number of microbatches shifts the sequence on its process groups.
 
 The grid has two degrees of freedom that the cost model of [Section 23.7](07_parallelism-03-expert-parallelism.md#sec_lm_composing_parallelism) compares: $p$ trades bubble and stage memory for stages, $k$ trades per-rank state for once-per-step all-reduce volume, and $t$ trades per-rank weights and activations for per-layer all-reduces inside the stage. A pipeline without data parallelism has no gradient collective at all and every rank holds $1/p$ of the model; a pipeline with $k$ replicas holds the same $1/p$ of the model per rank unless FSDP is applied, and pays the data-parallel all-reduce per stage per step. The total state per rank is $16P/(p k t)$ when all three axes shard the state, and the communication per rank per step is the sum of the pipeline's point-to-point messages, the data-parallel stage gradient reduction and the tensor-parallel all-reduces inside a layer. The product that fits the state is not free: each axis has its own bubble or ratio, and choosing which axis to grow is the subject of the composed-layout section.
 
@@ -583,7 +583,7 @@ merge is exact: it is the softmax over the union rewritten around the two
 normalizers. It is associative and commutative, since $L$ is the log-sum-exp of
 the union and $O$ is the weighted mean of the values, so blocks may be merged in
 any order; the empty set is the identity, with $L = -\infty$ and $O = 0$. The
-book's running statistics $(m, s, o)$ of [Section 10.5](16_chapter_attention-02-positional-information.md#sec_attention-at-scale)
+book's running statistics $(m, s, o)$ of [Section 10.5](02_attention-02-positional-information.md#sec_attention-at-scale)
 are the same object in another basis: $L = m + \log s$ and $O = o / s$ for a
 running maximum $m$, $s = \sum\_j \exp(a\_j - m)$ and unnormalized $o$. The merge
 is the two-block form of the online-softmax recurrence, restated here and not
@@ -780,7 +780,7 @@ The contiguous-versus-zigzag imbalance stretches the whole ring, not only the sl
 Three things besides the tokens must follow the shards, and each fails quietly
 if it does not. Position ids must be global: a shard numbered from $0$ gives its
 tokens the rotary angles of the first tokens rather than of their own positions,
-so the query and key rotations disagree ([Section 10.4](16_chapter_attention-02-positional-information.md#sec_positional-information)).
+so the query and key rotations disagree ([Section 10.4](02_attention-02-positional-information.md#sec_positional-information)).
 The labels of the next-token objective must be shifted before the sequence is
 split: if each shard shifts its own copy of the labels, the last token of every
 shard has no target and the first token of the next shard is paired with the

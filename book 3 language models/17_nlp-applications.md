@@ -68,7 +68,7 @@ earlier chapters have already discussed some natural language processing applica
 just for explaining deep learning architectures.
 For instance, in [Chapter 8](13_chapter_recurrent-neural-networks.md#chap_rnn),
 we have relied on RNNs to design language models to generate novella-like text.
-In [Chapter 11](17_chapter_transformers.md#chap_transformers) and [Chapter 12](18_chapter_recurrent-modern.md#chap_modern_rnn),
+In [Chapter 11](03_transformers.md#chap_transformers) and [Chapter 12](04_recurrent-modern.md#chap_modern_rnn),
 we have also designed encoder--decoder models, transformer-based and
 recurrent, for sequence-to-sequence tasks such as machine translation.
 
@@ -242,7 +242,7 @@ we set the length of each review to 500 with truncation and padding,
 which is similar to 
 the preprocessing step 
 for the machine translation dataset
-in [Section 12.2](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq).
+in [Section 12.2](04_recurrent-modern-01-gated-recurrent-networks.md#sec_seq2seq).
 
 <a id="sentiment-analysis-and-dataset-preprocessing-the-dataset-3" name="sentiment-analysis-and-dataset-preprocessing-the-dataset-3"></a>
 
@@ -1471,7 +1471,7 @@ predict_snli(net, vocab, ['he', 'is', 'good', '.'], ['he', 'is', 'bad', '.'])
 1. Train the model with other combinations of hyperparameters. Can you get better accuracy on the test set?
 1. What are major drawbacks of the decomposable attention model for natural language inference?
 1. Show that the output of `DecomposableAttention` does not change when the tokens of the premise are permuted, or when those of the hypothesis are permuted (with dropout turned off). Confirm it numerically by comparing the outputs of the trained `net` for a premise and for its reversal. Then write a premise and two hypotheses that consist of the same words in different orders but should receive different labels, and state which change to the model would let it tell them apart.
-1. `Attend` normalizes the attention weights over all `num_steps` positions, padding included, and `Aggregate` sums the comparison vectors over the padding positions as well, so the prediction for a pair depends on how much padding it carries. Take 1000 test pairs and report the fraction whose predicted label changes when they are fed without padding, as `predict_snli` does, instead of padded to `num_steps`. Then mask the padding: compute the valid lengths of premises and hypotheses by counting the positions that differ from `vocab['<pad>']`, replace the softmax operations in `Attend` by a masked softmax that gives the padding zero weight ([Section 10.2](16_chapter_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)), and set the comparison vectors of padding positions to zero before `Aggregate` sums them. Retrain the model and report the same fraction and the test accuracy for both models.
+1. `Attend` normalizes the attention weights over all `num_steps` positions, padding included, and `Aggregate` sums the comparison vectors over the padding positions as well, so the prediction for a pair depends on how much padding it carries. Take 1000 test pairs and report the fraction whose predicted label changes when they are fed without padding, as `predict_snli` does, instead of padded to `num_steps`. Then mask the padding: compute the valid lengths of premises and hypotheses by counting the positions that differ from `vocab['<pad>']`, replace the softmax operations in `Attend` by a masked softmax that gives the padding zero weight ([Section 10.2](02_attention-01-queries-keys-and-values.md#sec_attention-scoring-functions)), and set the comparison vectors of padding positions to zero before `Aggregate` sums them. Retrain the model and report the same fraction and the test accuracy for both models.
 1. Suppose that we want to get the level of semantical similarity (e.g., a continuous value between 0 and 1) for any pair of sentences. How shall we collect and label the dataset? Can you design a model with attention mechanisms?
 
 [Discussions](https://d2l.discourse.group/t/1530)

@@ -79,7 +79,7 @@ uniqueness makes the output a function of the input, and running the motion
 backward inverts that function, which a generative flow needs. For a linear
 rule we can do more and write the solution down. The eigenvalues of its
 matrix say whether the motion decays, grows or turns; the memory of a state
-space model ([Section 12.4](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_ssm)) and the convergence of a training run are
+space model ([Section 12.4](04_recurrent-modern-01-gated-recurrent-networks.md#sec_ssm)) and the convergence of a training run are
 read from them.
 
 We begin with two motions that can be solved by hand, prove the theorem, and
@@ -429,7 +429,7 @@ $\Phi\_{s\to t}$. For an autonomous field $\Phi\_{s\to t}=\Phi\_{t-s}$, and
 [Eq. 38.1.4](#eq_mdl-ode-two-time-flow) is the old law. We keep the symbol $\Phi\_t$
 for a field that depends on time, as short for $\Phi\_{0\to t}$. The
 two-time law is not a formality: the few-step samplers of
-[Section 17.8](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-few-step) train a network to imitate
+[Section 17.8](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-few-step) train a network to imitate
 $\Phi\_{s\to t}$ itself, and some of them take the law as their training
 signal: two short jumps of the network must make its long one.
 
@@ -681,7 +681,7 @@ linear field $\dot{\mathbf x}=-\mathbf H\mathbf x$, and a symmetric
 $\mathbf H$ has real eigenvalues, so such a loss produces only nodes and
 saddles. Rotation needs a field that is not a gradient, such as the two
 players of the smallest GAN, who circle their equilibrium in a center
-([Section 16.4](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence)).
+([Section 16.4](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence)).
 
 When $\mathbf A$ has too few eigenvectors to be diagonalized, the modes
 acquire polynomial factors $t^ke^{\lambda t}$. They change the verdict only
@@ -691,7 +691,7 @@ for eigenvalues on the imaginary axis, and Exercise
 #### Linear Systems with an Input <a id="subsec_mdl-ode-driven-linear" name="subsec_mdl-ode-driven-linear"></a>
 
 So far nothing pushed the system from outside. The state of a state space
-model that reads a sequence ([Section 12.4](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_ssm)) obeys a linear equation with
+model that reads a sequence ([Section 12.4](04_recurrent-modern-01-gated-recurrent-networks.md#sec_ssm)) obeys a linear equation with
 an input $\mathbf u(t)$, which enters the state through a matrix $\mathbf B$:
 
 $$
@@ -752,7 +752,7 @@ $$
 
 where the last form needs $\mathbf A$ to be invertible. In one dimension
 these are $\bar a=e^{h\lambda}$ and $\bar b=(e^{h\lambda}-1)\\,b/\lambda$, the
-coefficients on which the state space models of [Discretization](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_zoh) are
+coefficients on which the state space models of [Discretization](04_recurrent-modern-01-gated-recurrent-networks.md#subsec_zoh) are
 built (there the step is $\Delta$ and the state is $h$).
 
 The point to remember is that
@@ -808,7 +808,7 @@ $\lambda=-50$ with $h=0.5$, a step twenty-five times longer than the time
 $1/|\lambda|$ in which the state forgets. There the exact factor is
 $1.4\times10^{-11}$ and the error is $0.0016$, where the factor
 $1+h\lambda=-24$ would have blown the state up. The models of
-[Discretization](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#subsec_zoh) rest on this fact. As long as the rates stay negative,
+[Discretization](04_recurrent-modern-01-gated-recurrent-networks.md#subsec_zoh) rest on this fact. As long as the rates stay negative,
 no step size that training might choose makes the recurrence grow.
 
 #### Transient Growth <a id="subsec_mdl-ode-transient-growth" name="subsec_mdl-ode-transient-growth"></a>
@@ -1055,7 +1055,7 @@ trajectory when no formula exists.
 
 1. <a id="ex_mdl-odes-solvers-zero-order-hold" name="ex_mdl-odes-solvers-zero-order-hold"></a>[code] **The zero-order hold.** Consider the scalar equation
    $\dot x=\lambda x+b\\,u(t)$ with $\lambda\lt 0$. (The exercise on
-   discretization rules in [Section 12.4](18_chapter_recurrent-modern-01-gated-recurrent-networks.md#sec_ssm) compares the hold with three
+   discretization rules in [Section 12.4](04_recurrent-modern-01-gated-recurrent-networks.md#sec_ssm) compares the hold with three
    other ways to turn this equation into a recurrence.)
     1. Specialize [Eq. 38.1.8](#eq_mdl-ode-zoh) to one dimension to obtain
        $\bar a=e^{h\lambda}$ and $\bar b=(e^{h\lambda}-1)\\,b/\lambda$, and

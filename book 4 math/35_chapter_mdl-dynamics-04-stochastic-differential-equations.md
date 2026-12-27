@@ -6,7 +6,7 @@ Part 4 of 8 of [Dynamics: Differential Equations and Generative Flows](35_chapte
 
 Every trajectory in the previous sections was fixed by its start, and a flow
 never forgets where it came from: two starts always reach two different
-ends. The diffusion models of [Chapter 17](23_chapter_diffusion-models.md#chap_diffusion) are built on
+ends. The diffusion models of [Chapter 17](09_diffusion-models.md#chap_diffusion) are built on
 a process that does forget. Their *forward process* mixes new noise into its
 state, a little at a time, until nothing of the start remains, and
 generation, which runs it backward, has a known place to begin. Such a
@@ -43,7 +43,7 @@ term.
 
 We build Brownian motion from coin flips and the calculus from that rule.
 Then we solve the process behind the recurrence, the forward process of
-[Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths). Given the start, its distribution at
+[Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths). Given the start, its distribution at
 every time is a Gaussian, so a diffusion model can noise its data to any
 level in one draw. Simulation, and the measurement of its error, can wait
 for a second reading. Only the rule for squares is hard to believe, and its
@@ -827,7 +827,7 @@ start decays at rate $\theta$, and a noise kick from time $s$ survives with
 weight $e^{-\theta(t-s)}$: recent noise counts, old noise is forgotten. In the
 recurrence a kick from $k$ steps ago survives with weight
 $0.99^k \approx e^{-0.01k}$. Every later section,
-and [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) in the main text, writes the
+and [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) in the main text, writes the
 kernel with two coefficients, the mean factor and the standard deviation,
 
 $$
@@ -955,7 +955,7 @@ standard Gaussian $\epsilon$ independent of $X\_0$. The law of this $X\_t$,
 which is the kernel averaged over the data, is called the *marginal* at
 time $t$. Most papers write it with another letter. They follow the
 denoising diffusion probabilistic model (DDPM) of Ho (2020),
-the discrete-time diffusion model of [Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths),
+the discrete-time diffusion model of [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths),
 which writes $\bar{\alpha}\_t$ for our $\alpha\_t^2 = e^{-2\theta t}$. The
 main text does the same, and so do we:
 
@@ -988,7 +988,7 @@ without changing the total. The name is accurate for unit-variance data only.
 For data of variance $s^2$ the marginal variance drifts from $s^2$ to $1$
 (Exercise [Variance preservation, exactly](#ex_mdl-sdes-variance-preservation-exactly)), so the scale of
 the data matters. Images scaled to $[-1, 1]$, as in
-[Section 17.1](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising), have variance below one, while latent
+[Section 17.1](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising), have variance below one, while latent
 diffusion models rescale their latents to about unit variance
 (Rombach et al., 2022).
 
@@ -1018,7 +1018,7 @@ the variance stays at $1$ along the whole schedule, and its marginal is
 [Eq. 38.4.16](#eq_mdl-sde-vp-marginal) with $\bar{\alpha}\_t = e^{-\int\_0^t \beta(s)\\,ds}$
 (Exercise [Exact transitions of linear SDEs](#ex_mdl-sdes-exact-vp-discretization) proves that its
 transitions are exact Gaussians). This is the variance-preserving path of
-[Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), the forward process that a diffusion
+[Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), the forward process that a diffusion
 model learns to reverse.
 
 ### Simulation <a id="simulation" name="simulation"></a>
@@ -1065,7 +1065,7 @@ For this process we could have done better. With $g^2 = 2\theta$ the kernel
 [Eq. 38.4.13](#eq_mdl-sde-ou-kernel) over one interval is
 $\mathcal{N}(e^{-\theta\Delta t}x, 1 - e^{-2\theta\Delta t})$, and sampling
 from it is the forward step of DDPM
-([Section 17.2](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)),
+([Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths)),
 $x\_k = \sqrt{1 - \beta\_k}\\, x\_{k-1} + \sqrt{\beta\_k}\\,\epsilon\_k$ with
 $\beta\_k = 1 - e^{-2\theta\Delta t}$. DDPM's step is therefore exact at every
 step size, and Euler--Maruyama is its first-order approximation. At

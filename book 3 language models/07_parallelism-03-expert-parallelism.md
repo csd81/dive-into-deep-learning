@@ -13,7 +13,7 @@ needs only the experts it chose. When those experts live on different devices,
 the routes between them become an all-to-all, and the time of a layer is set by
 the busiest rank's traffic rather than by the average.
 
-The reader built the mixture layer of [Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)
+The reader built the mixture layer of [Section 11.7](03_transformers-02-scaling-laws.md#sec_moe)
 with its capacity-buffer dispatch and saw routing collapse and its remedies.
 Qwen3-30B-A3B is a released mixture with 128 experts, eight of them chosen per
 token, placed over eight GPUs at sixteen per device. Each token's top-eight
@@ -144,7 +144,7 @@ of copies, the capacity factor times the expected load, and copies beyond it are
 dropped. Nothing is synchronized with the host, so the layer's schedule is fixed
 and shapes never change; but the function silently changes whenever a rank
 receives more than its capacity, and the drop fraction rises with routing skew.
-The capacity-factor exercise of [Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe)
+The capacity-factor exercise of [Section 11.7](03_transformers-02-scaling-laws.md#sec_moe)
 gave the expectation; here the drop is a correctness question, so the notebook
 compares the outputs of a capacity-one arm with the dense layer before it
 reports any throughput.
@@ -310,7 +310,7 @@ training wants global batches of millions of tokens and why serving, with a
 batch of tens of requests, rarely gains from expert parallelism alone. And the
 busiest rank sets the time, so the router's skew, the placement of experts and
 the capacity factor are all levers on the same quantity; the auxiliary
-load-balancing loss of [Section 11.7](17_chapter_transformers-02-scaling-laws.md#sec_moe) is the training-side lever, placement and capacity
+load-balancing loss of [Section 11.7](03_transformers-02-scaling-laws.md#sec_moe) is the training-side lever, placement and capacity
 are the execution-side ones. The two ways a layer can be slow, bytes on the
 wire and idle experts, are reported together in the notebook's table.
 
@@ -571,7 +571,7 @@ reference run of this section fixes a global batch of $512 \times 4{,}096 = 2{,}
 fixed across layouts so that the comparison is like for like. That is a
 convention of the experiment, not a claim about any model's critical batch: the
 critical batch of
-[Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size) caps the
+[Section 9.8](01_optimization-03-batch-size.md#sec_batch_size) caps the
 useful global batch, and the largest useful GPU count at a fixed batch follows
 from it. Weak scaling grows the batch with the GPU count and keeps tokens per
 GPU constant; strong scaling keeps the total batch fixed and shrinks each
@@ -673,7 +673,7 @@ $$T\_{\text{exp}} = T\_{\text{compute}}\left(\rho\_{\text{DP}} + \rho\_{\text{TP
 
 where the data-parallel term $\rho\_{\text{DP}}$ is the exposed part of the FSDP gathers and the gradient reduce-scatter (the fraction of the gather threshold left below $T\_f^\ast$, and the part of the all-reduce not overlapped), $\rho\_{\text{TP}}$ is the ratio of [Section 23.3](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_tensor_parallel) reduced by the overlap the schedule achieves, $\rho\_{\text{CP}}$ is the ring's exposed hop time per layer, $\rho\_{\text{EP}}$ is the dispatch ratio of the expert layer, and the pipeline's bubble is already in the $(1 - b)$ factor rather than in $T\_{\text{exp}}$, with the per-message pipeline latency entering as $T\_{\text{PP,lat}}$. The decomposition is a checklist rather than an exact identity: two axes' exposed intervals can coincide or overlap, the same link's bandwidth is shared as the coupling subsection noted, and a collective can be exposed for one rank and hidden for another. The notebook measures each axis's term separately by running the layout with that axis's degree reduced to one and differencing the step times, then sums the measured terms and compares the sum with the measured total; the exercise asks for the residual of that comparison.
 
-Two limits of the layout choice follow from the decomposition. Strong scaling, with the global batch fixed, grows $N$ by growing $k$, $t$ or $c$: growing $k$ lowers the tokens per GPU until the FSDP gather threshold is crossed and $\rho\_{\text{DP}}$ turns on; growing $t$ raises $\rho\_{\text{TP}}$ linearly in $t - 1$ until the tensor group spills across the node; growing $c$ shrinks $n/c$ until the ring's latency floor turns on and adds the parameter-gradient reduction of [Section 23.5](07_parallelism-02-pipeline-parallelism.md#sec_lm_context_parallel). Each axis has a knee, and the best layout at a fixed batch moves to a different axis once the first knee is reached. Weak scaling, with the tokens per GPU fixed, keeps every ratio constant and grows the batch with $N$, but the batch is then bounded by the critical batch of [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size); beyond it additional GPUs add no useful samples, and the MFU waterfall's compute term is no longer the right denominator for the training progress. The model reports both regimes because a cluster's job can be at either knee, and the ranking of layouts differs between them.
+Two limits of the layout choice follow from the decomposition. Strong scaling, with the global batch fixed, grows $N$ by growing $k$, $t$ or $c$: growing $k$ lowers the tokens per GPU until the FSDP gather threshold is crossed and $\rho\_{\text{DP}}$ turns on; growing $t$ raises $\rho\_{\text{TP}}$ linearly in $t - 1$ until the tensor group spills across the node; growing $c$ shrinks $n/c$ until the ring's latency floor turns on and adds the parameter-gradient reduction of [Section 23.5](07_parallelism-02-pipeline-parallelism.md#sec_lm_context_parallel). Each axis has a knee, and the best layout at a fixed batch moves to a different axis once the first knee is reached. Weak scaling, with the tokens per GPU fixed, keeps every ratio constant and grows the batch with $N$, but the batch is then bounded by the critical batch of [Section 9.8](01_optimization-03-batch-size.md#sec_batch_size); beyond it additional GPUs add no useful samples, and the MFU waterfall's compute term is no longer the right denominator for the training progress. The model reports both regimes because a cluster's job can be at either knee, and the ranking of layouts differs between them.
 
 ### A 16-GPU Ranking by Hand <a id="par-worked" name="par-worked"></a>
 
@@ -769,7 +769,7 @@ The layouts the chapter has examined are a few points in a space, and the rankin
 | dense model, short sequence, memory-bound | state per rank | data (FSDP) and tensor | tokens per GPU above $T\_f^\ast$; tensor group inside the node |
 | dense model, long sequence | KV and attention work | context (ring across nodes, Ulysses inside) | $n/c$ above the ring threshold; parameter-gradient all-reduce over $c$ |
 | mixture of experts, large total state | expert shards plus attention state | expert (inside the node), then FSDP or data | dispatch ratio on the link row; skew and capacity; node-limited routing across nodes |
-| large cluster, weak scaling | critical batch and communication ratio | the axis whose knee is farthest away | critical batch of [Section 9.8](15_chapter_optimization-03-batch-size.md#sec_batch_size); critical token count of the gather and ring; MFU waterfall |
+| large cluster, weak scaling | critical batch and communication ratio | the axis whose knee is farthest away | critical batch of [Section 9.8](01_optimization-03-batch-size.md#sec_batch_size); critical token count of the gather and ring; MFU waterfall |
 
 Two shifts cut across the table. When the global batch is small -- a fine-tuning run or a late stage of decay -- the pipeline's microbatch count is limited and its bubble is large, the ring's local block is short and its hops are exposed, and the tensor latency floor of [Section 23.3](07_parallelism-01-multi-node-jobs-and-hang-diagnosis.md#sec_lm_tensor_parallel) is high; the small-batch job prefers the axes that scale with the batch (data parallelism's gradient reduction is once per step and overlapped) and avoids the per-layer axes whose latency does not shrink with tokens. When the cluster's interconnect is slow relative to the node's NVLink -- the usual case across nodes -- the ranking pushes every per-layer axis inside the node, accepts the bubble of the pipeline across nodes, and uses the hierarchical data-parallel reduction across the node boundary. The model's ranking at the two link rows already encodes this; the table says which row is likely to bind when the measured layout differs from the predicted one.
 

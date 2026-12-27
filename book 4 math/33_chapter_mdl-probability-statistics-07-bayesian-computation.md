@@ -1415,12 +1415,12 @@ The core ideas of this section nevertheless reappear throughout deep learning
 wherever a distribution is known only up to a normalizing constant. The
 evidence lower
 bound trains variational autoencoders (Kingma & Welling, 2014)
-([Section 17.7](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-latent)), where an encoder network outputs $q$, as well
-as discrete diffusion models ([Section 17.9](23_chapter_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-discrete)). Importance
+([Section 17.7](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-latent)), where an encoder network outputs $q$, as well
+as discrete diffusion models ([Section 17.9](09_diffusion-models-04-latent-diffusion-and-transformers.md#sec_diffusion-discrete)). Importance
 weights and effective sample size allow policy-gradient methods to reuse past
-trajectories ([Section 15.2](21_chapter_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo)). And gradient-guided proposals, stripped of
+trajectories ([Section 15.2](07_deep-reinforcement-learning-01-actor-critic-methods-and-multi-step-returns.md#sec_ppo)). And gradient-guided proposals, stripped of
 their accept–reject step, become the Langevin samplers powering score-based
-generative models ([Section 17.1](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising)). Finally, every sampling
+generative models ([Section 17.1](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising)). Finally, every sampling
 method returns an empirical average over finitely many draws; the next section
 asks how tightly such finite-sample averages concentrate around their
 expectations when the draws are independent.

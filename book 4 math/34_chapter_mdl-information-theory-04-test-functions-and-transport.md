@@ -89,7 +89,7 @@ comparison of averages as well. Two results organize the rest of this section. O
 set of features, the comparison of averages admits a closed form with no
 auxiliary network to train. Meanwhile, the minimum cost of moving mass equals
 the largest gap in averages over functions of slope at most one, which is the
-duality behind the Wasserstein GAN ([Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives)). Throughout,
+duality behind the Wasserstein GAN ([Section 16.2](08_generative-adversarial-networks-01-notation.md#sec_gan_objectives)). Throughout,
 $P$ denotes the data and $Q$ the model, and we work with concrete examples on
 the real line.
 
@@ -414,14 +414,14 @@ Fixed-kernel MMD therefore plays two distinct roles in practice: as a
 non-parametric two-sample test, and as a training objective for generative
 models that avoids adversarial optimization (Li et al., 2015). For
 instance, the kernel inception distance used to evaluate image generators
-([Section 16.5](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan)) is simply the unbiased MMD estimator applied to deep
+([Section 16.5](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan)) is simply the unbiased MMD estimator applied to deep
 image features with a cubic kernel. Choosing the length scale $\ell$ carefully
 is essential: at $\ell = 1$, the slope at $d = 8$ collapsed to
 $7 \times 10^{-5}$ (Exercise
 [MMD in closed form](#ex_mdl-divergences-distances-q-mathcaln-delta)b explores larger scales).
 In practice, one often sets $\ell$ to the median pairwise distance between
 samples or sums RBF kernels across multiple length scales, the strategy used
-when training a GAN *generator* with MMD in [Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives).
+when training a GAN *generator* with MMD in [Section 16.2](08_generative-adversarial-networks-01-notation.md#sec_gan_objectives).
 
 ### Optimal Transport and the Wasserstein Distance <a id="sec_mdl-optimal-transport" name="sec_mdl-optimal-transport"></a>
 
@@ -514,10 +514,10 @@ magnitude $1$ everywhere, no matter how far a model sample lies from the data.
 Because a neural network can approximate such a test function, the **WGAN**
 (Arjovsky et al., 2017) trains the dual objective
 [Eq. 37.4.6](#eq_mdl-kr-dual) directly, using a neural critic constrained to be
-approximately 1-Lipschitz in the role of $g$. [Section 16.2](22_chapter_generative-adversarial-networks-01-notation.md#sec_gan_objectives)
+approximately 1-Lipschitz in the role of $g$. [Section 16.2](08_generative-adversarial-networks-01-notation.md#sec_gan_objectives)
 compares this objective with other adversarial losses and trains such a
 critic, whose slope a gradient penalty pulls toward one.
-[Section 16.4](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence) shows why later recipes center their penalties
+[Section 16.4](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence) shows why later recipes center their penalties
 at zero instead: a penalty that prefers unit slope keeps pushing a generator
 that already matches the data, while one centered at zero only keeps the
 critic's gradient small at the samples and enforces no Lipschitz constraint.
@@ -676,7 +676,7 @@ drawn in the figure is simply one of many equally good plans.
 
 Two tools that appear elsewhere in the book replace the absolute distance with
 its square: the Fréchet inception distance for evaluating image generators
-([Section 16.5](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan)), and minibatch optimal transport in flow matching, which
+([Section 16.5](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan)), and minibatch optimal transport in flow matching, which
 pairs noise with data by minimizing squared distance
 ([Section 38.7](35_chapter_mdl-dynamics-07-score-matching-and-diffusion-models.md#sec_mdl-flow-matching-transport)). The **Wasserstein-2 distance**
 averages the squared distance and takes the square root afterwards:
@@ -929,7 +929,7 @@ with entropic regularization.
        $(|g'(x)| - 1)^2$ at points $x$ between the data and the generated
        samples (Gulrajani et al., 2017). Explain this choice
        by (c). Which critics are optimal when $P = Q$, and which of them does
-       the penalty prefer? [Section 16.4](22_chapter_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence) shows what follows
+       the penalty prefer? [Section 16.4](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence) shows what follows
        for training.
 
 1. <a id="ex_mdl-test-functions-transport-w2-gaussians" name="ex_mdl-test-functions-transport-w2-gaussians"></a>[code] **$W\_2$ between Gaussians and the Fréchet distance.** On the
@@ -1059,7 +1059,7 @@ respect to the input $\mathbf{x}$, which measures the slope of the log-density,
 eliminates $Z$ completely because a constant has zero slope. This gradient is
 called the *score*, and in this section we compare distributions using scores
 alone. The mean squared difference between two scores gives the objective of
-score matching, which underlies diffusion models ([Chapter 17](23_chapter_diffusion-models.md#chap_diffusion)).
+score matching, which underlies diffusion models ([Chapter 17](09_diffusion-models.md#chap_diffusion)).
 Yet comparing slopes comes with an important blind spot that anyone training a
 score-based model should understand: because a slope is purely local, it cannot
 tell how probability mass is divided between modes that lie far apart. We will
@@ -1302,7 +1302,7 @@ $1.5 \times 10^{-6}$ to roughly $0.015$. Now the data actually visit the region
 where the two scores disagree (Exercise
 [Score blindness to mixing weights](#ex_mdl-divergences-distances-score-blindness)c quantifies the gain).
 This is a major reason why diffusion models perturb data with noise across many
-scales before matching scores; [Section 17.1](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising) measures this
+scales before matching scores; [Section 17.1](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising) measures this
 exact blind spot on trained neural networks.
 
 ### Stein's Identity <a id="sec_mdl-stein-discrepancy" name="sec_mdl-stein-discrepancy"></a>
@@ -1722,7 +1722,7 @@ model's normalized density, and it stays positive wherever data may appear,
 train by maximum likelihood: forward KL needs only the data, gives an unbiased
 sample estimate, and penalizes leaving any data mode uncovered. When a model
 can only generate samples, you have three options. Training a learned critic as
-in a GAN ([Section 16.1](22_chapter_generative-adversarial-networks-01-notation.md#sec_basic_gan)) is the standard choice for sample-only
+in a GAN ([Section 16.1](08_generative-adversarial-networks-01-notation.md#sec_basic_gan)) is the standard choice for sample-only
 models of complex data like images, where we do not know ahead of time which
 features distinguish real samples from generated ones. Today these are mostly
 one-step generators distilled from diffusion models and the decoders of latent
@@ -1731,7 +1731,7 @@ divergence is biased downward and flattens out when the model is far
 from the data ([The Fenchel Conjugate and the Critic Bound](34_chapter_mdl-information-theory-03-f-divergences.md#sec_mdl-f-gan-dual)). The optimal 1-Lipschitz critic
 has no such flat stretch, because $W\_1$ keeps a constant slope at every
 distance. Trained critics need not behave like their optimal versions, though:
-in the experiment of [Trained Critics from a Separated Start](22_chapter_generative-adversarial-networks-01-notation.md#subsec_gan_objectives_separated_start) a trained
+in the experiment of [Trained Critics from a Separated Start](08_generative-adversarial-networks-01-notation.md#subsec_gan_objectives_separated_start) a trained
 logistic critic still slopes at far generated samples, and a $W\_1$ critic held
 near unit slope by the usual two-sided gradient penalty carries its generator
 to the data and then past it. A fixed
@@ -1748,7 +1748,7 @@ applies, at the risk of collapsing onto a single mode. When the model itself is
 known only through its score, the Fisher divergence (via score matching) is the
 natural choice, provided we add noise across scales so it does not lose sight
 of distant mode weights, just as diffusion models do
-([Section 17.1](23_chapter_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising)).
+([Section 17.1](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-denoising)).
 
 This table tells us *which* comparison each objective targets, but not how
 reliably we can estimate it from finite data. Every sample-based estimator from

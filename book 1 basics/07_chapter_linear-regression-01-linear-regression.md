@@ -207,7 +207,7 @@ Minibatch SGD follows a different path. Even at the global minimum $\hat{\mathbf
 
 <a id="fig_linreg_gd_sgd" name="fig_linreg_gd_sgd"></a>
 
-Halving $\eta$ or doubling $|\mathcal{B}|$ shrinks that terminal noise ball, and decaying $\eta \to 0$ over the course of training lets the iterates settle onto $\hat{\mathbf{w}}$ ([Chapter 9](15_chapter_optimization.md#chap_optimization)). In practice, however, reaching the bottom of the training loss to ten decimal places is rarely desirable: our ultimate goal is low error on *unseen* data, and because $\hat{\mathbf{w}}$ itself deviates from the true population parameters by statistical estimation error of order $1/\sqrt{n}$, a small optimization jitter inside that statistical uncertainty costs nothing in generalization.
+Halving $\eta$ or doubling $|\mathcal{B}|$ shrinks that terminal noise ball, and decaying $\eta \to 0$ over the course of training lets the iterates settle onto $\hat{\mathbf{w}}$ ([Chapter 9](01_optimization.md#chap_optimization)). In practice, however, reaching the bottom of the training loss to ten decimal places is rarely desirable: our ultimate goal is low error on *unseen* data, and because $\hat{\mathbf{w}}$ itself deviates from the true population parameters by statistical estimation error of order $1/\sqrt{n}$, a small optimization jitter inside that statistical uncertainty costs nothing in generalization.
 
 #### Vectorization for Speed <a id="vectorization-for-speed" name="vectorization-for-speed"></a>
 
@@ -1343,7 +1343,7 @@ class Trainer(d2l.HyperParameters):  #@save
         self.optim = model.configure_optimizers()
 ```
 
-To support learning-rate schedules in [Section 9.7](15_chapter_optimization-02-adam-and-adamw.md#sec_scheduler), `prepare_optimizer`
+To support learning-rate schedules in [Section 9.7](01_optimization-02-adam-and-adamw.md#sec_scheduler), `prepare_optimizer`
 also unpacks an optional `(optimizer, scheduler)` tuple when returned by
 `configure_optimizers`.
 
@@ -1613,7 +1613,7 @@ To keep later chapters focused on modeling rather than repetitive training boile
 
 In [Section 2.3](#sec_linear_scratch), we built every piece of linear regression from raw tensors: parameter allocation, the affine forward pass, the squared loss, reverse-mode differentiation, the minibatch generator, and the SGD update step. In [Section 2.4](#sec_oo-design), we organized those components into reusable base classes (`d2l.Module`, `d2l.DataModule`, and `d2l.Trainer`) and verified that `LinearRegressionScratch` trained through `trainer.fit(model, data)` reproduced our benchmark results.
 
-Writing and testing raw parameter tensors and update rules by hand was straightforward for a 3-parameter linear model, but modern architectures like ResNet-50 ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) or GPT ([Section 11.2](17_chapter_transformers-01-the-transformer-block.md#sec_gpt)) manage millions to billions of parameters across dozens of layers and train with stateful adaptive optimizers. Deep learning frameworks—PyTorch (Paszke et al., 2019), JAX (Frostig et al., 2018) (with Flax and Optax), TensorFlow (Abadi et al., 2016), and MXNet (Chen et al., 2015)—therefore provide hardware-tuned layers, numerically tested loss primitives, and standard optimizers out of the box. In this section, we see how concisely we can express linear regression by plugging those high-level building blocks into `d2l.Module` and `d2l.Trainer`.
+Writing and testing raw parameter tensors and update rules by hand was straightforward for a 3-parameter linear model, but modern architectures like ResNet-50 ([Section 7.4](12_chapter_convolutional-modern.md#sec_resnet)) or GPT ([Section 11.2](03_transformers-01-the-transformer-block.md#sec_gpt)) manage millions to billions of parameters across dozens of layers and train with stateful adaptive optimizers. Deep learning frameworks—PyTorch (Paszke et al., 2019), JAX (Frostig et al., 2018) (with Flax and Optax), TensorFlow (Abadi et al., 2016), and MXNet (Chen et al., 2015)—therefore provide hardware-tuned layers, numerically tested loss primitives, and standard optimizers out of the box. In this section, we see how concisely we can express linear regression by plugging those high-level building blocks into `d2l.Module` and `d2l.Trainer`.
 
 <a id="linear-regression-concise-concise-implementation-of-linear-regression" name="linear-regression-concise-concise-implementation-of-linear-regression"></a>
 
