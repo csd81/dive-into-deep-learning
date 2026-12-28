@@ -3149,8 +3149,7 @@ QK-norm. RMSNorm divides its input by the root mean square of the
 coordinates, which no permutation changes, and multiplies each coordinate
 by its own gain. It commutes with $\mathbf{P}$ only if the gains
 $\boldsymbol{\gamma}$ move with their coordinates,
-$\mathbf{P}\\,\mathrm{RMSNorm}\_{\boldsymbol{\gamma}}(\mathbf{x}) =
-\mathrm{RMSNorm}\_{\mathbf{P}\boldsymbol{\gamma}}(\mathbf{P}\mathbf{x})$,
+$\mathbf{P}\\,\mathrm{RMSNorm}\_{\boldsymbol{\gamma}}(\mathbf{x}) = \mathrm{RMSNorm}\_{\mathbf{P}\boldsymbol{\gamma}}(\mathbf{P}\mathbf{x})$,
 so the gains of `q_norm` and `k_norm` must be permuted as well. Values are
 never rotated, and `v_proj` and `o_proj` stay as they are.
 
@@ -4222,8 +4221,7 @@ computed: the output of attention (`attn_out`), the residual stream once
 that output has been added (`resid_mid`), the output of the feed-forward
 network (`mlp_out`), and the stream after the block (`resid_post`).
 `collect_hiddens` captures them with forward hooks, and `layer_errors`
-computes the relative error $\\|\mathbf{A} - \mathbf{A}^{64}\\|\_F /
-\\|\mathbf{A}^{64}\\|\_F$ of each captured tensor $\mathbf{A}$ against the fp64
+computes the relative error $\\|\mathbf{A} - \mathbf{A}^{64}\\|\_F / \\|\mathbf{A}^{64}\\|\_F$ of each captured tensor $\mathbf{A}$ against the fp64
 reference $\mathbf{A}^{64}$, for every prompt, layer and capture point. The
 measure is relative because the stream grows by orders of magnitude from the
 first block to the last.
@@ -8230,8 +8228,7 @@ $t\_4$. The second reads $t\_2, \ldots, t\_5$ and scores $t\_5$ and $t\_6$, the
 third scores $t\_7$ and $t\_8$, and the fourth $t\_9$ and $t\_{10}$. Ten tokens
 are scored once each, from four windows of four positions.
 
-In general the model processes about $T \cdot \texttt{ctx\\_len} /
-\texttt{stride}$ positions for $T$ scored tokens. A stride of half the window
+In general the model processes about $T \cdot \texttt{ctx\\_len} / \texttt{stride}$ positions for $T$ scored tokens. A stride of half the window
 doubles the work, and in return no token after the first window is predicted
 from less than half a window of context. How much does that matter? We score
 Wikipedia with Qwen3-0.6B-Base at two window lengths, each with a stride of
@@ -8587,10 +8584,8 @@ def show(e, digits=3):  # (mean, lo, hi) as text
 
 pass@k comes from code generation, where a program can be tested and a user
 is content if any one of several attempts passes. If the samples are
-independent and each is correct with probability $p$, pass@k is $1 -
-(1-p)^k$. We do not know $p$. We have $n$ samples of which $c$ are correct,
-and the obvious estimate puts $c/n$ in the place of $p$. We call $1 - (1 -
-c/n)^k$ the *plug-in* estimate. It turns out to be biased, and
+independent and each is correct with probability $p$, pass@k is $1 - (1-p)^k$. We do not know $p$. We have $n$ samples of which $c$ are correct,
+and the obvious estimate puts $c/n$ in the place of $p$. We call $1 - (1 - c/n)^k$ the *plug-in* estimate. It turns out to be biased, and
 Chen et al. (2021) use a better one. Consider all
 $\binom{n}{k}$ ways of choosing $k$ of our $n$ samples, and take the fraction
 of choices that contain a correct sample:
@@ -8822,9 +8817,7 @@ The first term is [Eq. 18.4.5](#eq_lm_passk_var) averaged over the problems. It 
 the variance *within* problems, and it shrinks as $n$ grows. The second is
 the variance *between* problems and does not depend on $n$ at all. The cell
 estimates the total from the spread of the $\hat U\_i$ and the within part
-from the formula. For $k = 1$ the within variance of problem $i$ is $p\_i
-(1-p\_i)/n$. With $\hat p\_i = c\_i/n$ the quantity $\hat p\_i (1 - \hat
-p\_i)/(n-1)$ estimates it without bias, which is why the code divides by 7 and
+from the formula. For $k = 1$ the within variance of problem $i$ is $p\_i (1-p\_i)/n$. With $\hat p\_i = c\_i/n$ the quantity $\hat p\_i (1 - \hat p\_i)/(n-1)$ estimates it without bias, which is why the code divides by 7 and
 not by 8. For $k = 4$ the cell puts $\hat p\_i$ in the place of $p\_i$, which
 is only approximately right.
 

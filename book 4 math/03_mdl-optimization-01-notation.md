@@ -29,7 +29,7 @@ Symbols of the optimization chapter. A star $\star$ marks an optimum and an aste
 | $\mathbf{m}\_t$, $\mathbf{v}\_t$; $\beta\_1$, $\beta\_2$ | Adam's first- and second-moment estimates; their decay rates |
 | $\mathbf{P}$ | preconditioner: the step is $-\eta\\,\mathbf{P}^{-1}\mathbf{g}$ |
 | $g\_i$, $h\_j$ | inequality constraints $g\_i(\mathbf{x}) \le 0$; equality constraints $h\_j(\mathbf{x}) = 0$ |
-| $\lambda$, $\nu$ | multipliers of inequality and equality constraints; $\lambda$ also weights the decay term $\tfrac{\lambda}{2}\\|\mathbf{w}\\|^2$ |
+| $\lambda$, $\nu$ | multipliers of inequality and equality constraints; $\lambda$ also weights the decay term $\tfrac{\lambda}{2}\Vert \mathbf{w}\Vert ^2$ |
 | $\mathcal{L}$, $q$ | Lagrangian; dual function |
 | $p^\star$, $d^\star$ | optimal values of the primal and the dual problem |
 | $f^\ast$ | convex conjugate of $f$ |
@@ -202,7 +202,7 @@ significantly, $\mathbf{g}\_k$ no longer describes $f$. To certify a finite step
 size, we need a bound on how fast the gradient can vary.
 
 **Definition ($L$-smoothness).** A differentiable function $f$ is
-**$L$-smooth** if its gradient changes by at most $L$ per unit of distance:
+**<span></span>$L$-smooth** if its gradient changes by at most $L$ per unit of distance:
 
 $$
 \\|\nabla f(\mathbf{x}) - \nabla f(\mathbf{y})\\| \\;\le\\; L\\, \\|\mathbf{x} - \mathbf{y}\\|
@@ -467,7 +467,7 @@ The safeguard that training uses for this is gradient clipping, and the
 quartic shows why it works. The curvature $f''(x) = 3x^2$ is unbounded, but it
 is large only where the gradient $f'(x) = x^3$ is large as well:
 $3x^2 \le 4 + |x|^3$ for every $x$. A twice differentiable function is
-**$(L\_0, L\_1)$-smooth** if its curvature is bounded in this way by its
+**<span></span>$(L\_0, L\_1)$-smooth** if its curvature is bounded in this way by its
 gradient (Zhang et al., 2020):
 
 $$

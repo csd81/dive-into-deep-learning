@@ -50,8 +50,7 @@ this section read nothing else.
 
 Take a time $t$ and an earlier time $s \lt  t$. A sampler step from $t$ to $s$
 must turn a point distributed like $\mathbf{x}\_t$ into one distributed like
-$\mathbf{x}\_s$; the regression constrains nothing else. Write $\mathbf{x}\_t
-= \alpha\_t \mathbf{x}\_0 + \sigma\_t \boldsymbol\epsilon$, choose a noise
+$\mathbf{x}\_s$; the regression constrains nothing else. Write $\mathbf{x}\_t = \alpha\_t \mathbf{x}\_0 + \sigma\_t \boldsymbol\epsilon$, choose a noise
 scale $\tilde\sigma$ between $0$ and $\sigma\_s$, and set
 
 $$\mathbf{x}\_s = \alpha\_s \mathbf{x}\_0 + \sqrt{\sigma\_s^2 - \tilde\sigma^2}\\, \boldsymbol\epsilon + \tilde\sigma\\, \boldsymbol\xi, \qquad \boldsymbol\xi \sim \mathcal{N}(\mathbf{0}, \mathbf{I}),$$
@@ -63,8 +62,7 @@ $$\mathbf{x}\_s = \alpha\_s \mathbf{x}\_0 + \sqrt{\sigma\_s^2 - \tilde\sigma^2}\
 with $\boldsymbol\xi$ independent of $\boldsymbol\epsilon$. The two noise
 variances add to $\sigma\_s^2$, so given $\mathbf{x}\_0$ the point
 $\mathbf{x}\_s$ has its correct distribution for every $\tilde\sigma$, and
-since $\boldsymbol\epsilon = (\mathbf{x}\_t - \alpha\_t \mathbf{x}\_0) /
-\sigma\_t$, each $\tilde\sigma$ defines a step from $\mathbf{x}\_t$ to
+since $\boldsymbol\epsilon = (\mathbf{x}\_t - \alpha\_t \mathbf{x}\_0) / \sigma\_t$, each $\tilde\sigma$ defines a step from $\mathbf{x}\_t$ to
 $\mathbf{x}\_s$. A sampler uses the network's estimates in place of
 $\mathbf{x}\_0$ and $\boldsymbol\epsilon$:
 
@@ -85,8 +83,7 @@ $$\tilde\sigma = \eta\\, \sigma\_s \sqrt{1 - \kappa^2}, \qquad \kappa = \frac{\s
 
 <a id="eq_diffusion-ddim-eta" name="eq_diffusion-ddim-eta"></a>
 
-Here $\kappa^2 = \mathrm{SNR}\_t / \mathrm{SNR}\_s \lt  1$, with $\mathrm{SNR} =
-\alpha^2 / \sigma^2$. At $\eta = 1$, $\tilde\sigma^2$ is the variance of
+Here $\kappa^2 = \mathrm{SNR}\_t / \mathrm{SNR}\_s \lt  1$, with $\mathrm{SNR} = \alpha^2 / \sigma^2$. At $\eta = 1$, $\tilde\sigma^2$ is the variance of
 $\mathbf{x}\_s$ given $\mathbf{x}\_t$ and $\mathbf{x}\_0$ under the noising
 chain of [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths) (Exercise
 [The forward step and the Markov member](#ex_samplers-forward-step)). The step then samples that chain's
@@ -120,23 +117,18 @@ def ddim_sample(pred, x, path, steps, eta=0.0, *, t_start=1.0, t_end=0.0):
 How large an error does a long deterministic stride make? Take data that are
 themselves standard Gaussian, on the variance-preserving path. Then
 $\mathbf{x}\_t$ is standard Gaussian at every time, so the exact sampler
-should move no point. The exact estimates are $\hat{\mathbf{x}}\_0 = \alpha\_t
-\mathbf{x}\_t$ and $\hat{\boldsymbol\epsilon} = \sigma\_t \mathbf{x}\_t$, and
-one deterministic stride from $t = 1$ to $t = 0$ returns $\hat{\mathbf{x}}\_0
-= \alpha\_1 \mathbf{x}\_1$: with $\alpha\_1 \approx 0.0066$ the whole cloud
+should move no point. The exact estimates are $\hat{\mathbf{x}}\_0 = \alpha\_t \mathbf{x}\_t$ and $\hat{\boldsymbol\epsilon} = \sigma\_t \mathbf{x}\_t$, and
+one deterministic stride from $t = 1$ to $t = 0$ returns $\hat{\mathbf{x}}\_0 = \alpha\_1 \mathbf{x}\_1$: with $\alpha\_1 \approx 0.0066$ the whole cloud
 collapses onto its mean. The step holds the noise estimate fixed across the
 stride, while along the exact trajectory it changes.
 
-At $\eta = 0$ the step is $\mathbf{x}\_s = \alpha\_s \hat{\mathbf{x}}\_0 +
-\sigma\_s \hat{\boldsymbol\epsilon}$, the step that `ode_sample` takes in
-[Section 17.3](09_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration). In the coordinates $\bar{\mathbf{x}} =
-\mathbf{x} / \alpha\_t$ and $\bar\sigma\_t = \sigma\_t / \alpha\_t$ derived
+At $\eta = 0$ the step is $\mathbf{x}\_s = \alpha\_s \hat{\mathbf{x}}\_0 + \sigma\_s \hat{\boldsymbol\epsilon}$, the step that `ode_sample` takes in
+[Section 17.3](09_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration). In the coordinates $\bar{\mathbf{x}} = \mathbf{x} / \alpha\_t$ and $\bar\sigma\_t = \sigma\_t / \alpha\_t$ derived
 there it reads
 
 $$\bar{\mathbf{x}}\_s = \bar{\mathbf{x}}\_t + (\bar\sigma\_s - \bar\sigma\_t)\\, \hat{\boldsymbol\epsilon},$$
 
-one Euler step of the probability-flow ODE $d\bar{\mathbf{x}} / d\bar\sigma =
-\hat{\boldsymbol\epsilon}$, and the ratio $\kappa$ above is simply
+one Euler step of the probability-flow ODE $d\bar{\mathbf{x}} / d\bar\sigma = \hat{\boldsymbol\epsilon}$, and the ratio $\kappa$ above is simply
 $\bar\sigma\_s / \bar\sigma\_t$. On every Gaussian path, then, DDIM is
 Euler's method, and with $\eta = 0$ `ddim_sample` and `ode_sample` on the
 same levels compute one function in two coordinate systems.
@@ -183,8 +175,7 @@ mixture.
 <a id="fig_diffusion-two-samplers" name="fig_diffusion-two-samplers"></a>
 
 Two stochastic samplers must be kept apart. The ancestral chain adds the
-variance of the forward step, $\sigma\_t^2 - (\alpha\_t / \alpha\_s)^2
-\sigma\_s^2$, while $\eta = 1$ adds the posterior variance, smaller by the
+variance of the forward step, $\sigma\_t^2 - (\alpha\_t / \alpha\_s)^2 \sigma\_s^2$, while $\eta = 1$ adds the posterior variance, smaller by the
 factor $\sigma\_s^2 / \sigma\_t^2$. Both move to the same mean. The ancestral
 chain is therefore not a member of the family: the noise it keeps and the
 noise it adds have variances that sum to more than $\sigma\_s^2$. Which
@@ -304,10 +295,8 @@ $$
 
 Its error falls with the square of the step size, at two evaluations per
 step. For standard Gaussian data the noise estimate is
-$\hat{\boldsymbol\epsilon} = \bar\sigma \bar{\mathbf{x}} / (1 +
-\bar\sigma^2)$, and the exact flow multiplies $\bar{\mathbf{x}}$ by
-$\sqrt{(1 + \bar\sigma\_s^2) / (1 + \bar\sigma\_t^2)}$. From $\bar\sigma\_t =
-1$ to $\bar\sigma\_s = 0.5$ the exact factor is $0.791$, Euler's step gives
+$\hat{\boldsymbol\epsilon} = \bar\sigma \bar{\mathbf{x}} / (1 + \bar\sigma^2)$, and the exact flow multiplies $\bar{\mathbf{x}}$ by
+$\sqrt{(1 + \bar\sigma\_s^2) / (1 + \bar\sigma\_t^2)}$. From $\bar\sigma\_t = 1$ to $\bar\sigma\_s = 0.5$ the exact factor is $0.791$, Euler's step gives
 $0.75$ and Heun's $0.80$: errors of $0.041$ and $0.009$, about a quarter of
 the error for twice the evaluations. Two steps cannot take a second slope.
 At $\bar\sigma = 0$ there is no noise left to estimate, and a step from
@@ -386,8 +375,7 @@ network: on the variance-preserving path, for instance, the drift shrinks
 $\mathbf{x}$ at the rate $\tfrac12\beta(t)$ whatever the score is, where
 $\beta(t)$ is the rate of the noise schedule. The exact solution of this
 linear part is an exponential decay, here the factor $\alpha\_t$, and
-dividing by $\alpha\_t$ removes it. What remains, $d\bar{\mathbf{x}} /
-d\bar\sigma = \hat{\boldsymbol\epsilon}$, contains only the network.
+dividing by $\alpha\_t$ removes it. What remains, $d\bar{\mathbf{x}} / d\bar\sigma = \hat{\boldsymbol\epsilon}$, contains only the network.
 Integrating the linear part exactly and approximating only the network's
 term is the idea of an *exponential integrator*
 (Zhang & Chen, 2023; Lu et al., 2022). DDIM, which holds
@@ -619,8 +607,7 @@ root-mean-square distance per pixel to it.
 We do this for two fields, since guidance changes the field being
 integrated. Classifier-free guidance
 ([Classifier-Free Guidance](09_diffusion-models-02-sampling-by-integration.md#subsec_diffusion-images-guided)) extrapolates from the unlabeled
-to the labeled prediction, $\tilde{\mathbf{u}} = \mathbf{u}\_\varnothing +
-\gamma(\mathbf{u}\_c - \mathbf{u}\_\varnothing)$, so $\gamma = 1$ is the
+to the labeled prediction, $\tilde{\mathbf{u}} = \mathbf{u}\_\varnothing + \gamma(\mathbf{u}\_c - \mathbf{u}\_\varnothing)$, so $\gamma = 1$ is the
 conditional field and each guided evaluation costs two network passes. A
 field that extrapolates beyond both of its parts should also change faster
 along a trajectory, and we expect every solver to need more evaluations to
@@ -841,16 +828,14 @@ Inversion finds the noise that reproduces an image exactly. For editing we
 want the opposite: a starting point that forgets the details of the input
 and keeps its layout. Meng et al. (2022) therefore noise a rough
 input $\mathbf{y}$, such as a sketch or a crude collage, directly with fresh
-noise, to an intermediate time $t\_0$ with $\mathbf{x}\_{t\_0} = \alpha\_{t\_0}
-\mathbf{y} + \sigma\_{t\_0} \boldsymbol\epsilon$, and run the sampler from
+noise, to an intermediate time $t\_0$ with $\mathbf{x}\_{t\_0} = \alpha\_{t\_0} \mathbf{y} + \sigma\_{t\_0} \boldsymbol\epsilon$, and run the sampler from
 $t\_0$ back to the data. The noise hides the details of the input that real
 images do not have, the sampler replaces them by details that real images
 do have, and the coarse layout survives. The time $t\_0$ sets the balance
 between fidelity to the input and realism. How good can that balance be?
 
 Our rough inputs are the ten class-mean images, blurred silhouettes that no
-real garment looks like, each noised a hundred times to $t\_0 \in \\{0.3,
-0.5, 0.7, 1\\}$ and integrated back with 25 DDIM steps under its class label.
+real garment looks like, each noised a hundred times to $t\_0 \in \\{0.3, 0.5, 0.7, 1\\}$ and integrated back with 25 DDIM steps under its class label.
 We print the squared distance per pixel to the input (fidelity) and the FD
 of the 1,000 outputs (realism); the row $t\_0 = 0$ holds the inputs.
 
@@ -890,8 +875,7 @@ realism arrives only at a $t\_0$ that leaves little of the input.
 Suppose that we know part of an image, the upper half, say, and want the
 model to fill in the rest. Write $\mathbf{m}$ for the mask that is one on
 the known pixels and $\mathbf{y}$ for their values. At every level we know
-what the known pixels of $\mathbf{x}\_s$ should look like: $\alpha\_s
-\mathbf{y}$ plus noise of scale $\sigma\_s$. Replacement inpainting
+what the known pixels of $\mathbf{x}\_s$ should look like: $\alpha\_s \mathbf{y}$ plus noise of scale $\sigma\_s$. Replacement inpainting
 (Song, 2021; Lugmayr et al., 2022) therefore takes each
 sampler step as usual and then overwrites the known pixels with a fresh
 noisy copy of $\mathbf{y}$ at the new level,
@@ -964,36 +948,28 @@ Because training depends only on the marginal distribution of $\mathbf{x}\_t$ at
        $\mathbf{x}\_s$ and $\mathbf{x}\_0$ by conditioning the joint Gaussian.
     1. Show that the mean depends on $\mathbf{x}\_0$ unless $\tilde\sigma$
        takes its value at $\eta = 1$, and that the conditional is then the
-       forward step $\mathbf{x}\_t = (\alpha\_t / \alpha\_s) \mathbf{x}\_s +
-       \sqrt{\sigma\_t^2 - (\alpha\_t / \alpha\_s)^2 \sigma\_s^2}\\,
-       \boldsymbol\nu$ of the noising chain of
+       forward step $\mathbf{x}\_t = (\alpha\_t / \alpha\_s) \mathbf{x}\_s + \sqrt{\sigma\_t^2 - (\alpha\_t / \alpha\_s)^2 \sigma\_s^2}\\, \boldsymbol\nu$ of the noising chain of
        [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths), and conclude that this chain
        is the only member of the family whose forward process is Markov.
     1. Show that with $\tilde\sigma = 0$ at every step the forward process
-       is $\mathbf{x}\_t = \alpha\_t \mathbf{x}\_0 + \sigma\_t
-       \boldsymbol\epsilon$ with one $\boldsymbol\epsilon$ shared by all
+       is $\mathbf{x}\_t = \alpha\_t \mathbf{x}\_0 + \sigma\_t \boldsymbol\epsilon$ with one $\boldsymbol\epsilon$ shared by all
        times. Why can the regression not tell these forward processes apart?
 1. <a id="ex_samplers-gaussian-data" name="ex_samplers-gaussian-data"></a>**Gaussian data.** Let the data be one-dimensional with distribution
    $\mathcal{N}(0, v)$.
     1. In the coordinates $(\bar x, \bar\sigma)$, show that the exact noise
        estimate is $\hat\epsilon = \bar\sigma \bar x / (v + \bar\sigma^2)$,
        that one deterministic stride from $\bar\sigma$ to $\bar\sigma'$
-       multiplies $\bar x$ by $(v + \bar\sigma \bar\sigma') / (v +
-       \bar\sigma^2)$, and that the exact flow multiplies it by $\sqrt{(v +
-       \bar\sigma'^2) / (v + \bar\sigma^2)}$.
+       multiplies $\bar x$ by $(v + \bar\sigma \bar\sigma') / (v + \bar\sigma^2)$, and that the exact flow multiplies it by $\sqrt{(v + \bar\sigma'^2) / (v + \bar\sigma^2)}$.
     1. Show that the factor of the stride never exceeds the exact one, with
        equality only for $\bar\sigma' = \bar\sigma$. What does this imply for
        the variance of deterministic samples of Gaussian data on any grid?
     1. Now take any member of the family [Eq. 17.5.3](#eq_diffusion-ddim-step)
        with $0 \leq \eta \leq 1$ and exact estimates. Write the variance of
-       $x\_s$ after one step from $x\_t \sim \mathcal{N}(0, \alpha\_t^2 v +
-       \sigma\_t^2)$ as a function of $c = \sqrt{\sigma\_s^2 -
-       \tilde\sigma^2}$, and show with the Cauchy--Schwarz inequality that it
+       $x\_s$ after one step from $x\_t \sim \mathcal{N}(0, \alpha\_t^2 v + \sigma\_t^2)$ as a function of $c = \sqrt{\sigma\_s^2 - \tilde\sigma^2}$, and show with the Cauchy--Schwarz inequality that it
        stays below the exact $\alpha\_s^2 v + \sigma\_s^2$ and falls as $\eta$
        grows. Which of the spreads printed in this section does this explain?
     1. Take $v = 0.25$, the variance of one coordinate of a mode of `mix`.
-       Compute the standard deviation $s$ of deterministic samples from $x\_1
-       \sim \mathcal{N}(0, 1)$ on the variance-preserving grids with 200,
+       Compute the standard deviation $s$ of deterministic samples from $x\_1 \sim \mathcal{N}(0, 1)$ on the variance-preserving grids with 200,
        50, 20, 10 and 5 steps. Compare $2s^2$, the spread of a
        two-dimensional cloud with this standard deviation per coordinate,
        with the data's $0.5$ and with the spreads printed in this section.
@@ -1003,22 +979,18 @@ Because training depends only on the marginal distribution of $\mathbf{x}\_t$ at
    (Lu et al., 2022) takes a step from $\bar\sigma$ to
    $\bar\sigma'$ in two evaluations, the second at the midpoint
    $\bar\sigma\_m = \sqrt{\bar\sigma \bar\sigma'}$ in $\log \bar\sigma$:
-   $\bar{\mathbf{x}}\_m = \bar{\mathbf{x}} + (\bar\sigma\_m - \bar\sigma)\\,
-   \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}, \bar\sigma)$ and
-   $\bar{\mathbf{x}}' = \bar{\mathbf{x}} + (\bar\sigma' - \bar\sigma)\\,
-   \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}\_m, \bar\sigma\_m)$.
+   $\bar{\mathbf{x}}\_m = \bar{\mathbf{x}} + (\bar\sigma\_m - \bar\sigma)\\, \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}, \bar\sigma)$ and
+   $\bar{\mathbf{x}}' = \bar{\mathbf{x}} + (\bar\sigma' - \bar\sigma)\\, \hat{\boldsymbol\epsilon}(\bar{\mathbf{x}}\_m, \bar\sigma\_m)$.
     1. Let $h = \log(\bar\sigma / \bar\sigma')$. Write the exact change of
        $\bar{\mathbf{x}}$ over the step as an integral of
        $\hat{\boldsymbol\epsilon}$ along the trajectory, and show that the
        local error of the update is $O(\bar\sigma h^3)$ while that of the
        Euler step is $O(\bar\sigma h^2)$. Assume that
        $\hat{\boldsymbol\epsilon}$ is a smooth function of $\log \bar\sigma$
-       along the trajectory and Lipschitz in $\mathbf{x} =
-       \bar{\mathbf{x}} / \sqrt{1 + \bar\sigma^2}$, so with a constant of
+       along the trajectory and Lipschitz in $\mathbf{x} = \bar{\mathbf{x}} / \sqrt{1 + \bar\sigma^2}$, so with a constant of
        order $1/\bar\sigma$ in $\bar{\mathbf{x}}$ at large $\bar\sigma$.
     1. Implement the update with the interface `pred(x, alpha, sigma)`,
-       using $\alpha = 1 / \sqrt{1 + \bar\sigma^2}$ and $\sigma = \bar\sigma
-       \alpha$, and take the last step to $\bar\sigma = 0$ with Euler's
+       using $\alpha = 1 / \sqrt{1 + \bar\sigma^2}$ and $\sigma = \bar\sigma \alpha$, and take the last step to $\bar\sigma = 0$ with Euler's
        method. Compare it with `ode_sample`, `heun_sample` and
        `multistep_sample` at about 11, 21 and 51 evaluations, on the mixture
        with `pred_exact` by the distance to a 1,000-step reference, and on
@@ -1026,31 +998,25 @@ Because training depends only on the marginal distribution of $\mathbf{x}\_t$ at
     1. Repeat with levels evenly spaced in $\log \bar\sigma$ between 80 and
        0.002. Which combination of method and grid is best at each budget?
 1. <a id="ex_samplers-optimal-variance" name="ex_samplers-optimal-variance"></a>**The optimal reverse variance.** ● A stochastic step from $t$ to $s$ moves
-   to the posterior mean $\alpha\_s \hat{\mathbf{x}}\_0 + \sigma\_s \kappa
-   \hat{\boldsymbol\epsilon}$ and adds Gaussian noise of variance $v$ per
+   to the posterior mean $\alpha\_s \hat{\mathbf{x}}\_0 + \sigma\_s \kappa \hat{\boldsymbol\epsilon}$ and adds Gaussian noise of variance $v$ per
    coordinate. Ho (2020) tried the forward-step variance and
    the posterior variance; Bao et al. (2022) found the best $v$
-   for any data. Assume exact estimates, and let $\bar e\_t =
-   \mathbb{E}\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}\\|^2 / d$ be
+   for any data. Assume exact estimates, and let $\bar e\_t = \mathbb{E}\\|\boldsymbol\epsilon - \hat{\boldsymbol\epsilon}\\|^2 / d$ be
    the error per coordinate of the exact noise estimate at time $t$ in $d$
    dimensions.
     1. Exercise [Step size and Gaussian reversal](09_diffusion-models-02-sampling-by-integration.md#ex_gaussian-paths-gaussian-reversal)a of
        [Section 17.3](09_diffusion-models-02-sampling-by-integration.md#sec_diffusion-integration) shows that the true reverse
-       transition $q(\mathbf{x}\_s \mid \mathbf{x}\_t)$ has covariance $\tau^2
-       \mathbf{I} + c^2 \textrm{Cov}(\mathbf{x}\_0 \mid \mathbf{x}\_t)$, where
+       transition $q(\mathbf{x}\_s \mid \mathbf{x}\_t)$ has covariance $\tau^2 \mathbf{I} + c^2 \textrm{Cov}(\mathbf{x}\_0 \mid \mathbf{x}\_t)$, where
        $c$ is the coefficient of $\mathbf{x}\_0$ in the mean of
        $q(\mathbf{x}\_s \mid \mathbf{x}\_t, \mathbf{x}\_0)$. Write that mean as
        $\alpha\_s \mathbf{x}\_0 + \sigma\_s \kappa \boldsymbol\epsilon$ with
-       $\boldsymbol\epsilon = (\mathbf{x}\_t - \alpha\_t
-       \mathbf{x}\_0)/\sigma\_t$, and conclude that $\tau^2 = \tilde\sigma^2$,
-       the posterior variance, and $c = k = \alpha\_s - \sigma\_s \kappa\\,
-       \alpha\_t / \sigma\_t$. What is the mean of the true reverse
+       $\boldsymbol\epsilon = (\mathbf{x}\_t - \alpha\_t \mathbf{x}\_0)/\sigma\_t$, and conclude that $\tau^2 = \tilde\sigma^2$,
+       the posterior variance, and $c = k = \alpha\_s - \sigma\_s \kappa\\, \alpha\_t / \sigma\_t$. What is the mean of the true reverse
        transition?
     1. Show that the $v$ that minimizes the expected KL divergence from
        $q(\mathbf{x}\_s \mid \mathbf{x}\_t)$ to the Gaussian step is
        $v^\star = \tilde\sigma^2 + k^2 \bar\sigma\_t^2 \bar e\_t$, and that
-       $\bar e\_t = 1 - \sigma\_t^2\\, \mathbb{E}\\|\nabla \log
-       p\_t(\mathbf{x}\_t)\\|^2 / d$, so that $v^\star$ follows from the score
+       $\bar e\_t = 1 - \sigma\_t^2\\, \mathbb{E}\\|\nabla \log p\_t(\mathbf{x}\_t)\\|^2 / d$, so that $v^\star$ follows from the score
        alone.
     1. Show that $v^\star$ is the posterior variance when the data are one
        point, and the forward-step variance when the data are standard

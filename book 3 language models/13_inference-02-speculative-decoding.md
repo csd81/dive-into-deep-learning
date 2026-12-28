@@ -48,7 +48,7 @@ marginals $p, q$ by $1 - \mathrm{TV}(p, q)$, and this rule attains it.
 **The processed distributions.** Both $p$ and $q$ must be what the sampler
 actually emits, after its dials of
 [Section 8.6](13_recurrent-neural-networks.md#sec_decoding) — temperature,
-top-$k$, top-$p$, min-$p$ — not the raw softmax. `processed_probs` in
+top-<span></span>$k$, top-<span></span>$p$, min-<span></span>$p$ — not the raw softmax. `processed_probs` in
 `d2l.FastGenerator` returns that distribution; a deliberate-mismatch cell pairs
 raw softmax $p$ with processed $q$ and shows the output law drifting from the
 target's. **The greedy limit.** At temperature zero both are point masses, so
@@ -124,7 +124,7 @@ nothing on ordinary chat. The notebook's `d2l.NGramSpeculator` implements it.
 
 ### What the Notebook Measures <a id="spec-notebook" name="spec-notebook"></a>
 
-The notebook asks whether the measured speedup follows the wall-clock model and where it falls below one. Target Qwen3-4B, drafter Qwen3-0.6B (same tokenizer and template), graphed decoder; 48 prompts each from a chat set, HumanEval and GSM8K; samplers greedy, Qwen's recommended (temperature 0.6, top-$p$ 0.95, top-$k$ 20) and temperature 1. At $\gamma = 8$:
+The notebook asks whether the measured speedup follows the wall-clock model and where it falls below one. Target Qwen3-4B, drafter Qwen3-0.6B (same tokenizer and template), graphed decoder; 48 prompts each from a chat set, HumanEval and GSM8K; samplers greedy, Qwen's recommended (temperature 0.6, top-<span></span>$p$ 0.95, top-<span></span>$k$ 20) and temperature 1. At $\gamma = 8$:
 
 | task | sampler | $\alpha\_1$ | $\alpha\_8$ | $\mathbb{E}[N]$ at $\gamma = 8$ |
 |---|---|---|---|---|
@@ -163,7 +163,7 @@ The one-position proof extends by induction because the bonus lives at position 
 2. **Maximal acceptance.** Any coupling has $P(X = Y) \le \sum\_x \min(p, q) = 1 - \mathrm{TV}(p, q)$; the rule attains it with $P(\text{accept}) = \beta$, and accepting more would exceed the diagonal bound and break exactness.
 3. **Recursion.** Condition on the accepted prefix, which has the target's law by induction. $q\_i$ depends on the prefix and drafter state; $p\_i$ is the target conditional on the same prefix. By step 1 the token emitted at position $i$ has law $p\_i$ conditionally; on full acceptance the bonus from $p\_{\gamma+1}$ has the target's law conditionally. Concatenating rounds preserves the law.
 4. **Greedy limit.** At temperature zero, $p$ and $q$ are point masses: on agreement $\beta = 1$, all drafts pass and the bonus follows; on disagreement $\beta = 0$, the residual is the target's point mass, so the correction is its token. In finite precision the verify pass's $T = \gamma + 1$ shape has a different reduction tree, so the arg-max can differ near a tie; `d2l.spec_greedy_check` runs in float32 with TF32 off or under `d2l.det_mode`, and flips are counted.
-5. **Processed distributions.** Temperature divides logits, top-$k$ keeps the $k$ largest, top-$p$ keeps the smallest set reaching cumulative probability $p$, min-$p$ drops below a floor, survivors renormalize. `processed_probs` returns exactly that; the drafter samples from its processed vector and the target is verified with its processed vector. A mismatch cell uses raw softmax $p$ against processed $q$. The rule is not exact for approximate drafters (top-$k$ of the draft, quantized logits) unless their $q$ is the exact token-drawing distribution.
+5. **Processed distributions.** Temperature divides logits, top-<span></span>$k$ keeps the $k$ largest, top-<span></span>$p$ keeps the smallest set reaching cumulative probability $p$, min-<span></span>$p$ drops below a floor, survivors renormalize. `processed_probs` returns exactly that; the drafter samples from its processed vector and the target is verified with its processed vector. A mismatch cell uses raw softmax $p$ against processed $q$. The rule is not exact for approximate drafters (top-<span></span>$k$ of the draft, quantized logits) unless their $q$ is the exact token-drawing distribution.
 
 On the three-symbol case accepted masses are 0.2, 0.3, 0.2 (sum $\beta = 0.7$); rejection mass 0.3 goes to symbol a; result $(0.5, 0.3, 0.2) = p$.
 
@@ -227,7 +227,7 @@ A cheap drafter proposes $\gamma$ tokens, the target verifies them in one pass, 
 | $p$, $q$ | target and drafter (processed) distributions at a position |
 | $\gamma$ | number of drafted tokens per round |
 | $\beta = \sum\min(p,q)$ | acceptance probability, $1 - \mathrm{TV}(p,q)$ |
-| $\mathrm{TV}(p,q)$ | total variation distance $\frac12\sum|p-q|$ |
+| $\mathrm{TV}(p,q)$ | total variation distance $\frac12\sum\vert p-q\vert$ |
 | $\alpha$, $\alpha\_j$ | acceptance probability (constant / at position $j$) |
 | $N$, $\mathbb{E}[N]$ | tokens emitted in a round and its expectation |
 | $c$ | drafter cost of one token relative to a one-token target step |
@@ -385,7 +385,7 @@ Siblings 3 and 4 do not see each other; cousin 5 sees neither. An off-by-one lea
 
 **Acceptance.** **Greedy:** at the root take the target's arg-max and look for a matching child; stop and emit the arg-max as bonus if none matches. **Sampling:** at a node with children $c$ having proposal probability $q(c)$, a drawn child is accepted with $\min(1, p(c)/q(c))$; on rejection draw from the residual over the vocabulary, reduced by already-accounted children, continuing from an accepted child. After processing children in order, remaining proposal mass is $q$ minus accepted-or-processed children and the residual subtracts corresponding $p$ masses, so the emitted token's law is $p$ at every position.
 
-**Expected accepted length.** With node $v$'s path probability $\pi\_v$ — every node on the root-to-$v$ path matches — expected accepted nodes are $\sum\_v \pi\_v$ by linearity; the bonus adds one: $\mathbb{E}[N\_{\text{tree}}] = 1 + \sum\_v \pi\_v$. For fixed $N$ the sum is maximized by the $N$ nodes with the largest path probabilities; the score is $p(v) \cdot \pi\_{\text{parent}}$, and the tree grows by priority queue. A static tree fixes shape by depth; `d2l.expand_dynamic_tree` grows one level at a time keeping the highest path probabilities up to $N$. Because the verify pass costs $N$ tokens of compute at large batch, the best $N$ falls with batch: 64 at batch one, 32 at batch 4, 16 at batch 16, 8 at batch 32 (best speedup 0.98, a loss).
+**Expected accepted length.** With node $v$'s path probability $\pi\_v$ — every node on the root-to-<span></span>$v$ path matches — expected accepted nodes are $\sum\_v \pi\_v$ by linearity; the bonus adds one: $\mathbb{E}[N\_{\text{tree}}] = 1 + \sum\_v \pi\_v$. For fixed $N$ the sum is maximized by the $N$ nodes with the largest path probabilities; the score is $p(v) \cdot \pi\_{\text{parent}}$, and the tree grows by priority queue. A static tree fixes shape by depth; `d2l.expand_dynamic_tree` grows one level at a time keeping the highest path probabilities up to $N$. Because the verify pass costs $N$ tokens of compute at large batch, the best $N$ falls with batch: 64 at batch one, 32 at batch 4, 16 at batch 16, 8 at batch 32 (best speedup 0.98, a loss).
 
 ### Training a Drafter: Losses and Data <a id="draft-loss" name="draft-loss"></a>
 

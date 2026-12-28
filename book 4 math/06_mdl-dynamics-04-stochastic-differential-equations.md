@@ -305,8 +305,7 @@ $$
 $\mathbb{E}[(\Delta W\_i)^2] = \Delta t\_i$ and
 $\mathbb{E}[Q\_n] = \sum\_i \Delta t\_i = t$ for every partition. For the
 spread, a Gaussian has fourth moment $3\\,\Delta t\_i^2$, so
-$\textrm{Var}\\!\left((\Delta W\_i)^2\right) = 3\Delta t\_i^2 - \Delta t\_i^2
-= 2\Delta t\_i^2$; the increments are independent, so their variances add:
+$\textrm{Var}\\!\left((\Delta W\_i)^2\right) = 3\Delta t\_i^2 - \Delta t\_i^2 = 2\Delta t\_i^2$; the increments are independent, so their variances add:
 
 $$
 \mathbb{E}\\!\left[(Q\_n - t)^2\right] = \textrm{Var}(Q\_n)
@@ -474,11 +473,9 @@ $$
 A cross term with $i \lt  j$ contains the factor $\Delta W\_j$, which is
 independent of everything known at time $t\_j$, including the product
 $H\_i\\,\Delta W\_i\\,H\_j$. So the expectation factorizes:
-$\mathbb{E}\\!\left[H\_i\\,\Delta W\_i\\, H\_j\\, \Delta W\_j\right] =
-\mathbb{E}\\!\left[H\_i\\,\Delta W\_i\\, H\_j\right]\mathbb{E}[\Delta W\_j] = 0$.
+$\mathbb{E}\\!\left[H\_i\\,\Delta W\_i\\, H\_j\\, \Delta W\_j\right] = \mathbb{E}\\!\left[H\_i\\,\Delta W\_i\\, H\_j\right]\mathbb{E}[\Delta W\_j] = 0$.
 A diagonal term factorizes the same way into
-$\mathbb{E}\\!\left[H\_i^2\right]\mathbb{E}\\!\left[(\Delta W\_i)^2\right] =
-\mathbb{E}\\!\left[H\_i^2\right]\Delta t\_i$. Summing the diagonal gives
+$\mathbb{E}\\!\left[H\_i^2\right]\mathbb{E}\\!\left[(\Delta W\_i)^2\right] = \mathbb{E}\\!\left[H\_i^2\right]\Delta t\_i$. Summing the diagonal gives
 $\sum\_i \mathbb{E}[H\_i^2]\\,\Delta t\_i = \int\_0^t \mathbb{E}[H\_s^2]\\,ds$.
 $\blacksquare$
 

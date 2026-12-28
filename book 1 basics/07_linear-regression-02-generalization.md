@@ -433,7 +433,7 @@ Supervised learning minimizes empirical risk $R\_{\textrm{emp}}[f]$ on a finite 
        which holds at the training inputs, not apply exactly to the test
        inputs?
 
-1. <a id="ex_generalization-fold-cross-validation" name="ex_generalization-fold-cross-validation"></a>**$K$-fold cross-validation.**
+1. <a id="ex_generalization-fold-cross-validation" name="ex_generalization-fold-cross-validation"></a>**<span></span>$K$-fold cross-validation.**
     1. Suppose that a model trained on $m$ examples has expected
        generalization error $R(m) = R\_\infty + c/m$ with $c \gt  0$. Each
        fold's model trains on $(K-1)n/K$ examples. Compute the bias of the

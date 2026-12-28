@@ -122,8 +122,7 @@ $$
 **Proof.** Associate each binary codeword $c$ of length $\ell$ with the
 half-open interval $[0.c,\\, 0.c + 2^{-\ell})$, consisting of all real
 numbers in $[0, 1)$ whose binary expansion begins with $c$. For instance,
-the codeword $10$ corresponds to $[0.10\_2, 0.11\_2) = [\tfrac{1}{2},
-\tfrac{3}{4})$, which has width $2^{-2}$. In
+the codeword $10$ corresponds to $[0.10\_2, 0.11\_2) = [\tfrac{1}{2}, \tfrac{3}{4})$, which has width $2^{-2}$. In
 Figure: The prefix-free code $0, 10, 110, 111$ as a binary tree, this interval represents the leaf for $b$
 together with the entire subtree removed beneath it. Any two such *dyadic*
 intervals are either nested or disjoint: if $c$ is a prefix of $c'$, every
@@ -217,8 +216,7 @@ $$
 
 Here the nonnegativity of the KL divergence is Gibbs' inequality: no model
 can achieve a lower expected log-loss than the true entropy of the source,
-and equality holds only when $Q = P$. For our running pair, $P = (0.6, 0.3,
-0.1)$ and $Q = (0.2, 0.5, 0.3)$, the three quantities are
+and equality holds only when $Q = P$. For our running pair, $P = (0.6, 0.3, 0.1)$ and $Q = (0.2, 0.5, 0.3)$, the three quantities are
 $1.867 = 1.295 + 0.571$ bits (up to rounding in the last decimal place).
 
 **Proposition (entropy bounds the code length).** Let $P$ be a
@@ -1014,16 +1012,13 @@ given $x\_{\lt i}$ is the cross-entropy between the true conditional
 distribution $p(\cdot \mid x\_{\lt i})$ and $q(\cdot \mid x\_{\lt i})$, which by
 Gibbs' inequality is at least the conditional entropy of the source.
 Averaging over prefixes gives
-$\mathbb{E}[-\log q(X\_i \mid X\_{\lt i})] \geq \mathbb{E}[-\log p(X\_i \mid
-X\_{\lt i})]$. Because the log-probability of a sequence decomposes as
+$\mathbb{E}[-\log q(X\_i \mid X\_{\lt i})] \geq \mathbb{E}[-\log p(X\_i \mid X\_{\lt i})]$. Because the log-probability of a sequence decomposes as
 $\log p(x\_{1:n}) = \sum\_i \log p(x\_i \mid x\_{\lt i})$, summing over $i$ and
 dividing by $n$ yields
-$\mathbb{E}[\textrm{CE}] \geq \tfrac{\ln 2}{n} H(X\_1, \ldots, X\_n) \geq
-H\_{\textrm{rate}} \ln 2$, where the second inequality follows from the
+$\mathbb{E}[\textrm{CE}] \geq \tfrac{\ln 2}{n} H(X\_1, \ldots, X\_n) \geq H\_{\textrm{rate}} \ln 2$, where the second inequality follows from the
 monotone decrease of the block entropy per symbol. Finally, since $e^x$ is
 convex, Jensen's inequality gives
-$\mathbb{E}[e^{\textrm{CE}}] \geq e^{\mathbb{E}[\textrm{CE}]}
-\geq 2^{H\_{\textrm{rate}}}$. $\blacksquare$
+$\mathbb{E}[e^{\textrm{CE}}] \geq e^{\mathbb{E}[\textrm{CE}]} \geq 2^{H\_{\textrm{rate}}}$. $\blacksquare$
 
 In short, no model can be less perplexed on average than the intrinsic
 randomness of the source permits. To get a sense of scale, suppose a text
@@ -1195,16 +1190,14 @@ only after converting back to bits per character or bits per byte.
    $(0, 1)$, which costs $L(\mathcal{M}\_1) = \log\_2(1/\Delta)$ bits, and the
    decoder knows $n$ and $\Delta$.
     1. Use the decomposition [Eq. 37.2.2](#eq_mdl-ce2-decomp) to show that
-       $L(\mathcal{D} \mid \mathcal{M}\_1) = n H\_2(\hat\theta, 1 - \hat\theta)
-       {} + n D\_{\textrm{KL}}^{(2)}(\hat\theta \\,\\|\\, \theta\_q)$, where the KL
+       $L(\mathcal{D} \mid \mathcal{M}\_1) = n H\_2(\hat\theta, 1 - \hat\theta) {} + n D\_{\textrm{KL}}^{(2)}(\hat\theta \\,\\|\\, \theta\_q)$, where the KL
        divergence is that of the Bernoulli distributions with these
        parameters. In nats, this KL divergence is
        $(\theta\_q - \hat\theta)^2 / \big(2\hat\theta(1 - \hat\theta)\big)$
        to second order. Derive the expansion, and show that the total
        length [Eq. 37.2.6](#eq_mdl-mdl) of $\mathcal{M}\_1$ exceeds
        $n H\_2(\hat\theta, 1 - \hat\theta)$ by at most about
-       $\log\_2(1/\Delta) + n\Delta^2 /
-       \big(8\hat\theta(1 - \hat\theta) \ln 2\big)$ bits.
+       $\log\_2(1/\Delta) + n\Delta^2 / \big(8\hat\theta(1 - \hat\theta) \ln 2\big)$ bits.
     1. Which spacing $\Delta$ minimizes this bound? The decoder must know
        $\Delta$ before it decodes $\theta\_q$. Why can the code therefore not
        use the minimizer? Show that the spacing $\Delta = 1/\sqrt{n}$, which
@@ -1212,15 +1205,13 @@ only after converting back to bits per character or bits per byte.
        $\tfrac{1}{2}\log\_2 n + O(1)$ bits whenever $\hat\theta$ stays
        bounded away from $0$ and $1$.
     1. Take $n = 1000$ and the approximation
-       $L(\mathcal{M}\_1) + L(\mathcal{D} \mid \mathcal{M}\_1) \approx
-       n H\_2(\hat\theta, 1 - \hat\theta) + \tfrac{1}{2}\log\_2 n$ bits. The
+       $L(\mathcal{M}\_1) + L(\mathcal{D} \mid \mathcal{M}\_1) \approx n H\_2(\hat\theta, 1 - \hat\theta) + \tfrac{1}{2}\log\_2 n$ bits. The
        text showed that $\mathcal{M}\_1$ wins at $j = 600$ by $24$ bits.
        Which hypothesis wins at $j = 520$? Approximately how far from $n/2$ must $j$ lie for
        $\mathcal{M}\_1$ to win, and how many standard deviations $\sqrt{n}/2$
        of $j$ under the fair coin is that?
 
-1. <a id="ex_mdl-coding-compression-markov-entropy-rate" name="ex_mdl-coding-compression-markov-entropy-rate"></a>**Entropy rate of a two-state chain.** A chain on $\\{\texttt{a},
-   \texttt{b}\\}$ moves from `a` to `b` with probability $0.1$ and from `b`
+1. <a id="ex_mdl-coding-compression-markov-entropy-rate" name="ex_mdl-coding-compression-markov-entropy-rate"></a>**Entropy rate of a two-state chain.** A chain on $\\{\texttt{a}, \texttt{b}\\}$ moves from `a` to `b` with probability $0.1$ and from `b`
    to `a` with probability $0.3$, and it starts from its stationary
    distribution.
     1. Find the stationary distribution and $H(X\_1)$ in bits.
@@ -1228,8 +1219,7 @@ only after converting back to bits per character or bits per byte.
        bits, where $\pi$ is the stationary distribution and $r\_s$ is the
        exit probability of state $s$, and that the entropy rate equals this
        value. Compute it.
-    1. Show that $\tfrac1n H(X\_1, \ldots, X\_n) = \tfrac1n\big(H(X\_1) +
-       (n-1) H\_{\textrm{rate}}\big)$ and that it decreases to
+    1. Show that $\tfrac1n H(X\_1, \ldots, X\_n) = \tfrac1n\big(H(X\_1) + (n-1) H\_{\textrm{rate}}\big)$ and that it decreases to
        $H\_{\textrm{rate}}$.
     1. Consider two limits. With both exit probabilities equal to
        $\tfrac12$ the chain is i.i.d. and the rate is $1$ bit. With both

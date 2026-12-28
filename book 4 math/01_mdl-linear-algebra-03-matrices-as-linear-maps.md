@@ -140,16 +140,14 @@ Second, the three properties completely determine a formula. Expand each
 column in the standard basis as $\mathbf{a}\_j = \sum\_i a\_{ij}\\,\mathbf{e}\_i$
 and apply multilinearity column by column. This turns $\det\mathbf{A}$ into a
 large sum of terms
-$a\_{i\_1 1} a\_{i\_2 2} \cdots a\_{i\_n n}\\, \det(\mathbf{e}\_{i\_1}, \ldots,
-\mathbf{e}\_{i\_n})$, one for every choice of a row index $i\_j$ in each column
+$a\_{i\_1 1} a\_{i\_2 2} \cdots a\_{i\_n n}\\, \det(\mathbf{e}\_{i\_1}, \ldots, \mathbf{e}\_{i\_n})$, one for every choice of a row index $i\_j$ in each column
 $j$. Whenever two chosen row indices are equal, the term vanishes by the
 alternating property. When all $n$ row indices are distinct, the list
 $\mathbf{e}\_{i\_1}, \ldots, \mathbf{e}\_{i\_n}$ is just a reordering of the
 columns of $\mathbf{I}$, so repeated column swaps reduce
 $\det(\mathbf{e}\_{i\_1}, \ldots, \mathbf{e}\_{i\_n})$ to $\pm 1$.
 
-In the $2 \times 2$ case, with columns $\mathbf{a}\_1 = p\\,\mathbf{e}\_1 +
-r\\,\mathbf{e}\_2$ and $\mathbf{a}\_2 = q\\,\mathbf{e}\_1 + s\\,\mathbf{e}\_2$, the
+In the $2 \times 2$ case, with columns $\mathbf{a}\_1 = p\\,\mathbf{e}\_1 + r\\,\mathbf{e}\_2$ and $\mathbf{a}\_2 = q\\,\mathbf{e}\_1 + s\\,\mathbf{e}\_2$, the
 expansion has four terms. The two with a repeated basis vector drop out,
 leaving
 
@@ -174,8 +172,7 @@ $$
 <a id="eq_mdl-det-permutation" name="eq_mdl-det-permutation"></a>
 
 where $\sigma$ ranges over all $n!$ permutations of $\\{1, \ldots, n\\}$, and
-$\mathrm{sgn}(\sigma) = \det(\mathbf{e}\_{\sigma(1)}, \ldots,
-\mathbf{e}\_{\sigma(n)})$ is $+1$ if $\sigma$ requires an even number of swaps
+$\mathrm{sgn}(\sigma) = \det(\mathbf{e}\_{\sigma(1)}, \ldots, \mathbf{e}\_{\sigma(n)})$ is $+1$ if $\sigma$ requires an even number of swaps
 and $-1$ if it requires an odd number. Because any function satisfying the
 three axioms must equal this formula, there can be at most one determinant.
 
@@ -250,8 +247,7 @@ $$
 
 Running the same argument backwards from column $n$ covers lower triangular
 matrices. Better still, it extends to blocks. Consider a *block upper
-triangular* matrix $\left(\matrix{\mathbf{D}\_1 & \ast\\\\ \mathbf{0} &
-\mathbf{D}\_2}\right)$ whose square diagonal blocks
+triangular* matrix $\left(\matrix{\mathbf{D}\_1 & \ast\\\\ \mathbf{0} & \mathbf{D}\_2}\right)$ whose square diagonal blocks
 $\mathbf{D}\_1$ and $\mathbf{D}\_2$ need not be triangular themselves. Any
 nonzero permutation term must pick its entries in the columns of
 $\mathbf{D}\_1$ from the rows of $\mathbf{D}\_1$, because everything underneath
@@ -305,12 +301,9 @@ of roughly $n^3/3$ multiply--adds.
 If $\mathbf{B}$ scales areas by $\det\mathbf{B}$ and $\mathbf{A}$ scales them
 by $\det\mathbf{A}$, then applying $\mathbf{B}$ followed by $\mathbf{A}$
 should scale areas by the product of the two factors. Let us check two
-examples. For our running matrix, $\mathbf{A}^2 =
-\left(\matrix{-1 & 8\\\\ -4 & 7}\right)$, which has
+examples. For our running matrix, $\mathbf{A}^2 = \left(\matrix{-1 & 8\\\\ -4 & 7}\right)$, which has
 $\det\mathbf{A}^2 = -7 + 32 = 25 = 5^2$. For the composite of
-[Composition](01_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-composition), $\det(\mathbf{R}\_{90}\mathbf{T}) = 0 \cdot
-1 - (-1) \cdot 1 = 1$, matching $\det\mathbf{R}\_{90} \cdot \det\mathbf{T} =
-1 \cdot 1$.
+[Composition](01_mdl-linear-algebra-02-vectors-angles-and-projections.md#subsec_mdl-composition), $\det(\mathbf{R}\_{90}\mathbf{T}) = 0 \cdot 1 - (-1) \cdot 1 = 1$, matching $\det\mathbf{R}\_{90} \cdot \det\mathbf{T} = 1 \cdot 1$.
 
 A simple tiling picture explains why this should hold in general. Cover any
 planar region with a fine grid of tiny squares. Because a linear map acts
@@ -356,27 +349,21 @@ Four consequences of [Eq. 33.2.9](#eq_mdl-det-multiplicative) appear repeatedly
 throughout the rest of this chapter:
 
 1. *Determinants commute even when matrices do not.* Because determinants are
-   ordinary scalars, $\det(\mathbf{A}\mathbf{B}) =
-   \det\mathbf{A}\\,\det\mathbf{B} = \det\mathbf{B}\\,\det\mathbf{A} =
-   \det(\mathbf{B}\mathbf{A})$. For our rotation and shear,
+   ordinary scalars, $\det(\mathbf{A}\mathbf{B}) = \det\mathbf{A}\\,\det\mathbf{B} = \det\mathbf{B}\\,\det\mathbf{A} = \det(\mathbf{B}\mathbf{A})$. For our rotation and shear,
    $\mathbf{R}\_{90}\mathbf{T} \neq \mathbf{T}\mathbf{R}\_{90}$, yet both
    products have determinant $1$.
 2. *Similarity invariance.* For any invertible matrix $\mathbf{V}$, applying
    consequence 1 to the factors $\mathbf{V}\mathbf{A}$ and $\mathbf{V}^{-1}$
-   gives $\det(\mathbf{V}\mathbf{A}\mathbf{V}^{-1}) =
-   \det(\mathbf{V}^{-1}\mathbf{V}\mathbf{A}) = \det\mathbf{A}$. The matrix
+   gives $\det(\mathbf{V}\mathbf{A}\mathbf{V}^{-1}) = \det(\mathbf{V}^{-1}\mathbf{V}\mathbf{A}) = \det\mathbf{A}$. The matrix
    $\mathbf{V}\mathbf{A}\mathbf{V}^{-1}$ is simply the map $\mathbf{A}$
    written in the coordinate system whose axes are the columns of
    $\mathbf{V}^{-1}$, and changing coordinates cannot alter the volume
    scaling factor.
-3. *Inverses.* If $\mathbf{A}$ is invertible, setting $\mathbf{B} =
-   \mathbf{A}^{-1}$ yields $\det\mathbf{A}\\,\det\mathbf{A}^{-1} =
-   \det\mathbf{I} = 1$. Therefore every invertible matrix satisfies
+3. *Inverses.* If $\mathbf{A}$ is invertible, setting $\mathbf{B} = \mathbf{A}^{-1}$ yields $\det\mathbf{A}\\,\det\mathbf{A}^{-1} = \det\mathbf{I} = 1$. Therefore every invertible matrix satisfies
    $\det\mathbf{A} \neq 0$ and $\det\mathbf{A}^{-1} = 1/\det\mathbf{A}$ (for
    our running matrix, $1/5 = 0.2$).
 4. *Orthogonal matrices.* Combining multiplicativity with
-   $\det\mathbf{Q}^\top = \det\mathbf{Q}$ on $\mathbf{Q}^\top\mathbf{Q} =
-   \mathbf{I}$ gives
+   $\det\mathbf{Q}^\top = \det\mathbf{Q}$ on $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}$ gives
 
    $\displaystyle \det(\mathbf{Q})^2 = \det(\mathbf{Q}^\top)\det(\mathbf{Q}) = \det(\mathbf{Q}^\top\mathbf{Q}) = \det(\mathbf{I}) = 1,$
 
@@ -445,8 +432,7 @@ $$
 as multiplying out the three factors confirms. The matrix $\mathbf{S}$ is the
 *Schur complement* of $\mathbf{M}\_{11}$: it is what remains of
 $\mathbf{M}\_{22}$ once the first block has been eliminated. For our running
-matrix with $1 \times 1$ blocks, $\mathbf{S} = 3 - (-1) \cdot 1^{-1} \cdot 2
-= 5$.
+matrix with $1 \times 1$ blocks, $\mathbf{S} = 3 - (-1) \cdot 1^{-1} \cdot 2 = 5$.
 
 Both outer factors are triangular with ones on the diagonal, so each has
 determinant $1$. Multiplicativity and the block rule then give
@@ -467,13 +453,11 @@ $$
 <a id="eq_mdl-block-inverse" name="eq_mdl-block-inverse"></a>
 
 The lower-right block of $\mathbf{M}^{-1}$ is simply $\mathbf{S}^{-1}$, and
-the upper-left block is $\mathbf{M}\_{11}^{-1} +
-\mathbf{M}\_{11}^{-1}\mathbf{M}\_{12}\mathbf{S}^{-1}\mathbf{M}\_{21}\mathbf{M}\_{11}^{-1}$.
+the upper-left block is $\mathbf{M}\_{11}^{-1} + \mathbf{M}\_{11}^{-1}\mathbf{M}\_{12}\mathbf{S}^{-1}\mathbf{M}\_{21}\mathbf{M}\_{11}^{-1}$.
 Nothing forces us to start in the upper-left corner, however. Eliminating
 $\mathbf{M}\_{22}$ first exchanges the roles of the blocks, and the upper-left
 block of $\mathbf{M}^{-1}$ then appears as the inverse of the other Schur
-complement, $\mathbf{M}\_{11} -
-\mathbf{M}\_{12}\mathbf{M}\_{22}^{-1}\mathbf{M}\_{21}$. That matrix returns as
+complement, $\mathbf{M}\_{11} - \mathbf{M}\_{12}\mathbf{M}\_{22}^{-1}\mathbf{M}\_{21}$. That matrix returns as
 the conditional covariance of a Gaussian in
 [Conditioning](04_mdl-probability-statistics-03-distributions.md#subsec_mdl-mvn-conditioning).
 
@@ -485,8 +469,7 @@ $\mathbf{U}, \mathbf{W} \in \mathbb{R}^{n \times k}$. Choose the blocks
 $\mathbf{M}\_{11} = \mathbf{A}$, $\mathbf{M}\_{12} = -\mathbf{U}$,
 $\mathbf{M}\_{21} = \mathbf{W}^\top$, and $\mathbf{M}\_{22} = \mathbf{I}\_k$.
 One Schur complement is then $\mathbf{A} + \mathbf{U}\mathbf{W}^\top$, and the
-other is the $k \times k$ matrix $\mathbf{I}\_k +
-\mathbf{W}^\top\mathbf{A}^{-1}\mathbf{U}$. Equating the two upper-left blocks
+other is the $k \times k$ matrix $\mathbf{I}\_k + \mathbf{W}^\top\mathbf{A}^{-1}\mathbf{U}$. Equating the two upper-left blocks
 gives the *Woodbury identity*
 
 $$
@@ -506,9 +489,7 @@ $\mathbf{A}^{-1}$ in hand, the update costs on the order of $n^2k$
 multiply--adds instead of the $n^3$ of a fresh inversion. When $\mathbf{A}$ is
 diagonal, solving a system with $\mathbf{A} + \mathbf{U}\mathbf{W}^\top$ costs
 only on the order of $nk^2$. The two eliminations also give two expressions
-for $\det\mathbf{M}$, and hence $\det(\mathbf{A} + \mathbf{U}\mathbf{W}^\top)
-= \det\mathbf{A}\\,\det(\mathbf{I}\_k +
-\mathbf{W}^\top\mathbf{A}^{-1}\mathbf{U})$. For $k = 1$ the inner inverse is a
+for $\det\mathbf{M}$, and hence $\det(\mathbf{A} + \mathbf{U}\mathbf{W}^\top) = \det\mathbf{A}\\,\det(\mathbf{I}\_k + \mathbf{W}^\top\mathbf{A}^{-1}\mathbf{U})$. For $k = 1$ the inner inverse is a
 division, and the identity is known as the *Sherman--Morrison formula*:
 
 $$
@@ -563,8 +544,7 @@ rounding, yet `matrix_rank` reports rank $1$ for *both*. In exact arithmetic
 the unchanged shear has rank $2$, but its two singular values are roughly
 $10^8$ and $10^{-8}$. NumPy treats any singular value as zero once it falls
 below the largest singular value times the matrix size times machine
-precision, here $10^8 \cdot 2 \cdot 2.2 \cdot 10^{-16} \approx 4 \cdot
-10^{-8}$. Even though the shear's entries are stored exactly, floating-point
+precision, here $10^8 \cdot 2 \cdot 2.2 \cdot 10^{-16} \approx 4 \cdot 10^{-8}$. Even though the shear's entries are stored exactly, floating-point
 arithmetic with numbers of size $10^8$ introduces rounding errors around
 $10^{-8}$, so numerically the shear is indistinguishable from a singular
 matrix.
@@ -638,8 +618,7 @@ directly to eigenvalues and singular values.
        that the null space of $\mathbf{B}$ lies in the null space of
        $\mathbf{A}\mathbf{B}$. Use the first fact,
        and rank--nullity with the second, to prove
-       $\mathrm{rank}(\mathbf{A}\mathbf{B}) \le
-       \min(\mathrm{rank}\mathbf{A}, \mathrm{rank}\mathbf{B})$.
+       $\mathrm{rank}(\mathbf{A}\mathbf{B}) \le \min(\mathrm{rank}\mathbf{A}, \mathrm{rank}\mathbf{B})$.
     1. Conclude that $\mathbf{W}\_2\mathbf{W}\_1$ has rank at most $k$. What
        is the smallest possible dimension of its null space? What is the
        largest dimension of a subspace on which the autoencoder reconstructs
@@ -651,14 +630,11 @@ directly to eigenvalues and singular values.
    in general. This problem finds the exceptions for $\mathbf{R}\_{90}$.
     1. Find all $2 \times 2$ matrices $\mathbf{X}$ with
        $\mathbf{X}\mathbf{R}\_{90} = \mathbf{R}\_{90}\mathbf{X}$, and show that
-       they are $\left(\matrix{p & -q\\\\ q & p}\right)
-       = p\mathbf{I} + q\mathbf{R}\_{90}$.
+       they are $\left(\matrix{p & -q\\\\ q & p}\right) = p\mathbf{I} + q\mathbf{R}\_{90}$.
     1. Using $\mathbf{R}\_{90}^2 = -\mathbf{I}$, show that
-       $(p\mathbf{I} + q\mathbf{R}\_{90})(r\mathbf{I} + s\mathbf{R}\_{90}) =
-       (pr - qs)\\,\mathbf{I} + (ps + qr)\\,\mathbf{R}\_{90}$, so these matrices
+       $(p\mathbf{I} + q\mathbf{R}\_{90})(r\mathbf{I} + s\mathbf{R}\_{90}) = (pr - qs)\\,\mathbf{I} + (ps + qr)\\,\mathbf{R}\_{90}$, so these matrices
        multiply like the complex numbers $p + qi$.
-    1. For $(p, q) \neq (0, 0)$, show that $p\mathbf{I} + q\mathbf{R}\_{90} =
-       \sqrt{p^2 + q^2}\\,\mathbf{R}\_\phi$ for the angle $\phi$ with
+    1. For $(p, q) \neq (0, 0)$, show that $p\mathbf{I} + q\mathbf{R}\_{90} = \sqrt{p^2 + q^2}\\,\mathbf{R}\_\phi$ for the angle $\phi$ with
        $(\cos\phi, \sin\phi) = (p, q)/\sqrt{p^2 + q^2}$, a scaled rotation.
        Compute its determinant, and conclude that it is invertible unless
        $p = q = 0$.
@@ -668,8 +644,7 @@ directly to eigenvalues and singular values.
 1. <a id="ex_mdl-linear-maps-householder" name="ex_mdl-linear-maps-householder"></a>**Householder reflections.** Let $\mathbf{u}$ be a unit vector in
    $\mathbb{R}^n$ and $\mathbf{H} = \mathbf{I} - 2\mathbf{u}\mathbf{u}^\top$.
     1. Show that $\mathbf{H}$ is symmetric and orthogonal, that
-       $\mathbf{H}\mathbf{u} = -\mathbf{u}$, and that $\mathbf{H}\mathbf{x} =
-       \mathbf{x}$ for every $\mathbf{x}$ perpendicular to $\mathbf{u}$, so
+       $\mathbf{H}\mathbf{u} = -\mathbf{u}$, and that $\mathbf{H}\mathbf{x} = \mathbf{x}$ for every $\mathbf{x}$ perpendicular to $\mathbf{u}$, so
        that $\mathbf{H}$ reflects in the hyperplane with normal $\mathbf{u}$.
     1. Write $\mathbf{H} = \mathbf{I} - 2\mathbf{P}$ with
        $\mathbf{P} = \mathbf{u}\mathbf{u}^\top$, and explain the formula with
@@ -703,8 +678,7 @@ directly to eigenvalues and singular values.
        not know that the matrix is triangular. It factors it with row
        exchanges, like any other matrix.)
     1. The text states that a change of $10^{-8}$ in the lower left entry
-       makes the shear $\left(\matrix{1 & 10^8\\\\ 0 &
-       1}\right)$ singular. Verify it, and show that no
+       makes the shear $\left(\matrix{1 & 10^8\\\\ 0 & 1}\right)$ singular. Verify it, and show that no
        smaller change of a single entry does.
 
 1. <a id="ex_mdl-geometry-linear-algebraic-ops-det-rank-one-update" name="ex_mdl-geometry-linear-algebraic-ops-det-rank-one-update"></a>**Determinant of a rank-one update.** ● A *planar flow*
@@ -743,17 +717,14 @@ directly to eigenvalues and singular values.
 1. <a id="ex_mdl-linear-maps-einsum-attention" name="ex_mdl-linear-maps-einsum-attention"></a>[code] **Einstein summation for attention.** Let the query, key and value
    tensors have the shapes $(n\_b, n\_h, n\_q, d\_h)$, $(n\_b, n\_h, n\_k, d\_h)$ and
    $(n\_b, n\_h, n\_k, d\_h)$.
-    1. Write the `einsum` strings for the scores $s\_{bhit} = \sum\_j
-       q\_{bhij}k\_{bhtj}$ and for the weighted sum of values $o\_{bhij} =
-       \sum\_t p\_{bhit}\\,v\_{bhtj}$, where $p\_{bhit}$ are the attention weights,
+    1. Write the `einsum` strings for the scores $s\_{bhit} = \sum\_j q\_{bhij}k\_{bhtj}$ and for the weighted sum of values $o\_{bhij} = \sum\_t p\_{bhit}\\,v\_{bhtj}$, where $p\_{bhit}$ are the attention weights,
        and check both against `@` with `swapaxes`.
     1. Count the multiply--adds of each contraction as a product of the
        sizes. Compare them with the multiply--adds of applying one
        $d\_h \times d\_h$ linear map to every query, and find the number of
        keys $n\_k$ beyond which the scores cost more.
     1. Write $\mathrm{tr}(\mathbf{A}^\top\mathbf{A})$,
-       $\mathrm{tr}(\mathbf{A}\mathbf{A}^\top)$ and $\sum\_{ij}
-       a\_{ij}^2$ as one `einsum` each for a random $3 \times 5$ matrix, and
+       $\mathrm{tr}(\mathbf{A}\mathbf{A}^\top)$ and $\sum\_{ij} a\_{ij}^2$ as one `einsum` each for a random $3 \times 5$ matrix, and
        check that they agree. Which of the two equalities is an instance of
        [Eq. 33.2.2](01_mdl-linear-algebra-02-vectors-angles-and-projections.md#eq_mdl-trace-cyclic), and why does the other one hold?
 

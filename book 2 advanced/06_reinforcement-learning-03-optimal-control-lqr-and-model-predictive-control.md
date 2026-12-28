@@ -1026,8 +1026,7 @@ Policy gradient methods improve a parameterized policy $\pi\_\theta$ directly by
        either perpendicular direction with probability $1/3$ each. Show
        that at the uniform policy both maps induce the same chain, hence
        the same $\rho\_\gamma$ and $V$, and that the slippery $Q(s, a)$
-       satisfies $Q\_\textrm{slip}(s,a) - V(s) =
-       -\tfrac{1}{3}\big(Q\_\textrm{calm}(s, \bar a) - V(s)\big)$, where
+       satisfies $Q\_\textrm{slip}(s,a) - V(s) = -\tfrac{1}{3}\big(Q\_\textrm{calm}(s, \bar a) - V(s)\big)$, where
        $\bar a$ is the command opposite to $a$. Conclude that the exact
        gradient at $\theta = 0$ is one third as long on slippery ice, and
        check it with `policy_objective` on both transition tables.

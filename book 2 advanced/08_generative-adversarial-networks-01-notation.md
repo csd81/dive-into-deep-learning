@@ -20,7 +20,7 @@ Notation used in this chapter.
 | $w\_{\textrm{sat}}$, $w\_{\textrm{ns}}$, $w\_{\textrm{Rp}}$ | per-sample generator gradient weights (saturating, non-saturating, relativistic) | [Section 16.1](#sec_basic_gan), [Section 16.3](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_relativistic) | |
 | $\eta = p/(p + q)$ | Bayes class posterior $P(y = 1 \mid x)$ | [Section 16.2](#sec_gan_objectives) | |
 | $\ell$, $L(\eta)$, $\Delta\_\ell(p, q)$ | margin payoff, conditional Bayes risk, and Bayes-risk gap | [Section 16.2](#sec_gan_objectives) | |
-| $D\_f(p \\,\\|\\, q)$; $k(x, x')$ | $f$-divergence with convex function $f$; positive-definite kernel | [Section 16.2](#sec_gan_objectives) | |
+| $D\_f(p \\,\Vert \\, q)$; $k(x, x')$ | $f$-divergence with convex function $f$; positive-definite kernel | [Section 16.2](#sec_gan_objectives) | |
 | $\Phi(D)$, $d\_{\mathrm{Rp}}(p, q)$ | relativistic pairing objective and pairing divergence | [Section 16.3](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_relativistic) | |
 | $R\_1$, $R\_2$; $\gamma$ | zero-centered gradient penalties at real and generated samples; penalty weight | [Section 16.4](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence) | |
 | $c$, $e\_c$, $\phi(x)$ | conditioning variable, condition embedding, and feature representation | [Section 16.5](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_dcgan), [Section 16.6](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_conditional) | |

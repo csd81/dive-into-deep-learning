@@ -1276,8 +1276,7 @@ Most of the book's notebooks require less than 8 GB of GPU memory and every sing
     1. Let $R \ll M$ and $q = 0.5$. Show that spot capacity is cheaper in
        expectation exactly when $T$ is below a fixed multiple of $M$, and
        compute the multiple.
-    1. Now let the job write a checkpoint after every $\tau = \sqrt{2 \delta
-       M}$ hours of compute, the interval of Young (1974) from
+    1. Now let the job write a checkpoint after every $\tau = \sqrt{2 \delta M}$ hours of compute, the interval of Young (1974) from
        problem [Checkpoint interval](#ex_hosted-notebooks-checkpoint-interval)a, where each
        write takes $\delta$ hours. An interruption loses only the work since
        the last checkpoint. Apply the formula for
@@ -2543,8 +2542,7 @@ llama.cpp through a wrapper:
 
 Common GGUF quantizations include `Q4_K_M` (about 4.9 bits per weight),
 `Q5_K_M` (about 5.7), and `Q8_0` (about 8.5). For the 8.2 billion
-parameters of Qwen3-8B, `Q4_K_M` gives $8.2 \times 10^9 \times 4.9 / 8
-\approx 5.0$ GB, close to the 5.2 GB of Ollama's `qwen3:8b` download. The
+parameters of Qwen3-8B, `Q4_K_M` gives $8.2 \times 10^9 \times 4.9 / 8 \approx 5.0$ GB, close to the 5.2 GB of Ollama's `qwen3:8b` download. The
 4.9 bits were measured on Llama 3.1 8B, and `Q4_K_M` keeps a
 model-dependent share of tensors at higher precision. The cache of a full
 32,768-token context in bf16 adds almost as much again. Higher-bit formats
@@ -2710,8 +2708,7 @@ Serving latency splits into compute-bound prefill, which sets the time to first 
 
    where $B\_\textrm{kv}$ is the cache size per token.
     1. Every layer stores one key and one value vector per key--value head
-       and token, so $B\_\textrm{kv} = 2 \cdot L \cdot H\_\textrm{kv} \cdot
-       d\_h \cdot (\textrm{bytes per element})$ ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)).
+       and token, so $B\_\textrm{kv} = 2 \cdot L \cdot H\_\textrm{kv} \cdot d\_h \cdot (\textrm{bytes per element})$ ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)).
        Compute $B\_\textrm{kv}$. Evaluate the TPOT and the throughput
        $b / t(b)$ at $n = 2048$ for
        $b \in \\{1, 8, 64, 256\\}$. Which value does the throughput approach

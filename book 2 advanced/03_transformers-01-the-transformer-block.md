@@ -1725,7 +1725,7 @@ for pos in (11, 22, 28):
 
 #### A Sequence-to-Sequence Task with Known Alignment <a id="subsec_reversal-task" name="subsec_reversal-task"></a>
 
-To study an **encoder--decoder** (Figure: The three wirings and their attention patterns (query position runs…, right) on a clean sequence-to-sequence alignment problem, we train on string reversal over an alphabet of $V = 16$ letters (`a`--`p`) and length $T = 12$: given source string $\mathbf{x} = (x\_1, \dots, x\_T)$, the decoder receives $\textrm{dec\\_in} = (\texttt{\textless bos\textgreater}, x\_T, x\_{T-1}, \dots, x\_2)$ and predicts the reversed string $\mathbf{y} = (x\_T, x\_{T-1}, \dots, x\_1)$:
+To study an **encoder--decoder** (Figure: The three wirings and their attention patterns (query position runs…, right) on a clean sequence-to-sequence alignment problem, we train on string reversal over an alphabet of $V = 16$ letters (`a`--`p`) and length $T = 12$: given source string $\mathbf{x} = (x\_1, \dots, x\_T)$, the decoder receives $\textrm{dec\\_in} = (\textless\texttt{bos}\textgreater, x\_T, x\_{T-1}, \dots, x\_2)$ and predicts the reversed string $\mathbf{y} = (x\_T, x\_{T-1}, \dots, x\_1)$:
 
 <a id="encoders-decoders-a-task-whose-alignment-we-know" name="encoders-decoders-a-task-whose-alignment-we-know"></a>
 

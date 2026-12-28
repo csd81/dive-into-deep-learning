@@ -212,10 +212,7 @@ the expectation of a product over independent draws, we can write
 $\\|\mathbf{m}\_P\\|^2 = \mathbb{E}\langle\boldsymbol{\varphi}(x), \boldsymbol{\varphi}(x')\rangle$
 for independent $x, x' \sim P$. Doing the same for independent $y, y' \sim Q$
 and the cross term gives
-$\\|\mathbf{m}\_P - \mathbf{m}\_Q\\|^2 =
-\mathbb{E}\langle\boldsymbol{\varphi}(x), \boldsymbol{\varphi}(x')\rangle +
-\mathbb{E}\langle\boldsymbol{\varphi}(y), \boldsymbol{\varphi}(y')\rangle -
-2\\,\mathbb{E}\langle\boldsymbol{\varphi}(x), \boldsymbol{\varphi}(y)\rangle$.
+$\\|\mathbf{m}\_P - \mathbf{m}\_Q\\|^2 = \mathbb{E}\langle\boldsymbol{\varphi}(x), \boldsymbol{\varphi}(x')\rangle + \mathbb{E}\langle\boldsymbol{\varphi}(y), \boldsymbol{\varphi}(y')\rangle - 2\\,\mathbb{E}\langle\boldsymbol{\varphi}(x), \boldsymbol{\varphi}(y)\rangle$.
 Notice that the features $\boldsymbol{\varphi}(x)$ never appear alone; only
 their inner products do. Defining the **kernel**
 $k(x, x') = \langle \boldsymbol{\varphi}(x), \boldsymbol{\varphi}(x')\rangle$,
@@ -864,8 +861,7 @@ with entropic regularization.
    [Eq. 37.4.4](#eq_mdl-rbf-gaussian-integral) for the RBF kernel with length scale
    $\ell$, with $P = \mathcal{N}(0, 1)$ and $Q = \mathcal{N}(d, 1)$.
     1. Show that
-       $\textrm{MMD}^2 = \frac{2\ell}{\sqrt{\ell^2 + 2}}
-       \big(1 - e^{-d^2/(2(\ell^2 + 2))}\big)$, and check that $\ell = 1$
+       $\textrm{MMD}^2 = \frac{2\ell}{\sqrt{\ell^2 + 2}} \big(1 - e^{-d^2/(2(\ell^2 + 2))}\big)$, and check that $\ell = 1$
        gives the $\textrm{MMD}^2$ column of the opening table. Which length
        scale maximizes $\textrm{MMD}^2$ for small shifts $d$? What happens
        as $\ell \to 0$ and as $\ell \to \infty$?
@@ -932,7 +928,7 @@ with entropic regularization.
        the penalty prefer? [Section 16.4](08_generative-adversarial-networks-02-relativistic-objectives.md#sec_gan_convergence) shows what follows
        for training.
 
-1. <a id="ex_mdl-test-functions-transport-w2-gaussians" name="ex_mdl-test-functions-transport-w2-gaussians"></a>[code] **$W\_2$ between Gaussians and the Fréchet distance.** On the
+1. <a id="ex_mdl-test-functions-transport-w2-gaussians" name="ex_mdl-test-functions-transport-w2-gaussians"></a>[code] **<span></span>$W\_2$ between Gaussians and the Fréchet distance.** On the
    line the monotone plan $X = F\_P^{-1}(U)$, $Y = F\_Q^{-1}(U)$ is optimal
    for the squared cost.
     1. Show that for $P = \mathcal{N}(\mu\_1, \sigma\_1^2)$ and
@@ -988,9 +984,7 @@ with entropic regularization.
        for `q_w` the atoms $3$ and $4$. What would a model trained on
        $\textrm{OT}\_\varepsilon$ with a large $\varepsilon$ learn?
     1. The Sinkhorn divergence
-       $S\_\varepsilon(P, Q) = \textrm{OT}\_\varepsilon(P, Q)
-       {} - \tfrac{1}{2} \textrm{OT}\_\varepsilon(P, P)
-       {} - \tfrac{1}{2} \textrm{OT}\_\varepsilon(Q, Q)$ removes this bias
+       $S\_\varepsilon(P, Q) = \textrm{OT}\_\varepsilon(P, Q) {} - \tfrac{1}{2} \textrm{OT}\_\varepsilon(P, P) {} - \tfrac{1}{2} \textrm{OT}\_\varepsilon(Q, Q)$ removes this bias
        (Genevay et al., 2018; Feydy et al., 2019).
        Compute $S\_\varepsilon(P, Q)$ for `p_w` and `q_w` with the absolute
        cost `C` at $\varepsilon \in \\{10^{-3}, 10^{-2}, \ldots, 10^3\\}$. At

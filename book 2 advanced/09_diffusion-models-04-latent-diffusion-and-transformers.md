@@ -91,8 +91,7 @@ error a term that pulls each latent number toward a standard normal:
 $$\mathcal{L}(\mathbf{x}) = \frac{1}{784}\\,\\|\mathbf{x} - \hat{\mathbf{x}}\\|^2 + \frac{\beta}{196} \sum\_{j=1}^{196} \tfrac{1}{2}\left(\mu\_j^2 + s\_j^2 - 1 - \log s\_j^2\right).$$
 
 The sum is the Kullback–Leibler divergence
-$D\_{\mathrm{KL}}\big(\mathcal{N}(\boldsymbol\mu, \mathrm{diag}(\mathbf{s}^2))
-\\,\\|\\, \mathcal{N}(\mathbf{0}, \mathbf{I})\big)$, the term of the evidence
+$D\_{\mathrm{KL}}\big(\mathcal{N}(\boldsymbol\mu, \mathrm{diag}(\mathbf{s}^2)) \\,\\|\\, \mathcal{N}(\mathbf{0}, \mathbf{I})\big)$, the term of the evidence
 lower bound ([Section 36.7](04_mdl-probability-statistics-06-maximum-likelihood.md#sec_mdl-latent-em-elbo)), and $\beta$ is its weight
 (not the schedule's $\beta\_k$). Read against the three needs, the loss does
 two things. Pulling each $\mu\_j$ toward zero and each $s\_j$ toward one fixes
@@ -276,8 +275,7 @@ plausible images, is the one this weak KL term does not supply.
 
 With the autoencoder fixed, nothing changes but the data, which is the
 attraction of the scheme: everything the earlier sections built carries
-over. Each batch draws the latents of 128 training images, $\mathbf{z}\_0 =
-c\\,(\boldsymbol\mu + \mathbf{s} \odot \boldsymbol\xi)$, fresh from the
+over. Each batch draws the latents of 128 training images, $\mathbf{z}\_0 = c\\,(\boldsymbol\mu + \mathbf{s} \odot \boldsymbol\xi)$, fresh from the
 encoder's distribution as Rombach et al. (2022) do. We
 train on the linear path of [Section 17.2](09_diffusion-models-01-denoising-and-the-score.md#sec_diffusion-gaussian-paths): we form
 $\mathbf{z}\_t = (1 - t)\\,\mathbf{z}\_0 + t\\,\boldsymbol\epsilon$ and regress
@@ -852,8 +850,7 @@ For a transformer the arithmetic is different. With patches of size 2 on the
 $64 \times 64 \times 4$ latent a DiT sees 1,024 tokens; with patches of size 16
 on the pixels it sees the same 1,024 tokens at almost the same cost (Exercise
 [Tokens at high resolution](#ex_latent-compression-arithmetic)). The autoencoder saves the
-transformer no tokens. It replaces a linear embedding of $16 \cdot 16 \cdot 3 =
-768$ raw pixel values by a learned nonlinear one. A linear embedding of that
+transformer no tokens. It replaces a linear embedding of $16 \cdot 16 \cdot 3 = 768$ raw pixel values by a learned nonlinear one. A linear embedding of that
 many values copes badly with noise, which fills all 768 dimensions while the
 image lies near a set of much lower dimension. Two recent designs build pixel
 transformers around this problem. Li & He (2026) keep the large patches
@@ -1098,8 +1095,7 @@ it arrives.
 
 #### The Integral of the Velocity <a id="the-integral-of-the-velocity" name="the-integral-of-the-velocity"></a>
 
-Run the probability-flow ODE $d\mathbf{x}\_\tau / d\tau =
-\mathbf{u}\_\tau(\mathbf{x}\_\tau)$ from a point $\mathbf{x}$ at time $t$
+Run the probability-flow ODE $d\mathbf{x}\_\tau / d\tau = \mathbf{u}\_\tau(\mathbf{x}\_\tau)$ from a point $\mathbf{x}$ at time $t$
 back to an earlier time $s \leq t$. The point where it arrives is the
 *flow map* $\Phi\_{t \to s}(\mathbf{x})$. For a field that is Lipschitz in
 $\mathbf{x}$ the exact flow map is a bijection
@@ -1119,14 +1115,12 @@ where $\bar{\mathbf{u}}(\mathbf{x}\_t, s, t)$ is the *average velocity* along
 the trajectory between the two times. Euler's method replaces it by the
 velocity at the start, $\mathbf{u}\_t(\mathbf{x}\_t)$, with an error that
 grows with the step ([Section 38.2](06_mdl-dynamics-02-numerical-solvers.md#sec_mdl-euler-runge-kutta)). Over an interval
-of length zero the two agree, $\bar{\mathbf{u}}(\mathbf{x}, t, t) =
-\mathbf{u}\_t(\mathbf{x})$, so a network for $\bar{\mathbf{u}}$ is a velocity
+of length zero the two agree, $\bar{\mathbf{u}}(\mathbf{x}, t, t) = \mathbf{u}\_t(\mathbf{x})$, so a network for $\bar{\mathbf{u}}$ is a velocity
 model with one more input, the end time.
 
 The smallest case shows what the average velocity knows that the velocity
 does not. Let the data be one-dimensional and Gaussian with mean $m$ and
-standard deviation $\varsigma$. Then $x\_t$ is Gaussian with mean $(1 - t)\\,
-m$ and standard deviation $k\_t = \sqrt{(1 - t)^2 \varsigma^2 + t^2}$. In
+standard deviation $\varsigma$. Then $x\_t$ is Gaussian with mean $(1 - t)\\, m$ and standard deviation $k\_t = \sqrt{(1 - t)^2 \varsigma^2 + t^2}$. In
 one dimension trajectories cannot pass each other, so the flow keeps each
 point's quantile, and for a Gaussian the quantile is fixed by the
 standardized position $(x - (1 - t) m) / k\_t$. The flow map is therefore
@@ -1134,8 +1128,7 @@ affine:
 
 $$\Phi\_{t \to s}(x) = (1 - s)\\, m + \frac{k\_s}{k\_t} \big(x - (1 - t)\\, m\big).$$
 
-With $m = 2$ and $\varsigma = 0.5$ the full jump $\Phi\_{1 \to 0}(x) = 2 +
-0.5\\, x$ sends standard Gaussian noise to the data $\mathcal{N}(2, 0.5^2)$,
+With $m = 2$ and $\varsigma = 0.5$ the full jump $\Phi\_{1 \to 0}(x) = 2 + 0.5\\, x$ sends standard Gaussian noise to the data $\mathcal{N}(2, 0.5^2)$,
 with average velocity $\bar{u}(x, 0, 1) = 0.5\\, x - 2$. The velocity at the
 start is $u\_1(x) = x - 2$, and its Euler step returns 2 for every $x$. The
 average velocity removes only half of the noise, because half of the
@@ -1216,8 +1209,7 @@ segment, the conditional velocity of flow matching.
 One evaluation of a consistency model gives a sample. A second cannot jump
 from $t = 1$ to $t = 0.5$, because the model knows only where trajectories
 end. It *re-noises* instead: the sample is moved back to $t = 0.5$ with
-fresh noise, $\mathbf{x}\_{0.5} = 0.5\\, \mathbf{x}\_0 + 0.5\\,
-\boldsymbol\epsilon'$, and mapped to the data again, from a point where
+fresh noise, $\mathbf{x}\_{0.5} = 0.5\\, \mathbf{x}\_0 + 0.5\\, \boldsymbol\epsilon'$, and mapped to the data again, from a point where
 trajectories bend less. A flow map with both times needs no re-noising:
 two evaluations are two jumps along one trajectory, and the sample still
 depends on the starting noise alone.
@@ -1245,9 +1237,7 @@ The average velocity is the velocity at the start, corrected by how fast
 the average changes as the start slides along the trajectory. Substituting
 [Eq. 17.8.1](#eq_diffusion-flow-map) into [Eq. 17.8.2](#eq_diffusion-eulerian) shows
 that the two identities are the same. The total derivative is
-$\partial\_t \bar{\mathbf{u}} + (\nabla\_{\mathbf{x}} \bar{\mathbf{u}})\\,
-\mathbf{u}\_t$, the Jacobian-vector product of the network $(\mathbf{x}, t)
-\mapsto \bar{\mathbf{u}}(\mathbf{x}, s, t)$ with the tangent
+$\partial\_t \bar{\mathbf{u}} + (\nabla\_{\mathbf{x}} \bar{\mathbf{u}})\\, \mathbf{u}\_t$, the Jacobian-vector product of the network $(\mathbf{x}, t) \mapsto \bar{\mathbf{u}}(\mathbf{x}, s, t)$ with the tangent
 $(\mathbf{u}\_t, 1)$, which forward-mode differentiation computes together
 with the output at about the cost of a backward pass. A training step
 thus costs about one backward pass more than a step of a velocity model,
@@ -1303,8 +1293,7 @@ other means than this loss, and each adds details of its own that
 
 <a id="tab_diffusion-flow-map-methods" name="tab_diffusion-flow-map-methods"></a>
 
-At $s = 0$, [Eq. 17.8.1](#eq_diffusion-flow-map) reads $f(\mathbf{x}, t) =
-\mathbf{x} - t\\, \bar{\mathbf{u}}(\mathbf{x}, 0, t)$, so the top-left cell
+At $s = 0$, [Eq. 17.8.1](#eq_diffusion-flow-map) reads $f(\mathbf{x}, t) = \mathbf{x} - t\\, \bar{\mathbf{u}}(\mathbf{x}, 0, t)$, so the top-left cell
 is consistency distillation in the continuous-time form of
 Lu & Song (2025). `flow_map_error` implements
 [Eq. 17.8.4](#eq_diffusion-flow-map-loss) per example on the linear path for all
@@ -1342,8 +1331,7 @@ thousand), a source of instability that Lu & Song (2025) report for
 consistency models.
 
 A flow map takes $\mathbf{x}\_t$ to $\mathbf{x}\_s$ in one jump,
-$\mathbf{x}\_s = \mathbf{x}\_t - (t - s)\\, \bar{\mathbf{u}}(\mathbf{x}\_t, s,
-t)$, so a few-step sampler cuts $[0, 1]$ into equal intervals and jumps
+$\mathbf{x}\_s = \mathbf{x}\_t - (t - s)\\, \bar{\mathbf{u}}(\mathbf{x}\_t, s, t)$, so a few-step sampler cuts $[0, 1]$ into equal intervals and jumps
 across each.
 
 <a id="few-step-average-velocity-and-the-meanflow-identity-1" name="few-step-average-velocity-and-the-meanflow-identity-1"></a>
@@ -1367,8 +1355,7 @@ inverted the ODE, would need the map trained in the other direction too.
 For the image experiment at the end of the next section, the student
 starts as a copy of the teacher's U-Net. The gap $t - s$ enters through
 its own time embedding and a linear map initialized at zero, added to the
-U-Net's embedding, so that at the start $\bar{\mathbf{u}}(\mathbf{x}, s, t)
-= \hat{\mathbf{u}}(\mathbf{x}, t)$, the teacher's velocity.
+U-Net's embedding, so that at the start $\bar{\mathbf{u}}(\mathbf{x}, s, t) = \hat{\mathbf{u}}(\mathbf{x}, t)$, the teacher's velocity.
 
 <a id="few-step-average-velocity-and-the-meanflow-identity-2" name="few-step-average-velocity-and-the-meanflow-identity-2"></a>
 
@@ -1727,8 +1714,7 @@ squared error rewards the mean of their images ([Section 16.7](08_generative-adv
 That section also gave two remedies: a critic against real images
 (Sauer et al., 2023), and distribution matching
 distillation (Yin et al., 2024), which needs no critic. The
-latter noises the generator's samples, $\mathbf{x}\_t = (1 - t)\\,
-g\_{\boldsymbol\theta}(\mathbf{z}) + t\\, \boldsymbol\epsilon$, and lowers
+latter noises the generator's samples, $\mathbf{x}\_t = (1 - t)\\, g\_{\boldsymbol\theta}(\mathbf{z}) + t\\, \boldsymbol\epsilon$, and lowers
 the Kullback-Leibler divergence of their law $q\_{\boldsymbol\theta, t}$
 from the noised data $p\_t$. Its gradient is
 
@@ -1815,8 +1801,7 @@ A single Euler step of the probability-flow ODE from $t = 1$ to $t = 0$ collapse
        inherit, and which does it add? What would a second round do to each?
 1. <a id="ex_few-step-lagrangian" name="ex_few-step-lagrangian"></a>**The Lagrangian loss.** ● Boffi et al. (2025)
    train flow maps with the Lagrangian identity.
-    1. Substitute [Eq. 17.8.1](#eq_diffusion-flow-map) into $\partial\_s
-       \Phi\_{t \to s}(\mathbf{x}) = \mathbf{u}\_s(\Phi\_{t \to s}(\mathbf{x}))$
+    1. Substitute [Eq. 17.8.1](#eq_diffusion-flow-map) into $\partial\_s \Phi\_{t \to s}(\mathbf{x}) = \mathbf{u}\_s(\Phi\_{t \to s}(\mathbf{x}))$
        and derive an identity for $\bar{\mathbf{u}}$ that involves the
        velocity at the output of the jump.
     1. Why can the conditional velocity $\boldsymbol\epsilon - \mathbf{x}\_0$

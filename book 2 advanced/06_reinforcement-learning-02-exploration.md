@@ -1392,8 +1392,7 @@ Behavior cloning fits a policy $\pi\_\theta(a \mid s)$ to an expert's state--act
    actions. *Inverse reinforcement learning* instead infers a reward under
    which the demonstrations are optimal and then plans with that reward.
     1. By the telescoping argument of [Reward Shaping and the Optimal Policy](06_reinforcement-learning-01-resources-and-further-reading.md#subsec_vi_shaping), every
-       potential-based shaping $\tilde r(s, a, s') = r(s, a) + \gamma
-       \Phi(s') - \Phi(s)$ of $r$ with $\Phi = 0$ at terminal states keeps
+       potential-based shaping $\tilde r(s, a, s') = r(s, a) + \gamma \Phi(s') - \Phi(s)$ of $r$ with $\Phi = 0$ at terminal states keeps
        the expert optimal. Show that the zero reward makes the expert optimal
        as well. What do the two facts imply about recovering $r$ from
        demonstrations?

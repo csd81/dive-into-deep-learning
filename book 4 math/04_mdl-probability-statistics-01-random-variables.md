@@ -398,8 +398,7 @@ algebraic rules we rely on.
 
 The mean averages the values of $X$, weighting each by its probability. For a
 variable with a density, slicing the real line into bins of width $\epsilon$
-as before shows that the bin at $\epsilon i$ contributes its value $\epsilon
-i$ times its probability, roughly $\epsilon\\,p(\epsilon i)$, and the resulting
+as before shows that the bin at $\epsilon i$ contributes its value $\epsilon i$ times its probability, roughly $\epsilon\\,p(\epsilon i)$, and the resulting
 sum tends to an integral. The *mean*, or *expectation*, of $X$ is therefore
 
 $$
@@ -463,8 +462,7 @@ $$
 
 **Proof.** Both identities follow from the linearity of the sum (or integral)
 that defines the mean. For the first,
-$\mathbb{E}[cX+d]=\sum\_i(cx\_i+d)p\_i = c\sum\_i x\_i p\_i + d\sum\_i p\_i =
-c\\,\mathbb{E}[X]+d$, using $\sum\_i p\_i=1$. For the second, let $p\_{ij}$ be
+$\mathbb{E}[cX+d]=\sum\_i(cx\_i+d)p\_i = c\sum\_i x\_i p\_i + d\sum\_i p\_i = c\\,\mathbb{E}[X]+d$, using $\sum\_i p\_i=1$. For the second, let $p\_{ij}$ be
 the probability that $(X,Y)=(x\_i,y\_j)$, the joint distribution of the pair as
 in [Section 1.6](06_preliminaries-02-calculus.md#sec_prob). Splitting the sum and recognizing the marginals
 $\sum\_j p\_{ij}=P(X=x\_i)$ and $\sum\_i p\_{ij}=P(Y=y\_j)$ gives
@@ -709,8 +707,7 @@ $$
 p(x)=\frac{1}{\pi(1+x^2)} .
 $$
 
-This is a valid density, since $\int\_{-\infty}^\infty\frac{dx}{1+x^2}=[\arctan
-x]\_{-\infty}^{\infty}=\pi$. Unlike a Gaussian, whose tails plummet like
+This is a valid density, since $\int\_{-\infty}^\infty\frac{dx}{1+x^2}=[\arctan x]\_{-\infty}^{\infty}=\pi$. Unlike a Gaussian, whose tails plummet like
 $e^{-x^2/2}$, the Cauchy tails decay only algebraically, like $1/(\pi x^2)$.
 The second moment fails first. Integrating over $[-L,L]$ gives
 

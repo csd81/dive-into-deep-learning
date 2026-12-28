@@ -1,0 +1,8 @@
+{
+  "name": "d2l-render-pdf",
+  "private": true,
+  "description": "Render the four Dive into Deep Learning books to PDF",
+  "dependencies": {
+    "mathjax-full": "3.2.2"
+  }
+}

@@ -142,12 +142,12 @@ a chunk. The charge normalizes service by entitlement, guaranteeing up to
 $w\_j / \sum\_k w\_k \cdot \mu$ requests per second capped by demand, with
 unused capacity flowing to others.
 
-With weight $w_j$, a request consuming $c = w_{\text{in}} p + w_{\text{out}} o$
-charged units advances $V_j$ by $c / w_j$; the scheduler serves the smallest
-$V_j$ (comparing after adding the charge, as virtual finish times). Equal
+With weight $w\_j$, a request consuming $c = w\_{\text{in}} p + w\_{\text{out}} o$
+charged units advances $V\_j$ by $c / w\_j$; the scheduler serves the smallest
+$V\_j$ (comparing after adding the charge, as virtual finish times). Equal
 weights advance equally per token, so less-served tenants go next; weight 3
 advances three times slower and receives three times the tokens; weights
-$w_{\text{in}} \lt w_{\text{out}}$ reflect token costs.
+$w\_{\text{in}} \lt w\_{\text{out}}$ reflect token costs.
 
 With capacity 6 requests per second and tenants offering 10 and 1: first come
 first served gives $6 \times 10/11 = 5.45$ and $0.55$, so the steady tenant
@@ -228,8 +228,7 @@ favor swap.
 Fixed per-transfer latency $\alpha$ shifts short prefixes: swap's cost is
 $\alpha + 2 n k\_{\text{KV}}/\beta\_\text{link}$ and recompute's
 $\alpha' + 2 N n / P\_\text{eff}$; the lines cross at
-$n^\ast = (\alpha' - \alpha)/(2 k\_{\text{KV}}/\beta\_\text{link} -
-2 N/P\_\text{eff})$, and small-$n$ measurements sit above the bandwidth
+$n^\ast = (\alpha' - \alpha)/(2 k\_{\text{KV}}/\beta\_\text{link} - 2 N/P\_\text{eff})$, and small-<span></span>$n$ measurements sit above the bandwidth
 asymptote by $\alpha$. The build box's fixed join is tens of microseconds, so
 above a few hundred tokens the bandwidth line dominates; the swap cell fits
 $\alpha$ and $\beta\_\text{link}$ from the length sweep's ends rather than
@@ -274,7 +273,7 @@ queue; after 30 seconds the backlog is 90, Little's law gives mean wait
 $90/10 = 9$ seconds, the tail is longer, and throughput stays at 10. With a
 sub-second TTFT limit, every request past the first second misses: goodput is
 zero and the tail grows with run length. Adding shedding at the same load
-caps the queue at about $\mu \times \text{slo\_ttft}$ (10 requests for a
+caps the queue at about $\mu \times \text{slo\\_ttft}$ (10 requests for a
 one-second limit); the queue stops growing, goodput is about 10 requests per
 second, and the shed fraction is about $3/13 = 23\\%$. Same GPU, trace and load:
 a policy changes goodput from zero to capacity at a stated shed fraction.
@@ -291,11 +290,9 @@ backlog propagates failure. Shed fraction here is 40 of 41; goodput counts the
 new arrival good, against zero good under first come first served.
 
 **Swap against recompute for Qwen3-8B.** Qwen3-8B has 36 layers, eight KV heads
-of width 128, BF16: $k\_{\text{KV}} = 2 \times 36 \times 8 \times 128 \times 2
-= 147{,}456$ bytes (144 KiB) per token; with $N \approx 8.2 \times 10^9$ and
+of width 128, BF16: $k\_{\text{KV}} = 2 \times 36 \times 8 \times 128 \times 2 = 147{,}456$ bytes (144 KiB) per token; with $N \approx 8.2 \times 10^9$ and
 $P\_\text{eff} \approx 80$ TFLOP/s,
-$\beta^\ast = 147{,}456 \times 80 \times 10^{12}/(8.2 \times 10^9) \approx
-1.44$ GB/s. A PCIe host link at tens of GB/s is an order of magnitude above
+$\beta^\ast = 147{,}456 \times 80 \times 10^{12}/(8.2 \times 10^9) \approx 1.44$ GB/s. A PCIe host link at tens of GB/s is an order of magnitude above
 the break-even, so swap wins.
 
 **The break-evens of the three models.** Qwen3-0.6B about 21 GB/s (tie with
@@ -307,8 +304,7 @@ formula and print the break-even beside its link.
 **One long request's round trip.** For Qwen3-0.6B, a 4,096-token request holds
 $4{,}096 \times 114{,}688 = 469.8$ MB. At 25 GB/s the swap round trip is
 $2 \times 469.8\\,\text{MB}/25\\,\text{GB/s} \approx 37.6$ ms; recompute at 80
-TFLOP/s is $2 \times 0.44 \times 10^9 \times 4{,}096/80 \times 10^{12} \approx
-45.1$ ms — within 20%, the tie. At 64 tokens the fixed latency dominates and
+TFLOP/s is $2 \times 0.44 \times 10^9 \times 4{,}096/80 \times 10^{12} \approx 45.1$ ms — within 20%, the tie. At 64 tokens the fixed latency dominates and
 the measured round trip sits above the bandwidth prediction.
 
 ### The Evaluation Protocol and Artifacts <a id="overload-protocol" name="overload-protocol"></a>
@@ -477,8 +473,8 @@ Sarathi-Serve, PagedAttention preemption — are stated with the measurement.
    served.
 1. **(measure) The aging parameter.** Measure it against batch maximum wait
    and interactive tail TTFT at fixed overload; find where both are bounded.
-1. **(measure) The swap cell's two regimes.** Measure small-$n$ (latency) and
-   large-$n$ (bandwidth) prefixes, fit both constants and locate the crossing.
+1. **(measure) The swap cell's two regimes.** Measure small-<span></span>$n$ (latency) and
+   large-<span></span>$n$ (bandwidth) prefixes, fit both constants and locate the crossing.
 1. **(open) Migrate a running request.** Migrate between two replicas with
    30.6's transfer and report goodput gain under a bursty tenant.
 1. **(check) Preemption's output contract.** Explain why recompute changes
@@ -617,8 +613,7 @@ $$T\_{\text{reload}}(n) = \alpha + \frac{n k\_{\text{KV}}}{\beta\_{\text{link}}}
 \qquad
 T\_{\text{recompute}}(n) = \alpha' + \frac{2 N n}{P\_{\text{eff}}},$$
 
-cross at $n^\ast = (\alpha' - \alpha)/(k\_{\text{KV}}/\beta\_{\text{link}} -
-2N/P\_{\text{eff}})$ when the link beats the threshold; below $n^\ast$, fixed
+cross at $n^\ast = (\alpha' - \alpha)/(k\_{\text{KV}}/\beta\_{\text{link}} - 2N/P\_{\text{eff}})$ when the link beats the threshold; below $n^\ast$, fixed
 latency makes recompute cheaper. The calibration cell measures reload from
 pinned host memory and from NVMe (page cache dropped) for 64 to 4,096 tokens
 against recompute, and the measured crossing is the visible form of $\alpha$.
@@ -688,11 +683,11 @@ cached prefixes and expected queueing. The notebook's
 each replica a `RadixCache` driven by the step model; metrics are hit rate and
 load imbalance (busiest replica's load over the mean, or spread).
 
-Imbalance is measured as $\max_r L_r / \bar L$ or
-$(\max_r L_r - \min_r L_r)/\bar L$; balanced routing is near one, while
+Imbalance is measured as $\max\_r L\_r / \bar L$ or
+$(\max\_r L\_r - \min\_r L\_r)/\bar L$; balanced routing is near one, while
 prefix-hash grows with a popular prefix's share. A cache-aware score can be
-$s_r = (1 - h_r) t_p(n) + \gamma L_r$, where $h_r$ is the matched fraction at
-replica $r$, $t_p(n)$ prompt prefill time and $\gamma$ converts load to
+$s\_r = (1 - h\_r) t\_p(n) + \gamma L\_r$, where $h\_r$ is the matched fraction at
+replica $r$, $t\_p(n)$ prompt prefill time and $\gamma$ converts load to
 seconds. A simpler **load cap** routes to least-loaded when the preferred
 replica's load exceeds $\kappa$ times the mean: $\kappa$ near one approaches
 least-loaded routing, large $\kappa$ approaches cache-aware, and the sweep of
@@ -776,12 +771,10 @@ and $h\_{\text{miss}} = 1 - H(C\_{\text{gpu}} + C\_{\text{host}})$. For a hit
 of length $\ell$ in a prompt of length $n$, the first-order TTFT is
 
 $$\mathbb{E}[T\_{\text{TTFT}}] = h\_{\text{gpu}}\\, t\_p(n - \ell) +
-h\_{\text{host}}\left(\alpha + \frac{\ell k\_{\text{KV}}}{\beta\_{\text{link}}}
-+ t\_p(n - \ell)\right) + h\_{\text{miss}}\\, t\_p(n).$$
+h\_{\text{host}}\left(\alpha + \frac{\ell k\_{\text{KV}}}{\beta\_{\text{link}}} + t\_p(n - \ell)\right) + h\_{\text{miss}}\\, t\_p(n).$$
 
 The host tier's saving over a miss is
-$h\_{\text{host}}(t\_p(n) - \alpha - \ell k\_{\text{KV}}/\beta\_{\text{link}}
-- t\_p(n - \ell))$, positive exactly when reload is cheaper than recomputing
+$h\_{\text{host}}(t\_p(n) - \alpha - \ell k\_{\text{KV}}/\beta\_{\text{link}} - t\_p(n - \ell))$, positive exactly when reload is cheaper than recomputing
 the matched length. The mixture assumes a single LRU cache of combined
 capacity, while promotion and demotion correlate tier contents, so the
 prediction is compared by curve, not exact equality. For the Zipf(1) 64-prompt
@@ -812,8 +805,7 @@ prefix over the network.
 **A break-even for Qwen3-8B and a 25 Gb/s network.** Qwen3-8B's
 $k\_{\text{KV}} = 147{,}456$ bytes (144 KiB), $N \approx 8.2 \times 10^9$,
 $P\_\text{eff} \approx 80$ TFLOP/s give
-$\beta^\ast = 147{,}456 \times 80 \times 10^{12}/(2 \times 8.2 \times 10^9)
-\approx 0.72$ GB/s. A 25 Gb/s network (3.125 GB/s) is well above it, so the
+$\beta^\ast = 147{,}456 \times 80 \times 10^{12}/(2 \times 8.2 \times 10^9) \approx 0.72$ GB/s. A 25 Gb/s network (3.125 GB/s) is well above it, so the
 network wins: a 1,024-token prefix of 151 MB reloads in about 48 ms plus
 $\alpha$, while recomputing takes 210 ms.
 
@@ -903,7 +895,7 @@ ladder.
 1. **Compare reload with recompute, never HBM bandwidth**:
    $\beta^\ast = k\_{\text{KV}} P\_{\text{eff}}/(2N)$, independent of length to
    first order; print measured bandwidth and fitted $\alpha$ beside it, noting
-   small-$n$ reloads lose.
+   small-<span></span>$n$ reloads lose.
 2. **Use pinned memory for the host tier** and show the pageable copy once;
    drop the page cache before NVMe timing and fit bandwidth and latency from
    the length sweep.
@@ -1131,7 +1123,7 @@ An MoE alternative puts routed experts on different ranks and keeps attention
 **data-parallel**. Each rank owns a set of requests, their cache and a full
 copy of attention and dense weights, and holds $E/e$ of $E$ experts at
 expert-parallel degree $e$. A decode step runs attention on the rank's
-requests, **dispatches** each token to ranks holding its top-$k$ experts,
+requests, **dispatches** each token to ranks holding its top-<span></span>$k$ experts,
 those ranks run the experts, and **combine** returns outputs — the dispatch and
 combine of
 [Expert Parallelism](07_parallelism-03-expert-parallelism.md#sec_lm_expert_parallel).
@@ -1146,7 +1138,7 @@ Data-parallel ranks step together even when idle, participating with dummy or
 padded tokens so dispatch and combine collectives complete; dummy steps cost
 compute and link time without producing tokens. The expected remote
 destinations per token follow from the traffic derivation: with $E$ experts,
-top-$k$ and $e$ ranks each holding $E/e$ experts, a token's chosen experts
+top-<span></span>$k$ and $e$ ranks each holding $E/e$ experts, a token's chosen experts
 land on a given other rank with probability
 $p = 1 - \binom{E - E/e}{k}/\binom{E}{k}$, giving $(e - 1)p$ remote
 destinations and
@@ -1358,7 +1350,7 @@ The straggler analysis uses real-text routing because uniform random routing is
 the best case. The notebook records top-8 expert ids per token and layer of
 Qwen3-30B-A3B on two 4,096-token domains; the analysis computes distinct
 experts, per-rank assignment counts under degree $e$, and straggler factor
-$\max_r L_r/\bar L$ versus $n$, per layer and pooled. On real text the factor
+$\max\_r L\_r/\bar L$ versus $n$, per layer and pooled. On real text the factor
 at small $n$ exceeds the uniform formula because hot experts attract more than
 $k/E$ of tokens; it approaches one as $n$ grows, and per-layer spread is larger
 than pooled, so the figure plots per-layer points.
@@ -1549,7 +1541,7 @@ section's question.
 |---|---|
 | $t$, $e$ | tensor-parallel degree; expert-parallel degree |
 | $d$ | hidden width of an activation (2,048 in the worked case) |
-| $E$, $k$ | number of routed experts; top-$k$ experts per token |
+| $E$, $k$ | number of routed experts; top-<span></span>$k$ experts per token |
 | $H\_{kv}$ | key–value heads (4 for Qwen3-30B-A3B) |
 | $k\_{\text{KV}}$, $k\_{\text{KV}}^{\text{gpu}}(t)$ | cache bytes per token; per GPU, $k\_{\text{KV}}/\min(t, H\_{kv})$ |
 | $p$ | probability a given other rank is a remote destination |

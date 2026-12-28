@@ -1679,8 +1679,7 @@ for clustered test sets.
        bootstrap understate the standard error? Compare the factor with
        the prediction of (a).
 
-1. <a id="ex_mdl-statistics-stein" name="ex_mdl-statistics-stein"></a>[code] **Stein's paradox.** ●● Observe $\mathbf x\sim\mathcal
-   N(\boldsymbol\theta,\mathbf I\_d)$ and measure an estimator by its risk
+1. <a id="ex_mdl-statistics-stein" name="ex_mdl-statistics-stein"></a>[code] **Stein's paradox.** ●● Observe $\mathbf x\sim\mathcal N(\boldsymbol\theta,\mathbf I\_d)$ and measure an estimator by its risk
    $\mathbb{E}\\|\hat{\boldsymbol\theta}-\boldsymbol\theta\\|^2$, the MSE with
    squares replaced by squared norms. The estimator $\mathbf x$ has risk $d$
    for every $\boldsymbol\theta$. James & Stein (1961) showed that for

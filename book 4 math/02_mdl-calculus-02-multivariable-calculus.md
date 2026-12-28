@@ -1065,9 +1065,7 @@ $\nabla f = \mathbf{0}$ with the Lagrange condition $\nabla f = \mu\nabla g$.
        function of the loss?
 
 1. <a id="ex_mdl-multivariable-calculus-rayleigh" name="ex_mdl-multivariable-calculus-rayleigh"></a>**Lagrange multipliers and the Rayleigh quotient.** Let $\mathbf{A}$ be a
-   symmetric $n \times n$ matrix. Maximize $f(\mathbf{x}) =
-   \mathbf{x}^\top\mathbf{A}\mathbf{x}$ subject to $g(\mathbf{x}) =
-   \\|\mathbf{x}\\|^2 = 1$.
+   symmetric $n \times n$ matrix. Maximize $f(\mathbf{x}) = \mathbf{x}^\top\mathbf{A}\mathbf{x}$ subject to $g(\mathbf{x}) = \\|\mathbf{x}\\|^2 = 1$.
     1. Write the Lagrange condition and show that it reads
        $\mathbf{A}\mathbf{x} = \mu\mathbf{x}$: every constrained critical point
        is a unit eigenvector, and its multiplier is the eigenvalue.

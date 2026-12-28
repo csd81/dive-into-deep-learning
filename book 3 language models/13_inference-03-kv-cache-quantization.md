@@ -501,10 +501,10 @@ Dropping entries of attention mass $m$ moves the output by at most $2 m \max\_t 
 | $\hat o$ | output renormalized over the kept entries |
 | $s$, $w$ | sink tokens (4) and recent window (128) of the baseline policy |
 | $w\_{\text{obs}}$, $p$ | SnapKV observation window (32) and pooling width (7) |
-| $B$, $k$ | page size (16) and top-$k$ pages per query (4) |
+| $B$, $k$ | page size (16) and top-<span></span>$k$ pages per query (4) |
 | $U\_p$, $k^{\min}\_{p,j}$, $k^{\max}\_{p,j}$ | per-page key bound and per-channel min/max of the page's keys |
 | $B^\ast = \sqrt{L/k}$ | page size minimizing the per-query bytes read (32) |
-| capture$(K)$ | fraction of future attention mass on the kept set |
+| capture<span></span>$(K)$ | fraction of future attention mass on the kept set |
 
 ### Reading the Section's Claims <a id="kve-reading" name="kve-reading"></a>
 

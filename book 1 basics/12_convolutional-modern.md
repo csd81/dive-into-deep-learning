@@ -1118,8 +1118,7 @@ $$
 <a id="eq_batchnorm" name="eq_batchnorm"></a>
 
 The fraction standardizes the feature across the minibatch to zero mean and
-variance $\hat{\sigma}^2\_\mathcal{B} / (\hat{\sigma}^2\_\mathcal{B} +
-\epsilon)$, just shy of 1. The tiny constant $\epsilon \gt  0$ (typically
+variance $\hat{\sigma}^2\_\mathcal{B} / (\hat{\sigma}^2\_\mathcal{B} + \epsilon)$, just shy of 1. The tiny constant $\epsilon \gt  0$ (typically
 $10^{-5}$) guards against division by zero whenever all entries in the
 minibatch coincide. In a layer with multiple features, each feature is
 normalized independently using its own minibatch mean and variance.

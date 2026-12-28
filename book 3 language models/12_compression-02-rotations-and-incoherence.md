@@ -28,15 +28,15 @@ The normalized matrix $R = H/\sqrt d$ is orthogonal, and every entry has magnitu
 
 Two constructions cover every width here. The **Sylvester** construction builds order $2^k$ recursively:
 
-$$H\_2 = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}, \qquad H\_{2n} = \begin{pmatrix} H\_n & H\_n \\ H\_n & -H\_n \end{pmatrix},$$
+$$H\_2 = \begin{pmatrix} 1 & 1 \\\\ 1 & -1 \end{pmatrix}, \qquad H\_{2n} = \begin{pmatrix} H\_n & H\_n \\\\ H\_n & -H\_n \end{pmatrix},$$
 
 the Kronecker product $H\_{2^k} = H\_2^{\otimes k}$. The **order-12** Hadamard matrix, one fixed $12 \times 12$ array in `d2l.hadamard`, gives $H\_{12\cdot 2^k} = H\_{12} \otimes H\_{2^k}$ and every order $12 \cdot 2^k$.
 
 The matrix is never formed for a large width. The **fast Walsh–Hadamard transform** uses the butterfly recursion: for a vector of length $2n$ split into halves $u, v$,
 
-$$H\_{2n} \begin{pmatrix} u \\ v \end{pmatrix} = \begin{pmatrix} H\_n (u + v) \\ H\_n (u - v) \end{pmatrix},$$
+$$H\_{2n} \begin{pmatrix} u \\\\ v \end{pmatrix} = \begin{pmatrix} H\_n (u + v) \\\\ H\_n (u - v) \end{pmatrix},$$
 
-costing $d/2$ butterflies per stage over $\log\_2 d$ stages — $d \log\_2 d$ additions and no multiplications, in place, plus one scalar normalization by $1/\sqrt d$ that can be folded into a neighboring scale. The same recursion applies to $H_{12\cdot 2^k}$ by reshaping to $12 \times 2^k$, with $O(d \log d)$ total (`d2l.hadamard` and `d2l.fast_hadamard` agree by a test). With $H\_4$ as the $4 \times 4$ Sylvester matrix, $(8,0,0,0)$ transforms to $(8,8,8,8)$, normalized $(4,4,4,4)$, and $\mu$ falls from 2 to 1.
+costing $d/2$ butterflies per stage over $\log\_2 d$ stages — $d \log\_2 d$ additions and no multiplications, in place, plus one scalar normalization by $1/\sqrt d$ that can be folded into a neighboring scale. The same recursion applies to $H\_{12\cdot 2^k}$ by reshaping to $12 \times 2^k$, with $O(d \log d)$ total (`d2l.hadamard` and `d2l.fast_hadamard` agree by a test). With $H\_4$ as the $4 \times 4$ Sylvester matrix, $(8,0,0,0)$ transforms to $(8,8,8,8)$, normalized $(4,4,4,4)$, and $\mu$ falls from 2 to 1.
 
 Not every width is a power of two times one or twelve. The **order table** records what covers each Qwen3 width:
 

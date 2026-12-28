@@ -924,7 +924,7 @@ is on or the pass runs in float32.
 
 A fixed tile is not fastest for every shape. At batch one decode is
 bandwidth-bound, so padding one row to sixteen wastes only unused compute; at
-batch 32 the GEMM is compute-bound and the small-$M$ tile runs at about 0.57
+batch 32 the GEMM is compute-bound and the small-<span></span>$M$ tile runs at about 0.57
 times fast mode. Measured tokens per second for Qwen3-0.6B in 29.1's graphed
 decoder:
 
@@ -1076,7 +1076,7 @@ divergence of the 49 diverging prompts, the batch-1 top-2 gap is below 0.012 for
 
 **The cost of the fixed tile.** `d2l.fixed_tile_matmul` computes a 16-row tile
 even for one row; at batch one the waste is invisible because the step is
-memory-bound, while at batch 32 the tile runs well below the fastest large-$M$
+memory-bound, while at batch 32 the tile runs well below the fastest large-<span></span>$M$
 tile: 0.97 of fast throughput at batch 1 to 0.57 at batch 32. Of the four
 changes, the fixed tile accounts for most of the difference at large batch; the
 fixed split is within 2 percent at measured contexts, and process settings cost
@@ -1137,7 +1137,7 @@ The same request returns different greedy continuations in different batches bec
 
 ### Reading the Section's Claims <a id="det-reading" name="det-reading"></a>
 
-**Identities** — summation bound $\gamma\_K\sum|a\_i b\_i|$, float32 and BF16 sums in two orders, flip condition $g\_t < \delta$, independent-gap prediction, fixed-$K$-loop no-split-K dependence only on $(N, K)$ — are derivations checked in worked cases. **Implementation checks** (fixed-tile matmul unchanged by masked rows, padded axes equal across chunk sizes, `torch.equal` across batches and chunks, the plain path naming its first differing operation, flags restored, the 47-of-49 check) fail loudly. **Model claims** (divergence table, 2.4 percent gap distribution, cost table, float32-oracle near-tie, RL log-ratio spread) are measured on Qwen3-0.6B on this host. **Directions from the literature** (batch composition changes logits deterministically; fixed schedules remove it) agree with measurement.
+**Identities** — summation bound $\gamma\_K\sum|a\_i b\_i|$, float32 and BF16 sums in two orders, flip condition $g\_t < \delta$, independent-gap prediction, fixed-<span></span>$K$-loop no-split-K dependence only on $(N, K)$ — are derivations checked in worked cases. **Implementation checks** (fixed-tile matmul unchanged by masked rows, padded axes equal across chunk sizes, `torch.equal` across batches and chunks, the plain path naming its first differing operation, flags restored, the 47-of-49 check) fail loudly. **Model claims** (divergence table, 2.4 percent gap distribution, cost table, float32-oracle near-tie, RL log-ratio spread) are measured on Qwen3-0.6B on this host. **Directions from the literature** (batch composition changes logits deterministically; fixed schedules remove it) agree with measurement.
 
 ### The Fixed-Tile Kernel Line by Line <a id="det-kernel-line" name="det-kernel-line"></a>
 
@@ -1156,7 +1156,7 @@ thirty-two gets the same sum if it lands in the same column tile.
 The tile's cost is waste: at $M = 1$, a 16-row tile computes fifteen masked rows,
 a 16-fold arithmetic waste that costs nothing while memory-bound (the weight
 tile loads once and the masked dot runs on idle tensor cores); at $M = 32$ the
-waste is zero but the tile is not the fastest large-$M$ tile — the 0.97 to 0.57
+waste is zero but the tile is not the fastest large-<span></span>$M$ tile — the 0.97 to 0.57
 cost curve. A second, smaller cost is casting: a float32 path for the oracle uses
 a float32 `tl.dot` or disables tensor cores, so the oracle check is not timed.
 The kernel is also the oracle for padding: comparing a row's output with and
@@ -1181,7 +1181,7 @@ used for every shape-invariance check.
 1. **(derive) Expected first divergence.** From a top-2 gap distribution (about 2.4 percent below $\delta$), derive the expected first flip and the fraction diverging within 128 tokens under independence; compare with measured mean and median.
 1. **(derive) Fixed split size against fixed split count.** Show why a fixed split **size** makes a row's attention tree depend only on its `kv_len`, while a fixed **count** depends on batch or chunk; what goes wrong with chunked prefill?
 1. **(measure) The cost of each change.** Time the decoder at batches 1 to 32 in fast mode and under `det_mode`, enabling the four changes one at a time, and report which costs most at each batch.
-1. **(measure) The mechanism check.** Plot top-2 gap at first divergence against maximum logit difference between batch-1 and batch-$b$ runs; report the fraction below the perturbation and compare with 47 of 49.
+1. **(measure) The mechanism check.** Plot top-2 gap at first divergence against maximum logit difference between batch-1 and batch-<span></span>$b$ runs; report the fraction below the perturbation and compare with 47 of 49.
 1. **(open) A GRPO step with two samplers.** On committed rollouts, run one GRPO step with fast and deterministic samplers at matched seeds, both evaluated by the trainer's forward; report drift of $\rho\_t$ and reward over 50 steps.
 1. **(derive) The constant-hazard fallacy.** What constant flip probability produces 77 percent diverging within 128 tokens (about 1.14 percent)? Compare with the observed 2.4 percent; explain with two prompt populations and why mean first-divergence position is better under a time-varying hazard.
 1. **(measure) The verification pass under det_mode.** Implement the speculative greedy-equality check ($T = \gamma + 1$ pass against the one-token greedy continuation) with and without `det_mode` and in float32; report how many of 64 prompts differ.

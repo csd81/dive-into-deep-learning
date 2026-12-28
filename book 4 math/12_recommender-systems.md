@@ -638,8 +638,7 @@ scores
    $\lambda\boldsymbol\theta$ to the gradient of every parameter at every
    step, including the embedding rows of users who do not occur in the
    minibatch. Many SGD implementations instead minimize
-   $\sum\_{(u,i)\in\mathcal K}\big[(R\_{ui}-\hat R\_{ui})^2
-   +\lambda(\\|\mathbf p\_u\\|^2+\\|\mathbf q\_i\\|^2)\big]$. For a user with $n\_u$
+   $\sum\_{(u,i)\in\mathcal K}\big[(R\_{ui}-\hat R\_{ui})^2 +\lambda(\\|\mathbf p\_u\\|^2+\\|\mathbf q\_i\\|^2)\big]$. For a user with $n\_u$
    training ratings, count per epoch how often $\mathbf p\_u$ is pulled toward
    zero under each scheme and under the objective of the text, which penalizes
    $\\|\mathbf P\\|\_F^2$ once. Which scheme regularizes frequent users more
@@ -654,13 +653,11 @@ scores
    invertible $\mathbf A$, and that the regularizer
    $\\|\mathbf P\\|\_F^2+\\|\mathbf Q\\|\_F^2$ is unchanged only for orthogonal
    $\mathbf A$. Then prove that
-   $\min\\{\tfrac12(\\|\mathbf P\\|\_F^2+\\|\mathbf Q\\|\_F^2) :
-   \mathbf P\mathbf Q^\top=\mathbf X\\}=\\|\mathbf X\\|\_\ast$, the sum of the
+   $\min\\{\tfrac12(\\|\mathbf P\\|\_F^2+\\|\mathbf Q\\|\_F^2) : \mathbf P\mathbf Q^\top=\mathbf X\\}=\\|\mathbf X\\|\_\ast$, the sum of the
    singular values of $\mathbf X$ ([Section 33.5](01_mdl-linear-algebra-05-spectra-in-practice.md#sec_mdl-svd-low-rank)). For the
    upper bound, split the singular values evenly between the factors of the
    SVD $\mathbf X=\mathbf U\boldsymbol\Sigma\mathbf V^\top$. For the lower
-   bound, write $\\|\mathbf X\\|\_\ast=\mathrm{tr}(\mathbf U^\top\mathbf X
-   \mathbf V)$ and apply the Cauchy--Schwarz inequality to
+   bound, write $\\|\mathbf X\\|\_\ast=\mathrm{tr}(\mathbf U^\top\mathbf X \mathbf V)$ and apply the Cauchy--Schwarz inequality to
    $\langle\mathbf U^\top\mathbf P,\mathbf V^\top\mathbf Q\rangle\_F$. What
    does this say about the rank of the matrices that the regularized objective
    prefers?
@@ -693,7 +690,7 @@ version.
 Let $\mathbf R\in\mathbb R^{m\times n}$ contain ratings from $m$ users for
 $n$ items, and let $M\_{ui}=1$ when $R\_{ui}$ is observed and $0$ otherwise.
 For item $i$, the network input is the filled vector
-$\mathbf x\_i=\mathbf M\_{\asti}\odot\mathbf R\_{\asti}\in\mathbb R^m$. Zero is only a
+$\mathbf x\_i=\mathbf M\_{\ast i}\odot\mathbf R\_{\ast i}\in\mathbb R^m$. Zero is only a
 computational filler; $\mathbf M$ determines which entries are missing. With a
 hidden width $h$, item-based AutoRec computes
 

@@ -379,8 +379,7 @@ conversion a truncation of the mantissa rather than a rescaling.
 
 The **spacing** near a magnitude is
 $\mathrm{ulp}(w) = 2^{\lfloor \log\_2 |w| \rfloor - 7}$: seven mantissa bits
-give 128 steps per power of two. Near $|w| = 1$ the spacing is $2^{-7} \approx
-0.0078$; near $0.001$ it is $2^{-17} \approx 7.6 \times 10^{-6}$; near $0.01$ it
+give 128 steps per power of two. Near $|w| = 1$ the spacing is $2^{-7} \approx 0.0078$; near $0.001$ it is $2^{-17} \approx 7.6 \times 10^{-6}$; near $0.01$ it
 is $2^{-14} \approx 6.1 \times 10^{-5}$. An update changes the weight only if
 $|\Delta| \ge \frac{1}{2}\mathrm{ulp}(w)$. With $|\Delta| \approx \eta$ the
 weight can change when $|w| < 256\eta$ (sufficient) and cannot when
@@ -442,10 +441,8 @@ $12.58 \times 3 = 37.75$ million. The top-4 arm is 201.3 million trainable,
 trainable, 41 percent, and $2.03 + 11.27 = 13.30$ GB. The head-only arm is
 3.44 GB frozen plus 157,773 head parameters and 2.5 MB of state.
 
-**The absorption thresholds.** At $\eta = 10^{-5}$, $256\eta = 2.56 \times
-10^{-3}$ and $512\eta = 5.12 \times 10^{-3}$; at $\eta = 2 \times 10^{-5}$ they
-are $5.12 \times 10^{-3}$ and $1.024 \times 10^{-2}$; at $\eta = 5 \times
-10^{-5}$, $1.28 \times 10^{-2}$ and $2.56 \times 10^{-2}$. The ulp at 1 is
+**The absorption thresholds.** At $\eta = 10^{-5}$, $256\eta = 2.56 \times 10^{-3}$ and $512\eta = 5.12 \times 10^{-3}$; at $\eta = 2 \times 10^{-5}$ they
+are $5.12 \times 10^{-3}$ and $1.024 \times 10^{-2}$; at $\eta = 5 \times 10^{-5}$, $1.28 \times 10^{-2}$ and $2.56 \times 10^{-2}$. The ulp at 1 is
 0.0078; at 0.1 it is $2^{-11} \approx 4.9 \times 10^{-4}$; at 0.001 it is
 $7.6 \times 10^{-6}$. A weight of 0.01 has half-ulp $3.0 \times 10^{-5}$, so an
 update of $10^{-5}$ is absorbed at $\eta = 10^{-5}$ and an update of
@@ -2108,7 +2105,7 @@ Take one weight delta from the full fine-tuning of [Section 24.1](#sec_lm_full_f
 and look at its singular values: they fall off within a few dozen directions, so
 the update could be written as two thin factors. That is the low-rank update of
 [Low-Rank Updates](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-low-rank-updates),
-where a rank-$k$ correction $BA$ has $k(m + n)$ parameters and the Eckart-Young
+where a rank-<span></span>$k$ correction $BA$ has $k(m + n)$ parameters and the Eckart-Young
 bound says how much of a general matrix it can represent. The opening cell wraps
 one projection in a LoRA layer with $B = 0$, shows the output is unchanged,
 trains it for a hundred steps, and merges the factors back exactly. The
@@ -2213,7 +2210,7 @@ what each changes rather than ranking them.
 
 | method | what it changes | parameters per layer | mergeable |
 |---|---|---|---|
-| LoRA | adds rank-$r$ factors $BA$ to $W$ | $r(m+n)$ | yes |
+| LoRA | adds rank-<span></span>$r$ factors $BA$ to $W$ | $r(m+n)$ | yes |
 | PiSSA | initializes $A, B$ from the top singular directions | $r(m+n)$ | yes |
 | DoRA | splits magnitude and direction of $W + \Delta W$ | $r(m+n) + n$ | yes |
 | VeRA | shared random factors, trained scaling vectors | small vectors | yes |
@@ -2223,7 +2220,7 @@ what each changes rather than ranking them.
 | GaLore | optimizer state projected to low rank, all weights trainable | full weights | no |
 
 PiSSA takes the top singular directions as initialization, so training begins
-from the part of $W$ a rank-$r$ update captures best. DoRA writes $W + \Delta W$
+from the part of $W$ a rank-<span></span>$r$ update captures best. DoRA writes $W + \Delta W$
 as a magnitude vector times a direction matrix and trains both; its direction
 update is orthogonal to the direction, and `detach_norm` decides whether the
 norm is fixed or trained. VeRA shares random factors across layers and trains
@@ -2298,8 +2295,7 @@ checks are output equality at step 0 and the gradient formulas.
 **PiSSA** takes the singular decomposition of W, uses the top r singular pairs
 as initial A and B, and freezes the residual W minus the captured part. Training
 begins from the part of W a rank-r update captures best rather than from zero.
-The **capture ratio** is the top r pairs' energy $\sum\_{i \le r} \sigma\_i^2 /
-\sum \sigma\_i^2$; a random initialization starts with captured part zero and
+The **capture ratio** is the top r pairs' energy $\sum\_{i \le r} \sigma\_i^2 / \sum \sigma\_i^2$; a random initialization starts with captured part zero and
 learns it, PiSSA starts with it captured and learns the correction. Other
 initializations: OLoRA initializes from an orthonormal basis of the leading
 singular vectors; LoftQ ([Section 24.5](#sec_lm_qlora)) absorbs the quantized
@@ -2363,7 +2359,7 @@ Merge computes $W' = W + \gamma BA$ in fp32 and casts once; unmerge subtracts
 and restores W within four ulp (bit-exact when kept). Near a base weight of 0.01
 the bf16 ulp is $6.1\times10^{-5}$, so deltas below about $3\times10^{-5}$
 vanish in a bf16 sum; with $\gamma=2$ and factor entries of order 0.01–0.1,
-product entries $10^{-3}$–$10^{-2}$ are partly lost in bf16. Checks: fp32
+product entries $10^{-3}$–<span></span>$10^{-2}$ are partly lost in bf16. Checks: fp32
 merged vs unmerged within $10^{-5}$ of $\lVert y\rVert\_\infty$; unmerge within
 four ulp; PEFT logits within $10^{-5}$ relative in fp32 on three prompts; the
 book checkpoint within bf16 tolerance with argmax above 99.9%. Merged serving is
@@ -2412,8 +2408,7 @@ threshold and lost. FP32 merging keeps all products and casts once.
 **Memory ledger.** Frozen Qwen3-0.6B bf16: 1.19 GB; rank-16 all-linear adapters
 at 16 bytes: 0.16 GB; static total about 1.35 GB against the fully unfrozen
 9.5 GB — about a factor of 7. **Step count:** the 1.5-million-token slice with
-rows of 1,024 and 8 rows per step is $1.5 \times 10^6/(8 \times 1,024) \approx
-183$ steps ("about 180 steps"); three seeds, 3% warm-up, linear decay; adapter
+rows of 1,024 and 8 rows per step is $1.5 \times 10^6/(8 \times 1,024) \approx 183$ steps ("about 180 steps"); three seeds, 3% warm-up, linear decay; adapter
 learning rate the sweep optimum, about ten times full fine-tuning's.
 
 **Demo adapter.** `lm-lora-r1-demo` is a 150-step rank-8 adapter on the book's
@@ -2856,7 +2851,7 @@ assert q.codes.dtype == torch.uint8            # two 4-bit codes per byte
 ```
 
 Error is reported on three scales: the relative Frobenius error
-$\lVert W - \hat W \rVert_F / \lVert W \rVert_F$, the signal-to-quantization-noise
+$\lVert W - \hat W \rVert\_F / \lVert W \rVert\_F$, the signal-to-quantization-noise
 ratio (SQNR, decibels), and per-block guarantees — the block's
 largest-magnitude element is represented exactly, zero is represented exactly,
 and each block's error is bounded by its range. The uniform error $\Delta^2/12$
@@ -2920,8 +2915,8 @@ not reconstructed floats.
 
 Quantizing a weight introduces an error, and a zero-initialized adapter begins
 by learning to correct an error it could have been told about. **LoftQ**
-alternates quantization and a rank-$r$ SVD of the residual: quantize the weight,
-take the top-$r$ singular directions of the difference between the weight and
+alternates quantization and a rank-<span></span>$r$ SVD of the residual: quantize the weight,
+take the top-<span></span>$r$ singular directions of the difference between the weight and
 its dequantization as the adapter's initialization, subtract them, and quantize
 the rest again, for a handful of iterations (five in the notebook). The adapter
 then starts by absorbing the quantization error; its first-iteration error is at
@@ -2968,7 +2963,7 @@ values with one outlier has its scale and step set by the outlier, and most
 small values round to zero.
 
 **The metrics** are three: relative Frobenius error
-$\lVert W - \hat W \rVert_F/\lVert W \rVert_F$; SQNR
+$\lVert W - \hat W \rVert\_F/\lVert W \rVert\_F$; SQNR
 $20 \log\_{10}(\lVert W \rVert/\lVert W - \hat W \rVert)$; and per-block
 guarantees — the largest-magnitude element is exact (it sets the scale), zero is
 exact (code 0 on the absmax grid), and each block's error is bounded by its own
@@ -3001,8 +2996,7 @@ fp32 scales is 4.5 bits per parameter. **Double quantization** stores blocks of
 256 scales as 8-bit values around their mean, with one fp32 absolute maximum per
 block: $8/64=0.125$ bits plus $32/(256\times64)\approx0.002$, for 4.127 bits.
 Integer four-bit weights with fp16 scales per 128 are $4+16/128=4.125$ bits.
-General formula: $b + s\_{\text{scale}}/B + s\_{\text{block}}/(B\times\text{scales
-per block})$; common formats: int4 fp32 per-tensor ≈4; int4 fp16 group-128
+General formula: $b + s\_{\text{scale}}/B + s\_{\text{block}}/(B\times\text{scales per block})$; common formats: int4 fp32 per-tensor ≈4; int4 fp16 group-128
 4.125; NF4 fp32 block-64 4.5; NF4 double quantization 4.127. Saving 0.373 bits
 per parameter = 0.32 GB on 8B's 6.95 billion linear parameters. On Qwen3-8B,
 6.95B linear at 4.127 bits = 3.59 GB plus 1.24B bf16 embedding/head = 2.48 GB
@@ -3234,8 +3228,7 @@ codebook is a choice, and the fitted grid beats it on the measurement.
 2. **Fix the QTensor layout.** Two codes per byte along the input dimension,
    even element high nibble, one scale per block of 64, block axis last; width a
    multiple of the block size; pack/unpack exact.
-3. **Account the bits.** $b + s\_{\text{scale}}/B + s\_{\text{block}}/(B \times
-   \text{scales per block})$: 4.127 for NF4 double quantization at $B = 64$,
+3. **Account the bits.** $b + s\_{\text{scale}}/B + s\_{\text{block}}/(B \times \text{scales per block})$: 4.127 for NF4 double quantization at $B = 64$,
    4.125 for int4 fp16 group-128; embedding and head at bf16 are the ceiling.
 4. **Check codes against an oracle.** bitsandbytes codes at least 99.99 percent
    identical, dequantization bit-identical on identical codes; torchao's
@@ -3335,8 +3328,7 @@ quantize badly: those with outliers in their weight distributions.
 
 **The block size's trade:** bits per parameter = $b + 32/B$ for fp32 scales, and
 error falls as $B$ falls because each block's range and step are narrower. Scale
-share at block sizes: $B = 16 \to 6$ bits per parameter; $32 \to 5$; $64 \to
-4.5$; $128 \to 4.25$; $256 \to 4.125$; equivalently, with double quantization
+share at block sizes: $B = 16 \to 6$ bits per parameter; $32 \to 5$; $64 \to 4.5$; $128 \to 4.25$; $256 \to 4.125$; equivalently, with double quantization
 the scale share at $B = 64$ is 0.127 bits. Error's fall is steepest at small
 blocks and flattens as $B$ grows; bits' fall is steepest at small blocks too.
 The crossing is where the error's marginal improvement equals the bits'
@@ -3412,12 +3404,11 @@ magnitude, $a\_B$ the block's absolute maximum, $\Delta$ the grid's step. Unifor
 error variance $\Delta^2/12$; blockwise absmax error
 $(1 - 1/B)\mathbb{E}[a\_B^2]/(12 q\_{\max}^2)$; SQNR
 $20 \log\_{10}(\lVert W \rVert/\lVert W - \hat W \rVert)$; relative Frobenius
-error $\lVert W - \hat W \rVert_F/\lVert W \rVert_F$. The block size $B$ and
+error $\lVert W - \hat W \rVert\_F/\lVert W \rVert\_F$. The block size $B$ and
 the LoRA factor $B$ share a letter; the text disambiguates by context.
 
 Bits symbols: $s\_{\text{scale}}$ and $s\_{\text{block}}$ for scale and
-block-scale widths, formula $b + s\_{\text{scale}}/B + s\_{\text{block}}/(B
-\times \text{scales per block})$. Formats: fp32, bf16, int4, NF4, MXFP4
+block-scale widths, formula $b + s\_{\text{scale}}/B + s\_{\text{block}}/(B \times \text{scales per block})$. Formats: fp32, bf16, int4, NF4, MXFP4
 (`fake_quant_fp4`). Kernel symbols: `max_memory_allocated`,
 `max_memory_reserved`; deployment names: adapter-on-quantized, merged-bf16,
 merge-then-requantize. Tables name the quantizer, block size, scale format,
@@ -3600,8 +3591,7 @@ the weights are still read and exchanged every step even though they do not
 change. The adapters are small enough to be sharded or replicated, and their
 optimizer state is paid only on their parameters. The per-GPU ledger is
 
-$$M = \frac{b\_w P\_{\text{lin}} + 2 P\_{\text{rest}}}{N}
-+ \frac{16 P\_a}{N\_a} + k\_g W\_{\max} + W\_{\text{emb}} + A + \Lambda,$$
+$$M = \frac{b\_w P\_{\text{lin}} + 2 P\_{\text{rest}}}{N} + \frac{16 P\_a}{N\_a} + k\_g W\_{\max} + W\_{\text{emb}} + A + \Lambda,$$
 
 where $b\_w$ is the bytes per linear parameter (2 for bf16, 4.127 for NF4 with
 double quantization), $P\_{\text{lin}}$ the linear parameters and
@@ -3709,8 +3699,7 @@ all-gathered before its layer runs, and re-sharded after. LoRA removes the
 gradient, optimizer state and master copy of frozen parameters; it does not
 remove the parameter's own gather for the forward. A bf16 linear weight's shard
 is $2 P\_{\text{lin}}/N$ bytes; a quantized weight's is $b\_w P\_{\text{lin}}/N$.
-The **working set** is the gathered parameters of the units in flight: $k\_g
-W\_{\max}$ is the groups in flight times the largest group's weight bytes — the
+The **working set** is the gathered parameters of the units in flight: $k\_g W\_{\max}$ is the groups in flight times the largest group's weight bytes — the
 memory the prefetch buys is the memory the prefetch costs.
 
 **Meta-device initialization and distributed checkpoints**: build the model on
@@ -3796,8 +3785,7 @@ predicted including extra gradient traffic, checking the ledger's dense case
 within 15 percent. **The fallback model** Qwen/Qwen3-32B: bf16 LoRA at 14.3 GB
 per GPU at $N = 8$, full fine-tuning at 72.3 GB. **Node counts** are the
 smallest $N$ whose ledger fits the card; **GPU-hours**: a LoRA run of 200 million
-tokens at 30 percent MFU costs 8PD FLOPs — $8 \times 26.9 \times 10^9 \times
-200 \times 10^6 \approx 4.1 \times 10^{19}$ FLOP — about 122 GPU-hours at A100
+tokens at 30 percent MFU costs 8PD FLOPs — $8 \times 26.9 \times 10^9 \times 200 \times 10^6 \approx 4.1 \times 10^{19}$ FLOP — about 122 GPU-hours at A100
 bf16's 312 TFLOPs times 30 percent MFU.
 
 ### Toolchains, Defaults and the Bisection <a id="fts-tools-detail" name="fts-tools-detail"></a>
@@ -3886,8 +3874,7 @@ head: 24.4 billion linear parameters at 4.127 bits = 12.6 GB and 5.1 GB of
 embedding and head (2.5 GB each) make 17.7 GB, divided by 8 gives 2.21 GB.
 Adapters at rank 16 all-linear 0.23 GB per rank; gathered working set 4.84 GB
 bf16 or 3.31 GB NF4; boundary activations 1.34 GB. Totals:
-$6.72 + 0.23 + 4.84 + 1.34 = 13.13$ GB bf16 LoRA; $2.21 + 0.23 + 3.31 + 1.34 =
-7.09$ GB QLoRA; full fine-tuning 60.7 GB per GPU at $N = 8$.
+$6.72 + 0.23 + 4.84 + 1.34 = 13.13$ GB bf16 LoRA; $2.21 + 0.23 + 3.31 + 1.34 = 7.09$ GB QLoRA; full fine-tuning 60.7 GB per GPU at $N = 8$.
 
 **Node counts.** Full fine-tuning 16 bytes per parameter: 18 cards of 40 GB or
 7 of 80 GB. ZeRO-3 CPU offload: 4 bytes per parameter on GPU and 12 on host →
@@ -3909,8 +3896,7 @@ time is what compute does not hide: small on NVSwitch, the difference on PCIe.
 **FLOP pattern.** LoRA 4P per token, LoRA with checkpointing 6P, full
 fine-tuning 6P, full with checkpointing 8P; `d2l.train_flops` matches
 `FlopCounterMode` within 5 percent on one layer. **GPU-hours:** 200 million
-LoRA tokens, $8 \times 26.9 \times 10^9 \times 200 \times 10^6 \approx 4.3 \times
-10^{19}$ FLOP; at 30 percent of A100's 312 TFLOPs bf16 (93.6 TFLOPs effective)
+LoRA tokens, $8 \times 26.9 \times 10^9 \times 200 \times 10^6 \approx 4.3 \times 10^{19}$ FLOP; at 30 percent of A100's 312 TFLOPs bf16 (93.6 TFLOPs effective)
 the time is about $4.6 \times 10^5$ s ≈ 127 GPU-hours (122 with rounded inputs).
 **Warm-up off-by-one:** with $S = 20$, one step's rounding is $\eta/20 = 5$
 percent of peak. **Effective batch:** 40,000 rows at $E = 16$ rows gives 2,500
@@ -4034,9 +4020,7 @@ precondition; serving many adapters is
 
 ### A Checklist for a Multi-GPU Fine-Tuning Run <a id="fts-checklist" name="fts-checklist"></a>
 
-1. **Write the ledger before renting.** $(b\_w P\_{\text{lin}} + 2
-   P\_{\text{rest}})/N + 16 P\_a/N\_a + k\_g W\_{\max} + W\_{\text{emb}} + A +
-   \Lambda$; solve for the card with `d2l.min_gpus`.
+1. **Write the ledger before renting.** $(b\_w P\_{\text{lin}} + 2 P\_{\text{rest}})/N + 16 P\_a/N\_a + k\_g W\_{\max} + W\_{\text{emb}} + A + \Lambda$; solve for the card with `d2l.min_gpus`.
 2. **Record topology and kernels first.** `nvidia-smi topo -m` to `topo.txt`,
    resolved kernel tier, rank-0 memory snapshot.
 3. **Pick the wrapping.** FSDP2 `fully_shard` per decoder layer and root;
@@ -4049,8 +4033,7 @@ precondition; serving many adapters is
    dequantize equals the single-device path; double-quantization state
    replicated.
 6. **Write the recipe once.** LoRA rank 16 all-linear, AdamW, linear warm-up and
-   decay, effective batch 8 rows of 1,024, token-mean loss; $E = b \cdot k \cdot
-   p$ rows with $\lfloor n/E \rfloor$ steps.
+   decay, effective batch 8 rows of 1,024, token-mean loss; $E = b \cdot k \cdot p$ rows with $\lfloor n/E \rfloor$ steps.
 7. **Bisect the library against the oracle.** Align loss normalization, warm-up
    rounding and clipping until the first 20 losses are within `rtol=1e-2` per
    step; record defaults and aligned configuration.
@@ -4114,8 +4097,7 @@ unit's compute; adapter gradients are reduce-scattered over the ranks that share
 them; compute spans dominate and NCCL spans are mostly hidden on the NVSwitch
 node. **FLOPs per token** are 4P by the pattern (2P forward plus 2P backward
 through frozen layers), times the tokens per step: the T3 batch of 16 rows ×
-1,024 tokens = 16,384 tokens → $4 \times 26.9 \times 10^9 \times 16{,}384 =
-1.76 \times 10^{15}$ FLOP per step; at 30 percent MFU on eight A100s
+1,024 tokens = 16,384 tokens → $4 \times 26.9 \times 10^9 \times 16{,}384 = 1.76 \times 10^{15}$ FLOP per step; at 30 percent MFU on eight A100s
 ($8 \times 93.6$ TFLOPs = 749 TFLOPs effective) the step's compute is about
 2.3 seconds. The **step's memory** is 13.1 GB plus internal activations.
 
@@ -4181,9 +4163,7 @@ all-gather crosses the host.
 
 **Volume per step per rank:** the all-gather moves of the order of the unit's
 gathered bytes times $(N - 1)/N$; summed over units it is the model's weight
-bytes times $(N - 1)/N$ per rank per step — in bf16, $53.8 \times 7/8 \approx
-47.1$ GB per rank per step for 27B at $N = 8$; in NF4, $17.7 \times 7/8 \approx
-15.5$ GB. **Time:** traffic over link bandwidth — at NVLink bandwidth of
+bytes times $(N - 1)/N$ per rank per step — in bf16, $53.8 \times 7/8 \approx 47.1$ GB per rank per step for 27B at $N = 8$; in NF4, $17.7 \times 7/8 \approx 15.5$ GB. **Time:** traffic over link bandwidth — at NVLink bandwidth of
 hundreds of GB/s the bf16 traffic is tens of milliseconds; at PCIe bandwidth of
 tens of GB/s it is hundreds of milliseconds. **Compute per step:** the LoRA
 step's $1.76 \times 10^{15}$ FLOP at 749 TFLOPs effective is about 2.3 s.
@@ -4192,8 +4172,7 @@ non-overlappable dependencies: small on NVSwitch, the difference on PCIe. The
 timeline figures are the profiler's compute and NCCL spans for A1 and A2 on the
 recorded topology.
 
-**The prefetch's memory:** overlap is bought with the ledger's $k\_g
-W\_{\max}$ term — prefetched groups are gathered but not yet computed, so they
+**The prefetch's memory:** overlap is bought with the ledger's $k\_g W\_{\max}$ term — prefetched groups are gathered but not yet computed, so they
 occupy memory; turning off prefetch to save working set bytes exposes the
 communication. **Recommendation:** record `topo.txt`, compute volume and time,
 compare with the measured exposed share, attribute throughput claims to the
@@ -4514,8 +4493,7 @@ the expected delta.
 
 ### SLERP and the Geometry of Averaging in Detail <a id="merge-slerp-detail" name="merge-slerp-detail"></a>
 
-For vectors p and q with angle $\Omega$, $\cos\Omega=\langle p,q\rangle/(\lVert
-p\rVert\lVert q\rVert)$,
+For vectors p and q with angle $\Omega$, $\cos\Omega=\langle p,q\rangle/(\lVert p\rVert\lVert q\rVert)$,
 
 $$\mathrm{slerp}(p,q;t)=\frac{\sin((1-t)\Omega)}{\sin\Omega}p+\frac{\sin(t\Omega)}{\sin\Omega}q,$$
 
@@ -4550,7 +4528,7 @@ pareto plot is the figure.
 The exact operation is **concatenating the factors**: with updates
 $\gamma\_1 B\_1 A\_1$ and $\gamma\_2 B\_2 A\_2$, their sum is
 $[\gamma\_1 B\_1, \gamma\_2 B\_2] [A\_1; A\_2]$ — factors concatenated along the
-rank axis with scalings folded in — a rank-$(r\_1 + r\_2)$ update whose product
+rank axis with scalings folded in — a rank-<span></span>$(r\_1 + r\_2)$ update whose product
 is the exact sum. **Averaging A and B separately is not exact**: the product of
 averages contains cross terms $B\_1 A\_2$ and $B\_2 A\_1$ that the sum of
 products does not, and misses the scaling.
@@ -4688,8 +4666,7 @@ Qwen3-0.6B-Base; the vectors' geometry is this model's. **The SQL split** shares
 schemas across train and test. **The 200-item evaluation** resolves only
 differences of several points; half-widths are printed and the committed T2
 cache is the fallback. **The suite** is ARC-Challenge and MMLU-Pro subsets of 500
-items with paired intervals. **The parameters** are the notebook's: $\lambda \in
-\\{0.3, 0.5, 0.7, 1.0\\}$, TIES density 0.2, DARE $p = 0.9$ over three mask seeds;
+items with paired intervals. **The parameters** are the notebook's: $\lambda \in \\{0.3, 0.5, 0.7, 1.0\\}$, TIES density 0.2, DARE $p = 0.9$ over three mask seeds;
 another grid could shift the frontier. **The ancestry demonstration** is on tiny
 models, its role the barrier's existence, not 0.6B connectivity. **The merged
 and quantized** case is lossy and reported separately. A merge worse than both
@@ -4812,8 +4789,7 @@ $\tau = \theta\_{\text{ft}} - \theta\_0$ the task vector; $\lambda\_t$ task
 arithmetic's weight; a, b the two vectors in the cross-curvature term
 $a^{\top} H b$; H the loss's Hessian, g its gradient. TIES's density is the kept
 fraction; DARE's $p$ is the drop probability, m the Bernoulli mask with keep
-probability $1 - p$, $\tilde{\tau}$ the rescaled vector; variance $\tau^2
-p/(1 - p)$, layer-output variance $(p/(1 - p)) \sum x\_i^2 \tau\_i^2$.
+probability $1 - p$, $\tilde{\tau}$ the rescaled vector; variance $\tau^2 p/(1 - p)$, layer-output variance $(p/(1 - p)) \sum x\_i^2 \tau\_i^2$.
 SLERP's $\Omega$ is the angle, $t$ the interpolation parameter; A, B the LoRA
 factors and r the rank ($\sum r\_i$ for concatenation). The suite is
 ARC-Challenge and MMLU-Pro subsets of 500 items, paired interval over 200 items;

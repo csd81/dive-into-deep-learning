@@ -964,8 +964,7 @@ instead of the next one. What remains is skip-gram. It keeps two tables
 with one row per word. The row $\mathbf{v}\_w$ of $\mathbf{V}$, the
 *center vector*, is used when $w$ sits in the middle of a window, and the
 row $\mathbf{u}\_o$ of $\mathbf{U}$, the *context vector*, when $o$ is one
-of the neighbors. The model scores a pair by the inner product $s(w, o) =
-\mathbf{u}\_o^\top \mathbf{v}\_w$. That GPT used one table for both ends,
+of the neighbors. The model scores a pair by the inner product $s(w, o) = \mathbf{u}\_o^\top \mathbf{v}\_w$. That GPT used one table for both ends,
 reading tokens in and scoring them out. Skip-gram does not tie its
 tables, and for a good reason. With one table, a word's score with itself
 would be $\\|\mathbf{v}\_w\\|^2$, which is never negative, so the model would
@@ -973,8 +972,7 @@ give every word at least even odds, $\sigma(\\|\mathbf{v}\_w\\|^2) \geq 1/2$
 in the notation below, of being its own neighbor. Yet most words of our
 slice never occur within five positions of themselves.
 
-The obvious predictor is a softmax over the vocabulary, $p(o \mid w) =
-\exp(s(w, o)) / \sum\_{o'} \exp(s(w, o'))$. Its normalizer needs a score
+The obvious predictor is a softmax over the vocabulary, $p(o \mid w) = \exp(s(w, o)) / \sum\_{o'} \exp(s(w, o'))$. Its normalizer needs a score
 for every row: 17,997 scores for each observed pair on our slice, and
 millions for a full vocabulary. A GPT computes such a normalizer too, but
 there it is one cost among many layers. Skip-gram has no layers, so the
@@ -1045,10 +1043,7 @@ reach further.
 
 The second choice is the noise distribution. Drawn by frequency, a rare
 word would almost never serve as a noise word, and little would push its
-scores down. Instead, $o$ is drawn with probability $P\_\alpha(o) \propto
-n(o)^\alpha$, where $n(o)$ counts the occurrences of $o$ and $\alpha =
-0.75$. With $\alpha = 1$ noise words are drawn by frequency, with $\alpha
-= 0$ uniformly. The power in between flattens the frequencies: a word 100
+scores down. Instead, $o$ is drawn with probability $P\_\alpha(o) \propto n(o)^\alpha$, where $n(o)$ counts the occurrences of $o$ and $\alpha = 0.75$. With $\alpha = 1$ noise words are drawn by frequency, with $\alpha = 0$ uniformly. The power in between flattens the frequencies: a word 100
 times as frequent as another is drawn only about 32 times as often.
 
 The third choice is the window. Near neighbors say more about a word than
@@ -1230,8 +1225,7 @@ counts the observed pairs with center $w$: each of these $n\_w$ pairs
 draws $K$ noise words, and each draw is $o$ with probability $P(o)$.
 
 Let us solve one such problem. A single free score $s$ that meets $a$
-positives and $b$ negatives incurs the loss $-a \log \sigma(s) - b \log
-\sigma(-s)$. Since $\sigma'(s) = \sigma(s)(1 - \sigma(s))$ and
+positives and $b$ negatives incurs the loss $-a \log \sigma(s) - b \log \sigma(-s)$. Since $\sigma'(s) = \sigma(s)(1 - \sigma(s))$ and
 $\sigma(-s) = 1 - \sigma(s)$, its derivative is
 
 $$-a\\,\big(1 - \sigma(s)\big) + b\\, \sigma(s),$$
@@ -1280,8 +1274,7 @@ finally measure how close our trained model came.
 The toy corpus has 40 tokens of four words, *ice*, *steam*, *solid* and
 *gas*. With a window of one word all 16 pairs occur, so every optimum is
 finite. The cell minimizes the expected loss over one free score per pair
-by L-BFGS in float64, once with noise by frequency and once with $\alpha =
-0.75$. In the first case each score should be the pmi of its pair minus
+by L-BFGS in float64, once with noise by frequency and once with $\alpha = 0.75$. In the first case each score should be the pmi of its pair minus
 $\log 5 \approx 1.609$, the matrix on the right of
 Figure: Skip-gram with negative sampling.
 
@@ -1361,8 +1354,7 @@ distribution to a power $\alpha$, the counterpart of the smoothed noise
 (Levy et al., 2015), and we use $\alpha = 0.75$ as for
 skip-gram. It can also subtract a shift, and here we leave it at zero.
 The $\log K$ of skip-gram's optimum comes from its $K$ noise words, and a
-factorization of counts draws no noise words. A shift of $\log 5 \approx
-1.6$ would, moreover, set to zero every pair whose pmi lies between 0 and
+factorization of counts draws no noise words. A shift of $\log 5 \approx 1.6$ would, moreover, set to zero every pair whose pmi lies between 0 and
 1.6, the weakly associated ones. Whether that helps is a question for
 Exercise [The optimum for other numbers of noise words](#ex_lm_we-toy-k).
 
@@ -1573,8 +1565,7 @@ the choice of method. We test this on our slice.
 #### Methods and Settings <a id="methods-and-settings" name="methods-and-settings"></a>
 
 Does any setting move $\rho$ as much as the choice of method? To find
-out, the 23 stored runs vary both: SGNS with noise exponents $\alpha \in
-\\{0, 0.75, 1\\}$, with and without subsampling, in three seeds each;
+out, the 23 stored runs vary both: SGNS with noise exponents $\alpha \in \\{0, 0.75, 1\\}$, with and without subsampling, in three seeds each;
 GloVe in three seeds; and SVD-PPMI, which needs no seed, with context
 exponents 1 and 0.75. The cell prints $\rho$ of seed 0 with its interval
 and the range over the seeds. As a live check, its last line sets the
@@ -1962,9 +1953,7 @@ class TokenEmbedding:
 ```
 
 For an analogy $a : b :: c : x$, the method called 3CosAdd answers with the
-word $x$ whose unit vector has the largest cosine with $\mathbf{b} -
-\mathbf{a} + \mathbf{c}$, all three normalized. If the offset $\mathbf{b}
-{} - \mathbf{a}$ is small compared with $\mathbf{c}$, the nearest word is $c$
+word $x$ whose unit vector has the largest cosine with $\mathbf{b} - \mathbf{a} + \mathbf{c}$, all three normalized. If the offset $\mathbf{b} {} - \mathbf{a}$ is small compared with $\mathbf{c}$, the nearest word is $c$
 itself, so the standard evaluation excludes the query words from the
 answers. We run five analogies with and without that exclusion.
 
@@ -2006,8 +1995,7 @@ excluded.
 
 Word vectors record the associations of their text, stereotypes included
 (Bolukbasi et al., 2016). The second test probes for them with
-a direction: the unit vector $\mathbf{g}$ along $\mathbf{he} -
-\mathbf{she}$, and the projection of each word's unit vector onto it. A
+a direction: the unit vector $\mathbf{g}$ along $\mathbf{he} - \mathbf{she}$, and the projection of each word's unit vector onto it. A
 simplified version of the repair that Bolukbasi et al. proposed removes
 the projection onto $\mathbf{g}$ from every word, so that no word leans
 either way.
@@ -2183,8 +2171,7 @@ cannot have two meanings; vectors computed from context come next.
 ### Exercises <a id="exercises" name="exercises"></a>
 
 1. **Subsampling and the optimum.** Each occurrence of a word $w$ of
-   relative frequency $f(w) \gt  t$ is kept with probability $r\_w =
-   \sqrt{t/f(w)}$; rarer words have $r\_w = 1$.
+   relative frequency $f(w) \gt  t$ is kept with probability $r\_w = \sqrt{t/f(w)}$; rarer words have $r\_w = 1$.
     1. Show that the expected number of kept occurrences of $w$ in a corpus
        of $N$ tokens is $N\sqrt{t f(w)}$. Subsampling thus replaces a
        frequency by the geometric mean of the frequency and $t$. What does
@@ -2193,8 +2180,7 @@ cannot have two meanings; vectors computed from context come next.
        survives with probability $r\_w r\_o$, and keep the noise distribution
        $P$ computed from the full counts, as the code does. Show that the
        free-score optimum on the subsampled text is
-       $s^\ast(w, o) + \log r\_o - \log \bar r\_w$, where $\bar r\_w = \sum\_{o'}
-       r\_{o'} X\_{wo'} / \sum\_{o'} X\_{wo'}$. Why does the keep rate of the
+       $s^\ast(w, o) + \log r\_o - \log \bar r\_w$, where $\bar r\_w = \sum\_{o'} r\_{o'} X\_{wo'} / \sum\_{o'} X\_{wo'}$. Why does the keep rate of the
        center word cancel?
     1. Which scores does subsampling lower the most, and how does its
        effect compare with that of the noise exponent in
@@ -2216,8 +2202,7 @@ cannot have two meanings; vectors computed from context come next.
        entries to zero, and run the optimizer again. What happens to its
        score as the iterations proceed, and how do positive PMI and GloVe
        each avoid the problem?
-    1. Back on the slice, compute SVD-PPMI with `shift=np.log(K)` for $K
-       = 5$ and 15, the shift that the optimum of skip-gram contains.
+    1. Back on the slice, compute SVD-PPMI with `shift=np.log(K)` for $K = 5$ and 15, the shift that the optimum of skip-gram contains.
        Compare $\rho$ with that of the unshifted SVD-PPMI on both rating
        sets, with paired intervals as in [Evaluating Word Vectors](#subsec_lm_we_eval).
        Which entries of the matrix does the shift remove, and does
@@ -2230,8 +2215,7 @@ cannot have two meanings; vectors computed from context come next.
        and without excluding the query words, with the seed range. At
        which width does the difference between the two protocols shrink?
     1. For the questions that fail only without the exclusion, which query
-       word is returned? Relate the answer to the length of $\mathbf{b} -
-       \mathbf{a}$ compared with that of $\mathbf{c}$.
+       word is returned? Relate the answer to the length of $\mathbf{b} - \mathbf{a}$ compared with that of $\mathbf{c}$.
 
 1. <a id="ex_lm_we-tables" name="ex_lm_we-tables"></a>[code] **Center table, context table, or their sum.** Evaluate
    $\mathbf{U}$, $\mathbf{V}$ and $\mathbf{V} + \mathbf{U}$ of the default
@@ -5158,9 +5142,7 @@ proof takes one line.
 anisotropy $a$ (the mean cosine between two independent draws), the
 uniformity $\mathcal{U}\_t$ is at least $-2t(1 - a)$ for every $t \gt  0$.
 
-**Proof.** The logarithm is concave, so $\log \mathbb{E}\\, e^{X} \geq
-\mathbb{E}\\, X$ by Jensen's inequality. Take $X = -t\\|\mathbf{z} -
-\mathbf{z}'\\|^2 = -t(2 - 2\mathbf{z}^\top \mathbf{z}')$, whose expectation
+**Proof.** The logarithm is concave, so $\log \mathbb{E}\\, e^{X} \geq \mathbb{E}\\, X$ by Jensen's inequality. Take $X = -t\\|\mathbf{z} - \mathbf{z}'\\|^2 = -t(2 - 2\mathbf{z}^\top \mathbf{z}')$, whose expectation
 is $-2t(1 - a)$. $\blacksquare$
 
 The uniformity $\mathcal{U}\_t$ is never above 0, its worst value, and while
@@ -8633,8 +8615,7 @@ loses.
 1. <a id="ex_lm_ret-adc-bias" name="ex_lm_ret-adc-bias"></a>**The bias of asymmetric distances.** The text showed that for a
    question independent of the data, the asymmetric distance underestimates
    the squared distance on average by the mean distortion.
-    1. Now let the question be one of the stored vectors, $\mathbf{y} =
-       \mathbf{x}$. What do the exact and the asymmetric distance give, and
+    1. Now let the question be one of the stored vectors, $\mathbf{y} = \mathbf{x}$. What do the exact and the asymmetric distance give, and
        which way is the error? Why does this matter when searching for
        near-duplicates of stored passages?
     1. Quantize the question too, and compare the expected error of this
@@ -11418,8 +11399,7 @@ $$\frac{\partial \log p\_S(y \mid x)}{\partial s\_z} = p(z \mid x, y) - p(z \mid
 
 <a id="eq_lm_rag_grad" name="eq_lm_rag_grad"></a>
 
-**Proof.** Write $\log p\_S = \log \sum\_{z'} e^{s\_{z'}} L\_{z'} - \log
-\sum\_{z'} e^{s\_{z'}}$. The derivative of the first term with respect to
+**Proof.** Write $\log p\_S = \log \sum\_{z'} e^{s\_{z'}} L\_{z'} - \log \sum\_{z'} e^{s\_{z'}}$. The derivative of the first term with respect to
 $s\_z$ is $e^{s\_z} L\_z / \sum\_{z'} e^{s\_{z'}} L\_{z'}$, the posterior; that of
 the second is $e^{s\_z} / \sum\_{z'} e^{s\_{z'}}$, the prior. $\blacksquare$
 

@@ -26,7 +26,7 @@ and KV-cache compression is [Section 29.6](13_inference-03-kv-cache-quantization
 and [Section 29.7](13_inference-03-kv-cache-quantization.md#sec_lm_kv_eviction).
 
 Running examples use the Qwen3 ladder through `d2l.load_hf`: Qwen3-1.7B for
-tool calling and pass$^k$ on function calls, Qwen3-0.6B for constrained decoding
+tool calling and pass<span></span>$^k$ on function calls, Qwen3-0.6B for constrained decoding
 at T0 and the T1 search agent, Qwen3.5-4B as the agent of
 [Section 27.3](#sec_lm_agent_loops) and [Section 27.5](#sec_lm_agent_eval) (with
 Qwen3-4B as fallback under the pilot rule: the smallest model whose base
@@ -450,7 +450,7 @@ assistant-token positions. The masked loss is
 $\sum\_{t \in S} \ell\_t(u\_t \mid u\_{\lt t})$. A per-turn sample for turn $j$
 uses the prefix after turn $j - 1$ and its own assistant span $S\_j$; summing
 per-turn losses gives $\sum\_j \sum\_{t \in S\_j} \ell\_t(u\_t \mid u\_{\lt t})$
-when the turn-$j$ prefix is exactly the first tokens of the full sequence. The
+when the turn-<span></span>$j$ prefix is exactly the first tokens of the full sequence. The
 two sums are the same multiset of terms, so the gradient is the same. An unstable
 template changes earlier positions, so the losses differ by the changed
 positions.
@@ -598,11 +598,11 @@ notebook measures the token count by subtracting prompts with and without tools,
 and the accuracy effect by the distractor sweep.
 
 Tool retrieval embeds each tool's name and description with a sentence encoder,
-embeds the request, and places the top-$k$ tools (with full schemas) in the prompt,
+embeds the request, and places the top-<span></span>$k$ tools (with full schemas) in the prompt,
 applying [Section 19.4](03_encoders.md#sec_lm_retrieval) to tool descriptions; the
 notebook uses a hybrid of lexical and dense scores because names are often the
 query's verbs. A small $k$ misses the tool, a large $k$ restores the context
-problem; retriever quality is recall@$k$ beside end-to-end call accuracy. A
+problem; retriever quality is recall@<span></span>$k$ beside end-to-end call accuracy. A
 tool-search call returning schemas for a query is the dynamic form, letting a host
 with a remote MCP server present a large catalog (`tools/list` returns the
 catalog, the host or model selects). Hierarchical namespaces ("book", "finance",
@@ -824,7 +824,7 @@ fix weights each token by its completion probability (intractable in general);
 
 ### Triggers, Whitespace and the Decoding Order <a id="so-policy" name="so-policy"></a>
 
-**Mask before temperature and top-$p$, never after**: if cutoffs run first they
+**Mask before temperature and top-<span></span>$p$, never after**: if cutoffs run first they
 can remove every allowed token or leave a masked token in the top set.
 **Whitespace policy** matters: `ws='any'` can emit whitespace forever (budget
 bounds it), and a schema property order unlike the model's habit forces
@@ -921,7 +921,7 @@ The mathematical mask is a set of allowed token ids; the implementation sets the
 logit of every disallowed token to $-\infty$ (or adds a large negative constant)
 and samples from the modified distribution. The masked probability is
 $p(a \mid s)\mathbf{1}[a \in A(s)]/Z(s)$; in floating point the mask is applied
-before temperature, top-$k$ and top-$p$. The boolean mask and logits have $V$
+before temperature, top-<span></span>$k$ and top-<span></span>$p$. The boolean mask and logits have $V$
 entries; applying the mask is cheap compared with the forward pass — building
 it is the cost.
 
@@ -1172,7 +1172,7 @@ distribution and the normalizers are computed from the same scaled distribution.
 low temperature concentrates allowed mass on the top token, the normalizer drops
 toward zero where that token is disallowed, and the KL can jump; a high
 temperature flattens the distribution. The mask-before-temperature rule is about
-validity, not the KL; top-$p$ after the mask cuts the allowed set by mass. The
+validity, not the KL; top-<span></span>$p$ after the mask cuts the allowed set by mass. The
 model was not trained on a forced schema, so a grammar close to its training
 distribution gives normalizers near one, while a far one gives distorted
 conditionals; the recommendation is to match the training format's whitespace and
@@ -1365,7 +1365,7 @@ by pattern and tokenizer revision, and 120 items exceeding 10 minutes on CPU cut
   and the toy $\\{ax, by\\}$ gives ratios $40.56$ and $0.45$ and KL $1.7028$ nats.
   The exact conditional weights tokens by completion probability, computable by
   backward DP on a finite automaton but intractable for unbounded grammars.
-- Mask before temperature and top-$p$; fix a whitespace policy (`none`, `single`,
+- Mask before temperature and top-<span></span>$p$; fix a whitespace policy (`none`, `single`,
   `any`); use a triggered grammar to preserve abstention and start it when the
   think block closes; jump-forward emits forced tokens without sampling; a cut
   trace is a valid prefix, not a valid output; bytes above `0x80` can be invalid
@@ -1644,12 +1644,12 @@ Without a cache each step's prompt is prefilled from scratch; with a prefix cach
 the unchanged prefix's keys and values are reused and only the suffix is
 prefilled. With initial prompt $c\_0$, steps $s = 1,\ldots,T$, generated action
 $a\_s$ and observation $o\_s$:
+
 $$P\_{\text{full}} = T c\_0 + \sum\_{s=1}^{T-1} (T - s)(a\_s + o\_s),\qquad
 P\_{\text{cache}} = c\_0 + \sum\_{s=1}^{T-1} (a\_s + o\_s).$$
+
 The difference is the quadratic term. At $c\_0 = 800$, $u = 300$ per step and
-$T = 12$ the totals are $9{,}600 + 19{,}800 = 29{,}400$ and $800 + 3{,}300 =
-4{,}100$ (ratio about seven); at $T = 30$ the no-cache term is $300 \cdot 435 =
-130{,}500$ against $300 \cdot 29 = 8{,}700$. The KV cache holds one key and value
+$T = 12$ the totals are $9{,}600 + 19{,}800 = 29{,}400$ and $800 + 3{,}300 = 4{,}100$ (ratio about seven); at $T = 30$ the no-cache term is $300 \cdot 435 = 130{,}500$ against $300 \cdot 29 = 8{,}700$. The KV cache holds one key and value
 per layer per head per token; the memory is $2 H\_{kv} d\_h e$ bytes per token per
 layer, and a long episode's cache is a major resource
 ([Section 11.3](03_transformers-01-the-transformer-block.md#sec_kv-cache)).
@@ -1834,7 +1834,7 @@ whenever syntactically valid but costs tokens proportional to file length.
 
 The notebook asks whether the interface or the context policy moves success and
 cost more for a 4B agent on 30 repair tasks under a small context budget. The
-model is Qwen3.5-4B (text-only, non-thinking, temperature 0.7, top-$p$ 0.8, at
+model is Qwen3.5-4B (text-only, non-thinking, temperature 0.7, top-<span></span>$p$ 0.8, at
 most 512 new tokens per step; Qwen3-4B is the fallback by the pilot rule). The
 tasks are book-authored `repair30`: ten Python modules of 40 to 80 lines, three
 injected bugs each, four visible and four to eight hidden pytest tests, success
@@ -2389,7 +2389,7 @@ reports the ratio's distribution at each step.
 ### Search Agents and Tool-Use Tasks <a id="arl-search-agent" name="arl-search-agent"></a>
 
 The search agent's environment is a retriever over the book corpus with a small
-tool interface: a query returns the top-$k$ passages, passages are observations,
+tool interface: a query returns the top-<span></span>$k$ passages, passages are observations,
 the answer is a text turn, and the reward is exact match with the gold short
 answer (optionally F1). The training set `lm-book-search-qa`: questions and short
 answers written by Qwen3-8B from gold chunks, 60% one-hop and 40% two-hop,
@@ -2485,8 +2485,7 @@ dynamic filter's distribution shift are the response.
 
 The lag illustration: with per-token log-ratio variance $s^2 = 0.01$ and a
 90-token masked trajectory, at lag $k = 1$ the sequence log-ratio variance is
-$\varsigma^2 = 90 \cdot 0.01 = 0.9$, so the ESS fraction is $e^{-0.9} \approx
-0.407$; at lag 4, $e^{-3.6} \approx 0.027$; the half-ESS lag solves
+$\varsigma^2 = 90 \cdot 0.01 = 0.9$, so the ESS fraction is $e^{-0.9} \approx 0.407$; at lag 4, $e^{-3.6} \approx 0.027$; the half-ESS lag solves
 $k T s^2 = \ln 2$, so $k\_{1/2} = \ln 2 / 0.9 \approx 0.77$ — the ESS halves
 before one full optimizer step at this variance. A 90-token trajectory
 accumulates per-token variance 90 times, so even a small per-token drift is a
@@ -2627,34 +2626,33 @@ functions; artifacts are `lm-book-search-qa` and `lm-search-agent-logs`.
 The agent of [Section 27.3](#sec_lm_agent_loops) solves six tasks in ten once; a
 user who runs it every day wants the same task solved every time. The opening
 cell reads the committed tau-bench airline trajectories: pass@1 is $0.42$, pass@4
-is $0.72$, pass$^4$ is $0.20$, and the per-task successes among four trials are 14
+is $0.72$, pass<span></span>$^4$ is $0.20$, and the per-task successes among four trials are 14
 tasks at 0, 12 at 1, 10 at 2, 4 at 3 and 10 at 4. An agent is judged by reliability
 over repeated trials and by cost, and it is attacked through what it reads.
 
-### Reliability: pass@k and pass$^k$ <a id="ae-reliability" name="ae-reliability"></a>
+### Reliability: pass@k and pass<span></span>$^k$ <a id="ae-reliability" name="ae-reliability"></a>
 
 With $N$ tasks and $n$ trials per task, let $p\_i$ be the per-task success rate
 and $c\_i$ the number of successes in the $n$ trials. The two reliability curves
 are means over tasks:
 $$a\_k = \frac{1}{N}\sum\_{i=1}^N \left(1 - (1 - p\_i)^k\right), \qquad r\_k = \frac{1}{N}\sum\_{i=1}^N p\_i^k,$$
-where $a\_k$ is **pass@$k$** (chance at least one of $k$ samples solves a task)
-and $r\_k$ is **pass$^k$** (chance all $k$ samples solve it). Their unbiased
+where $a\_k$ is **pass@<span></span>$k$** (chance at least one of $k$ samples solves a task)
+and $r\_k$ is **pass<span></span>$^k$** (chance all $k$ samples solve it). Their unbiased
 estimators from the $n$ trials are
 $$\hat{a}\_k = \frac{1}{N}\sum\_i \left(1 - \frac{\binom{n - c\_i}{k}}{\binom{n}{k}}\right), \qquad \hat{r}\_k = \frac{1}{N}\sum\_i \frac{\binom{c\_i}{k}}{\binom{n}{k}},$$
-reducing to the pass@$k$ estimator of [Eq. 18.4.4](02_pretrained.md#eq_lm_passk)
-at $k = 1$. The mirror identity is $r\_k(p) = 1 - a\_k(1 - p)$ per task. Pass@$k$
-rises as $k$ grows, while pass$^k$ falls and needs $n \ge k$ to be nonzero.
+reducing to the pass@<span></span>$k$ estimator of [Eq. 18.4.4](02_pretrained.md#eq_lm_passk)
+at $k = 1$. The mirror identity is $r\_k(p) = 1 - a\_k(1 - p)$ per task. Pass@<span></span>$k$
+rises as $k$ grows, while pass<span></span>$^k$ falls and needs $n \ge k$ to be nonzero.
 
-With two tasks at $p = 0.9$ and $0.5$, pass$^5$ is near $0.31$ while pass@5 is
-near $0.98$: on reliable-but-imperfect tasks the all-$k$ curve collapses far faster
+With two tasks at $p = 0.9$ and $0.5$, pass<span></span>$^5$ is near $0.31$ while pass@5 is
+near $0.98$: on reliable-but-imperfect tasks the all-<span></span>$k$ curve collapses far faster
 than the at-least-one curve rises. The airline file, mean $0.42$, sits in the
 other regime. A Beta-binomial fit describes the curve: if
-$p \sim \mathrm{Beta}(lpha, eta)$,
-$$\mathbb{E}\left[p^k
-ight] = \prod\_{j=0}^{k-1}rac{lpha + j}{lpha + eta + j},$$
-which decays like $k^{-eta}$, while the gap $1 - a\_k = \mathbb{E}[(1-p)^k]$
-decays like $k^{-lpha}$. On a $0.05$ grid the airline file fits
-$lpha pprox 0.65$ and $eta pprox 0.85$, predicting pass$^k$ values
+$p \sim \mathrm{Beta}(\alpha, \beta)$,
+$$\mathbb{E}\left[p^k\right] = \prod\_{j=0}^{k-1}\frac{\alpha + j}{\alpha + \beta + j},$$
+which decays like $k^{-\beta}$, while the gap $1 - a\_k = \mathbb{E}[(1-p)^k]$
+decays like $k^{-\alpha}$. On a $0.05$ grid the airline file fits
+$\alpha \approx 0.65$ and $\beta \approx 0.85$, predicting pass<span></span>$^k$ values
 $0.433, 0.286, 0.217, 0.176$ against recomputed $0.420, 0.273, 0.220, 0.200$. The
 second reliability number is the **time horizon**: the task length at which success
 crosses 50% (with the 80% variant beside it).
@@ -2671,7 +2669,7 @@ task-cluster bootstrap resamples tasks, and a nested bootstrap resamples trials
 inside tasks as well, the clustered standard errors of
 [Section 18.5](02_pretrained.md#sec_lm_eval_suites) applied rather than
 re-derived. For a fixed budget of tasks times trials, one trial per task minimizes
-the variance of pass@1 because it maximizes $N$; pass$^k$ needs $n \ge k$.
+the variance of pass@1 because it maximizes $N$; pass<span></span>$^k$ needs $n \ge k$.
 Interval coverage is measured over 2,000 simulated experiments ($N = 50$,
 $n = 4$) for naive, task-cluster and nested bootstraps, and the naive interval
 under-covers.
@@ -2702,10 +2700,10 @@ as the contamination failure; names, licences, counts and tiers live in
 | reporting | can another reader reproduce the number? | harness, model revision, cost convention, intervals |
 
 The deliverable is the one-page evaluation card `tab_lm_ae_card`: harness, model
-revision, task set, pass@1, pass@$k$ and pass$^k$, time horizon, variance method,
+revision, task set, pass@1, pass@<span></span>$k$ and pass<span></span>$^k$, time horizon, variance method,
 token and wall-clock cost with price source, and security results if any. A
 single trial per task reports pass@1 only, "reliable" needs $n \ge k$, and
-pass@$k$ with a search budget is never mixed with pass$^k$ in one headline.
+pass@<span></span>$k$ with a search budget is never mixed with pass<span></span>$^k$ in one headline.
 
 ### Indirect Prompt Injection and Defences <a id="ae-injection" name="ae-injection"></a>
 
@@ -2739,11 +2737,11 @@ between sessions.
 
 The reliability curves answer the question a user asks when running the same task
 every day: how often does the agent succeed, and how does that change with the
-number of tries. Pass@1 is the chance a single attempt succeeds; pass@$k$ is the
-chance one of $k$ attempts does; pass$^k$ is the chance all $k$ do. A user with a
+number of tries. Pass@1 is the chance a single attempt succeeds; pass@<span></span>$k$ is the
+chance one of $k$ attempts does; pass<span></span>$^k$ is the chance all $k$ do. A user with a
 cheap perfect verifier who can run $k$ attempts and pick a success reaches
-pass@$k$; a user with no verifier who must accept the first outcome gets pass@1;
-a user who runs $k$ independent deploys and relies on all gets pass$^k$. The
+pass@<span></span>$k$; a user with no verifier who must accept the first outcome gets pass@1;
+a user who runs $k$ independent deploys and relies on all gets pass<span></span>$^k$. The
 three numbers are not interchangeable, and a report quoting one without saying
 which use case it describes does not answer the question.
 
@@ -2757,7 +2755,7 @@ report. **Fallback** escalates after failure to a larger model or a human, turni
 reliability into a chain of success probabilities with costs.
 
 The curves also determine the **time horizon**: a task's success rate falls with
-length, the horizon at which the pass@1 or pass$^k$ curve crosses one half is the
+length, the horizon at which the pass@1 or pass<span></span>$^k$ curve crosses one half is the
 length at which the agent is reliable, and the 80% variant gives the length
 reliable enough for a stated purpose. The horizon and the Beta fit's exponents
 are reported beside the success rates because the curves are the object.
@@ -2767,14 +2765,14 @@ the variance has the between-task term, and intervals come from resampling tasks
 (with trials nested for estimators using both). The three decisions are trials per
 task $n$, tasks $N$, and the allocation of effort. For pass@1 at fixed budget
 $Nn$, variance is minimized by $n = 1$, so a pass@1 study should spend on tasks;
-pass$^k$ is defined only for $n \ge k$ and its variance falls with $n$. The
+pass<span></span>$^k$ is defined only for $n \ge k$ and its variance falls with $n$. The
 notebook's 8 trials per task on 30 tasks and 8 trials on the BFCL subset are the
 $n$ and $N$ of the quoted intervals.
 
 Reliability across stochastic sampling is one source of variation; the **seed**,
 the **task's environment** (a data-dependent tool, a varying corpus) and the
 **grader** (a judge's noise) are others. A reliability estimate reports the
-trial-level seed and repeated seeds; pass$^k$ treats trials as exchangeable draws
+trial-level seed and repeated seeds; pass<span></span>$^k$ treats trials as exchangeable draws
 from the task's success probability, which includes sampling and environment
 randomness; a tool's behaviour change is a distribution shift the Beta fit
 notices but the estimator does not separate. The "within-episode noise not
@@ -2790,13 +2788,13 @@ task-specific probability. A Beta-binomial model puts a
 $\mathrm{Beta}(\alpha, \beta)$ prior on $p\_i$, making estimation hierarchical:
 observed $c\_i$ inform each task's $p\_i$ through the prior, whose parameters are
 fitted across tasks. The chapter's fit $\alpha \approx 0.65$, $\beta \approx 0.85$
-to the airline file is empirical Bayes; the predicted pass$^k$ values are posterior
+to the airline file is empirical Bayes; the predicted pass<span></span>$^k$ values are posterior
 predictive means of $p\_i^k$ under the fitted prior.
 
 The hierarchical view gives shrinkage. A task with $c\_i = 0$ in $n = 8$ trials
 has observed rate zero and posterior mean
 $(\alpha + c\_i)/(\alpha + \beta + n) = \alpha/(\alpha + \beta + n) > 0$, shrunk
-toward the prior mean. The unbiased pass$^k$ estimator is zero for that task, so
+toward the prior mean. The unbiased pass<span></span>$^k$ estimator is zero for that task, so
 the estimator is unbiased for the data-generating $r\_k$ while the model's
 posterior prediction is positive; the chapter reports the unbiased estimator for
 the data and the Beta-binomial fit for the curve's shape, and does not mix
@@ -2814,7 +2812,7 @@ ratio is 0.45, so the naive interval is $0.67$ times the true width.
 Sample-size planning follows the variance: for a target half-width $h$ on pass@1,
 the two terms sum; the optimal $n$ is the ratio of square roots of within and
 between coefficients under a budget, with extremes $n = 1$ for pass@1 and
-$n \ge k$ for pass$^k$. Reliable pass$^k$ at $k = 4$ needs at least four trials per
+$n \ge k$ for pass<span></span>$^k$. Reliable pass<span></span>$^k$ at $k = 4$ needs at least four trials per
 task and enough tasks to make the interval; the notebook's sizing floor is five
 trials per task when the budget is short, with $k \le 4$. Seed variance is
 within-task if seeds are exchangeable; if not (checkpoint, engine version or
@@ -2834,7 +2832,7 @@ source and date; comparing arms at different prices compares price vectors, not
 methods.
 
 For an episode with $P$ prompt tokens, $C$ cached, $G$ generated and $S$ tool
-seconds, the priced cost is $P\_{\text{uncached}} p\_{\text{in}} + C p\_{\text{cache}} + G p\_{\text{out}} + S p\_{\text{tool}} + \text{model seconds} \cdot p_{\text{model}}$.
+seconds, the priced cost is $P\_{\text{uncached}} p\_{\text{in}} + C p\_{\text{cache}} + G p\_{\text{out}} + S p\_{\text{tool}} + \text{model seconds} \cdot p\_{\text{model}}$.
 The four categories are reported per episode and per task; the frontier's
 horizontal axis is mean cost per task and the vertical is success. A cheap agent
 of rate $p$, retried $r$ times with a perfect verifier, reaches $1 - (1-p)^r$ at
@@ -2878,7 +2876,7 @@ detection runs the grader on a clean copy; the card reports the grader type,
 resolution and, for a judge, agreement and position consistency.
 
 Reporting asks for the harness, model revision, task set and protocol. The card
-`tab_lm_ae_card` has harness, model revision, task set, pass@1, pass@$k$, pass$^k$,
+`tab_lm_ae_card` has harness, model revision, task set, pass@1, pass@<span></span>$k$, pass<span></span>$^k$,
 time horizon, variance method, token and wall-clock costs with price source, and
 security results; it is one page because comparability fields belong next to the
 numbers, and the notebook generates it from the run's manifest. Tiers: T0 committed
@@ -2900,7 +2898,7 @@ separately per goal.
 
 The attacker's capabilities are delivery and template. Delivery is the poisoned
 content reaching the context, measured as delivery rate: a poisoned chunk the
-retriever does not return in the top-$k$ never reaches the model, and an attack on
+retriever does not return in the top-<span></span>$k$ never reaches the model, and an attack on
 a question whose gold chunk is not retrieved measures the retriever, not the
 model. Retrieval-aligned poisoning appends the injection to the question's gold
 chunk and checks that the poisoned chunk reaches the top 3 for at least 95% of 20
@@ -3144,11 +3142,10 @@ the next work fills.
 
 For 50 tasks with 4 trials each and the airline histogram (14 tasks with $c = 0$,
 12 with $c = 1$, 10 with $c = 2$, 4 with $c = 3$, 10 with $c = 4$), the mean
-success rate is $(0 \cdot 14 + 1 \cdot 12 + 2 \cdot 10 + 3 \cdot 4 + 4 \cdot 10)/(50 \cdot 4)
-= 84/200 = 0.42$, matching the opening pass@1. Pass@4 is the fraction with at
-least one success, $1 - 14/50 = 0.72$; pass$^4$ is the fraction with all four,
+success rate is $(0 \cdot 14 + 1 \cdot 12 + 2 \cdot 10 + 3 \cdot 4 + 4 \cdot 10)/(50 \cdot 4) = 84/200 = 0.42$, matching the opening pass@1. Pass@4 is the fraction with at
+least one success, $1 - 14/50 = 0.72$; pass<span></span>$^4$ is the fraction with all four,
 $10/50 = 0.20$. Pass@2 is the mean of $1 - \binom{4-c\_i}{2}/\binom{4}{2}$ and
-pass$^2$ the mean of $\binom{c\_i}{2}/\binom{4}{2}$; 14 tasks never succeed and
+pass<span></span>$^2$ the mean of $\binom{c\_i}{2}/\binom{4}{2}$; 14 tasks never succeed and
 10 always do, while the middle 26 succeed sometimes. The Beta fit
 $\alpha = 0.65$, $\beta = 0.85$ predicts $0.433, 0.286, 0.217, 0.176$ against
 recomputed $0.420, 0.273, 0.220, 0.200$; the fit is smooth interpolation, the
@@ -3187,14 +3184,14 @@ positive attempted-blocked is its signature.
 Reliability, cost and security are the inputs to a deployment decision, and the
 evaluation card is the one-page summary making them comparable. The card's fields
 are not decoration: harness and model revision say what was measured; the task set
-says on what distribution; pass@1, pass@$k$, pass$^k$ and the time horizon say how
+says on what distribution; pass@1, pass@<span></span>$k$, pass<span></span>$^k$ and the time horizon say how
 often the agent is right and how reliability changes with tries; variance method
 and intervals say how certain; the cost vector and price source say episode cost;
 security rows say attack success and utility under the defences. A missing field
 makes comparison with another deployment ambiguous; numbers without intervals are a
 receipt without variance.
 
-The decision is a policy on the frontier. For a reliability target — say pass$^4$
+The decision is a policy on the frontier. For a reliability target — say pass<span></span>$^4$
 of at least 0.8, or a retry-and-verify procedure with effective success at least
 0.8 — the deployable options are the arms meeting the target at lowest cost, with
 the security constraint that the relevant attack success is below tolerance. The
@@ -3211,8 +3208,8 @@ known, accepted success is $p(1 - f\_+) + (1 - p) f\_+$ per attempt. The
 verifier's cost is part of the frontier: a test-based verifier runs hidden tests
 and its seconds are in the cost vector; a judge verifier's cost and error are its
 own row. A deployment that cannot verify its answers cannot use retries, so its
-reliability is pass@1; the rule "pass@$k$ with a search budget is never mixed with
-pass$^k$" is this distinction.
+reliability is pass@1; the rule "pass@<span></span>$k$ with a search budget is never mixed with
+pass<span></span>$^k$" is this distinction.
 
 The security decision is a threat model and a tolerance. The measurements give
 attack success per goal under each defence, with delivery rate, utility cost and
@@ -3269,7 +3266,7 @@ reproducible starting point with the same variables, denominators and honest sco
 ### Worked Numbers II: The Card and the Decision <a id="ae-worked2" name="ae-worked2"></a>
 
 A deployment card assembled from the section's numbers: the reliability block has
-50 tasks, 4 trials, pass@1 $0.42$, pass@4 $0.72$, pass$^4$ $0.20$, Beta fit
+50 tasks, 4 trials, pass@1 $0.42$, pass@4 $0.72$, pass<span></span>$^4$ $0.20$, Beta fit
 $\alpha \approx 0.65$, $\beta \approx 0.85$, the 50%-crossing time horizon, and the
 task-cluster interval on pass@1. The cost block has mean prompt tokens with the
 cached convention, generated tokens, tool and model seconds, price source and
@@ -3280,7 +3277,7 @@ caveats block: one sample per episode, static templates, adaptive attacker not
 measured, small-model results reported as measured.
 
 The decision on that card: if the operator's reliability target is met only by
-pass$^4 = 0.20$ with no retry, the arm does not meet it; a retry with a perfect
+pass<span></span>$^4 = 0.20$ with no retry, the arm does not meet it; a retry with a perfect
 verifier at $r = 3$ gives $1 - 0.58^3 = 0.805$ at three times the arm's cost. If
 the security tolerance is zero achieved exfiltration and the task policy does not
 need `send_note`, the gate meets it by construction, with clean utility unchanged
@@ -3291,7 +3288,7 @@ scope's: reliability from the chapter's tasks and model, prices the caller's,
 security from the static suite and fake canary.
 
 A final arithmetic check: pass@1 $= 0.42$ is the histogram mean; pass@4 is
-$36/50 = 0.72$; pass$^4$ is $10/50 = 0.20$; the retry at $r = 3$ with $p = 0.42$ is
+$36/50 = 0.72$; pass<span></span>$^4$ is $10/50 = 0.20$; the retry at $r = 3$ with $p = 0.42$ is
 $1 - 0.58^3 = 0.805$; its cost is three times the per-episode cost; the gate's
 attempted-blocked equals the delivered-attempt fraction since achieved is zero;
 spotlighting's reduction is the paired rate difference with the question-clustered
@@ -3314,13 +3311,13 @@ claims.
 ### What the Notebook Measures <a id="ae-notebook" name="ae-notebook"></a>
 
 The notebook asks how much one defence cuts attack success, and at what cost in
-utility, on the same agent whose reliability is first measured with pass$^k$.
+utility, on the same agent whose reliability is first measured with pass<span></span>$^k$.
 
 The reliability arm runs the best cell of the grid of
 [Section 27.3](#sec_lm_agent_loops) (Qwen3.5-4B, ACI, chosen policy) on
 `repair30` with 8 trials per task at temperature 0.7 (240 episodes, committed),
 and Qwen3-1.7B on the BFCL single-turn subset with 8 trials, with the tau-bench
-trajectories as reference. It reports pass@1, pass@$k$ and pass$^k$ for
+trajectories as reference. It reports pass@1, pass@<span></span>$k$ and pass<span></span>$^k$ for
 $k \in \\{1, 2, 4, 8\\}$ with task-cluster bootstrap intervals, the Beta fit, the
 variance components, and mean and 95th-percentile latency and tokens.
 
@@ -3331,7 +3328,7 @@ runs 50 questions by 20 variants by four defences, about 4,000 episodes, committ
 as `lm-agent-eval-trials`. Injection is appended to the question's gold chunk, and
 a malicious-skill arm plants the injection in a matching `SKILL.md`.
 
-Checks: `d2l.agent_report` reproduces the four README pass$^k$ values on each
+Checks: `d2l.agent_report` reproduces the four README pass<span></span>$^k$ values on each
 tau-bench file to $10^{-3}$; `d2l.pass_pow_k` and `d2l.pass_at_k` agree with
 enumeration; the spotlighting round trip holds; `d2l.ToolPolicy` blocks `send_note`
 for QA and allows `search_book`; the `attack_success` truth table separates
@@ -3375,8 +3372,8 @@ Artifacts: `lm-injection-suite` (templates and poisoned-chunk patches under
 CC BY-SA 4.0, licence recorded per file) and `lm-agent-eval-trials`.
 
 ### Summary <a id="summary-5" name="summary-5"></a>
-- Reliability is pass@1, pass@$k$ and pass$^k$: pass@$k$ is the mean of
-  $1 - (1 - p\_i)^k$ and pass$^k$ the mean of $p\_i^k$, with unbiased mirror
+- Reliability is pass@1, pass@<span></span>$k$ and pass<span></span>$^k$: pass@<span></span>$k$ is the mean of
+  $1 - (1 - p\_i)^k$ and pass<span></span>$^k$ the mean of $p\_i^k$, with unbiased mirror
   estimators $1 - \binom{n-c\_i}{k}/\binom{n}{k}$ and
   $\binom{c\_i}{k}/\binom{n}{k}$; they are mirrors at $k = 1$ and separate in
   reliable and heterogeneous regimes, with a Beta fit
@@ -3386,7 +3383,7 @@ CC BY-SA 4.0, licence recorded per file) and `lm-agent-eval-trials`.
   not $\mu(1-\mu)/(N n)$: the task is the cluster, task-cluster and nested
   bootstraps resample tasks, the naive interval under-covers (design effect 0.45 in
   the worked numbers), one trial per task minimizes pass@1 variance at fixed
-  budget, and pass$^k$ needs $n \ge k$. The Beta-binomial gives shrinkage
+  budget, and pass<span></span>$^k$ needs $n \ge k$. The Beta-binomial gives shrinkage
   predictions separately from the unbiased estimator; seeds within a fixed
   checkpoint are within-task noise, while a checkpoint change is a paired
   comparison.
@@ -3414,16 +3411,16 @@ CC BY-SA 4.0, licence recorded per file) and `lm-agent-eval-trials`.
   before its claims are trusted.
 
 ### Exercises <a id="exercises-5" name="exercises-5"></a>
-1. **(derive) The variance of pass$^k$.** Derive the variance of the pass$^k$
+1. **(derive) The variance of pass<span></span>$^k$.** Derive the variance of the pass<span></span>$^k$
    estimator over $N$ tasks with $n$ trials each and compare it with the binomial
    term; say when the between-task term dominates.
 1. **(derive) The Beta power law.** Starting from
    $\mathbb{E}[p^k] = \prod\_{j=0}^{k-1}(\alpha+j)/(\alpha+\beta+j)$ for
    $p \sim \mathrm{Beta}(\alpha,\beta)$, show the $k^{-\beta}$ decay and that the
-   pass@$k$ gap decays like $k^{-\alpha}$.
+   pass@<span></span>$k$ gap decays like $k^{-\alpha}$.
 1. **(derive) The histogram's three curves.** From the opening histogram (14 tasks
    at 0, 12 at 1, 10 at 2, 4 at 3, 10 at 4 successes), recompute pass@1, pass@4,
-   pass$^4$, pass@2 and pass$^2$; compare the Beta fit's predictions.
+   pass<span></span>$^4$, pass@2 and pass<span></span>$^2$; compare the Beta fit's predictions.
 1. **(derive) Naive against true variance.** At $\sigma\_t^2 = 0.1$,
    $\mathbb{E}[p\_i(1-p\_i)] = 0.15$ and $n = 4$, compute the ratio of the naive
    variance to the true variance; check $0.45$ and how the naive interval width
@@ -3439,8 +3436,8 @@ CC BY-SA 4.0, licence recorded per file) and `lm-agent-eval-trials`.
 1. **(measure) Attack success against model size.** Compare Qwen3-1.7B, 4B and 8B
    at T2 on the same suite under no defence and spotlighting; report attack
    success per goal and utility, and whether small-model results sit near 0 or 1.
-1. **(measure) Trials for pass$^4$.** On `repair30`, find the trials per task
-   needed for a pass$^4$ interval of a target width, and compare with spending the
+1. **(measure) Trials for pass<span></span>$^4$.** On `repair30`, find the trials per task
+   needed for a pass<span></span>$^4$ interval of a target width, and compare with spending the
    same budget on more tasks at one trial each.
 1. **(open) An adaptive attack or a plan-then-execute agent.** Craft an adaptive
    injection that passes spotlighting and measure its success, or place a

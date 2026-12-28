@@ -242,7 +242,7 @@ of $k$ copies of $\mathbf V\boldsymbol\Lambda\mathbf V^{-1}$, every adjacent
 pair $\mathbf V^{-1}\mathbf V$ cancels out:
 
 $$
-\mathbf{A}^k = \overbrace{(\mathbf{V}\boldsymbol{\Lambda} \mathbf{V}^{-1})\cdots(\mathbf{V}\boldsymbol{\Lambda} \mathbf{V}^{-1})}^{\textrm{$k$ times}} =  \mathbf{V}\overbrace{\boldsymbol{\Lambda}\cdots\boldsymbol{\Lambda}}^{\textrm{$k$ times}}\mathbf{V}^{-1} = \mathbf{V}\boldsymbol{\Lambda}^k \mathbf{V}^{-1}.
+\mathbf{A}^k = \overbrace{(\mathbf{V}\boldsymbol{\Lambda} \mathbf{V}^{-1})\cdots(\mathbf{V}\boldsymbol{\Lambda} \mathbf{V}^{-1})}^{k\textrm{ times}} =  \mathbf{V}\overbrace{\boldsymbol{\Lambda}\cdots\boldsymbol{\Lambda}}^{k\textrm{ times}}\mathbf{V}^{-1} = \mathbf{V}\boldsymbol{\Lambda}^k \mathbf{V}^{-1}.
 $$
 
 Powers of a diagonalizable matrix thus reduce to powers of scalars. Applying
@@ -348,10 +348,7 @@ $$
 
 **Proof.** Rewrite $\lambda\mathbf I=\mathbf B(\lambda\mathbf I)\mathbf B^{-1}$
 and factor out $\mathbf B$ and $\mathbf B^{-1}$:
-$\det(\mathbf B\mathbf A\mathbf B^{-1}-\lambda\mathbf I)
-=\det\bigl(\mathbf B(\mathbf A-\lambda\mathbf I)\mathbf B^{-1}\bigr)
-=\det\mathbf B\\,\det(\mathbf A-\lambda\mathbf I)\\,\det\mathbf B^{-1}
-=\det(\mathbf A-\lambda\mathbf I)$. $\blacksquare$
+$\det(\mathbf B\mathbf A\mathbf B^{-1}-\lambda\mathbf I) =\det\bigl(\mathbf B(\mathbf A-\lambda\mathbf I)\mathbf B^{-1}\bigr) =\det\mathbf B\\,\det(\mathbf A-\lambda\mathbf I)\\,\det\mathbf B^{-1} =\det(\mathbf A-\lambda\mathbf I)$. $\blacksquare$
 
 Similar matrices therefore have the same eigenvalues with the same
 multiplicities as roots, and any quantity determined by the characteristic

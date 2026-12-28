@@ -32,9 +32,9 @@ from torch.utils.flop_counter import FlopCounterMode
 
 In a dense $L$-block `GPT` of hidden width $d$ with standard multi-head attention ($H\_{\textrm{kv}} = H$) and `SwiGLU` width $d\_{\textrm{ff}} = \mathrm{round}(\frac{8}{3}d)$ ([Section 11.1](03_transformers-01-the-transformer-block.md#sec_transformer-block)):
 
-- Each attention sublayer holds four $d \times d$ projection matrices ($\mathbf{W}\_q, \mathbf{W}\_k, \mathbf{W}\_v, \mathbf{W}\_o$): **$4 d^2$** parameters.
-- Each `SwiGLU` FFN holds three matrices ($\mathbf{W}\_g, \mathbf{W}\_1 \in \mathbb{R}^{d \times \frac{8}{3}d}$ and $\mathbf{W}\_2 \in \mathbb{R}^{\frac{8}{3}d \times d}$): **$8 d^2$** parameters.
-- Each block therefore holds **$12 d^2$** matrix parameters (plus $2d$ `RMSNorm` gains), and $L$ blocks hold
+- Each attention sublayer holds four $d \times d$ projection matrices ($\mathbf{W}\_q, \mathbf{W}\_k, \mathbf{W}\_v, \mathbf{W}\_o$): **<span></span>$4 d^2$** parameters.
+- Each `SwiGLU` FFN holds three matrices ($\mathbf{W}\_g, \mathbf{W}\_1 \in \mathbb{R}^{d \times \frac{8}{3}d}$ and $\mathbf{W}\_2 \in \mathbb{R}^{\frac{8}{3}d \times d}$): **<span></span>$8 d^2$** parameters.
+- Each block therefore holds **<span></span>$12 d^2$** matrix parameters (plus $2d$ `RMSNorm` gains), and $L$ blocks hold
 
   $\displaystyle N \\;=\\; 12 L d^2$
 
@@ -282,7 +282,7 @@ for name, (N, D) in reported.items():
 
 ### Summary <a id="summary-6" name="summary-6"></a>
 
-A dense $L$-layer Transformer of width $d$ with SwiGLU ($d\_{\textrm{ff}} \approx \frac{8}{3}d$) contains **$N \approx 12 L d^2$** non-embedding matrix parameters ($4 L d^2$ in attention and $8 L d^2$ in the FFN) and consumes **$C \approx 6 N D$** training FLOPs over $D$ tokens ($2 N D$ forward and $4 N D$ backward, [Eq. 11.6.1](#eq_six_nd)). Under the **Chinchilla scaling law** $\mathcal{L}(N, D) = L\_\infty + A N^{-\alpha} + B D^{-\beta}$ ([Eq. 11.6.2](#eq_chinchilla_law)), minimizing validation loss at fixed pretraining compute $C = 6 N D$ scales parameters and tokens with exponents $a = \beta/(\alpha+\beta) \approx 0.5$ and $b = \alpha/(\alpha+\beta) \approx 0.5$ ([Eq. 11.6.3](#eq_chinchilla_optimum)--[Eq. 11.6.4](#eq_chinchilla_allocation)), yielding roughly $D^\ast / N^\ast \approx 20$ tokens per parameter. Accounting for **lifetime inference compute** ($2 N D\_{\textrm{inf}}$) and serving latency shifts the total-compute optimum along the constant-loss contour toward smaller models $N$ over-trained on hundreds or thousands of tokens per parameter.
+A dense $L$-layer Transformer of width $d$ with SwiGLU ($d\_{\textrm{ff}} \approx \frac{8}{3}d$) contains **<span></span>$N \approx 12 L d^2$** non-embedding matrix parameters ($4 L d^2$ in attention and $8 L d^2$ in the FFN) and consumes **<span></span>$C \approx 6 N D$** training FLOPs over $D$ tokens ($2 N D$ forward and $4 N D$ backward, [Eq. 11.6.1](#eq_six_nd)). Under the **Chinchilla scaling law** $\mathcal{L}(N, D) = L\_\infty + A N^{-\alpha} + B D^{-\beta}$ ([Eq. 11.6.2](#eq_chinchilla_law)), minimizing validation loss at fixed pretraining compute $C = 6 N D$ scales parameters and tokens with exponents $a = \beta/(\alpha+\beta) \approx 0.5$ and $b = \alpha/(\alpha+\beta) \approx 0.5$ ([Eq. 11.6.3](#eq_chinchilla_optimum)--[Eq. 11.6.4](#eq_chinchilla_allocation)), yielding roughly $D^\ast / N^\ast \approx 20$ tokens per parameter. Accounting for **lifetime inference compute** ($2 N D\_{\textrm{inf}}$) and serving latency shifts the total-compute optimum along the constant-loss contour toward smaller models $N$ over-trained on hundreds or thousands of tokens per parameter.
 
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
@@ -357,9 +357,9 @@ print(f'{"":>12}  with attention and embeddings: '
 
 Notice how $N\_{\textrm{total}}$ and $N\_{\textrm{active}}$ govern different system resources:
 
-- **Per-token FLOPs (training and prefill)** scale with **$N\_{\textrm{active}}$** ($C\_{\textrm{train}} \approx 6 N\_{\textrm{active}} D$).
-- **VRAM capacity** scales with **$N\_{\textrm{total}}$**, because all $E$ experts must reside in device memory.
-- **Batched decode bandwidth:** At batch size $B = 1$, a token streams only $k$ experts from HBM ($N\_{\textrm{active}}$ weight bytes). Across a batch of $B$ tokens, however, different tokens activate different experts: once $B \gg E / k$, almost all $E$ experts are touched by at least one token in the batch, so each decode step streams nearly **$N\_{\textrm{total}}$** weight bytes from HBM while performing $2 B N\_{\textrm{active}}$ FLOPs.
+- **Per-token FLOPs (training and prefill)** scale with **<span></span>$N\_{\textrm{active}}$** ($C\_{\textrm{train}} \approx 6 N\_{\textrm{active}} D$).
+- **VRAM capacity** scales with **<span></span>$N\_{\textrm{total}}$**, because all $E$ experts must reside in device memory.
+- **Batched decode bandwidth:** At batch size $B = 1$, a token streams only $k$ experts from HBM ($N\_{\textrm{active}}$ weight bytes). Across a batch of $B$ tokens, however, different tokens activate different experts: once $B \gg E / k$, almost all $E$ experts are touched by at least one token in the batch, so each decode step streams nearly **<span></span>$N\_{\textrm{total}}$** weight bytes from HBM while performing $2 B N\_{\textrm{active}}$ FLOPs.
 
 ### A Mixture-of-Experts Layer <a id="a-mixture-of-experts-layer" name="a-mixture-of-experts-layer"></a>
 

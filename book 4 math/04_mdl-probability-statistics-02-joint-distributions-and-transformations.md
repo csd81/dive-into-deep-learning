@@ -380,8 +380,7 @@ distribution $\mathcal N(3,1)$ with mean $3$ and variance $1$; given $Z=0$,
 draw $X$ from $\mathcal N(-1,1)$. This mixture produces the two-bump density of
 Figure: A probability density $p(x)$. Its overall mean is
 $0.2\cdot3+0.8\cdot(-1)=-0.2$. Within each component the variance is $1$, so
-$\mathbb{E}[\textrm{Var}(X\mid Z)]=1$. Between the components, $\mathbb{E}[X\mid
-Z]$ takes the values $3$ and $-1$, whose variance is
+$\mathbb{E}[\textrm{Var}(X\mid Z)]=1$. Between the components, $\mathbb{E}[X\mid Z]$ takes the values $3$ and $-1$, whose variance is
 $0.2\cdot0.8\cdot(3-(-1))^2=2.56$. The total variance is therefore $3.56$, and
 the label $Z$ explains $2.56/3.56=72\\%$ of it. In a sample of one million
 draws, the empirical within- and between-component terms will land near $1$ and
@@ -956,8 +955,7 @@ uncorrelated, while in polar coordinates they become two independent variables.
 1. <a id="ex_mdl-random-variables-affine-coupling" name="ex_mdl-random-variables-affine-coupling"></a>[code] **Affine coupling layer and Box--Muller.** ● Normalizing flows
    stack invertible maps whose log-determinants in
    [Eq. 36.2.14](#eq_mdl-cov_density) are cheap to compute. The affine coupling
-   layer of RealNVP (Dinh, 2017) maps $\mathbf{x} \in
-   \mathbb{R}^2$ to
+   layer of RealNVP (Dinh, 2017) maps $\mathbf{x} \in \mathbb{R}^2$ to
 
    $\displaystyle y\_1 = x\_1, \qquad y\_2 = x\_2\\, e^{s(x\_1)} + t(x\_1),$
 

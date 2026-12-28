@@ -170,8 +170,7 @@ but has a narrow exponent range: it overflows above $65504$, and below
 $2^{-14}\approx6.1\times10^{-5}$ its values become subnormal. **bf16**
 (`bfloat16` in the libraries) makes the opposite trade-off. It keeps all eight
 exponent bits of fp32, preserving its vast dynamic range, at the cost of
-keeping only $p=7$ mantissa bits ($\varepsilon\_{\mathrm{mach}}=2^{-7}\approx
-0.0078$, roughly two to three decimal digits). Notice that the value $2^{-8}$
+keeping only $p=7$ mantissa bits ($\varepsilon\_{\mathrm{mach}}=2^{-7}\approx 0.0078$, roughly two to three decimal digits). Notice that the value $2^{-8}$
 often quoted for bf16 is its unit roundoff $u=\varepsilon\_{\mathrm{mach}}/2$.
 The two fp8 formats push this trade-off further still: E4M3 keeps three
 mantissa bits (about one decimal digit) and tops out at $448$, while E5M2
@@ -1097,8 +1096,7 @@ Relative to the true $\mathbf x$, substituting
 $\\|\hat{\mathbf x}\\|\le\\|\mathbf x\\|+\\|\hat{\mathbf x}-\mathbf x\\|$ and
 solving for $\\|\hat{\mathbf x}-\mathbf x\\|$ gives the bound
 $\kappa\omega/(1-\kappa\omega)$ when $\kappa\omega\lt 1$, the same to first
-order. On the two-line system, $\kappa\omega=4\times10^4\cdot
-2.5\times10^{-5}=1.0$, and the error relative to $\hat{\mathbf x}$ is
+order. On the two-line system, $\kappa\omega=4\times10^4\cdot 2.5\times10^{-5}=1.0$, and the error relative to $\hat{\mathbf x}$ is
 $\\|(-1,1)\\|/\\|(0,2)\\|=0.71$, inside the bound. For an error in the
 right-hand side instead of the matrix, the corresponding bound appears in
 [The Condition Number](01_mdl-linear-algebra-06-singular-value-decomposition-and-low-rank-approx.md#subsec_mdl-condition-number).
@@ -1618,8 +1616,7 @@ filter factors $\sigma\_i^2/(\sigma\_i^2+\lambda)$.
        $u\_{32} = 2^{-24}$ and a moderate constant $c$, and neglect the
        fp64 rounding errors. Show that the error
        $\mathbf{e}\_k = \mathbf{x}\_k - \mathbf{x}$ satisfies
-       $\mathbf{e}\_{k+1} = (\mathbf{A} + \Delta\mathbf{A}\_k)^{-1}
-       \Delta\mathbf{A}\_k\\,\mathbf{e}\_k$. Derive a contraction factor in
+       $\mathbf{e}\_{k+1} = (\mathbf{A} + \Delta\mathbf{A}\_k)^{-1} \Delta\mathbf{A}\_k\\,\mathbf{e}\_k$. Derive a contraction factor in
        terms of $c\\,\kappa(\mathbf{A})\\,u\_{32}$, and state when it is below
        $1$.
     1. Implement the iteration for the Hilbert matrices of the

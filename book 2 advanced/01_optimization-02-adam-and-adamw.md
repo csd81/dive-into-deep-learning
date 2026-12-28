@@ -245,7 +245,7 @@ print(f'{"max / min":<11}{ratio(grad_init):>24.0f}{ratio(grad_500):>13.0f}'
       f'{ratio(step):>16.1f}')
 ```
 
-Raw gradient magnitudes span a **$40\times$ range** at initialization (from $\sim 2 \times 10^{-4}$ on token embeddings to $\sim 7 \times 10^{-3}$ on biases) and a **$15\times$ range** at step $500$. Under SGD, a single scalar learning rate moves the groups with the largest gradients (biases, LayerNorm, the output head) $15\text{--}40\times$ faster than the embeddings; under Adam, the normalized step size across all eight parameter groups lies within a narrow $2\times$ band ($0.1\eta\text{--}0.3\eta$, close to the pure-noise ratio $\sqrt{(1-\beta\_1)/(1+\beta\_1)} \approx 0.23$).
+Raw gradient magnitudes span a **<span></span>$40\times$ range** at initialization (from $\sim 2 \times 10^{-4}$ on token embeddings to $\sim 7 \times 10^{-3}$ on biases) and a **<span></span>$15\times$ range** at step $500$. Under SGD, a single scalar learning rate moves the groups with the largest gradients (biases, LayerNorm, the output head) $15\text{--}40\times$ faster than the embeddings; under Adam, the normalized step size across all eight parameter groups lies within a narrow $2\times$ band ($0.1\eta\text{--}0.3\eta$, close to the pure-noise ratio $\sqrt{(1-\beta\_1)/(1+\beta\_1)} \approx 0.23$).
 
 Because gradient scales in `TinyLM` lie around $10^{-4}\text{--}10^{-2}$ and Adam's EMA includes $(1-\beta\_1) = 0.1$, Adam at $\eta \sim 3 \times 10^{-3}$ produces parameter steps comparable in magnitude to SGD with momentum $0.9$ at $\eta \sim 0.3$. To compare both optimizers across $3$ shared seeds, we first set up the model and optimizer closures `make_lm`, `make_sgd`, and `make_adam`:
 
@@ -338,7 +338,7 @@ $$
 When the penalized gradient $\mathbf{g}\_t + \lambda\mathbf{x}\_t$ is fed into Adam, however, the penalty term is divided by the coordinate preconditioner $\sqrt{\hat{v}\_{t,i}} + \epsilon$:
 
 $$
-\underbrace{\frac{\eta\\,\lambda}{\sqrt{\hat{v}\_{t,i}} + \epsilon}\\; x\_{t,i}}\_{\textrm{coupled $\ell\_2$ penalty in Adam}}
+\underbrace{\frac{\eta\\,\lambda}{\sqrt{\hat{v}\_{t,i}} + \epsilon}\\; x\_{t,i}}\_{\textrm{coupled }\ell\_2\textrm{ penalty in Adam}}
 \qquad \textrm{versus} \qquad
 \underbrace{\eta\\,\lambda\\; x\_{t,i}}\_{\textrm{decoupled weight decay}}.
 $$
@@ -485,7 +485,7 @@ print(f'decayed: {n_decay} of {n} parameters')
 
 #### Optimizer State Memory <a id="subsec_adamw-memory" name="subsec_adamw-memory"></a>
 
-Finally, maintaining the two per-parameter buffers $(\mathbf{m}\_t, \mathbf{v}\_t)$ doubles the static parameter memory footprint. In 32-bit floating point ($4$ bytes per scalar), each trainable parameter requires **$16$ bytes** of device memory: $4$ bytes for the parameter $\mathbf{x}$, $4$ bytes for the gradient $\mathbf{g}$, and $8$ bytes for the AdamW state $(\mathbf{m}, \mathbf{v})$ ([Section 13.4](05_computational-performance.md#sec_memory_precision)). For a $10^9$-parameter model, the optimizer state alone consumes $8\text{ GB}$ before storing any activations. Freezing parameters (leaving them out of the optimizer) or quantizing/factoring $(\mathbf{m}, \mathbf{v})$ directly eliminates or compresses this $8$-byte-per-parameter overhead.
+Finally, maintaining the two per-parameter buffers $(\mathbf{m}\_t, \mathbf{v}\_t)$ doubles the static parameter memory footprint. In 32-bit floating point ($4$ bytes per scalar), each trainable parameter requires **<span></span>$16$ bytes** of device memory: $4$ bytes for the parameter $\mathbf{x}$, $4$ bytes for the gradient $\mathbf{g}$, and $8$ bytes for the AdamW state $(\mathbf{m}, \mathbf{v})$ ([Section 13.4](05_computational-performance.md#sec_memory_precision)). For a $10^9$-parameter model, the optimizer state alone consumes $8\text{ GB}$ before storing any activations. Freezing parameters (leaving them out of the optimizer) or quantizing/factoring $(\mathbf{m}, \mathbf{v})$ directly eliminates or compresses this $8$-byte-per-parameter overhead.
 
 While AdamW normalizes each weight entry independently, 2D weight matrices act as linear operators on activation vectors. [Section 9.6](#sec_muon) asks whether we can do even better by normalizing the update of each 2D weight matrix as a whole operator rather than entry by entry.
 
@@ -609,9 +609,9 @@ Steepest descent under three norm geometries.
 
 | Norm ball on update | Steepest direction | Linearized decrease (dual norm) | Suited parameter group |
 |:--|:--|:--|:--|
-| Euclidean ($\\|\mathbf{d}\\|\_2 \leq \eta$) | $-\eta\\, \mathbf{g} / \\|\mathbf{g}\\|\_2$ | $\eta\\, \\|\mathbf{g}\\|\_2$ | Unstructured vector (SGD) |
-| Coordinate box ($\\|\mathbf{d}\\|\_\infty \leq \eta$) | $-\eta\\, \mathrm{sign}(\mathbf{g})$ | $\eta\\, \\|\mathbf{g}\\|\_1$ | Heterogeneous coordinates / embeddings (AdamW) |
-| Spectral ($\\|\Delta \mathbf{W}\\|\_2 \leq \eta$) | $-\eta\\, \mathbf{U}\mathbf{V}^\top$ | $\eta \\|\mathbf{G}\\|\_\ast = \eta \sum\_i \sigma\_i$ | Dense 2D hidden weight matrices (Muon) |
+| Euclidean ($\Vert \mathbf{d}\Vert \_2 \leq \eta$) | $-\eta\\, \mathbf{g} / \Vert \mathbf{g}\Vert \_2$ | $\eta\\, \Vert \mathbf{g}\Vert \_2$ | Unstructured vector (SGD) |
+| Coordinate box ($\Vert \mathbf{d}\Vert \_\infty \leq \eta$) | $-\eta\\, \mathrm{sign}(\mathbf{g})$ | $\eta\\, \Vert \mathbf{g}\Vert \_1$ | Heterogeneous coordinates / embeddings (AdamW) |
+| Spectral ($\Vert \Delta \mathbf{W}\Vert \_2 \leq \eta$) | $-\eta\\, \mathbf{U}\mathbf{V}^\top$ | $\eta \Vert \mathbf{G}\Vert \_\ast = \eta \sum\_i \sigma\_i$ | Dense 2D hidden weight matrices (Muon) |
 
 #### Connection to Matrix Preconditioners (Shampoo) and Parameter Partitioning <a id="connection-to-matrix-preconditioners-shampoo-and-parameter-partitioning" name="connection-to-matrix-preconditioners-shampoo-and-parameter-partitioning"></a>
 

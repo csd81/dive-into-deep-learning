@@ -284,12 +284,10 @@ $$
 
 <a id="eq_mdl-jacobian-chain" name="eq_mdl-jacobian-chain"></a>
 
-**Proof.** Write $\mathbf y=\mathbf f(\mathbf x)$, $\mathbf A=\mathbf
-J\_{\mathbf f}(\mathbf x)$, and $\mathbf B=\mathbf J\_{\mathbf g}(\mathbf y)$.
+**Proof.** Write $\mathbf y=\mathbf f(\mathbf x)$, $\mathbf A=\mathbf J\_{\mathbf f}(\mathbf x)$, and $\mathbf B=\mathbf J\_{\mathbf g}(\mathbf y)$.
 The idea is simply to substitute the linear model for $\mathbf f$ into the
 linear model for $\mathbf g$. By [Eq. 34.4.1](#eq_mdl-jacobian-linearization),
-$\mathbf f(\mathbf x+\boldsymbol\delta)=\mathbf y+\mathbf A\boldsymbol\delta
-+o(\\|\boldsymbol\delta\\|)$. Calling that displacement
+$\mathbf f(\mathbf x+\boldsymbol\delta)=\mathbf y+\mathbf A\boldsymbol\delta +o(\\|\boldsymbol\delta\\|)$. Calling that displacement
 $\boldsymbol\eta=\mathbf A\boldsymbol\delta+o(\\|\boldsymbol\delta\\|)$ and
 passing it to $\mathbf g$ gives
 
@@ -373,8 +371,7 @@ $$
 
 with each factor evaluated at the input of its own layer. For alternating dense
 layers and activations, this becomes
-$\mathbf J=\mathrm{diag}(\boldsymbol\varphi\_K')\\,\mathbf W\_K\cdots
-\mathrm{diag}(\boldsymbol\varphi\_1')\\,\mathbf W\_1$: weight matrices
+$\mathbf J=\mathrm{diag}(\boldsymbol\varphi\_K')\\,\mathbf W\_K\cdots \mathrm{diag}(\boldsymbol\varphi\_1')\\,\mathbf W\_1$: weight matrices
 interleaved with diagonal matrices. Because multiplying a vector by a diagonal
 matrix simply scales each entry, each activation factor costs $O(n)$
 operations rather than $O(n^2)$.
@@ -526,8 +523,7 @@ $$
 
 which follows directly from the cyclic property of the trace,
 $\mathrm{tr}(\mathbf X\mathbf Y)=\mathrm{tr}(\mathbf Y\mathbf X)$:
-$\mathrm{tr}(\mathbf A^\top\mathbf B\mathbf C)=\mathrm{tr}\bigl((\mathbf B^\top\mathbf A)^\top\mathbf C\bigr)
-=\mathrm{tr}(\mathbf C\mathbf A^\top\mathbf B)=\mathrm{tr}\bigl((\mathbf A\mathbf C^\top)^\top\mathbf B\bigr)$.
+$\mathrm{tr}(\mathbf A^\top\mathbf B\mathbf C)=\mathrm{tr}\bigl((\mathbf B^\top\mathbf A)^\top\mathbf C\bigr) =\mathrm{tr}(\mathbf C\mathbf A^\top\mathbf B)=\mathrm{tr}\bigl((\mathbf A\mathbf C^\top)^\top\mathbf B\bigr)$.
 In words, a factor to the left of the variable moves across as its transpose on
 the left, while a factor to the right moves across as its transpose on the
 right. An elementwise factor moves across unchanged,
@@ -582,8 +578,7 @@ least-squares loss $\ell=\\|\mathbf W\mathbf x-\mathbf y\\|^2$ with residual
 $\mathbf r=\mathbf W\mathbf x-\mathbf y$, varying $\mathbf W$ gives
 $d\mathbf r=d\mathbf W\\,\mathbf x$, and the move rule shifts $\mathbf x$ to the
 other side:
-$d\ell=2\mathbf r^\top d\mathbf r=\langle 2\mathbf r,\ d\mathbf W\\,\mathbf x\rangle
-=\langle2\mathbf r\mathbf x^\top,\ d\mathbf W\rangle$. Therefore,
+$d\ell=2\mathbf r^\top d\mathbf r=\langle 2\mathbf r,\ d\mathbf W\\,\mathbf x\rangle =\langle2\mathbf r\mathbf x^\top,\ d\mathbf W\rangle$. Therefore,
 
 $$
 \nabla\_{\mathbf W}\\|\mathbf W\mathbf x-\mathbf y\\|^2 = 2\\,(\mathbf W\mathbf x-\mathbf y)\\,\mathbf x^\top,
@@ -655,8 +650,7 @@ matrix $\mathbf W\in\mathbb R^{d\times q}$ to produce
 $\mathbf Y=\mathbf X\mathbf W$. The product rule gives
 $d\mathbf Y=d\mathbf X\\,\mathbf W+\mathbf X\\,d\mathbf W$, and the move rule
 splits the inner product into one term per variable:
-$\langle\bar{\mathbf Y},d\mathbf X\\,\mathbf W\rangle+\langle\bar{\mathbf Y},\mathbf X\\,d\mathbf W\rangle
-=\langle\bar{\mathbf Y}\mathbf W^\top,d\mathbf X\rangle+\langle\mathbf X^\top\bar{\mathbf Y},d\mathbf W\rangle$.
+$\langle\bar{\mathbf Y},d\mathbf X\\,\mathbf W\rangle+\langle\bar{\mathbf Y},\mathbf X\\,d\mathbf W\rangle =\langle\bar{\mathbf Y}\mathbf W^\top,d\mathbf X\rangle+\langle\mathbf X^\top\bar{\mathbf Y},d\mathbf W\rangle$.
 Reading off both coefficients gives
 
 $$
@@ -1997,8 +1991,7 @@ neighborhood of $\boldsymbol\theta$, the solution is a differentiable function
 $\mathbf x^\star(\boldsymbol\theta)$. Applying the chain rule to the identity
 $\mathbf g(\mathbf x^\star(\boldsymbol\theta),\boldsymbol\theta)\equiv\mathbf 0$
 gives
-$\frac{\partial\mathbf g}{\partial\mathbf x}\frac{\partial\mathbf x^\star}{\partial\boldsymbol\theta}
-+\frac{\partial\mathbf g}{\partial\boldsymbol\theta}=\mathbf 0$, and therefore
+$\frac{\partial\mathbf g}{\partial\mathbf x}\frac{\partial\mathbf x^\star}{\partial\boldsymbol\theta} +\frac{\partial\mathbf g}{\partial\boldsymbol\theta}=\mathbf 0$, and therefore
 
 $$
 \frac{\partial\mathbf x^\star}{\partial\boldsymbol\theta}
@@ -2015,8 +2008,7 @@ $(\mathbf x^\star,\boldsymbol\theta)$. Computing the full derivative matrix
 costs one linear solve with $\partial\mathbf g/\partial\mathbf x$ per parameter,
 regardless of how many iterations the solver took. Even better, in VJP form it
 takes just a single linear solve for all parameters combined:
-$\mathbf u^\top\partial\mathbf x^\star/\partial\boldsymbol\theta
-=-\mathbf a^\top\partial\mathbf g/\partial\boldsymbol\theta$, where the adjoint
+$\mathbf u^\top\partial\mathbf x^\star/\partial\boldsymbol\theta =-\mathbf a^\top\partial\mathbf g/\partial\boldsymbol\theta$, where the adjoint
 vector $\mathbf a$ solves
 $(\partial\mathbf g/\partial\mathbf x)^\top\mathbf a=\mathbf u$.
 

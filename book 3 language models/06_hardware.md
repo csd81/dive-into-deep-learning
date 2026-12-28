@@ -4273,8 +4273,7 @@ card of this cell copies back to the host at 25 GB/s, where the sweep found
 pinned buffer is good to about a fifth, on this machine at least.
 
 The last lines concern host memory as a tier of its own. Eight channels of
-DDR4 memory at 3,200 megatransfers per second could carry $8 \times 25.6 =
-204.8$ GB/s. The sum reaches 124 GB/s, 60% of that. The triad reaches 90
+DDR4 memory at 3,200 megatransfers per second could carry $8 \times 25.6 = 204.8$ GB/s. The sum reaches 124 GB/s, 60% of that. The triad reaches 90
 GB/s and the copy 82, and both numbers leave out bytes that move.
 
 Before a core writes into a cache line, it first reads the line from
@@ -4614,8 +4613,7 @@ def offload_breakeven(p_eff, link_bw, bytes_per_param_per_dir=2):  #@save
 Is the link the only thing that has to keep up? It is not, and it turns out
 not even to be the slowest. At the far end a CPU has to run AdamW over $N$
 parameters in every step. Let $s\_\textrm{adam}$ be the time that it needs
-per parameter. Its update hides behind the step if $6NT / P\_\textrm{eff}
-\geq N s\_\textrm{adam}$, which gives a second threshold of the same kind,
+per parameter. Its update hides behind the step if $6NT / P\_\textrm{eff} \geq N s\_\textrm{adam}$, which gives a second threshold of the same kind,
 
 $$
 T \\;\geq\\; T\_\textrm{cpu} = \frac{P\_\textrm{eff}\\, s\_\textrm{adam}}{6},
@@ -8116,8 +8114,7 @@ def sim_collective(topo, algo, S, chunks):  #@save
 
 A formula of two terms is most likely to fail where the terms are equal, so
 we test there and far away on either side. We take 4 to 32 ranks, each in a
-node of its own, so that the trees are binary and $d = \lceil \log\_2 G
-\rceil$. For the tree the two terms are equal at the *balance size*
+node of its own, so that the trees are binary and $d = \lceil \log\_2 G \rceil$. For the tree the two terms are equal at the *balance size*
 $S\_b = d\\,\alpha\beta$, which lies between 0.5 and 1.25 MB here. The cell
 simulates ring and tree at $0.01\\,S\_b$, at $S\_b$ and at $100\\,S\_b$, with
 1,000 chunks per half, and tabulates by how many percent the simulated time

@@ -85,8 +85,7 @@ short of the truth.
 Chebyshev's bound is simply Markov's inequality ([Section 36.1](04_mdl-probability-statistics-01-random-variables.md#sec_mdl-random_variables)) applied
 to a squared deviation. Consider the sample mean $\bar X$ of $n$ independent
 draws, each with mean $\mu$ and finite variance $\sigma^2$. Because the
-expected squared deviation is $\mathbb{E}[(\bar X-\mu)^2]=\textrm{Var}(\bar
-X)=\sigma^2/n$, Markov's inequality yields
+expected squared deviation is $\mathbb{E}[(\bar X-\mu)^2]=\textrm{Var}(\bar X)=\sigma^2/n$, Markov's inequality yields
 
 $$
 P\bigl(|\bar X-\mu|\geq t\bigr)\leq\frac{\sigma^2}{nt^2}.
@@ -707,8 +706,7 @@ Hoeffding bound [Eq. 36.9.4](#eq_mdl-hoeffding-unequal) for inner products.
 
 #### The Thin Shell <a id="subsec_mdl-thin-shell" name="subsec_mdl-thin-shell"></a>
 
-Draw a standard Gaussian vector $\mathbf x\sim\mathcal N(\mathbf 0,\mathbf
-I\_{784})$, which has as many coordinates as a $28\times28$ image. Its
+Draw a standard Gaussian vector $\mathbf x\sim\mathcal N(\mathbf 0,\mathbf I\_{784})$, which has as many coordinates as a $28\times28$ image. Its
 probability density is highest at the origin. Surprisingly, however, the
 probability that $\mathbf x$ lands within distance 14 of the origin (half its
 typical length) is roughly $10^{-110}$, the chance that a sum of 784 squared
@@ -781,8 +779,7 @@ How thick is this shell of typical norms? Since $\mathbb{E}[x^4]=3$, each
 coordinate square has $\textrm{Var}(x^2)=3-1=2$, giving
 $\textrm{Var}(\\|\mathbf x\\|^2)=2d$. Linearizing the square root around $d$ gives
 $\\|\mathbf x\\|\approx\sqrt d+(\\|\mathbf x\\|^2-d)/(2\sqrt d)$, so the standard
-deviation of $\\|\mathbf x\\|$ is approximately $\sqrt{2d}/(2\sqrt d)=1/\sqrt2
-\approx0.71$, independent of the dimension. Remarkably, a standard Gaussian in
+deviation of $\\|\mathbf x\\|$ is approximately $\sqrt{2d}/(2\sqrt d)=1/\sqrt2 \approx0.71$, independent of the dimension. Remarkably, a standard Gaussian in
 $\mathbb{R}^d$ concentrates on a thin shell of radius $\sqrt d$ whose thickness
 stays of order one no matter how large $d$ becomes.
 
@@ -1133,8 +1130,7 @@ embeddings.
        $\\|\mathbf A\mathbf v\\|^2/\\|\mathbf v\\|^2$ has the distribution of
        $\\|\mathbf g\\|^2/k$ with $\mathbf g\sim\mathcal N(\mathbf 0,\mathbf I\_k)$,
        so that by [Eq. 36.9.10](#eq_mdl-norm-concentration)
-       $P(|\\|\mathbf A\mathbf v\\|/\\|\mathbf v\\|-1|\geq\varepsilon)\leq
-       2e^{-k\varepsilon^2/8}$. Hint: rotate so that $\mathbf v$ lies
+       $P(|\\|\mathbf A\mathbf v\\|/\\|\mathbf v\\|-1|\geq\varepsilon)\leq 2e^{-k\varepsilon^2/8}$. Hint: rotate so that $\mathbf v$ lies
        along the first axis.
     1. For $n$ points, apply (a) to the $n(n-1)/2$ differences and a union
        bound. Show that all pairwise distances are preserved within a
@@ -1147,8 +1143,7 @@ embeddings.
        $|\\|\mathbf A(\mathbf x\_i-\mathbf x\_j)\\|/\\|\mathbf x\_i-\mathbf x\_j\\|-1|$
        over all pairs, together with the typical fluctuation
        $1/\sqrt{2k}$. Compute the pairwise distances from the Gram matrix,
-       $\\|\mathbf x\_i-\mathbf x\_j\\|^2=\\|\mathbf x\_i\\|^2+\\|\mathbf x\_j\\|^2-2\\,
-       \mathbf x\_i^\top\mathbf x\_j$, not by broadcasting a
+       $\\|\mathbf x\_i-\mathbf x\_j\\|^2=\\|\mathbf x\_i\\|^2+\\|\mathbf x\_j\\|^2-2\\, \mathbf x\_i^\top\mathbf x\_j$, not by broadcasting a
        $1{,}000\times1{,}000\times2{,}000$ array. Explain the ratio between
        the two numbers from the number of pairs. Already at $k=200$ the
        largest distortion is below $\varepsilon=0.3$, while (b) asked for a

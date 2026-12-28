@@ -173,8 +173,7 @@ $$
 $$
 
 which matches the entropy in bits:
-$H\_2(P) = \tfrac12 \log\_2 2 + \tfrac14 \log\_2 4 + 2 \cdot \tfrac18 \log\_2 8
-= 1.75$ bits, or $1.213$ nats. Each outcome is identified in $\log\_2(1/p\_i)$
+$H\_2(P) = \tfrac12 \log\_2 2 + \tfrac14 \log\_2 4 + 2 \cdot \tfrac18 \log\_2 8 = 1.75$ bits, or $1.213$ nats. Each outcome is identified in $\log\_2(1/p\_i)$
 questions, which is its self-information in bits.
 
 By contrast, a questioner who ignores the probabilities asks "Is it $a$ or $b$?"
@@ -627,8 +626,7 @@ $$
 
 <a id="eq_mdl-irreducible-loss" name="eq_mdl-irreducible-loss"></a>
 
-with equality if and only if $q(\cdot \mid \mathbf{x}) = p(\cdot \mid
-\mathbf{x})$ for almost every $\mathbf{x}$ (that is, for all inputs outside a
+with equality if and only if $q(\cdot \mid \mathbf{x}) = p(\cdot \mid \mathbf{x})$ for almost every $\mathbf{x}$ (that is, for all inputs outside a
 set of probability zero).
 
 **Proof.** Condition on $\mathbf{x}$. The inner expectation over $y$ is the
@@ -751,8 +749,7 @@ $$
 
 <a id="eq_mdl-label-smoothing-target" name="eq_mdl-label-smoothing-target"></a>
 
-Under this target, the true class receives probability $1 - \epsilon +
-\epsilon/k$ and every other class receives $\epsilon/k$. The training objective
+Under this target, the true class receives probability $1 - \epsilon + \epsilon/k$ and every other class receives $\epsilon/k$. The training objective
 is the ordinary cross-entropy $\textrm{CE}(\mathbf{p}^\epsilon, \mathbf{q})$
 against this smoothed target (the same loss used in
 [Section 7.6](12_convolutional-modern.md#sec_training_recipes)). It is minimized at
@@ -1294,8 +1291,7 @@ cross-entropy remain invariant.
     1. In the training distribution, an input $\mathbf{x}$ carries the
        label $y$ with probability $p(y \mid \mathbf{x})$. Show that the
        expected smoothed loss for this input is minimized by
-       $\mathbf{q}^\ast(\cdot \mid \mathbf{x}) = (1 - \epsilon)\\,
-       p(\cdot \mid \mathbf{x}) + \tfrac{\epsilon}{k}\mathbf{1}$. How can
+       $\mathbf{q}^\ast(\cdot \mid \mathbf{x}) = (1 - \epsilon)\\, p(\cdot \mid \mathbf{x}) + \tfrac{\epsilon}{k}\mathbf{1}$. How can
        $p(\cdot \mid \mathbf{x})$ be recovered from $\mathbf{q}^\ast$? What is
        the largest probability that the minimizer can assign to a class?
     1. For one example with logits $\mathbf{z}$ and

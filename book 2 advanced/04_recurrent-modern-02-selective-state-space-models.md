@@ -494,8 +494,7 @@ Time-invariant state space models weight past inputs purely by lag and fail on c
        weights differ by less than 10%.
     1. For one state with $\lambda = -1$, write vector 1, and the exact weight,
        show that a state that starts at zero stays within the interval spanned
-       by zero and the inputs it has seen. Find a sequence of inputs in $[-1,
-       1]$ for which the state with weight $\Delta$ leaves that interval. What
+       by zero and the inputs it has seen. Find a sequence of inputs in $[-1, 1]$ for which the state with weight $\Delta$ leaves that interval. What
        keeps the values of a trained Mamba model in range?
 
 1. **Memory of the scan.** For a Mamba layer with $H$ channels and $N$
@@ -503,8 +502,7 @@ Time-invariant state space models weight past inputs purely by lag and fail on c
    count the bytes that backpropagation stores for the scan, (a) through the
    rounds of the doubling scan, (b) with the adjoint scan, and (c) with a
    kernel that stores only the inputs of the layer and recomputes the
-   states. Evaluate the three for $H = 4096$, $N = 16$, $B = 8$, and $T =
-   8192$, and compare with the memory of a GPU.
+   states. Evaluate the three for $H = 4096$, $N = 16$, $B = 8$, and $T = 8192$, and compare with the memory of a GPU.
 
 1. <a id="ex_mamba-longer-sequences" name="ex_mamba-longer-sequences"></a>[code] **Longer sequences.** Evaluate the Mamba model trained with
    1,024 positions before the queries on sequences with 2,048 and 4,096
@@ -1042,10 +1040,8 @@ A matrix-valued state $\mathbf{S}\_t \in \mathbb{R}^{d\_v \times d\_k}$ stores k
 ### Exercises <a id="exercises-6" name="exercises-6"></a>
 
 1. <a id="ex_ms-mamba" name="ex_ms-mamba"></a>**Mamba as a matrix memory.** In the form
-   $\mathbf{S}\_t = \mathbf{E}\_t \odot \mathbf{S}\_{t-1} +
-   (\boldsymbol{\Delta}\_t \odot \mathbf{x}\_t)\\, \mathbf{B}\_t^\top$ with
-   $\mathbf{E}\_t = \exp(\textrm{diag}(\boldsymbol{\Delta}\_t)\\,
-   \boldsymbol{\Lambda})$, the logarithm of the decay is the matrix of
+   $\mathbf{S}\_t = \mathbf{E}\_t \odot \mathbf{S}\_{t-1} + (\boldsymbol{\Delta}\_t \odot \mathbf{x}\_t)\\, \mathbf{B}\_t^\top$ with
+   $\mathbf{E}\_t = \exp(\textrm{diag}(\boldsymbol{\Delta}\_t)\\, \boldsymbol{\Lambda})$, the logarithm of the decay is the matrix of
    rates with row $c$ scaled by the step size $\Delta\_{t,c}$.
     1. Under which conditions on $\boldsymbol{\Delta}\_t$ and on the rates
        $\boldsymbol{\Lambda}$ is $\mathbf{E}\_t$ a scalar multiple of the
@@ -1062,13 +1058,10 @@ A matrix-valued state $\mathbf{S}\_t \in \mathbb{R}^{d\_v \times d\_k}$ stores k
     1. Express $L\_{ts}$ through the $p\_t$, and show that every submatrix of
        $\mathbf{L}$ whose row indices are all at least as large as its
        column indices has rank one.
-    1. Deduce that every block of $\mathbf{L} \odot
-       \mathbf{Q}\mathbf{K}^\top$ that couples a chunk to an earlier chunk
+    1. Deduce that every block of $\mathbf{L} \odot \mathbf{Q}\mathbf{K}^\top$ that couples a chunk to an earlier chunk
        has rank at most $d\_k$. Identify where `chunked_linear_attention`
        applies the query-side and the key-side decays of such a block.
-    1. With a decay per key coordinate, $\mathbf{S}\_t = \mathbf{S}\_{t-1}
-       \textrm{diag}(\boldsymbol{\alpha}\_t) + \mathbf{v}\_t
-       \mathbf{k}\_t^\top$, no single mask $\mathbf{L}$ multiplies
+    1. With a decay per key coordinate, $\mathbf{S}\_t = \mathbf{S}\_{t-1} \textrm{diag}(\boldsymbol{\alpha}\_t) + \mathbf{v}\_t \mathbf{k}\_t^\top$, no single mask $\mathbf{L}$ multiplies
        $\mathbf{Q}\mathbf{K}^\top$. Write the decayed score of query $t$
        and key $s$, and show that a block coupling two chunks still has
        rank at most $d\_k$.
@@ -1090,29 +1083,24 @@ A matrix-valued state $\mathbf{S}\_t \in \mathbb{R}^{d\_v \times d\_k}$ stores k
        the model predict the chunked form to be?
 
 1. <a id="ex_ms-correlated-keys" name="ex_ms-correlated-keys"></a>**Correlated keys.** ● The keys with $\rho \gt  0$ in `matrix_memory` are
-   normalized versions of $\sqrt{1-\rho^2}\\, \mathbf{g}\_i + \rho\\,
-   \mathbf{c}$, with independent random unit vectors $\mathbf{g}\_i$ and
+   normalized versions of $\sqrt{1-\rho^2}\\, \mathbf{g}\_i + \rho\\, \mathbf{c}$, with independent random unit vectors $\mathbf{g}\_i$ and
    one shared unit vector $\mathbf{c}$. The formula in the text models
    the overlap of two distinct keys as $\rho^2 + \epsilon\_{ij}$, with
    independent $\epsilon\_{ij}$ of mean zero and variance $(1-\rho^2)^2/d\_k$,
    and assumes values of mean zero.
     1. The values of `matrix_memory` come from a codebook of 256 random
        vectors, whose mean $\bar{\mathbf{v}}$ is not exactly zero. Show
-       that this adds a term proportional to $(n-1)(n-2)\\,
-       \\|\bar{\mathbf{v}}\\|^2$ to the expected squared error, and compare
+       that this adds a term proportional to $(n-1)(n-2)\\, \\|\bar{\mathbf{v}}\\|^2$ to the expected squared error, and compare
        your complete prediction with the measured errors.
     1. Center the codebook (subtract its mean, then normalize each entry
        again) and check that the upward bend of the curve disappears.
-    1. Measure the error and the recall for $\rho \in \\{0, 0.25, 0.5,
-       0.75\\}$ at $d\_k = 64$ and $d\_k = 256$. For which $\rho$ does the
-       wider key still help, and where does the error approach $(n-1)
-       \rho^4$?
+    1. Measure the error and the recall for $\rho \in \\{0, 0.25, 0.5, 0.75\\}$ at $d\_k = 64$ and $d\_k = 256$. For which $\rho$ does the
+       wider key still help, and where does the error approach $(n-1) \rho^4$?
 
 1. <a id="ex_ms-value-width" name="ex_ms-value-width"></a>[code] **Keys and values of different widths.** ● Give `matrix_memory`
    a value width `d_v` of its own, so that the codebook holds 256 random
    unit vectors in $\mathbb{R}^{d\_v}$.
-    1. Keep $n/(d\_k d\_v) = 1/32$ and measure recall for $(d\_k, d\_v) = (64,
-       64)$, $(256, 16)$, and $(16, 256)$. Does recall depend on the product
+    1. Keep $n/(d\_k d\_v) = 1/32$ and measure recall for $(d\_k, d\_v) = (64, 64)$, $(256, 16)$, and $(16, 256)$. Does recall depend on the product
        $d\_k d\_v$ alone?
     1. Show that the expected squared read error does not depend on $d\_v$,
        so that it cannot explain what you measured.
@@ -1125,8 +1113,7 @@ A matrix-valued state $\mathbf{S}\_t \in \mathbb{R}^{d\_v \times d\_k}$ stores k
    `matrix_memory`, so that the pair written $\ell$ steps before the end
    enters the final memory with weight $a^\ell$.
     1. At $d\_k = 64$ and $n = 256$, measure recall separately for the
-       oldest and the newest quarter of the pairs, for $a \in \\{1, 0.99,
-       0.95, 0.9\\}$. What does the decay give the newest pairs, and what
+       oldest and the newest quarter of the pairs, for $a \in \\{1, 0.99, 0.95, 0.9\\}$. What does the decay give the newest pairs, and what
        does it cost the oldest?
     1. Following the proof of the proposition, show that the expected
        squared interference at any key is at most $1 / ((1-a^2)\\, d\_k)$.
@@ -1635,8 +1622,7 @@ Because additive matrix memories superpose every write to the same key, querying
    grows from 32 to 1,024 values, and why?
 
 1. <a id="ex_dn-decay" name="ex_dn-decay"></a>[code] **Decay instead of correction.** Give the additive write of
-   `overwrite_recall` a constant decay, $\mathbf{S} \leftarrow a\mathbf{S} +
-   \mathbf{v}\mathbf{k}^\top$.
+   `overwrite_recall` a constant decay, $\mathbf{S} \leftarrow a\mathbf{S} + \mathbf{v}\mathbf{k}^\top$.
     1. For $R = 2, 4, 8$, find the largest decay $a$ at which the latest
        value is recalled at least 95% of the time. Why does the answer
        depend on how many writes separate two writes of the same key, and
@@ -1647,10 +1633,8 @@ Because additive matrix memories superpose every write to the same key, querying
        write rule serves both kinds of key?
 
 1. <a id="ex_dn-implicit" name="ex_dn-implicit"></a>**The implicit step.** Show that the minimizer of
-   $\tfrac{1}{2}\\|\mathbf{S} - \mathbf{S}\_{t-1}\\|^2 +
-   \tfrac{\beta}{2}\\|\mathbf{S}\mathbf{k} - \mathbf{v}\\|^2$ is
-   $\mathbf{S}\_{t-1} - \frac{\beta}{1 + \beta\\|\mathbf{k}\\|^2}
-   (\mathbf{S}\_{t-1}\mathbf{k} - \mathbf{v})\mathbf{k}^\top$. (Hint: set
+   $\tfrac{1}{2}\\|\mathbf{S} - \mathbf{S}\_{t-1}\\|^2 + \tfrac{\beta}{2}\\|\mathbf{S}\mathbf{k} - \mathbf{v}\\|^2$ is
+   $\mathbf{S}\_{t-1} - \frac{\beta}{1 + \beta\\|\mathbf{k}\\|^2} (\mathbf{S}\_{t-1}\mathbf{k} - \mathbf{v})\mathbf{k}^\top$. (Hint: set
    the gradient to zero and multiply the result by $\mathbf{k}$ to find
    $\mathbf{S}\mathbf{k}$ first.) Give the eigenvalues of its transition,
    and show that the step recalls the new pair exactly only in the limit
@@ -1658,8 +1642,7 @@ Because additive matrix memories superpose every write to the same key, querying
 
 1. <a id="ex_dn-rls" name="ex_dn-rls"></a>[code] **Recursive least squares.** A regularized least-squares fit,
    which approaches [Eq. 12.7.6](#eq_dn-least-squares) as $\lambda \to 0$, can be
-   updated one pair at a time if the memory also keeps $\mathbf{P}\_t =
-   (\mathbf{K}\_t^\top \mathbf{K}\_t + \lambda\mathbf{I})^{-1}$.
+   updated one pair at a time if the memory also keeps $\mathbf{P}\_t = (\mathbf{K}\_t^\top \mathbf{K}\_t + \lambda\mathbf{I})^{-1}$.
     1. Use the Sherman–Morrison formula of
        [Block Matrices and Low-Rank Updates](01_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-block-matrices) to derive the updates of
        $\mathbf{P}\_t$ and $\mathbf{S}\_t$ after one new pair, and show that

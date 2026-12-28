@@ -489,8 +489,7 @@ with a bounded weight norm, the calculation takes just four lines, and its
 answer is surprisingly independent of the input dimension.
 
 **Proposition (Rademacher complexity of a norm-bounded linear class).** Let
-$\mathcal F=\\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle :
-\\|\mathbf w\\|\_2\le B\\}$ and suppose every sample input satisfies
+$\mathcal F=\\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle : \\|\mathbf w\\|\_2\le B\\}$ and suppose every sample input satisfies
 $\\|\mathbf x\_i\\|\_2\le r$. Then
 
 $$
@@ -1126,11 +1125,9 @@ the learned solution rather than of the whole function class.
        optimizing over $\lambda\gt 0$. Deduce Massart's lemma,
        $\widehat{\mathfrak R}\_S(\mathcal F)\le\sqrt{2\log|\mathcal F|/n}$,
        for a finite class with values in $[-1,1]$.
-    1. Let $\mathcal F=\\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle:
-       \\|\mathbf w\\|\_1\le B\\}$ and $\\|\mathbf x\_i\\|\_\infty\le r$ for all $i$.
+    1. Let $\mathcal F=\\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle: \\|\mathbf w\\|\_1\le B\\}$ and $\\|\mathbf x\_i\\|\_\infty\le r$ for all $i$.
        Follow the proof of [Eq. 36.10.5](#eq_mdl-linear-rademacher), with the
-       duality $\sup\_{\\|\mathbf w\\|\_1\le B}\langle\mathbf w,\mathbf
-       v\rangle=B\\|\mathbf v\\|\_\infty$ in place of Cauchy--Schwarz, and show
+       duality $\sup\_{\\|\mathbf w\\|\_1\le B}\langle\mathbf w,\mathbf v\rangle=B\\|\mathbf v\\|\_\infty$ in place of Cauchy--Schwarz, and show
        that $\widehat{\mathfrak R}\_S(\mathcal F)\le Br\sqrt{2\log(2d)/n}$.
        Why does the dimension $d$ now enter, and why only logarithmically?
     1. Let the inputs lie in $\\{-1,+1\\}^d$ and let the target weight vector
@@ -1139,8 +1136,7 @@ the learned solution rather than of the whole function class.
        radius $B$ that contains the target. For which $k$ is the $\ell\_1$
        bound smaller when $d=10^4$?
 
-1. <a id="ex_mdl-concentration-generalization-margin-bound" name="ex_mdl-concentration-generalization-margin-bound"></a>**Margin bound.** ● Let $\mathcal F=\\{\mathbf x\mapsto\langle\mathbf
-   w,\mathbf x\rangle:\\|\mathbf w\\|\_2\le B\\}$ with $\\|\mathbf x\\|\_2\le r$,
+1. <a id="ex_mdl-concentration-generalization-margin-bound" name="ex_mdl-concentration-generalization-margin-bound"></a>**Margin bound.** ● Let $\mathcal F=\\{\mathbf x\mapsto\langle\mathbf w,\mathbf x\rangle:\\|\mathbf w\\|\_2\le B\\}$ with $\\|\mathbf x\\|\_2\le r$,
    let the labels be $y\in\\{-1,+1\\}$, and let the ramp loss
    $\phi\_\gamma(u)=\min\\{1,\max\\{0,1-u/\gamma\\}\\}$ with a fixed $\gamma\gt 0$
    act on the margin $u=yf(\mathbf x)$.
@@ -1250,14 +1246,11 @@ the learned solution rather than of the whole function class.
    $\xi\sim\mathcal N(0,\sigma^2)$, stack $n\lt p$ training inputs into
    $\mathbf X\in\mathbb R^{n\times p}$, and let
    $\hat{\boldsymbol\theta}=\mathbf X^+\mathbf y$. The excess risk is
-   $(\hat{\boldsymbol\theta}-\boldsymbol\theta^\ast)^\top\boldsymbol\Sigma
-   (\hat{\boldsymbol\theta}-\boldsymbol\theta^\ast)$.
+   $(\hat{\boldsymbol\theta}-\boldsymbol\theta^\ast)^\top\boldsymbol\Sigma (\hat{\boldsymbol\theta}-\boldsymbol\theta^\ast)$.
     1. Show that its expectation over the noise is the sum of a bias term
-       $\boldsymbol\theta^{\ast\top}(\mathbf I-\mathbf P)\boldsymbol\Sigma
-       (\mathbf I-\mathbf P)\boldsymbol\theta^\ast$, where
+       $\boldsymbol\theta^{\ast\top}(\mathbf I-\mathbf P)\boldsymbol\Sigma (\mathbf I-\mathbf P)\boldsymbol\theta^\ast$, where
        $\mathbf P=\mathbf X^+\mathbf X$, and a variance term
-       $\sigma^2\mathrm{tr}\bigl((\mathbf X^+)^\top\boldsymbol\Sigma
-       \mathbf X^+\bigr)$. Implement both terms; no test set is needed.
+       $\sigma^2\mathrm{tr}\bigl((\mathbf X^+)^\top\boldsymbol\Sigma \mathbf X^+\bigr)$. Implement both terms; no test set is needed.
     1. The paper's effective ranks are
        $\rho\_k=\sum\_{i\gt k}\lambda\_i/\lambda\_{k+1}$ and
        $\varrho\_k=\bigl(\sum\_{i\gt k}\lambda\_i\bigr)^2/\sum\_{i\gt k}\lambda\_i^2$. With

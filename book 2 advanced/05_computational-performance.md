@@ -828,8 +828,7 @@ and warm-up runs (`d2l.Benchmark`), while `d2l.kernel_times` and
     1. Derive the fraction of peak throughput this model allows as a function
        of $n$ and $n\_\textrm{SM}$, and compare it with your sweep measurements
        in [Matrix Products across Sizes](#subsec_perf-sweep).
-    1. Predict and measure the fraction of peak for $n = 2048, 2176, 2304,
-       2432, 2560$ (consecutive multiples of 128), and explain where the
+    1. Predict and measure the fraction of peak for $n = 2048, 2176, 2304, 2432, 2560$ (consecutive multiples of 128), and explain where the
        measurements depart from the simple wave model.
     1. Describe two ways a kernel can split an $n = 512$ product into more work
        items so all SMs participate, and state the overhead each adds.
@@ -1567,8 +1566,7 @@ def train_step(net, X, Y, lr=0.1):  # Forward, backward, SGD update
 ```
 
 Let us predict the step time. The four forward products and seven backward
-products (the first layer needs no input gradient) perform ~ $11 \times 2
-\cdot 512 \cdot 1024^2 \approx 1.2 \times 10^{10}$ FLOPs (0.14 ms at 82.6
+products (the first layer needs no input gradient) perform ~ $11 \times 2 \cdot 512 \cdot 1024^2 \approx 1.2 \times 10^{10}$ FLOPs (0.14 ms at 82.6
 TFLOP/s in tf32), while reading and
 updating the 16 MiB of parameters moves ~96 MiB (0.10 ms at 1 TB/s), for
 **~0.25 ms** of actual device work. Eager execution, however, issues over 100
@@ -1893,8 +1891,7 @@ Counting per token in units of width $d = 2048$:
   matrix); the output projection saves the attention output ($0$ if aliased, or
   $d$ if copied when merging heads). Total: $6d\text{--}7d$.
 * **SwiGLU FFN sublayer:** Pre-FFN RMSNorm saves its input ($d$); the gate and
-  up-projections share the normalized output ($d$); $\textrm{SiLU}(\mathbf{g})
-  \odot \mathbf{u}$ and the down-projection save the gate $\mathbf{g}$, the
+  up-projections share the normalized output ($d$); $\textrm{SiLU}(\mathbf{g}) \odot \mathbf{u}$ and the down-projection save the gate $\mathbf{g}$, the
   activated gate $\textrm{SiLU}(\mathbf{g})$, the up-projection $\mathbf{u}$,
   and their product—four vectors of width $\tfrac{8}{3}d \approx 10.7d$.
   Total: ~ $12.7d$.
@@ -3054,8 +3051,7 @@ communication.
    $t\_{\textrm{compute}}(s) = t\_0 + s\\,t\_1$ and neglect $\alpha$, so by
    [Eq. 13.5.2](#eq_dp_cost) at fixed global batch $B$:
    $\displaystyle t\_{\textrm{step}}(k) = t\_0 + \frac{B\\,t\_1}{k} + \frac{2(k-1)}{k}\\,S\\,\beta\_{\textrm{link}}.$
-    1. Show that the strong-scaling speedup $R(k) = t\_{\textrm{step}}(1) /
-       t\_{\textrm{step}}(k) \gt  1$ holds for one $k \gt  1$ if and only if it holds
+    1. Show that the strong-scaling speedup $R(k) = t\_{\textrm{step}}(1) / t\_{\textrm{step}}(k) \gt  1$ holds for one $k \gt  1$ if and only if it holds
        for all $k \gt  1$, and find $\lim\_{k \to \infty} R(k)$.
     1. For $N = 11.2$​M fp32 parameters, $t\_0 = 2$ ms, $t\_1 = 0.2$ ms/example,
        and $B = 256$, evaluate $R(2)$, $R(4)$, and $\lim\_{k \to \infty} R(k)$
@@ -3729,7 +3725,7 @@ gradients.](img/mdl-perf-fsdp-lifecycle.svg)
 
 Because FSDP performs two all-gathers (forward and backward) and one
 reduce-scatter of $S = 4N$ bytes per step—three collective phases where a ring
-allreduce performs two—it moves **$1.5\times$ the communication volume of data
+allreduce performs two—it moves **<span></span>$1.5\times$ the communication volume of data
 parallelism**. Table: The collective operations behind data-parallel and sharded training summarizes the four primary
 collectives used across parallel training, and Figure: The four collectives as data movement between two GPUs, before and…
 shows what each one moves between two GPUs.

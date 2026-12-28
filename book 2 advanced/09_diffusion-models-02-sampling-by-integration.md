@@ -662,8 +662,7 @@ and the losses. We use a constant learning rate of $10^{-3}$ for 15,000
 updates; Ho (2020) trained with $2 \cdot 10^{-4}$ for 800,000
 updates, more than fifty times as many.
 
-Training is the cheaper part of this section. It passes $15{,}000 \times 128
-\approx 1.9$ million images forward and backward through the network. The
+Training is the cheaper part of this section. It passes $15{,}000 \times 128 \approx 1.9$ million images forward and backward through the network. The
 samples we draw below, some with a thousand steps each, take about 20 million
 evaluations: three and a half times the arithmetic of training, counting a
 backward pass as two forward ones. Drawing samples from a diffusion model can
@@ -998,8 +997,7 @@ time. Some do not: shirts, pullovers and coats were hard to tell apart. The
 slider of the introduction asks for more, a sampler that follows the label
 more closely than the trained network does. To see where such a sampler could
 come from, let us look at what a label does to a score. Bayes' rule at time
-$t$ reads $p\_t(\mathbf{x} \mid c) = p\_t(\mathbf{x})\\, p\_t(c \mid \mathbf{x})
-/ p(c)$, where $p\_t(c \mid \mathbf{x})$ is the probability that a noisy image
+$t$ reads $p\_t(\mathbf{x} \mid c) = p\_t(\mathbf{x})\\, p\_t(c \mid \mathbf{x}) / p(c)$, where $p\_t(c \mid \mathbf{x})$ is the probability that a noisy image
 $\mathbf{x}$ at time $t$ came from a clean image of class $c$, and $p(c)$
 drops out of the gradient of the logarithm:
 
@@ -1041,8 +1039,7 @@ The classifier's gradient is the difference between the conditional and the
 unconditional score, and a network trained with label dropout provides both.
 Substituting its two scores $\mathbf{s}\_c$ and $\mathbf{s}\_\varnothing$ into
 [Eq. 17.4.3](#eq_diffusion-classifier-guidance) gives the guided score
-$\tilde{\mathbf{s}} = \mathbf{s}\_\varnothing + \gamma(\mathbf{s}\_c -
-\mathbf{s}\_\varnothing)$: classifier guidance with the classifier implicit
+$\tilde{\mathbf{s}} = \mathbf{s}\_\varnothing + \gamma(\mathbf{s}\_c - \mathbf{s}\_\varnothing)$: classifier guidance with the classifier implicit
 in the network.
 
 Our network predicts velocities, not scores, but at a fixed point
@@ -1173,8 +1170,7 @@ together by one broader Gaussian $\mathcal{N}(\mathbf{0}, S^2\mathbf{I})$,
 $S^2 \gt  s^2$. This is the boldest assumption of the section, since a mixture
 of ten classes is no Gaussian; it is also the one that makes every answer
 exact. The logarithm of a Gaussian is a quadratic, so the tilt of the
-clean images, $\gamma \log p(\mathbf{x} \mid c) + (1 - \gamma) \log
-p(\mathbf{x})$ up to a constant, is again the logarithm of a Gaussian.
+clean images, $\gamma \log p(\mathbf{x} \mid c) + (1 - \gamma) \log p(\mathbf{x})$ up to a constant, is again the logarithm of a Gaussian.
 Collecting its quadratic and linear terms gives the inverse variance $1/v$
 and the mean,
 

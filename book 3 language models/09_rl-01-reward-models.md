@@ -492,8 +492,7 @@ Start from the objective of [Section 25.2](#sec_lm_rlhf_ppo) with a preference m
 
 $$\max\_\pi\ \mathbb{E}\_{y\sim\pi(\cdot\mid x)}\left[r(x, y)\right] - \beta D\_{\text{KL}}\left(\pi(\cdot\mid x) \Vert \pi\_{\text{ref}}(\cdot\mid x)\right)
 = \max\_\pi\ \mathbb{E}\_{y\sim\pi(\cdot\mid x)}\left[\log
-\frac{\pi\_{\text{ref}}(y\mid x)}{\pi(y\mid x)} + \frac{r(x, y)}{\beta}\right]
-+ \text{const}.$$
+\frac{\pi\_{\text{ref}}(y\mid x)}{\pi(y\mid x)} + \frac{r(x, y)}{\beta}\right] + \text{const}.$$
 
 The expectation maximizes $-\log \pi(y\mid x) + \log \pi\_{\text{ref}}(y\mid x) + r(x, y)/\beta$, i.e. minimizes cross-entropy against the unnormalized $\pi\_{\text{ref}} \exp(r/\beta)$. The minimizer is the softmax of the log-weights,
 

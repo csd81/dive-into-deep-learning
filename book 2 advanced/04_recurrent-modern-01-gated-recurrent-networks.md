@@ -574,8 +574,7 @@ In a plain recurrent network, signals and gradients pass through a product of st
        $T$ a stored value decays by a factor of about $e$ over $T$ steps.
        The *chrono initialization* of Tallec & Ollivier (2018) draws
        the forget-gate bias of each unit as $\log u$, with $u$ uniform on
-       $[1, T\_\textrm{max} - 1]$, and sets $\mathbf{b}\_\textrm{i} =
-       -\mathbf{b}\_\textrm{f}$. Show that with zero weights this makes
+       $[1, T\_\textrm{max} - 1]$, and sets $\mathbf{b}\_\textrm{i} = -\mathbf{b}\_\textrm{f}$. Show that with zero weights this makes
        $\mathbf{f}\_t + \mathbf{i}\_t = 1$, and compare the resulting cell
        update with [Eq. 12.1.8](#gru_H).
 
@@ -588,8 +587,7 @@ In a plain recurrent network, signals and gradients pass through a product of st
        input-gate value at most $i\_\textrm{max}$, every entry stays below
        $i\_\textrm{max} / (1 - f\_\textrm{max})$ in magnitude, whatever $t$
        is.
-    1. Suppose that the output were $\mathbf{h}\_t = \mathbf{o}\_t \odot
-       \mathbf{c}\_t$ instead. After many steps of accumulation, what happens
+    1. Suppose that the output were $\mathbf{h}\_t = \mathbf{o}\_t \odot \mathbf{c}\_t$ instead. After many steps of accumulation, what happens
        to the gate pre-activations at the next step, and what does that do
        to the gradients that flow through the gates?
 
@@ -619,8 +617,7 @@ In a plain recurrent network, signals and gradients pass through a product of st
        bias of the candidate, as a separate vector inside the reset gate,
        or zero it before copying.)
     1. Remove the reset gate by fixing $\mathbf{r}\_t = \mathbf{1}$, and in
-       a second layer remove the update gate by fixing $\mathbf{z}\_t =
-       \mathbf{0}$. Before training, predict from [Eq. 12.1.8](#gru_H) which
+       a second layer remove the update gate by fixing $\mathbf{z}\_t = \mathbf{0}$. Before training, predict from [Eq. 12.1.8](#gru_H) which
        removal hurts delayed recall more. Then run the experiment of
        [Delayed Recall](#subsec_delayed-recall) and check your prediction.
 
@@ -1671,15 +1668,13 @@ Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mat
 1. [code] **Discretization rules.** The zero-order hold is one of several
    ways to turn [Eq. 12.4.1](#eq_ssm_scalar) into a recurrence. The forward Euler
    rule uses $\bar{a} = 1 + \Delta\lambda$, the backward Euler rule
-   $\bar{a} = 1/(1 - \Delta\lambda)$, and the bilinear rule $\bar{a} = (1 +
-   \Delta\lambda/2)/(1 - \Delta\lambda/2)$
+   $\bar{a} = 1/(1 - \Delta\lambda)$, and the bilinear rule $\bar{a} = (1 + \Delta\lambda/2)/(1 - \Delta\lambda/2)$
    ([Stiffness and Implicit Methods](06_mdl-dynamics-02-numerical-solvers.md#sec_mdl-stiffness-implicit) studies the two Euler rules as
    solvers of a differential equation).
     1. For each rule, find the step sizes $\Delta$ for which every
        $\lambda \lt  0$ gives $|\bar{a}| \lt  1$. Which rule can make a stable
        continuous system unstable?
-    1. Show that backward Euler with $\lambda = -1$ gives the update $h\_t =
-       z h\_{t-1} + (1 - z) x\_t$ with $z = \sigma(-\log\Delta)$, the blend of
+    1. Show that backward Euler with $\lambda = -1$ gives the update $h\_t = z h\_{t-1} + (1 - z) x\_t$ with $z = \sigma(-\log\Delta)$, the blend of
        a GRU whose update gate has the negative logarithm of the step size as
        its pre-activation.
     1. Simulate the response of each rule to a unit step input for
@@ -1700,18 +1695,14 @@ Discretizing a continuous-time diagonal state space model $\mathbf{h}'(t) = \mat
        least-squares error for the bump, and for the spike? What do the
        weights of the least-squares fits predict?
 
-1. [code] **Complex rates.** A state with the complex rate $\lambda =
-   -\alpha + i\omega$, $\alpha \gt  0$, decays while it rotates.
-    1. Show that the zero-order hold gives $\bar{a} = e^{-\alpha\Delta}
-       e^{i\omega\Delta}$, and that two states with conjugate rates, input
-       weights, and readout weights contribute a real kernel $K\_k = r\\,
-       e^{-\alpha\Delta k} \cos(\omega\Delta k + \varphi)$ for some $r \ge 0$
+1. [code] **Complex rates.** A state with the complex rate $\lambda = -\alpha + i\omega$, $\alpha \gt  0$, decays while it rotates.
+    1. Show that the zero-order hold gives $\bar{a} = e^{-\alpha\Delta} e^{i\omega\Delta}$, and that two states with conjugate rates, input
+       weights, and readout weights contribute a real kernel $K\_k = r\\, e^{-\alpha\Delta k} \cos(\omega\Delta k + \varphi)$ for some $r \ge 0$
        and $\varphi$. How many real parameters does such a pair have, and
        how many does a pair of real states have?
     1. Which kernels can such pairs represent that real rates cannot? Think
        of an input that repeats with a fixed period.
-    1. Change `fit_kernel` to use the complex rates $\lambda\_m = -1/2 + i\pi
-       m$ for $m = 0, \ldots, N-1$ (the S4D-Lin initialization of
+    1. Change `fit_kernel` to use the complex rates $\lambda\_m = -1/2 + i\pi m$ for $m = 0, \ldots, N-1$ (the S4D-Lin initialization of
        Gu et al. (2022)) and to fit the real part of the
        kernel. For the spike at delay 20, compare the error and the size of
        the weights with the fit of real rates, and explain the difference.

@@ -479,10 +479,8 @@ $\mathbf{Q}$ for a matrix with orthonormal columns. The following proposition
 is the workhorse result that the rest of the chapter draws on most.
 
 **Proposition (projection onto a subspace).** Let $\mathbf{Q}$ have
-orthonormal columns spanning $S$, and set $\mathbf{P} =
-\mathbf{Q}\mathbf{Q}^\top$. Then for every $\mathbf{x} \in \mathbb{R}^n$:
-(i) $\mathbf{P}\mathbf{x} \in S$, and the residual $\mathbf{x} -
-\mathbf{P}\mathbf{x}$ is orthogonal to every vector of $S$;
+orthonormal columns spanning $S$, and set $\mathbf{P} = \mathbf{Q}\mathbf{Q}^\top$. Then for every $\mathbf{x} \in \mathbb{R}^n$:
+(i) $\mathbf{P}\mathbf{x} \in S$, and the residual $\mathbf{x} - \mathbf{P}\mathbf{x}$ is orthogonal to every vector of $S$;
 (ii) $\mathbf{P}\mathbf{x}$ is the unique closest point of $S$ to
 $\mathbf{x}$;
 (iii) $\mathbf{P}^2 = \mathbf{P}$ and $\mathbf{P}^\top = \mathbf{P}$.
@@ -512,8 +510,7 @@ $$
 $$
 
 with equality only when $\mathbf{s} = \mathbf{P}\mathbf{x}$. For (iii),
-$\mathbf{P}^2 = \mathbf{Q}(\mathbf{Q}^\top\mathbf{Q})\mathbf{Q}^\top =
-\mathbf{Q}\mathbf{Q}^\top = \mathbf{P}$, and
+$\mathbf{P}^2 = \mathbf{Q}(\mathbf{Q}^\top\mathbf{Q})\mathbf{Q}^\top = \mathbf{Q}\mathbf{Q}^\top = \mathbf{P}$, and
 $\mathbf{P}^\top = (\mathbf{Q}^\top)^\top\mathbf{Q}^\top = \mathbf{P}$.
 $\blacksquare$
 
@@ -747,8 +744,7 @@ we cannot judge whether an observed cosine is meaningfully large. The cleanest
 baseline is a direction chosen uniformly at random on the unit sphere, with no
 preference for any region of space.
 
-**Proposition (near-orthogonality).** Fix a unit vector $\mathbf{u} \in
-\mathbb{R}^d$ and let $\mathbf{v}$ be drawn uniformly from the unit sphere in
+**Proposition (near-orthogonality).** Fix a unit vector $\mathbf{u} \in \mathbb{R}^d$ and let $\mathbf{v}$ be drawn uniformly from the unit sphere in
 $\mathbb{R}^d$. Then $\cos\theta = \mathbf{u}\cdot\mathbf{v}$ satisfies
 
 $$

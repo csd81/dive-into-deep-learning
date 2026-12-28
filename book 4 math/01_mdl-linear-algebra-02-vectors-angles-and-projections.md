@@ -468,8 +468,7 @@ The defining equation $\mathbf{Q}^\top\mathbf{Q} = \mathbf{I}$ says that
 applying $\mathbf{Q}^\top$ *after* $\mathbf{Q}$ undoes it. For a square matrix
 $\mathbf{Q}$, it turns out that $\mathbf{Q}^\top$ also undoes $\mathbf{Q}$
 when applied *before* it, $\mathbf{Q}\mathbf{Q}^\top = \mathbf{I}$, meaning
-the rows of $\mathbf{Q}$ are orthonormal too and $\mathbf{Q}^{-1} =
-\mathbf{Q}^\top$. This is not obvious from the definition alone; it follows
+the rows of $\mathbf{Q}$ are orthonormal too and $\mathbf{Q}^{-1} = \mathbf{Q}^\top$. This is not obvious from the definition alone; it follows
 from a general theorem on square matrices that we prove in
 [Inverses](#subsec_mdl-inverses).
 
@@ -585,9 +584,7 @@ the two factors, even when $\mathbf{A}\mathbf{B} \neq \mathbf{B}\mathbf{A}$
 and even when the two products do not have the same dimensions. One immediate
 consequence will matter when we study eigenvalues: if $\mathbf{V}$ has an
 inverse $\mathbf{V}^{-1}$ ([Inverses](#subsec_mdl-inverses)), then
-$\mathrm{tr}(\mathbf{V}\mathbf{A}\mathbf{V}^{-1}) =
-\mathrm{tr}(\mathbf{A}\mathbf{V}^{-1}\mathbf{V}) =
-\mathrm{tr}(\mathbf{A})$. Because $\mathbf{V}\mathbf{A}\mathbf{V}^{-1}$
+$\mathrm{tr}(\mathbf{V}\mathbf{A}\mathbf{V}^{-1}) = \mathrm{tr}(\mathbf{A}\mathbf{V}^{-1}\mathbf{V}) = \mathrm{tr}(\mathbf{A})$. Because $\mathbf{V}\mathbf{A}\mathbf{V}^{-1}$
 represents the same linear map $\mathbf{A}$ written in a different coordinate
 system, the trace is an intrinsic property of the map rather than an artifact
 of the coordinates we chose. The determinant will turn out to share this
@@ -647,12 +644,10 @@ $$
 
 It is a subspace of $\mathbb{R}^n$: if
 $\mathbf{A}\mathbf{x} = \mathbf{A}\mathbf{y} = \mathbf{0}$, then
-$\mathbf{A}(\alpha\mathbf{x} + \beta\mathbf{y}) = \alpha\mathbf{A}\mathbf{x} +
-\beta\mathbf{A}\mathbf{y} = \mathbf{0}$. For $\mathbf{B}$, the column space is
+$\mathbf{A}(\alpha\mathbf{x} + \beta\mathbf{y}) = \alpha\mathbf{A}\mathbf{x} + \beta\mathbf{A}\mathbf{y} = \mathbf{0}$. For $\mathbf{B}$, the column space is
 the line $y = 2x$ in the output plane, and the null space is the line through
 $(1, -2)$ in the input plane. (That both live in $\mathbb{R}^2$ is just an
-accident of $\mathbf{B}$ being square; in general, $\ker\mathbf{A} \subseteq
-\mathbb{R}^n$ and $\mathrm{col}\mathbf{A} \subseteq \mathbb{R}^m$.)
+accident of $\mathbf{B}$ being square; in general, $\ker\mathbf{A} \subseteq \mathbb{R}^n$ and $\mathrm{col}\mathbf{A} \subseteq \mathbb{R}^m$.)
 
 Three general facts carry straight over from this example:
 
@@ -714,12 +709,10 @@ $$
 <a id="eq_mdl-rank-nullity" name="eq_mdl-rank-nullity"></a>
 
 **Proof.** Pick a basis $\mathbf{w}\_1, \ldots, \mathbf{w}\_k$ of
-$\ker\mathbf{A}$ and extend it to a basis $\mathbf{w}\_1, \ldots,
-\mathbf{w}\_k, \mathbf{u}\_1, \ldots, \mathbf{u}\_{n-k}$ of $\mathbb{R}^n$.
+$\ker\mathbf{A}$ and extend it to a basis $\mathbf{w}\_1, \ldots, \mathbf{w}\_k, \mathbf{u}\_1, \ldots, \mathbf{u}\_{n-k}$ of $\mathbb{R}^n$.
 (That any linearly independent list can be extended to a basis, and that all
 bases of a subspace have the same size, are standard facts we use without
-proof.) The images $\mathbf{A}\mathbf{u}\_1, \ldots,
-\mathbf{A}\mathbf{u}\_{n-k}$ span $\mathrm{col}\mathbf{A}$, because any
+proof.) The images $\mathbf{A}\mathbf{u}\_1, \ldots, \mathbf{A}\mathbf{u}\_{n-k}$ span $\mathrm{col}\mathbf{A}$, because any
 input $\mathbf{x} \in \mathbb{R}^n$ is a combination of the full basis and
 the $\mathbf{w}\_j$ vanish under $\mathbf{A}$. They are also linearly
 independent: if $\sum\_i c\_i \mathbf{A}\mathbf{u}\_i = \mathbf{0}$, then
@@ -839,8 +832,7 @@ $\mathbf{A}$ in either order yields $(ps - qr)\\,\mathbf{I}$, and dividing by
 $ps - qr$ leaves $\mathbf{I}$. The condition $ps - qr \neq 0$ cannot be
 dropped. If $ps - qr = 0$, that product is the zero matrix; multiplying both
 sides by a hypothetical inverse $\mathbf{A}^{-1}$ would force
-$\left(\matrix{s & -q\\\\ -r & p}\right) =
-\mathbf{0}$, and hence $\mathbf{A} = \mathbf{0}$, which plainly has no
+$\left(\matrix{s & -q\\\\ -r & p}\right) = \mathbf{0}$, and hence $\mathbf{A} = \mathbf{0}$, which plainly has no
 inverse. We will meet the quantity $ps - qr$ again as a signed area in
 [Area of a Parallelogram](01_mdl-linear-algebra-03-matrices-as-linear-maps.md#subsec_mdl-parallelogram-area). For our running matrix,
 $ps - qr = 3 + 2 = 5$, so
@@ -876,8 +868,7 @@ $\mathbf{A}$, the following are equivalent:
 
 **Proof.** Statements (ii) and (iii) are equivalent by fact 2 of
 [Column Space and Null Space](#subsec_mdl-column-null-space), and (iii) and (iv) are equivalent by
-rank--nullity. If $\mathbf{A}$ is invertible and $\mathbf{A}\mathbf{x} =
-\mathbf{0}$, multiplying on the left by $\mathbf{A}^{-1}$ gives
+rank--nullity. If $\mathbf{A}$ is invertible and $\mathbf{A}\mathbf{x} = \mathbf{0}$, multiplying on the left by $\mathbf{A}^{-1}$ gives
 $\mathbf{x} = \mathbf{A}^{-1}\mathbf{A}\mathbf{x} = \mathbf{0}$, so (i)
 implies (iii).
 
@@ -888,15 +879,11 @@ basis of $\mathrm{col}\mathbf{A}$ would produce $n + 1$ linearly
 independent vectors in $\mathbb{R}^n$, which is impossible. Thus every target
 vector in $\mathbb{R}^n$ is reached. By (iii) and fact 3, no two inputs map
 to the same output. We can therefore define column $j$ of a matrix
-$\mathbf{X}$ to be the unique solution of $\mathbf{A}\mathbf{x} =
-\mathbf{e}\_j$. By construction, $\mathbf{A}\mathbf{X} = \mathbf{I}$. To see
-that $\mathbf{X}$ also works on the left, take any $\mathbf{x} \in
-\mathbb{R}^n$: since
-$\mathbf{A}(\mathbf{X}\mathbf{A}\mathbf{x}) =
-(\mathbf{A}\mathbf{X})\mathbf{A}\mathbf{x} = \mathbf{A}\mathbf{x}$ and no two
+$\mathbf{X}$ to be the unique solution of $\mathbf{A}\mathbf{x} = \mathbf{e}\_j$. By construction, $\mathbf{A}\mathbf{X} = \mathbf{I}$. To see
+that $\mathbf{X}$ also works on the left, take any $\mathbf{x} \in \mathbb{R}^n$: since
+$\mathbf{A}(\mathbf{X}\mathbf{A}\mathbf{x}) = (\mathbf{A}\mathbf{X})\mathbf{A}\mathbf{x} = \mathbf{A}\mathbf{x}$ and no two
 inputs collide, we must have $\mathbf{X}\mathbf{A}\mathbf{x} = \mathbf{x}$.
-Hence $\mathbf{X}\mathbf{A} = \mathbf{I}$ as well, and $\mathbf{X} =
-\mathbf{A}^{-1}$. $\blacksquare$
+Hence $\mathbf{X}\mathbf{A} = \mathbf{I}$ as well, and $\mathbf{X} = \mathbf{A}^{-1}$. $\blacksquare$
 
 This immediately settles the claim left open in
 [Orthogonal Matrices](#subsec_mdl-orthogonal-matrices). For a square orthogonal matrix

@@ -467,10 +467,7 @@ giving the right-hand inequality of [Eq. 35.7.4](#eq_mdl-opt-saddle-point). Equa
 on the right forces $\sum\_i \lambda\_i^\star g\_i(\mathbf{x}^\star) = 0$, which
 is complementary slackness. Hence, for any $\boldsymbol{\lambda} \succeq 0$ and
 $\boldsymbol{\nu}$,
-$\mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu})
-= f(\mathbf{x}^\star) + \sum\_i \lambda\_i g\_i(\mathbf{x}^\star)
-\le f(\mathbf{x}^\star)
-= \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$,
+$\mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}, \boldsymbol{\nu}) = f(\mathbf{x}^\star) + \sum\_i \lambda\_i g\_i(\mathbf{x}^\star) \le f(\mathbf{x}^\star) = \mathcal{L}(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$,
 giving the left-hand inequality of [Eq. 35.7.4](#eq_mdl-opt-saddle-point).
 
 Conversely, if $(\mathbf{x}^\star, \boldsymbol{\lambda}^\star, \boldsymbol{\nu}^\star)$

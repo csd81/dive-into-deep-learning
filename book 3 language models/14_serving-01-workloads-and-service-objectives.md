@@ -52,7 +52,7 @@ at half, one and twice the objective scale because the knee moves with it.
 
 Arrivals are modelled as Poisson processes, whose count variance equals its
 mean, or as Gamma renewal processes, whose interarrival coefficient of
-variation $c_a = 1/\sqrt{k}$ sets burstiness ($k = 1$ is Poisson); a rescaled
+variation $c\_a = 1/\sqrt{k}$ sets burstiness ($k = 1$ is Poisson); a rescaled
 trace keeps its own burstiness. The **index of dispersion** (variance over
 mean of counts in a window) is one for Poisson, above one for bursty traffic;
 the Azure trace's ten-second counts are overdispersed beside Poisson at the
@@ -116,12 +116,12 @@ $1/(1 - \rho)$: the knee is where the queue's utilization approaches one, not
 where the GPU is busy. The formula follows from residual life (next derivation)
 and Little's law. Kingman's approximation extends the shape to non-Poisson
 arrivals: for a $G/G/1$ queue with arrival and service coefficients of
-variation $c_a$ and $c_s$,
+variation $c\_a$ and $c\_s$,
 
-$$W\_q \approx \frac{\rho}{1 - \rho}\\,\frac{c_a^2 + c_s^2}{2}\\,\mathbb{E}[S],$$
+$$W\_q \approx \frac{\rho}{1 - \rho}\\,\frac{c\_a^2 + c\_s^2}{2}\\,\mathbb{E}[S],$$
 
-which reduces to Pollaczek-Khinchine when $c_a = 1$; a Gamma stream of shape
-$k$ has $c_a^2 = 1/k$.
+which reduces to Pollaczek-Khinchine when $c\_a = 1$; a Gamma stream of shape
+$k$ has $c\_a^2 = 1/k$.
 
 A static batch of $B$ requests waits to form, serves together, and completes at
 a barrier: service time is the maximum of $B$ lengths, about
@@ -217,7 +217,7 @@ The workload cell prints mean and variance of prompt and output lengths,
 their ratio, and arrival dispersion for each clipped trace. The ratio decides
 which mechanism matters: prefill-heavy traces want chunked prefill or
 disaggregation; decode-heavy traces want continuous batching and cache
-capacity. Variances enter the queueing approximations through $c_s$ and the
+capacity. Variances enter the queueing approximations through $c\_s$ and the
 static-batch formula through $\mathbb{E}[\max\_B n]$, so heavy-tailed outputs
 worsen formation wait. The 128-token output cap keeps the opening cell short
 and comparable; a trace generating to completion would have a longer decode
@@ -267,7 +267,7 @@ $R\_e = m$; deterministic service has $\mathbb{E}[S^2] = m^2$ and
 $R\_e = m/2$. With Little's law, the number waiting has mean $\rho/(1 - \rho)$,
 so $W\_q = \rho R\_e/(1 - \rho) = \lambda \mathbb{E}[S^2]/(2(1 - \rho))$: at
 $\rho = 0.8$, exponential service gives 4 seconds and deterministic 2. Kingman's
-formula replaces $R\_e$ by $(c_a^2 + c_s^2)\mathbb{E}[S]/2$; it agrees with the
+formula replaces $R\_e$ by $(c\_a^2 + c\_s^2)\mathbb{E}[S]/2$; it agrees with the
 exact formula for exponential arrivals and service and gives the $M/D/1$ leading
 order for deterministic service.
 
@@ -314,9 +314,9 @@ seconds 60 wait, 6 seconds of mean wait, and the tail grows with the run.
 $\mathbb{E}[S^2] = 2$, so $\mathbb{E}[R\_e] = 1$ and at $\rho = 0.8$
 $W\_q = 0.8 \cdot 1/0.2 = 4$ seconds. Deterministic service has
 $\mathbb{E}[S^2] = 1$, $\mathbb{E}[R\_e] = 0.5$ and $W\_q = 2$ seconds. Kingman
-with $c_a^2 = 1$, $c_s = 0$ gives 2 seconds, matching the $M/D/1$ wait. A Gamma
-shape-2 stream ($c_a^2 = 0.5$) with deterministic service gives 1 second; a
-burstier $c_a = 2$ stream gives 8 seconds. Wait grows with arrival variability
+with $c\_a^2 = 1$, $c\_s = 0$ gives 2 seconds, matching the $M/D/1$ wait. A Gamma
+shape-2 stream ($c\_a^2 = 0.5$) with deterministic service gives 1 second; a
+burstier $c\_a = 2$ stream gives 8 seconds. Wait grows with arrival variability
 at fixed rate and utilization.
 
 **A static batch of eight.** Eight exponential services of mean one second have
@@ -435,7 +435,7 @@ is the rest of the chapter.
 | $L$ | mean number of requests in the system |
 | $R\_e$ | residual life, $\mathbb{E}[S^2]/(2 \mathbb{E}[S])$ |
 | $N$, $X$, $R$, $Z$ | clients, throughput, response time, think time; $N = X(R + Z)$ |
-| $c_a$, $c_s$ | coefficients of variation of arrivals and service |
+| $c\_a$, $c\_s$ | coefficients of variation of arrivals and service |
 | $B$, $H\_B$ | static batch size; $B$-th harmonic number |
 | $t(n)$, $B\_{\max}$ | mean service time at $n$ active requests; batch limit |
 | TTFT, TPOT | time to first token; time per output token |
@@ -467,7 +467,7 @@ wait), with magnitudes the notebook's and host's.
 - Little's law is $L = \lambda W$; $W\_q = \lambda \mathbb{E}[S^2]/(2(1 - \rho))$
   gives 4 seconds at $\rho = 0.8$ for exponential service and 2 for
   deterministic; Kingman replaces the residual-life term by
-  $(c_a^2 + c_s^2)\mathbb{E}[S]/2$.
+  $(c\_a^2 + c\_s^2)\mathbb{E}[S]/2$.
 - Static batching pays formation wait $(B - 1)/(2\lambda)$ and saturates at
   $B/\mathbb{E}[S\_B]$; the birth-death model explains the flat region and the
   batch limit's 1% load at Poisson mean 20.3 for a limit of 32 (46.9 for 64).
@@ -490,7 +490,7 @@ wait), with magnitudes the notebook's and host's.
    deterministic service halves the exponential wait.
 1. **(derive) The flat region.** Derive the flat region of the birth-death
    model and the load at which the batch limit binds 1% of the time.
-1. **(measure) Bursty arrivals.** Run Gamma arrivals with $c_a$ from 0.5 to 4,
+1. **(measure) Bursty arrivals.** Run Gamma arrivals with $c\_a$ from 0.5 to 4,
    predict the tail ordering from Kingman, and compare with measured
    percentiles.
 1. **(measure) Stall the server.** Stall two seconds mid-run and compare the
@@ -555,7 +555,7 @@ through `n_computed + c - 1`). The scheduler builds one `StepBatch` per
 iteration; `d2l.RaggedLM.forward(step)` returns one logit row per token, and
 cache writes place token $t$ in column `positions[t]` of slot `slot_ids[t]`.
 A decode row sees every key the slot holds (`key_idx <= q_pos` with
-$q\_\text{pos} = \text{kv\_len}$); a chunk of $c$ tokens after $n\_\text{computed}$
+$q\_\text{pos} = \text{kv\\_len}$); a chunk of $c$ tokens after $n\_\text{computed}$
 cached tokens has query $t$ at $n\_\text{computed} + t$ and sees the cached
 prefix plus its own chunk columns up to that position. One rule,
 `key_idx <= q_pos` with slots checked, covers both.
@@ -747,8 +747,7 @@ c \le c\_\text{free} = \frac{P}{\beta}\\,\frac{W + n\_\text{dec} L k\_{\text{KV}
 For Qwen3-0.6B in BF16, $W = 2N$, so the weight-only bound is
 $c\_\text{free} \le P/\beta - n\_\text{dec}$; with $P = 165$ TFLOP/s,
 $\beta = 1$ TB/s and $n\_\text{dec} = 16$, that is $165 - 16 = 149$. With the
-cache term at a 1,024-token context, $n\_\text{dec} L k\_{\text{KV}} = 16 \times
-1{,}024 \times 114{,}688 \approx 1.88$ GB against 1.19 GB of weights, giving
+cache term at a 1,024-token context, $n\_\text{dec} L k\_{\text{KV}} = 16 \times 1{,}024 \times 114{,}688 \approx 1.88$ GB against 1.19 GB of weights, giving
 $(W + \cdot)/(2N) \approx 2.58$ bytes per operation and
 $c\_\text{free} \approx 165 \times 2.58 - 16 \approx 410$ tokens. The cache
 term dominates when $n\_\text{dec} L k\_{\text{KV}} \gt W$: above
@@ -761,15 +760,14 @@ attention over itself, pausing every running decode row. With prompts at rate
 $\lambda$ served one at a time, the prefill (and stall) fraction is
 $\lambda t\_p$, so the tail inter-token latency gains $t\_p$ with probability
 about $\lambda t\_p$ per step and exceeds 1% when $\lambda \gt 0.01/t\_p$. For
-1,500 tokens, $t\_p \approx 2 \times 0.596 \times 10^9 \times 1{,}500/(165 \times
-10^{12}) = 10.8$ ms and the threshold is $0.01/0.0108 \approx 0.93$ prompts per
+1,500 tokens, $t\_p \approx 2 \times 0.596 \times 10^9 \times 1{,}500/(165 \times 10^{12}) = 10.8$ ms and the threshold is $0.01/0.0108 \approx 0.93$ prompts per
 second. Chunking replaces $t\_p(n)$ with the per-step pause $t\_p(c)$, nearly
 zero at or below $c\_\text{free}$.
 
 ### The Ragged Mask and Rotary Positions <a id="cb-mask" name="cb-mask"></a>
 
 The mask is built from absolute query and key positions. A decode row in slot
-$s$ at $p = \text{kv\_len}$ sees cached columns $0, \dots, p - 1$ and its own
+$s$ at $p = \text{kv\\_len}$ sees cached columns $0, \dots, p - 1$ and its own
 key at $p$: $j \le p$. A chunk of $c$ tokens starting at $n\_\text{computed}$
 has query $t$ at $q\_\text{pos} = n\_\text{computed} + t$ and sees cached
 columns $0, \dots, n\_\text{computed} - 1$ plus chunk columns through
@@ -808,8 +806,7 @@ utilization rises toward one.
 **Two budgets for one prompt.** With 40 decoding requests and a 1,500-token
 prompt, a budget of 512 leaves $512 - 40 = 472$ chunk tokens, so the prompt
 needs $\lceil 1{,}500/472 \rceil = 4$ steps. At an average context of 512, the
-memory term is $(1.19\\,\text{GB} + 40 \times 512 \times 114{,}688\\,\text{bytes})/1\\,\text{TB/s}
-\approx 3.54$ ms per step, and the chunk compute is
+memory term is $(1.19\\,\text{GB} + 40 \times 512 \times 114{,}688\\,\text{bytes})/1\\,\text{TB/s} \approx 3.54$ ms per step, and the chunk compute is
 $2N(40 + 472)/P \approx 3.7$ ms — at the $c\_\text{free}$ knee. Four steps give
 a TTFT lower bound of about 14 ms. A budget of 64 leaves 24 chunk tokens, so
 the prompt needs $\lceil 1{,}500/24 \rceil = 63$ steps at the memory-bound
@@ -1017,7 +1014,7 @@ stated where measurement agrees.
    with cache-read and attention terms at $n\_\text{dec} = 16$, $L = 1{,}024$;
    state where the cache term dominates.
 1. **(derive) Progress under the budget.** Show every prompt finishes prefill
-   within $\lceil n/(\text{token\_budget} - \text{max\_num\_seqs}) \rceil$ steps
+   within $\lceil n/(\text{token\\_budget} - \text{max\\_num\\_seqs}) \rceil$ steps
    and no decode starves; say what breaks when `max_num_seqs` equals the budget.
 1. **(measure) The budget sweep at 0.9 saturation.** Predict the inter-token
    knee from fitted $c\_\text{free}$, then compare with the curve.
@@ -1077,7 +1074,7 @@ about five times as many concurrent sequences at 8 GiB.
 ### Blocks and Block Tables <a id="paged-tables" name="paged-tables"></a>
 
 A **block** is a run of $B$ token positions. The pool is one key tensor and one
-value tensor per layer, shape $[\text{num\_blocks}, B, H\_{kv}, d\_h]$; block
+value tensor per layer, shape $[\text{num\\_blocks}, B, H\_{kv}, d\_h]$; block
 $b$'s key for token offset $o$ is `pool[b, o]`, and adjacent blocks need not
 belong to the same sequence. Each sequence's **block table** maps logical
 blocks to physical blocks:
@@ -1090,8 +1087,7 @@ $\lceil \ell / B \rceil$ table entries, the last pointing at a partial block;
 logical order is recovered on read, and online softmax makes physical order
 irrelevant.
 
-Cache bytes are unchanged. For Qwen3-0.6B, $k\_{\text{KV}} = 2 L H\_{kv} d\_h e
-= 2 \times 28 \times 8 \times 128 \times 2 = 114{,}688$ bytes (112 KiB), so a
+Cache bytes are unchanged. For Qwen3-0.6B, $k\_{\text{KV}} = 2 L H\_{kv} d\_h e = 2 \times 28 \times 8 \times 128 \times 2 = 114{,}688$ bytes (112 KiB), so a
 $B = 16$ block is 1,835,008 bytes (1.75 MiB across 28 layers, 64 KiB per
 layer). Qwen3-30B-A3B (48 layers, four KV heads) has
 $k\_{\text{KV}} = 2 \times 48 \times 4 \times 128 \times 2 = 98{,}304$ bytes
@@ -1135,8 +1131,7 @@ appending into it. `evict` frees a block only when its count reaches zero.
 
 The paged read is the decode kernel of
 [Decode Attention Kernels](13_inference-01-a-fast-decoder-on-one-gpu.md#sec_lm_decode_kernels)
-with one indirection. The kernel walks logical positions $t = 0, \dots,
-\text{kv\_len} - 1$, computes `physical = table[row, t // B]` and
+with one indirection. The kernel walks logical positions $t = 0, \dots, \text{kv\\_len} - 1$, computes `physical = table[row, t // B]` and
 `offset = t % B`, and loads `pool[physical, offset]`, one block of $B$ tokens
 at a time. `d2l.paged_decode_attention` implements it with block size a
 parameter (default 16) and is the kernel behind `PagedKV`'s `view`;
@@ -1181,7 +1176,7 @@ sharing. For $P = 70$, $B = 16$, $r = 6$, $T = 20$, $n = 3$: the formula gives
 $4 + 3 \times 2 = 10$ blocks with two partial copies against
 $3 \times 6 = 18$ without; at 1.75 MiB a block, 17.5 MiB against 31.5 MiB.
 
-Beam search repeats the fork per step: a width-$w$ beam expanding $p$ parents
+Beam search repeats the fork per step: a width-<span></span>$w$ beam expanding $p$ parents
 needs at most $w - p$ partial copies, since each parent continues in place once.
 `truncate` serves rollback for a speculative verifier; abandoned fork branches
 free through the same path, and `adopt_prefix` installs shared blocks.
@@ -1304,8 +1299,7 @@ MiB a block that is 17.5 MiB against 31.5 MiB.
 **The concurrency factor for 64 requests.** With maximum 4,096 and mean 500,
 the reservation store has 64 slots and the paged store carries $G = 8.1$ times
 as many. The opening cell's 2,560-token slots give 29 slots and
-$G = 2{,}560/507.5 = 5.04$. If the mean length were 250, $G = 2{,}560/257.5 =
-9.94$: the gain is largest at short mean lengths. Equal lengths of 500
+$G = 2{,}560/507.5 = 5.04$. If the mean length were 250, $G = 2{,}560/257.5 = 9.94$: the gain is largest at short mean lengths. Equal lengths of 500
 ($500 \bmod 16 = 4$) waste 12 tokens, above the 7.5 band, explained by the
 residue distribution.
 
@@ -1384,7 +1378,7 @@ tier and tenant objective.
    referenced never both; references equal table entries; table length
    $\lceil \ell/B \rceil$; shared blocks never written in place; freeing all
    returns every block once. 20,000 random operations at two seeds.
-2. **Test divergence in a shared partial block**: fork non-multiple-of-$B$
+2. **Test divergence in a shared partial block**: fork non-multiple-of-<span></span>$B$
    prompts, append from each child, check others' tokens unchanged.
 3. **Separate table and pool from the kernel**: `view` returns table and pool;
    check blocks in table order against gather-then-attention in float32
@@ -1417,7 +1411,7 @@ random operations. The paged read is the decode kernel with table lookup inside
 the key loop, 3.2% slower at $B = 16$ and 19% at $B = 1$, with gather-then-
 attention kept as oracle; vAttention is the virtual-memory alternative.
 Copy-on-write forks use $\lfloor P/B \rfloor + n\lceil (T + r)/B \rceil$ blocks
-with $n - 1$ partial copies (10 against 18 in the 70-token case); width-$w$
+with $n - 1$ partial copies (10 against 18 in the 70-token case); width-<span></span>$w$
 beam uses at most $w - p$ copies per step. Uniform residues give waste
 $(B - 1)/2$ and concurrency factor
 $G(B) = L\_\text{max}/(\bar\ell + (B - 1)/2)$ — 8.1 for the 64-request example,
@@ -1439,7 +1433,7 @@ concurrency at equal bytes, matching predicted waste and exact fork counts.
 | $g$ | per-block kernel and gather cost in bytes |
 | $n$, $T$, $P$ | forked samples; generated tokens per sample; prompt length |
 | $w$, $p$ | beam width; distinct parent beams in a step |
-| $I1$–$I5$ | the allocator's five invariants |
+| $I1$–<span></span>$I5$ | the allocator's five invariants |
 
 ### Reading the Section's Claims <a id="paged-reading" name="paged-reading"></a>
 
@@ -1470,7 +1464,7 @@ where measurement agrees.
   gather is reported separately; vAttention uses hardware page tables.
 - Copy-on-write forks from $P = qB + r$ into $n$ samples of $T$ tokens use
   $\lfloor P/B \rfloor + n\lceil (T + r)/B \rceil$ blocks with $n - 1$ partial
-  copies (10 against 18 for the worked case); width-$w$ beam uses at most
+  copies (10 against 18 for the worked case); width-<span></span>$w$ beam uses at most
   $w - p$ copies per step; `truncate` rolls back and `copy_slot` swaps tables.
 - Uniform residues give waste $(B - 1)/2$ (variance $(B^2 - 1)/12$; 7.5 at
   $B = 16$) and $G(B)$: 8.1 for the 64-request example, 5.04 for the 8 GiB
@@ -1708,8 +1702,7 @@ whether measured hits equal the oracle. The model is Qwen3-0.6B; the engine is
 `RaggedLM` over `PagedKV` at $B = 16$ with the chunked scheduler. Workloads
 are the 16-times-downscaled Mooncake conversation excerpt (one 512-token block
 id mapped to one 32-token page, preserving reuse structure), the Mooncake
-tool-and-agent excerpt, and a synthetic Zipf set with $K$ in $\lbrace 1, 8, 64
-\rbrace$ system prompts of 512 tokens with unique suffixes.
+tool-and-agent excerpt, and a synthetic Zipf set with $K$ in $\lbrace 1, 8, 64 \rbrace$ system prompts of 512 tokens with unique suffixes.
 
 The opening cell runs the shared-system-prompt trace cache off and on and
 counts recomputed tokens: 512 per request off; 496-token hits and one
@@ -1747,10 +1740,9 @@ unequal.
 For Zipf(1) popularity $p\_i \propto 1/i$, $\lambda\_i = \lambda p\_i$; writing
 $A = \lambda T\_C / H\_K$ with $H\_K = \sum\_{i=1}^K 1/i$ gives
 $\sum\_{i=1}^K (1 - e^{-A/i}) = C$ solved once for $A$, and request-weighted
-hit probability $\sum\_i p\_i h\_i$. With one item and $C = 1$, $T_C$ is
-infinite and $h = 1$. With $K$ equal-rate items, $T_C = -(K/\lambda)\ln(1 -
-C/K)$ and $h = C/K$; for $K = 64$, $C = 8$, $T_C = 8.54/\lambda$ and
-$h = 0.125$. For Zipf(1) at $C = 8$, $T_C = 10.61/\lambda$; hot items sit far
+hit probability $\sum\_i p\_i h\_i$. With one item and $C = 1$, $T\_C$ is
+infinite and $h = 1$. With $K$ equal-rate items, $T\_C = -(K/\lambda)\ln(1 - C/K)$ and $h = C/K$; for $K = 64$, $C = 8$, $T\_C = 8.54/\lambda$ and
+$h = 0.125$. For Zipf(1) at $C = 8$, $T\_C = 10.61/\lambda$; hot items sit far
 above $C/K$ and cold items far below.
 
 The serving effect follows from hit length: a prompt of $n$ tokens matching $h$
@@ -1816,7 +1808,7 @@ seeds) and three live capacity points (three seeds), with points outside a
 15%-widened band flagged. Longest-prefix-match reports maximum wait beside hit
 rate; the aging parameter is an exercise. Fork block counts are exact against
 the formula; shared-prefix attention reports step time and bytes at $n$ in
-$\lbrace 1, 8, 32 \rbrace$ against the one-prefix-plus-$n$-suffix ledger.
+$\lbrace 1, 8, 32 \rbrace$ against the one-prefix-plus-<span></span>$n$-suffix ledger.
 Artifacts are `lm-prefix-cache-t1`, `lm-mooncake-down16-blocks` and vLLM
 prefix-cache counters; cache keys include model, adapter, dtype and salt.
 
@@ -1896,7 +1888,7 @@ raises hit rate over first come first served at a measured maximum-wait cost.
 Multi-turn chat, agent loops and parallel samples share most; the shared-prefix
 kernel reads the prefix once for $n$ rows (176 MB against 587 MB at $n = 8$,
 $P = 512$, $T = 128$). The oracle is exact at unbounded capacity; Che gives
-$h\_i = 1 - e^{-\lambda\_i T_C}$ with $\sum\_i(1 - e^{-\lambda\_i T_C}) = C$
+$h\_i = 1 - e^{-\lambda\_i T\_C}$ with $\sum\_i(1 - e^{-\lambda\_i T\_C}) = C$
 (0.404 request-weighted hit probability for the 64-prompt Zipf set at capacity
 8), and the first-order saving is $t\_p(n) - t\_p(n - \text{hit})$. The opening
 cell's 512-token prompt falls from 512 recomputed tokens per request to 16 when
@@ -1911,7 +1903,7 @@ next section's store and routing problem.
 | $n$, $P$, $T$, $r$, $q$ | prompt length; shared prefix length; suffix length; $P \bmod B$; $\lfloor P/B \rfloor$ |
 | $h$, $\text{hit}$ | matched prefix tokens |
 | $K$, $C$ | number of cached items/prompts; cache capacity in items |
-| $\lambda\_i$, $p\_i$ | request rate of item $i$; request probability $p\_i = \lambda\_i/\sum_j \lambda\_j$ |
+| $\lambda\_i$, $p\_i$ | request rate of item $i$; request probability $p\_i = \lambda\_i/\sum\_j \lambda\_j$ |
 | $T\_C$ | Che's characteristic time solving $\sum\_i(1 - e^{-\lambda\_i T\_C}) = C$ |
 | $h\_i$ | hit probability of item $i$, $1 - e^{-\lambda\_i T\_C}$ |
 | $t\_p(n)$ | prefill time of an $n$-token prompt in the ragged step |
@@ -1952,8 +1944,8 @@ measurement.
   ($P k\_{\text{KV}} + n T k\_{\text{KV}}$ against $n(P + T)k\_{\text{KV}}$:
   176 MB against 587 MB at $n = 8$, $P = 512$, $T = 128$).
 - The oracle is exact at unbounded capacity; Che gives
-  $h\_i = 1 - e^{-\lambda\_i T_C}$ with
-  $\sum\_i(1 - e^{-\lambda\_i T_C}) = C$; the Zipf(1) 64-prompt capacity-8
+  $h\_i = 1 - e^{-\lambda\_i T\_C}$ with
+  $\sum\_i(1 - e^{-\lambda\_i T\_C}) = C$; the Zipf(1) 64-prompt capacity-8
   case has $A = 2.237$ and hit probability 0.404; the first-order TTFT saving
   is $t\_p(n) - t\_p(n - \text{hit})$.
 - The opening cell's 512-token prompt falls from 512 recomputed tokens per

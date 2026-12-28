@@ -4591,11 +4591,9 @@ about a third more tokens to reach the loss of NVFP4
 #### Hadamard Rotation <a id="hadamard-rotation" name="hadamard-rotation"></a>
 
 If an outlier does the damage, why not remove it before the cast? A rotation
-can. Let $\mathbf{H}$ be an orthogonal matrix, $\mathbf{H}\mathbf{H}^\top =
-\mathbf{I}$. A matrix product does not change when both operands are rotated
+can. Let $\mathbf{H}$ be an orthogonal matrix, $\mathbf{H}\mathbf{H}^\top = \mathbf{I}$. A matrix product does not change when both operands are rotated
 along the dimension that the product sums over, since
-$(\mathbf{A}\mathbf{H})(\mathbf{B}\mathbf{H})^\top =
-\mathbf{A}\mathbf{B}^\top$. And a rotation that mixes all coordinates
+$(\mathbf{A}\mathbf{H})(\mathbf{B}\mathbf{H})^\top = \mathbf{A}\mathbf{B}^\top$. And a rotation that mixes all coordinates
 equally spreads one large entry over all of them. The *Hadamard matrix* of
 size $n$, whose entries are all $\pm 1/\sqrt{n}$, is such a rotation, and
 apart from the factor $1/\sqrt{n}$ applying it takes additions and

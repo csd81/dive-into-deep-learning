@@ -1108,16 +1108,14 @@ $$
 **Proof.** By linearity of expectation, the stated mean and covariance hold
 for any distribution with finite second moments:
 $\mathbb{E}[(\mathbf A\mathbf x-\mathbf A\boldsymbol\mu)(\mathbf A\mathbf x-\mathbf A\boldsymbol\mu)^\top]$
-equals $\mathbf A\\,\mathbb{E}[(\mathbf x-\boldsymbol\mu)(\mathbf x-\boldsymbol\mu)^\top]\\,\mathbf A^\top
-=\mathbf A\boldsymbol\Sigma\mathbf A^\top$. It remains only to check that the
+equals $\mathbf A\\,\mathbb{E}[(\mathbf x-\boldsymbol\mu)(\mathbf x-\boldsymbol\mu)^\top]\\,\mathbf A^\top =\mathbf A\boldsymbol\Sigma\mathbf A^\top$. It remains only to check that the
 transformed density is Gaussian. By the change-of-variables formula of
 [Section 36.2](04_mdl-probability-statistics-02-joint-distributions-and-transformations.md#sec_mdl-joint-distributions), the density of
 $\mathbf y=\mathbf A\mathbf x+\mathbf b$ is
 $p\_{\mathbf y}(\mathbf y)=p\_{\mathbf x}(\mathbf A^{-1}(\mathbf y-\mathbf b))/|\det\mathbf A|$.
 Setting $\mathbf c=\mathbf y-\mathbf A\boldsymbol\mu-\mathbf b$, the exponent
 rewrites as
-$-\tfrac12\mathbf c^\top\mathbf A^{-\top}\boldsymbol\Sigma^{-1}\mathbf A^{-1}\mathbf c
-=-\tfrac12\mathbf c^\top(\mathbf A\boldsymbol\Sigma\mathbf A^\top)^{-1}\mathbf c$,
+$-\tfrac12\mathbf c^\top\mathbf A^{-\top}\boldsymbol\Sigma^{-1}\mathbf A^{-1}\mathbf c =-\tfrac12\mathbf c^\top(\mathbf A\boldsymbol\Sigma\mathbf A^\top)^{-1}\mathbf c$,
 while the normalizing factor satisfies
 $|\det\mathbf A|\\,|\boldsymbol\Sigma|^{1/2}=|\mathbf A\boldsymbol\Sigma\mathbf A^\top|^{1/2}$.
 Thus $p\_{\mathbf y}$ is the Gaussian density with the claimed mean and

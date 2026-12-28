@@ -743,7 +743,7 @@ is $-\eta\\,(\mathbf{g}\_t + \lambda\mathbf{w}\_t)/(\sqrt{\hat{\mathbf{v}}\_t} +
 the per-step shrinkage of coordinate $i$ becomes
 
 $$
-\textrm{coupled ($\ell\_2$ through Adam):}\quad
+\textrm{coupled (}\ell\_2\textrm{ through Adam):}\quad
 \frac{\eta\\,\lambda}{\sqrt{\hat{v}\_{t,i}} + \epsilon}\\; w\_{t,i}
 \qquad \textrm{versus} \qquad
 \textrm{decoupled:}\quad \eta\\,\lambda\\, w\_{t,i} .

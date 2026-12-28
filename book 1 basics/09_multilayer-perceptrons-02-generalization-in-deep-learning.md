@@ -332,17 +332,13 @@ Overparameterized neural networks can memorize completely random labels while ge
 
 1. [code] **Weight decay at the threshold.** Replace the minimum-norm fit of
    the double-descent experiment by the ridge solution
-   $\mathbf{W}^{(2)} = (\frac{1}{n}\mathbf{H}^\top\mathbf{H} + \lambda
-   \mathbf{I})^{-1}\frac{1}{n}\mathbf{H}^\top\mathbf{Y}$ of
+   $\mathbf{W}^{(2)} = (\frac{1}{n}\mathbf{H}^\top\mathbf{H} + \lambda \mathbf{I})^{-1}\frac{1}{n}\mathbf{H}^\top\mathbf{Y}$ of
    [Section 2.7](07_linear-regression-02-generalization.md#sec_weight_decay), which, as there, averages the squared error
    over the $n$ examples.
-    1. Plot the test error against the width for $\lambda \in \\{10^{-5},
-       10^{-3}, 10^{-1}\\}$. What happens to the peak at $h = n$?
+    1. Plot the test error against the width for $\lambda \in \\{10^{-5}, 10^{-3}, 10^{-1}\\}$. What happens to the peak at $h = n$?
     1. Show that the ridge solution approaches the minimum-norm solution as
        $\lambda \to 0$ for $h \gt  n$. Hint: write
-       $(\frac{1}{n}\mathbf{H}^\top\mathbf{H} + \lambda
-       \mathbf{I})^{-1}\frac{1}{n}\mathbf{H}^\top =
-       \mathbf{H}^\top(\mathbf{H}\mathbf{H}^\top + n\lambda \mathbf{I})^{-1}$.
+       $(\frac{1}{n}\mathbf{H}^\top\mathbf{H} + \lambda \mathbf{I})^{-1}\frac{1}{n}\mathbf{H}^\top = \mathbf{H}^\top(\mathbf{H}\mathbf{H}^\top + n\lambda \mathbf{I})^{-1}$.
     1. For each width, choose $\lambda$ on the 1,000 validation images. Does
        the curve of the tuned model still descend twice?
 1. <a id="ex_generalization-deep-early-stopping-ridge" name="ex_generalization-deep-early-stopping-ridge"></a>**Early stopping and weight decay.** ● Early stopping limits the number

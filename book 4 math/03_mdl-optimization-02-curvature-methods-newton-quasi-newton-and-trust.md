@@ -1268,7 +1268,7 @@ flat at the minimizer. The quadratic $x^2$, by contrast, has constant curvature
 $f''(x) = 2$ at every point.
 
 Strong convexity turns this observation into a quantitative bound. For
-$\mu \gt  0$, a function $f$ is **$\mu$-strongly convex** if subtracting a
+$\mu \gt  0$, a function $f$ is **<span></span>$\mu$-strongly convex** if subtracting a
 quadratic of curvature $\mu$ leaves a convex function—that is, if
 $h(\mathbf{x}) = f(\mathbf{x}) - \tfrac{\mu}{2}\\|\mathbf{x}\\|^2$ is convex.
 When $f$ is differentiable, applying the first-order condition to $h$ (whose
@@ -1304,7 +1304,7 @@ decay does not just shrink parameters; it guarantees strong convexity.
 <a id="fig_mdl-opt-convexity-hierarchy" name="fig_mdl-opt-convexity-hierarchy"></a>
 
 Strong convexity is the natural counterpart to smoothness. Recall from
-[Descent Directions and Smoothness](03_mdl-optimization-01-notation.md#subsec_mdl-gd-smoothness) that $f$ is **$L$-smooth** when its gradient
+[Descent Directions and Smoothness](03_mdl-optimization-01-notation.md#subsec_mdl-gd-smoothness) that $f$ is **<span></span>$L$-smooth** when its gradient
 is $L$-Lipschitz,
 $\\|\nabla f(\mathbf{x}) - \nabla f(\mathbf{y})\\| \le L\\|\mathbf{x} - \mathbf{y}\\|$;
 for a convex twice-differentiable function, this means

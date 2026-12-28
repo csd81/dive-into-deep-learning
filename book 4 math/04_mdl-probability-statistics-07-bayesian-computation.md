@@ -1466,8 +1466,7 @@ unnormalized distributions.
        the chain do after it reaches a state whose weight is far larger than
        the weights of typical proposals?
     1. Barker's rule accepts a symmetric proposal with probability
-       $\widetilde p(\boldsymbol\theta')/(\widetilde
-       p(\boldsymbol\theta)+\widetilde p(\boldsymbol\theta'))$. Show that it
+       $\widetilde p(\boldsymbol\theta')/(\widetilde p(\boldsymbol\theta)+\widetilde p(\boldsymbol\theta'))$. Show that it
        satisfies detailed balance. Write its transition matrix for the
        two-state chain of the text, and show that the Metropolis chain moves
        more often from both states. For a two-state chain the autocorrelation
@@ -1683,10 +1682,7 @@ unnormalized distributions.
 
 1. <a id="ex_mdl-bayesian-computation-mala" name="ex_mdl-bayesian-computation-mala"></a>[code] **Langevin proposals.** ●● The Metropolis-adjusted Langevin
    algorithm proposes
-   $\boldsymbol\theta'=\boldsymbol\theta+\tfrac{\epsilon^2}{2}\mathbf
-   C\nabla\log\widetilde p(\boldsymbol\theta)+\epsilon\\,\mathbf
-   C^{1/2}\boldsymbol\xi$ with $\boldsymbol\xi\sim\mathcal N(\mathbf
-   0,\mathbf I)$ and a preconditioner $\mathbf C$; take $\mathbf C$ to be the
+   $\boldsymbol\theta'=\boldsymbol\theta+\tfrac{\epsilon^2}{2}\mathbf C\nabla\log\widetilde p(\boldsymbol\theta)+\epsilon\\,\mathbf C^{1/2}\boldsymbol\xi$ with $\boldsymbol\xi\sim\mathcal N(\mathbf 0,\mathbf I)$ and a preconditioner $\mathbf C$; take $\mathbf C$ to be the
    Laplace covariance $\mathbf H^{-1}$ and $\mathbf C^{1/2}$ its Cholesky
    factor.
     1. Write down the proposal density

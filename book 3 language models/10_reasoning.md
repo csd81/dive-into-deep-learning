@@ -1191,7 +1191,7 @@ Checks: the four-step chain, the 2,000-labeling stub, the causal check to $10^{-
 - A Monte Carlo-trained PRM learns the value under the labeling generator, not step correctness; calibration direction is a prediction: under-estimate on a stronger generator, over-estimate on a weaker.
 - Value is a martingale along prefixes, increments $\Delta\_j$ uncorrelated, $\mathrm{Var}(R) = \sum\_j \mathbb{E}[\Delta\_j^2]$; local credit has the same expected gradient as the outcome weight and value baseline (ORM-to-local ratios 1.53, 1.12, 0.84, 0.64).
 - AUROC measures ranking and ECE calibration; the notebook trains ORM, PRM-hard and PRM-soft, reranks with minimum, product and last, compares against random, majority and oracle; the claim is the process gain at best-of-16 on the training generator and its drop on the other two, under a paired interval and three-seed sign test.
-- A verifier's score supports ranking (AUROC, the Mann–Whitney probability a correct candidate outscores an incorrect one) and thresholding (ECE); selection interpolates between random ($p$) and oracle pass@$n$, $1 - (1 - p)^n$.
+- A verifier's score supports ranking (AUROC, the Mann–Whitney probability a correct candidate outscores an incorrect one) and thresholding (ECE); selection interpolates between random ($p$) and oracle pass@<span></span>$n$, $1 - (1 - p)^n$.
 - An ORM reads the final position with a cross-entropy head on the verifier's label; it inherits label noise, learns length, format and position biases, and cannot localize a step.
 - Soft label unbiased, hard bias $b\_K(V) = (1 - V)[1 - (1 - V)^{K-1}]$, largest at $V^\ast\_K = 1 - K^{-1/(K-1)}$ (0.650 at K = 8); hard error is bias, soft error variance.
 - Minimum blames the worst step, product penalizes long solutions and under independence weights step k's failure by $q\_k^{k-1}$, last is the ORM's score; they can select different candidates.
@@ -1477,7 +1477,7 @@ The claim: majority saturates below pass@k, with intervals per n from a clustere
 
 ### Summary <a id="summary-5" name="summary-5"></a>
 
-- A selector maps the N samples to one answer: single sample, plurality majority over answer classes, weighted vote, best-of-$n$ with the ORM, PRM or generative verifier, or the oracle pass@$n$ (a diagnostic, never deployable); comparisons are paired on the same pool, and verifier tokens are charged.
+- A selector maps the N samples to one answer: single sample, plurality majority over answer classes, weighted vote, best-of-<span></span>$n$ with the ORM, PRM or generative verifier, or the oracle pass@<span></span>$n$ (a diagnostic, never deployable); comparisons are paired on the same pool, and verifier tokens are charged.
 - For independent samples the vote's limit is the largest class: the binary tail is $3p^2 - 2p^3$ at N = 3, $\Phi(2\delta\sqrt{N})$ near p = 1/2, and Chernoff decay $(2\sqrt{p(1-p)})^N$; ties decay as $N^{-1/2}$.
 - Under the Beta model samples share $\rho = 1/(a + b + 1)$, variance inflates by $1 + (N-1)\rho$, effective sample count tends to $a + b + 1$, and the majority limit is $\Pr[p \gt 1/2]$ (0.75 for Beta(2, 1), 0.3125 for Beta(2, 3)).
 - Coverage is $1 - (b)\_N/(a+b)\_N$, a power law with exponent a: Beta(0.3, 2) climbs 0.1304, 0.4415, 0.7084, 0.8532 at N = 1, 10, 100, 1000; halving the uncovered fraction multiplies N by $2^{1/a}$.

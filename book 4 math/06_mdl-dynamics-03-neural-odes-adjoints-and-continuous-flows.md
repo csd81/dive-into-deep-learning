@@ -937,10 +937,7 @@ $$
 
 <a id="eq_mdl-ode-hutchinson" name="eq_mdl-ode-hutchinson"></a>
 
-**Proof.** $\mathbb{E}[\boldsymbol\epsilon^\top \mathbf M\boldsymbol\epsilon]
-=\mathbb{E}[\mathrm{tr}(\mathbf M\boldsymbol\epsilon\boldsymbol\epsilon^\top)]
-=\mathrm{tr}(\mathbf M\\,\mathbb{E}[\boldsymbol\epsilon\boldsymbol\epsilon^\top])
-=\mathrm{tr}(\mathbf M)$, by the cyclic property of the trace and its
+**Proof.** $\mathbb{E}[\boldsymbol\epsilon^\top \mathbf M\boldsymbol\epsilon] =\mathbb{E}[\mathrm{tr}(\mathbf M\boldsymbol\epsilon\boldsymbol\epsilon^\top)] =\mathrm{tr}(\mathbf M\\,\mathbb{E}[\boldsymbol\epsilon\boldsymbol\epsilon^\top]) =\mathrm{tr}(\mathbf M)$, by the cyclic property of the trace and its
 linearity, which lets it commute with the expectation. $\blacksquare$
 
 The estimator touches $\mathbf J$ only through $\boldsymbol\epsilon^\top \mathbf J$, one

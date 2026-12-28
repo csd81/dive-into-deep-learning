@@ -245,8 +245,7 @@ about 0.14 s at half A100 peak. Over NVLink the transfer is under a millisecond
 — hidden apart from $\tau\_x$ (under 20 µs at 450 GB/s, 48 layers). Over
 100 Gb/s (12.5 GB/s) it is 32.2 ms, below 140 ms prefill, hidden. Over 10 Gb/s
 (1.25 GB/s) it is 322 ms, above prefill by 182 ms, exposed by about 0.18 s plus
-$\tau\_x = 6.7$ ms. The threshold $\beta^\ast = k\_{\text{KV}} P\_{\text{eff}}
-/(2N)$ sorts them without computing each case.
+$\tau\_x = 6.7$ ms. The threshold $\beta^\ast = k\_{\text{KV}} P\_{\text{eff}} /(2N)$ sorts them without computing each case.
 
 The fluid model's limits follow: in the compute-bound limit
 $\lambda\_{\text{col}} \ge \lambda\_{\text{dis}}$ for every split because total
@@ -280,7 +279,7 @@ duplicated weights and transfer. The boundary is a curve rather than a line:
 a code trace at a loose objective ties or favors colocation, while a
 conversation trace at a tight objective can favor disaggregation if prompts are
 long enough. A layout decision places the trace's $(n\_{\text{in}}/m$,
-objective$)$ point on the map and picks its side.
+objective<span></span>$)$ point on the map and picks its side.
 
 ### Worked Cases: A 4,096-Token Prompt over Three Links and the Hand-Off <a id="pd-worked" name="pd-worked"></a>
 
@@ -398,8 +397,7 @@ caches.
    objective with long prompts.
 2. **Compute capacities and split**: colocated
    $\lambda\_{\text{col}} = b^\ast/(m t\_s(b^\ast, b^\ast n\_{\text{in}}/m))$,
-   disaggregated $\min(n\_p \rho\_{\max}/\tau\_p,\\;
-   n\_d b\_d/(m t\_{\text{dec}}(b\_d)))$ over integer splits, goodput per GPU
+   disaggregated $\min(n\_p \rho\_{\max}/\tau\_p,\\; n\_d b\_d/(m t\_{\text{dec}}(b\_d)))$ over integer splits, goodput per GPU
    $\lambda/8$; choose the split maximizing the minimum and compute
    $n\_p/n\_d = \tau\_p b\_d/(\rho\_{\max} m t\_{\text{dec}}(b\_d))$.
 3. **Price transfer**: $T\_x = n k\_{\text{KV}}/\beta\_{\text{link}}$ against
@@ -434,8 +432,7 @@ caches.
 Prefill is compute-bound and wants a high tensor degree; decode is bandwidth-
 and capacity-bound and wants cache and large batch; in a colocated engine
 prompt chunks lengthen decode steps, so disaggregation gives each phase its own
-pool and objective. The price is moving the cache: $T\_x = n k\_{\text{KV}}/
-\beta\_{\text{link}}$ against $T\_{\text{pre}} = 2 N n/P\_{\text{eff}}$,
+pool and objective. The price is moving the cache: $T\_x = n k\_{\text{KV}}/ \beta\_{\text{link}}$ against $T\_{\text{pre}} = 2 N n/P\_{\text{eff}}$,
 hidden by layer-wise pipelining when
 $\beta\_{\text{link}} \ge k\_{\text{KV}} P\_{\text{eff}}/(2N)$, with exposed
 time $\tau\_x + \max(0, T\_x - T\_{\text{pre}})$ and $\tau\_x = T\_x/L$. For
@@ -509,8 +506,7 @@ NIXL and engine disaggregated-prefill modes — are stated with the measurement.
   `add(req, prefilled=True)` are hooks; measure under load.
 - Fluid model: colocated
   $\lambda\_{\text{col}} = b^\ast/(m t\_s(b^\ast, b^\ast n\_{\text{in}}/m))$;
-  disaggregated $\min(n\_p \rho\_{\max}/\tau\_p,\\;
-  n\_d b\_d/(m t\_{\text{dec}}(b\_d)))$ over splits, goodput $\lambda/8$; ratio
+  disaggregated $\min(n\_p \rho\_{\max}/\tau\_p,\\; n\_d b\_d/(m t\_{\text{dec}}(b\_d)))$ over splits, goodput $\lambda/8$; ratio
   $n\_p/n\_d = \tau\_p b\_d/(\rho\_{\max} m t\_{\text{dec}}(b\_d))$. The
   compute-bound limit favors colocation; tight TPOT with long prompts favors
   disaggregation.
@@ -765,8 +761,7 @@ seven projections, the adapter-to-base ratio is
 $$\frac{\text{adapter bytes}}{\text{base bytes}} = 0.0229\\,A\_{\text{dist}}$$
 
 for grouped at Qwen3-0.6B's seven projections and $r = 16$ (the 0.0229 is
-$\sum\_{\text{proj}} r(d\_{\text{in}} + d\_{\text{out}})/(d\_{\text{in}}
-d\_{\text{out}})$, BF16's factor two cancelling); the same constant multiplies
+$\sum\_{\text{proj}} r(d\_{\text{in}} + d\_{\text{out}})/(d\_{\text{in}} d\_{\text{out}})$, BF16's factor two cancelling); the same constant multiplies
 $N$ for dense and $T$ for gathered. Grouped overhead doubles the step's weight
 bytes at $A\_{\text{dist}} = 1/0.0229 \approx 44$; dense doubles at
 $N \approx 44$; gathered doubles at $T \approx 44$ tokens regardless of adapter
@@ -806,8 +801,7 @@ pad only inside the kernel's temporary stack.
 
 **Ranking the three modes at $T = 32$, $A\_{\text{dist}} = 4$, $N = 16$.**
 Adapter bytes relative to the base pass: grouped $0.0229 \times 4 = 0.0916$
-(9.2%), dense $0.0229 \times 16 = 0.366$ (36.6%), gathered $0.0229 \times 32 =
-0.733$ (73.3%), serial merging about four weight passes. Ranked by bytes:
+(9.2%), dense $0.0229 \times 16 = 0.366$ (36.6%), gathered $0.0229 \times 32 = 0.733$ (73.3%), serial merging about four weight passes. Ranked by bytes:
 grouped, dense, gathered, serial. Ranked by launches per projection: gathered
 one, dense two, grouped two small products per adapter segment (8 launches
 unless fused), serial merge/unmerge plus a pass per adapter. Grouped has the
@@ -827,8 +821,7 @@ correctness; timing adapters are random with the same sizes.
 **A rank-64 adapter on Qwen3-8B.** Qwen3-8B has 36 layers, hidden width 4,096,
 intermediate 12,288, query/output width 4,096 and key/value width 1,024; the
 seven projections' $d\_{\text{in}} + d\_{\text{out}}$ sum to
-$8{,}192 + 5{,}120 + 5{,}120 + 8{,}192 + 16{,}384 + 16{,}384 + 16{,}384 =
-75{,}776$ per layer, or $2{,}727{,}936$ over the model. At rank 64 an adapter
+$8{,}192 + 5{,}120 + 5{,}120 + 8{,}192 + 16{,}384 + 16{,}384 + 16{,}384 = 75{,}776$ per layer, or $2{,}727{,}936$ over the model. At rank 64 an adapter
 has $64 \times 2{,}727{,}936 = 174{,}587{,}904$ parameters, or 349.2 MB in
 BF16, loading in 14.0 ms at 25 GB/s or 69.8 ms at 5 GB/s. Against 0.8 ms for a
 20.2 MB rank-16 adapter on Qwen3-0.6B, this is where a miss is a visible stall
@@ -967,8 +960,7 @@ per-adapter key.
 
 ### What the Section Establishes <a id="adapt-closing" name="adapt-closing"></a>
 
-An adapter's projection is $y = x W^{\mathsf{T}} + s (x A\_a^{\mathsf{T}})
-B\_a^{\mathsf{T}}$: the base term is shared by every token and only the
+An adapter's projection is $y = x W^{\mathsf{T}} + s (x A\_a^{\mathsf{T}}) B\_a^{\mathsf{T}}$: the base term is shared by every token and only the
 low-rank term depends on the request, so adapters sharing a base share one
 batch at the cost of bytes per distinct adapter, not per-token arithmetic.
 Merged serving folds one adapter into a replica and is free per token but

@@ -297,8 +297,7 @@ that the training loss can never drop below the entropy of the observed
 frequencies, and it touches that floor only if the model family can reproduce
 those frequencies exactly. All that training can reduce is the KL divergence
 from the empirical frequencies to the model. For our coin, the floor is
-$H(9/13) = -\tfrac{9}{13}\log\tfrac{9}{13}-\tfrac{4}{13}\log\tfrac{4}{13} =
-0.617$ nats. A fair-coin model has cross-entropy $\log 2 = 0.693$ nats,
+$H(9/13) = -\tfrac{9}{13}\log\tfrac{9}{13}-\tfrac{4}{13}\log\tfrac{4}{13} = 0.617$ nats. A fair-coin model has cross-entropy $\log 2 = 0.693$ nats,
 leaving a KL gap of $0.076$ nats; a model with $\theta=0.9$ leaves a gap of
 $0.164$ nats. Figure: Per-flip cross-entropy for the coin data ($9$ heads and $4$ tails) as… plots the entire curve.
 

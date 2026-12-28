@@ -2578,8 +2578,7 @@ The count-based language models of [Section 8.3](#sec_language-model) predict ea
 token from a short window of immediate predecessors. A trigram model conditions
 only on the two preceding tokens; anything earlier in the document has zero
 influence on its prediction. Simply widening the window quickly hits a wall: a
-count table spanning 20 BPE tokens would have to track $1024^{20} \approx
-10^{60}$ contexts, and even a neural network reading a fixed window of $m$
+count table spanning 20 BPE tokens would have to track $1024^{20} \approx 10^{60}$ contexts, and even a neural network reading a fixed window of $m$
 concatenated token embeddings (Bengio et al., 2003) remains
 blind to any token $m + 1$ steps back while growing linearly in parameter count
 with $m$.
@@ -2632,8 +2631,7 @@ $$\mathbf{H} = \phi(\mathbf{X} \mathbf{W}\_{\textrm{xh}} + \mathbf{b}\_\textrm{h
 
 with $\mathbf{W}\_{\textrm{xh}} \in \mathbb{R}^{d \times h}$ and
 $\mathbf{b}\_\textrm{h} \in \mathbb{R}^{1 \times h}$, followed by an output
-projection $\mathbf{O} = \mathbf{H} \mathbf{W}\_{\textrm{hq}} +
-\mathbf{b}\_\textrm{q}$ into $q$ logits.
+projection $\mathbf{O} = \mathbf{H} \mathbf{W}\_{\textrm{hq}} + \mathbf{b}\_\textrm{q}$ into $q$ logits.
 
 Now suppose we receive a sequence of minibatch inputs
 $\mathbf{X}\_t \in \mathbb{R}^{b \times d}$ indexed by time step $t$. To let the
@@ -3601,8 +3599,7 @@ from d2l import torch as d2l
 ### Vanishing and Exploding Gradients <a id="subsec_bptt_analysis" name="subsec_bptt_analysis"></a>
 
 Consider an RNN unrolled across $T$ steps with shared recurrent parameters and
-average sequence loss $L = \frac{1}{T}\sum\_{t=1}^T l(\mathbf{y}\_t,
-\mathbf{o}\_t)$. Backpropagation handles weight sharing by summing the local
+average sequence loss $L = \frac{1}{T}\sum\_{t=1}^T l(\mathbf{y}\_t, \mathbf{o}\_t)$. Backpropagation handles weight sharing by summing the local
 gradient contributions from every time step where a weight matrix appears. To
 see the structure of the backward pass transparently, take the RNN of
 [Section 8.4](#sec_rnn) and temporarily omit biases and the $\tanh$ nonlinearity (we
@@ -3755,10 +3752,8 @@ H, logits = d2l.numpy(d2l.stack(states, 0)), d2l.numpy(logits)
 W_hh, W_hq = d2l.numpy(model.rnn.W_hh), d2l.numpy(model.W_hq)
 ```
 
-Starting from the final-step loss gradient $\partial L\_L / \partial
-\mathbf{O}\_L = \textrm{softmax}(\mathbf{O}\_L) - \mathbf{Y}\_L$, we step backward
-through time via $\mathbf{G}\_{t-1} = (\mathbf{G}\_t \odot (1 -
-\mathbf{H}\_t^2))\mathbf{W}\_\textrm{hh}^\top$ and plot the geometric mean of
+Starting from the final-step loss gradient $\partial L\_L / \partial \mathbf{O}\_L = \textrm{softmax}(\mathbf{O}\_L) - \mathbf{Y}\_L$, we step backward
+through time via $\mathbf{G}\_{t-1} = (\mathbf{G}\_t \odot (1 - \mathbf{H}\_t^2))\mathbf{W}\_\textrm{hh}^\top$ and plot the geometric mean of
 the relative gradient norm $\\|\mathbf{G}\_{L-k}\\| / \\|\mathbf{G}\_L\\|$ as a
 function of the lag $k$.
 

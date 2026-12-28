@@ -756,8 +756,7 @@ The score of a policy's own action has zero mean, and so does its product with a
        expected number of visits to $s$ in one episode. As in problem
        [The dropped discount](06_reinforcement-learning-03-optimal-control-lqr-and-model-predictive-control.md#ex_policy-gradient-discount-that-implementations-drop)a, the
        mean of [Eq. 14.8.1](#eq_rtg) is
-       $\sum\_s \rho(s) \sum\_a \nabla\_\theta \pi\_\theta(a \mid s)\\,
-       Q^{\pi\_\theta}(s, a)$, while the policy gradient weights the states by
+       $\sum\_s \rho(s) \sum\_a \nabla\_\theta \pi\_\theta(a \mid s)\\, Q^{\pi\_\theta}(s, a)$, while the policy gradient weights the states by
        $\sum\_t \gamma^t \Pr(s\_t = s)$ instead. For which $\gamma$ do the two
        agree?
     1. At `probe`, compute $\rho$ by solving

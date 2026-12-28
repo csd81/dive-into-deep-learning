@@ -199,7 +199,7 @@ This **Schur-complement downdate** is the inverse of the conditional Hessian $H\
 
 Two weights, two-bit grid. Take
 
-$$H = \begin{pmatrix} 2 & 0.8 \\ 0.8 & 1 \end{pmatrix}, \qquad G = H^{-1} = \frac{1}{1.36}\begin{pmatrix} 1 & -0.8 \\ -0.8 & 2 \end{pmatrix} \approx \begin{pmatrix} 0.7353 & -0.5882 \\ -0.5882 & 1.4706 \end{pmatrix},$$
+$$H = \begin{pmatrix} 2 & 0.8 \\\\ 0.8 & 1 \end{pmatrix}, \qquad G = H^{-1} = \frac{1}{1.36}\begin{pmatrix} 1 & -0.8 \\\\ -0.8 & 2 \end{pmatrix} \approx \begin{pmatrix} 0.7353 & -0.5882 \\\\ -0.5882 & 1.4706 \end{pmatrix},$$
 
 row $w = (1.15, 0.6)$, levels $\lbrace -1, -1/3, 1/3, 1\rbrace$ (step $2/3$), $\det H = 1.36 > 0$.
 
@@ -231,7 +231,7 @@ A fourth variant, **act-order**, permutes columns by decreasing activation energ
 
 **A fixed order is one Cholesky factor.** If $G = H^{-1} = U^\top U$ with $U$ upper triangular, then at step $q$ the inverse Hessian of the still-free coordinates is the trailing block $U\_{q:,q:}^\top U\_{q:,q:}$, with no new factorization or downdate. Proof by block partition at the first coordinate:
 
-$$U = \begin{pmatrix} u\_{11} & u\_{1}^\top \\ 0 & U\_{22} \end{pmatrix}, \qquad G = U^\top U = \begin{pmatrix} u\_{11}^2 & u\_{11}u\_{1}^\top \\ u\_{11}u\_{1} & U\_{22}^\top U\_{22} + u\_{1}u\_{1}^\top \end{pmatrix}.$$
+$$U = \begin{pmatrix} u\_{11} & u\_{1}^\top \\\\ 0 & U\_{22} \end{pmatrix}, \qquad G = U^\top U = \begin{pmatrix} u\_{11}^2 & u\_{11}u\_{1}^\top \\\\ u\_{11}u\_{1} & U\_{22}^\top U\_{22} + u\_{1}u\_{1}^\top \end{pmatrix}.$$
 
 The Schur complement of the first coordinate is
 

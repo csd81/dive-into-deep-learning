@@ -144,7 +144,7 @@ is Gaussian:
 
 $$
 \begin{bmatrix}
-f(x) \\ 
+f(x) \\\\ 
 f(x\_1) \\
 \end{bmatrix}
 \sim
@@ -464,7 +464,7 @@ with $\epsilon(x) \sim \mathcal{N}(0,\sigma^2)$. Let $\mathbf{y} = y(X) = (y(x\_
 
 We will assume $f(x) \sim \mathcal{GP}(m,k)$, which means that any collection of function values $\mathbf{f}$ has a joint multivariate Gaussian distribution, with mean vector $\mu\_i = m(x\_i)$ and covariance matrix $K\_{ij} = k(x\_i,x\_j)$. The RBF kernel $k(x\_i,x\_j) = a^2 \exp\left(-\frac{1}{2\ell^2}||x\_i-x\_j||^2\right)$ would be a standard choice of covariance function. For notational simplicity, we will assume the mean function $m(x)=0$; our derivations can easily be generalized later on.
 
-Suppose we want to make predictions at a set of inputs $$X\_\ast = x\_{\ast1},x\_{\ast2},\dots,x\_{\astm}.$$ Then we want to find $p(\mathbf{f}\_\ast | \mathbf{y}, X)$. In the regression setting, we can conveniently find this distribution by using Gaussian identities, after finding the joint distribution over $\mathbf{f}\_\ast = f(X\_\ast)$ and $\mathbf{y}$.
+Suppose we want to make predictions at a set of inputs $$X\_\ast = x\_{\ast1},x\_{\ast2},\dots,x\_{\ast m}.$$ Then we want to find $p(\mathbf{f}\_\ast | \mathbf{y}, X)$. In the regression setting, we can conveniently find this distribution by using Gaussian identities, after finding the joint distribution over $\mathbf{f}\_\ast = f(X\_\ast)$ and $\mathbf{y}$.
 
 If we evaluate equation [Eq. 3](#eq_gp-regression) at the training inputs $X$, we have $\mathbf{y} = \mathbf{f} + \mathbf{\epsilon}$. By the definition of a Gaussian process (see last section), $\mathbf{f} \sim \mathcal{N}(0,K(X,X))$ where $K(X,X)$ is an $n \times n$ matrix formed by evaluating our covariance function (aka _kernel_) at all possible pairs of inputs $x\_i, x\_j \in X$. $\mathbf{\epsilon}$ is simply a vector comprised of iid samples from $\mathcal{N}(0,\sigma^2)$ and thus has distribution $\mathcal{N}(0,\sigma^2I)$. $\mathbf{y}$ is therefore a sum of two independent multivariate Gaussian variables, and thus has distribution $\mathcal{N}(0, K(X,X) + \sigma^2I)$. One can also show that $\textrm{Cov}(\mathbf{f}\_\ast, \mathbf{y}) = \textrm{Cov}(\mathbf{y},\mathbf{f}\_\ast)^{\top} = K(X\_\ast,X)$ where $K(X\_\ast,X)$ is an $m \times n$ matrix formed by evaluating the kernel at all pairs of test and training inputs.
 

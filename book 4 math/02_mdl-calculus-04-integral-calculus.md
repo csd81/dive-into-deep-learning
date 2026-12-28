@@ -381,8 +381,7 @@ and is finite, the integral *converges*; otherwise it *diverges*. To integrate
 over the entire real line, we split $\int\_{-\infty}^\infty f\\,dx$ at any
 convenient point into two one-sided improper integrals, and *both* must
 converge independently. A symmetric limit is not enough: $\int\_{-b}^b x\\,dx=0$
-for every $b$, yet $\int\_0^\infty x\\,dx=\infty$, so $\int\_{-\infty}^\infty
-x\\,dx$ does not exist.
+for every $b$, yet $\int\_0^\infty x\\,dx=\infty$, so $\int\_{-\infty}^\infty x\\,dx$ does not exist.
 
 The power law $x^{-s}$ (with exponent $s\gt 0$) is the standard benchmark for
 deciding whether a tail decays fast enough to enclose finite area. Applying the
@@ -675,7 +674,7 @@ the ellipse $x^2/a^2+y^2/b^2\le1$, whose area is therefore $\pi ab$.
 Locally, a smooth nonlinear map looks linear, with its Jacobian matrix serving
 as the linear approximation; the volume scale factor simply varies from point
 to point. Let $\Omega\subseteq\mathbb{R}^n$ be open and let
-$\boldsymbol{\phi}:\Omega\to\mathbb{R}^n$ be a **$C^1$-diffeomorphism** onto
+$\boldsymbol{\phi}:\Omega\to\mathbb{R}^n$ be a **<span></span>$C^1$-diffeomorphism** onto
 its image: $\boldsymbol{\phi}$ is continuously differentiable and injective,
 and its Jacobian $\mathbf J\_{\boldsymbol\phi}$ (the matrix of partial
 derivatives from [Section 34.4](02_mdl-calculus-03-matrix-calculus.md#sec_mdl-matrix-calculus)) satisfies
@@ -728,8 +727,7 @@ that cannot be written in terms of elementary ones. Surprisingly, the integral
 over the entire real line can still be evaluated in closed form by taking a
 detour through two dimensions. The argument takes three steps and is the most
 elegant calculation in the section. (Normalized, the antiderivative is the
-**error function** $\mathrm{erf}(x)=\frac2{\sqrt\pi}\int\_0^x
-e^{-t^2}\\,dt$, which tends to $1$ as $x\to\infty$ by the result we are about
+**error function** $\mathrm{erf}(x)=\frac2{\sqrt\pi}\int\_0^x e^{-t^2}\\,dt$, which tends to $1$ as $x\to\infty$ by the result we are about
 to prove; standard libraries provide it as `math.erf`.)
 
 **I. Square and factor.** On the square $[-b,b]^2$, the product rule

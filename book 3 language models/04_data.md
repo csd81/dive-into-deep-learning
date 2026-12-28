@@ -4512,8 +4512,7 @@ general corpus would keep.
     1. Using [Eq. 20.2.1](#eq_lm_quality_f1_retention), write the educational
        tokens that a filter with retained fraction $\rho$ and score F1
        removes, in terms of $T$, $\pi$, $\rho$ and F1.
-    1. Put in this section's numbers ($\pi \approx 0.014$, $\rho \approx
-       0.029$, $\textrm{F1} \approx 0.44$) for $T = 10^{12}$. How many
+    1. Put in this section's numbers ($\pi \approx 0.014$, $\rho \approx 0.029$, $\textrm{F1} \approx 0.44$) for $T = 10^{12}$. How many
        educational tokens does $t^\ast$ remove?
     1. A classifier at the noise ceiling of
        [Eq. 20.2.2](#eq_lm_quality_f1_ceiling) keeps the same $\rho$. Bound the
@@ -5045,8 +5044,7 @@ the subset over the size of the union, as for any uniform choice in
 sets and the two values agree. If $x^\ast$ lies in $A$ but not in $B$, it is the
 minimum of $A$, while the minimum of $B$ comes later, so the values differ,
 and the same holds with the roles exchanged. The values therefore agree
-exactly when $x^\ast \in A \cap B$, which has probability $|A \cap B| / |A \cup
-B|$. $\blacksquare$
+exactly when $x^\ast \in A \cap B$, which has probability $|A \cap B| / |A \cup B|$. $\blacksquare$
 
 One order gives one coin flip with success probability $J$. A *MinHash
 signature* repeats the experiment with $k$ independent orders and stores the
@@ -5070,8 +5068,7 @@ $$
 
 The remarkable part is what the signature does not depend on. It has $k$
 numbers whether the document has 50 shingles or 50,000, and two signatures
-estimate the similarity without the documents. The estimate is noisy: at $J =
-0.8$ and $k = 128$ the standard deviation is $\sqrt{0.16/128} \approx 0.035$,
+estimate the similarity without the documents. The estimate is noisy: at $J = 0.8$ and $k = 128$ the standard deviation is $\sqrt{0.16/128} \approx 0.035$,
 so pairs at 0.75 and at 0.85 are not reliably told apart.
 
 A random order of all possible shingles cannot be stored, so implementations
@@ -5199,8 +5196,7 @@ behaves the same way. The fixture signatures are equal to the integer
 reference in all five strings, and their hash equals the pinned one, so any
 implementation of the specification can test itself against these five. For
 sets of this size, then, the $(a x + c) \bmod p$ family is as good as a random
-order, and the 95% half-width at $J = 0.8$ is $1.96 \sqrt{0.8 \cdot 0.2 / 128}
-= 0.069$, as the formula says.
+order, and the 95% half-width at $J = 0.8$ is $1.96 \sqrt{0.8 \cdot 0.2 / 128} = 0.069$, as the formula says.
 
 #### Banding and the S-Curve <a id="subsec_lm_dedup_lsh" name="subsec_lm_dedup_lsh"></a>
 
@@ -5224,8 +5220,7 @@ $$
 For small $s$ the curve is close to $b s^r$, tiny, and for $s$ near 1 it is
 close to 1; in between it rises steeply, which gives it its name, the
 *S-curve*. Its derivative $P'(s) = b r s^{r-1} (1 - s^r)^{b-1}$ is largest
-where $(r - 1)(1 - s^r) = (b - 1) r s^r$, that is at $s^\ast = ((r - 1)/(br -
-1))^{1/r}$, close to $(1/b)^{1/r}$. More rows per band move the step to the
+where $(r - 1)(1 - s^r) = (b - 1) r s^r$, that is at $s^\ast = ((r - 1)/(br - 1))^{1/r}$, close to $(1/b)^{1/r}$. More rows per band move the step to the
 right, more bands move it to the left. The smallest case needs four numbers.
 With $b = r = 2$, $P(s) = 1 - (1 - s^2)^2$, which is 0.4375 at $s = 0.5$ and
 0.964 at $s = 0.9$, so a signature of four values already separates these two
@@ -5529,8 +5524,7 @@ The rebuilt texts reproduce every stored $J$ exactly. The table shows how
 unevenly the edits move a page across the threshold. Shuffled paragraphs stay
 duplicates most often, because only the shingles that cross a paragraph
 boundary change. Substitutions do surprising damage. Each changed word removes
-up to five shingles, so a substitution rate $q$ leaves a share of about $x =
-(1 - q)^5$ of each document's shingles intact, and then $J = x/(2 - x)$. One
+up to five shingles, so a substitution rate $q$ leaves a share of about $x = (1 - q)^5$ of each document's shingles intact, and then $J = x/(2 - x)$. One
 word in fifty gives $J \approx 0.82$, a duplicate; one word in twenty gives
 $0.63$, not one. Truncation is the case of containment: a copy cut to a share
 $f$ of its words has $J \approx f$, so only copies that keep at least 80% of
@@ -5784,8 +5778,7 @@ blame; the measurement above showed that. The integral weighs every similarity
 between 0 and 1 equally, and the pairs do not: most negatives sit at $J = 0$,
 where every setting is right, and the copies crowd around the threshold.
 Replace the uniform weight by the pairs' own similarities, so that the
-expected weighted error is $\sum\_i [P(J\_i)(1 - y\_i) + w\_{\textrm{fn}}(1 -
-P(J\_i))\\, y\_i]$, and its minimum lies at $(11, 11)$ and at $(14, 9)$,
+expected weighted error is $\sum\_i [P(J\_i)(1 - y\_i) + w\_{\textrm{fn}}(1 - P(J\_i))\\, y\_i]$, and its minimum lies at $(11, 11)$ and at $(14, 9)$,
 the two settings that the hashed decisions chose; the cell asserts it. The
 derivation is right about the curve and wrong about the data. A deployment
 should tune $(b, r)$ on the similarities of the pairs it will actually decide,
@@ -5831,8 +5824,7 @@ for br in (CHOSEN[1], (14, 8), (32, 4)):
                                          cut=len(rep['cut']))
 ```
 
-At $(11, 11)$ a pair of similarity 0.3 becomes a candidate with probability $2
-\times 10^{-5}$, at FineWeb's $(14, 8)$ with about $10^{-3}$, fifty times
+At $(11, 11)$ a pair of similarity 0.3 becomes a candidate with probability $2 \times 10^{-5}$, at FineWeb's $(14, 8)$ with about $10^{-3}$, fifty times
 more. For a million documents with 0.1% of their pairs at similarity 0.5, the
 two settings expect about $3 \times 10^6$ and $3 \times 10^7$ candidates. On
 our slice neither setting produces a single candidate, and even the loose
@@ -6154,10 +6146,8 @@ The median cosine of a document to its most similar earlier neighbour is 0.46,
 the 99th percentile 0.70 and the largest 0.94. These numbers belong to this
 embedder, and so must $\varepsilon$: a threshold that removes nothing here
 could remove a great deal under a model whose cosines between unrelated texts
-sit at 0.8, and SemDeDup's values do not transfer to ours. At $\varepsilon =
-0.1$ the method removes one document, a genuine near-duplicate that MinHash
-missed: two pages from one template about signing files, at cosine 0.94 and $J
-= 0.17$, whose wording was varied phrase by phrase. From $\varepsilon = 0.15$
+sit at 0.8, and SemDeDup's values do not transfer to ours. At $\varepsilon = 0.1$ the method removes one document, a genuine near-duplicate that MinHash
+missed: two pages from one template about signing files, at cosine 0.94 and $J = 0.17$, whose wording was varied phrase by phrase. From $\varepsilon = 0.15$
 on it removes something else, different pages on one topic: online gambling,
 essay-writing services, plumbers' advice on frozen pipes, surfing in Ericeira,
 all at $J$ near 0. At $\varepsilon = 0.3$ it removes 181 documents, 0.9% of
@@ -6854,8 +6844,7 @@ leave a manifest whose hash does not depend on the number of workers.
        candidates under $b$ bands of $r$ rows.
     1. Show that $P(s) \leq b s^r$ by the union bound over bands, and that
        the bound is tight when $b s^r \ll 1$. Use it to evaluate the expected
-       count for $N = 10^8$, $\phi = 10^{-4}$, $s = 0.3$ and $(b, r) =
-       (14, 8)$.
+       count for $N = 10^8$, $\phi = 10^{-4}$, $s = 0.3$ and $(b, r) = (14, 8)$.
     1. Keeping $b$ fixed, by what factor does lowering $r$ by one multiply
        this count? Why is that factor large where the count matters most?
 
@@ -7988,8 +7977,7 @@ fitted predictor also carries the noise of the runs it was fitted to. Take a
 model linear in $p$ parameters, fitted by least squares to $n$ runs with
 design matrix $\mathbf{X}$. Its prediction at a new point $\mathbf{x}$ is
 $\hat y = \mathbf{x}^\top \hat{\boldsymbol\beta}$ with
-$\hat{\boldsymbol\beta} - \boldsymbol\beta = (\mathbf{X}^\top
-\mathbf{X})^{-1} \mathbf{X}^\top \boldsymbol\epsilon$, and the new
+$\hat{\boldsymbol\beta} - \boldsymbol\beta = (\mathbf{X}^\top \mathbf{X})^{-1} \mathbf{X}^\top \boldsymbol\epsilon$, and the new
 observation is $y = \mathbf{x}^\top \boldsymbol\beta + \epsilon'$ with
 independent noise. The two error terms are independent, so
 
@@ -8273,8 +8261,7 @@ a default mixture. It then trains a proxy whose loss weights
 $\boldsymbol\alpha$ over domains are adjusted during training to maximize the
 proxy's *excess* loss over the reference, so that the proxy works hardest on
 the domains where it lags the reference most. This is a minimax game,
-$\min\_\theta \max\_{\boldsymbol\alpha \in \Delta} \sum\_i \alpha\_i
-(\ell\_i(\theta) - \ell\_{\textrm{ref},i})$, and the step on the weights has a
+$\min\_\theta \max\_{\boldsymbol\alpha \in \Delta} \sum\_i \alpha\_i (\ell\_i(\theta) - \ell\_{\textrm{ref},i})$, and the step on the weights has a
 closed form. With $g\_{t,i}$ the excess loss of domain $i$ at step $t$,
 
 $$
@@ -12285,8 +12272,7 @@ In words, growing the vocabulary is worth it as long as the fraction of
 tokens it saves exceeds the fraction of compute it adds. Since
 compression gains shrink as the vocabulary grows, $\varepsilon$ falls with
 $V$ while $s$ rises, and the crossing is a minimum. For a model with 24
-blocks of width $d = 1{,}024$, so $A = 12 \cdot 24 \cdot 1024^2 \approx
-302$ million, and $\varepsilon = 0.1$, the formula gives $V^\ast = 32{,}768$.
+blocks of width $d = 1{,}024$, so $A = 12 \cdot 24 \cdot 1024^2 \approx 302$ million, and $\varepsilon = 0.1$, the formula gives $V^\ast = 32{,}768$.
 Two consequences are visible without numbers: a larger model (larger $A$)
 deserves a larger vocabulary, and so does text that keeps compressing as
 pieces are added (larger $\varepsilon$), such as many languages at once.
@@ -13688,8 +13674,7 @@ the next chapter trains on.
 
 1. <a id="ex_lm_tok-em" name="ex_lm_tok-em"></a>**EM never lowers the likelihood.** Show that a round of
    [Eq. 20.6.1](#eq_lm_tok_em) never decreases $\sum\_w c\_w \log P(w)$. Write
-   $\log P(w)$ as $\log \sum\_{\mathbf{s}} q(\mathbf{s}) P(\mathbf{s}) /
-   q(\mathbf{s})$ with $q$ the posterior over segmentations under the old
+   $\log P(w)$ as $\log \sum\_{\mathbf{s}} q(\mathbf{s}) P(\mathbf{s}) / q(\mathbf{s})$ with $q$ the posterior over segmentations under the old
    probabilities, apply Jensen's inequality, and show that the M-step
    maximizes the resulting lower bound, which equals the old
    log-likelihood at the old probabilities. Where does the argument use

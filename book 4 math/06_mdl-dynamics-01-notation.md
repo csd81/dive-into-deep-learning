@@ -148,8 +148,7 @@ $$
 $$
 
 The rotation part does not change the length and the decay part shrinks it:
-$\tfrac{d}{dt}\\|\mathbf x\\|^2=2\mathbf x^\top\mathbf A\mathbf x
-=-\\|\mathbf x\\|^2$. This is the decay equation again, now for the squared
+$\tfrac{d}{dt}\\|\mathbf x\\|^2=2\mathbf x^\top\mathbf A\mathbf x =-\\|\mathbf x\\|^2$. This is the decay equation again, now for the squared
 length, so $\\|\mathbf x(t)\\|^2=e^{-t}\\|\mathbf x\_0\\|^2$ and
 $\\|\mathbf x(t)\\|=e^{-t/2}\\|\mathbf x\_0\\|$. A point loses length at rate
 $\tfrac12$ while it turns at unit speed: it spirals into the origin
@@ -571,8 +570,7 @@ $\mathbf Ve^{\boldsymbol\Lambda t}\mathbf V^{-1}$ is real.
 A word of caution: when the two matrices do not commute, the split fails.
 For $\mathbf P=\left(\matrix{0&1\\\\0&0}\right)$ and
 $\mathbf Q=\mathbf P^\top$, which both square to zero,
-$e^{\mathbf P}e^{\mathbf Q}=(\mathbf I+\mathbf P)(\mathbf I+\mathbf Q)
-=\left(\matrix{2&1\\\\1&1}\right)$,
+$e^{\mathbf P}e^{\mathbf Q}=(\mathbf I+\mathbf P)(\mathbf I+\mathbf Q) =\left(\matrix{2&1\\\\1&1}\right)$,
 whereas $e^{\mathbf P+\mathbf Q}$ has $\cosh1\approx1.54$ in both diagonal
 entries.
 
@@ -706,9 +704,7 @@ carried back to time $0$ along the free motion. With the input it can move
 only as fast as the input pushes it. Indeed, since
 $\tfrac{d}{dt}e^{-\mathbf At}=-e^{-\mathbf At}\mathbf A$, the product rule
 gives
-$\tfrac{d}{dt}\bigl(e^{-\mathbf At}\mathbf x\bigr)
-=e^{-\mathbf At}(\dot{\mathbf x}-\mathbf A\mathbf x)
-=e^{-\mathbf At}\mathbf B\mathbf u$,
+$\tfrac{d}{dt}\bigl(e^{-\mathbf At}\mathbf x\bigr) =e^{-\mathbf At}(\dot{\mathbf x}-\mathbf A\mathbf x) =e^{-\mathbf At}\mathbf B\mathbf u$,
 and the right-hand side no longer contains $\mathbf x$. Integrating from $0$
 to $t$ and multiplying by $e^{\mathbf At}$ yields
 
